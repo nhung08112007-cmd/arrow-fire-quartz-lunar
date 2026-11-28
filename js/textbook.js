@@ -167,7 +167,7 @@ const TB = {
 
   /* ---------- 综合练习 / sách bài tập ---------- */
   sets(el, sets, pre, r, B, intro) {
-    el.innerHTML = `${intro || ''}${sets.map((s, k) => `<div class="tb-set"><h3>${k + 1}. ${this.tri(s.title || {})}</h3>${s.audio ? this.audio(s.audio, '🎧 Audio bài tập') : ''}${s.note ? `<p class="muted sm">${esc(s.note)}</p>` : ''}${this.exHTML(s, pre + k, r, B)}</div>`).join('')}
+    el.innerHTML = `${intro || ''}${sets.map((s, k) => `${s.part ? `<h2 class="tb-part">${esc(s.part)}</h2>` : ''}<div class="tb-set"><h3>${k + 1}. ${this.tri(s.title || {})}</h3>${s.audio ? this.audio(s.audio, '🎧 Audio bài tập') : ''}${s.note ? `<p class="muted sm">${esc(s.note)}</p>` : ''}${this.exHTML(s, pre + k, r, B)}</div>`).join('')}
       <div class="row"><span id="tbScore" class="muted"></span><span class="grow"></span><button class="btn sm" id="tbRedo">↺ Làm lại phần này</button></div>`;
     sets.forEach((s, k) => this.bindEx(el, s, pre + k, r, B));
     $('#tbRedo', el).onclick = async () => { if (!(await confirmBox('Xoá các câu đã làm ở phần này?'))) return; Object.keys(r.ans).filter(x => x.startsWith(pre)).forEach(x => delete r.ans[x]); this.save(); this.sets(el, sets, pre, r, B, intro); this.bindNotes(el, r); };
@@ -177,7 +177,7 @@ const TB = {
   step_wb(el, B, L, r) { this.sets(el, L.wb, 'W', r, B, `<p class="muted">📒 Bài tập theo <b>${esc(B.workbook || 'sách bài tập')}</b>, bài ${L.n}. Dạng nghe có audio gốc nếu sách có.</p>`); },
   scoreLine(el, sets, pre, r) {
     let tot = 0, ok = 0;
-    sets.forEach((s, k) => (s.items || []).forEach((it, i) => { const t = it.t || s.t; if (['free', 'say'].includes(t)) return; tot++; if (r.ans[`${pre}${k}:${i}`]?.ok) ok++; }));
+    sets.forEach((s, k) => (['words', 'chips', 'write'].includes(s.t) ? [] : s.items || []).forEach((it, i) => { const t = it.t || s.t; if (['free', 'say'].includes(t) || (t === 'mcq' && it.a == null)) return; tot++; if (r.ans[`${pre}${k}:${i}`]?.ok) ok++; }));
     const box = $('#tbScore', el); if (box) box.innerHTML = tot ? `Đã đúng <b>${ok}/${tot}</b> câu chấm tự động` : '';
   },
 
@@ -191,15 +191,19 @@ const TB = {
       const order = Academy.perm(opts.length, key);
       return `<div class="tb-match">${s.items.map((x, i) => { const a = r.ans[`${key}:${i}`]; return `<div class="tb-mrow ${a ? (a.ok ? 'ok' : 'bad') : ''}"><span class="tb-ma" data-say="${esc(x.a)}"><b class="tb-zh">${esc(x.a)}</b>${x.py ? ` <span class="tb-py">${esc(x.py)}</span>` : ''}</span><select class="inp sm" data-mk="${key}:${i}"><option value="">— chọn —</option>${order.map(j => `<option ${a?.v === opts[j] ? 'selected' : ''}>${esc(opts[j])}</option>`).join('')}</select></div>`; }).join('')}</div>`;
     }
-    const bank = s.bank?.length ? `<div class="tb-bank">${s.bank.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : '';
+    if (T === 'words') return (s.themes || []).map(t => `<div class="tb-theme"><b>${esc(t.name)}</b> ${t.words.map(w => `<span class="tb-zh" data-say="${esc(w)}">${esc(w)}</span>`).join('、')}</div>`).join('') + this.wordsHTML(s.words || []);
+    if (T === 'chips') return `<div class="tb-bank">${s.items.map(w => `<span data-say="${esc(w)}">${esc(w)}</span>`).join('')}</div>`;
+    if (T === 'write') return `<div class="tb-items">${s.items.map(it => `<div class="tb-wrrow"><span class="tb-zh tb-q" data-say="${esc(it.q)}">${esc(it.q)}</span><button class="btn sm" data-wr="${esc(it.w || it.q.replace(/[^\u4e00-\u9fff]/g, ''))}">✍️ Tập viết</button></div>`).join('')}</div>`;
+    const list = s.list?.length ? `<ol class="tb-list" type="A">${s.list.map(x => `<li data-say="${esc(x)}">${esc(x)}</li>`).join('')}</ol>` : '';
+    const bank = list + (s.bank?.length ? `<div class="tb-bank">${s.bank.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : '');
     return bank + `<ol class="tb-items">${(s.items || []).map((it, i) => {
       const t = it.t || T, k = `${key}:${i}`, a = r.ans[k];
       const head = `${it.audio ? this.audio(it.audio, '🎧') : ''}${it.ctx ? `<div class="tb-ctx">${esc(it.ctx)}</div>` : ''}${it.q ? `<div class="tb-q" ${/[一-鿿]/.test(it.q) ? `data-say="${esc(it.q.replace(/_+/g, '…'))}"` : ''}>${esc(it.q).replace(/_{2,}|（\s*）|\(\s*\)/g, '<span class="tb-blank">____</span>')}</div>` : ''}${it.qvi ? `<div class="tb-vi sm">${esc(it.qvi)}</div>` : ''}`;
       const why = it.why ? `<div class="dwhy" ${a ? '' : 'hidden'}>💡 ${esc(it.why)}</div>` : '';
       if (t === 'mcq' || t === 'tf') {
-        const o = t === 'tf' ? ['✔ 对 (đúng)', '✘ 错 (sai)'] : it.o, ans = t === 'tf' ? (it.a ? 0 : 1) : it.a;
+        const o = t === 'tf' ? ['✔ 对 (đúng)', '✘ 错 (sai)'] : it.o || s.list.map((_, j) => String.fromCharCode(65 + j)), ans = t === 'tf' ? (it.a ? 0 : 1) : it.a ?? -1;
         const ord = o.map((_, j) => j);   // giữ thứ tự A/B/C như sách
-        return `<li class="ac-drill" data-k="${k}" data-ans="${ans}">${head}<div class="dopts">${ord.map(j => `<button class="btn sm ${a ? (j === ans ? 'ok' : j === a.v ? 'bad' : '') : ''}" data-j="${j}" ${a ? 'disabled' : ''}>${t === 'mcq' ? String.fromCharCode(65 + j) + ' ' : ''}${esc(o[j])}</button>`).join('')}</div>${why}</li>`;
+        return `<li class="ac-drill" data-k="${k}" data-ans="${ans}">${head}<div class="dopts">${ord.map(j => `<button class="btn sm ${a ? (ans < 0 ? (j === a.v ? 'pick' : '') : j === ans ? 'ok' : j === a.v ? 'bad' : '') : ''}" data-j="${j}" ${a ? 'disabled' : ''}>${t === 'mcq' && !s.list ? String.fromCharCode(65 + j) + ' ' : ''}${esc(o[j])}</button>`).join('')}</div>${why}</li>`;
       }
       if (t === 'order') {
         const ws = it.w || [], ord = Academy.perm(ws.length, k);
@@ -214,6 +218,7 @@ const TB = {
   },
   bindEx(el, s, key, r, B) {
     const T = s.t, mark = (k, ok, v) => { r.ans[k] = { v, ok, at: Date.now() }; this.save(); if (ok) Sfx.click?.(); el._score?.(); };
+    if (['words', 'chips', 'write'].includes(T)) return;
     if (T === 'match') {
       $$(`[data-mk^="${key}:"]`, el).forEach(sel => sel.onchange = () => { const i = +sel.dataset.mk.split(':').pop(), it = s.items[i]; mark(sel.dataset.mk, sel.value === it.b, sel.value); sel.closest('.tb-mrow').className = 'tb-mrow ' + (sel.value === it.b ? 'ok' : 'bad'); });
       return;
@@ -222,7 +227,9 @@ const TB = {
       const k = `${key}:${i}`, box = $(`.ac-drill[data-k="${k}"]`, el); if (!box) return;
       const t = it.t || T, showWhy = () => { const w = $('.dwhy', box); if (w) w.hidden = false; };
       if (t === 'mcq' || t === 'tf') $$('.dopts button', box).forEach(b => b.onclick = () => {
-        if (r.ans[k]) return; const ans = +box.dataset.ans, j = +b.dataset.j; mark(k, j === ans, j);
+        if (r.ans[k]) return; const ans = +box.dataset.ans, j = +b.dataset.j;
+        if (ans < 0) { r.ans[k] = { v: j, at: Date.now() }; this.save(); $$('.dopts button', box).forEach(x => { x.disabled = true; if (x === b) x.classList.add('pick'); }); showWhy(); return; }
+        mark(k, j === ans, j);
         $$('.dopts button', box).forEach(x => { x.disabled = true; if (+x.dataset.j === ans) x.classList.add('ok'); else if (x === b) x.classList.add('bad'); }); showWhy();
       });
       if (t === 'order') {

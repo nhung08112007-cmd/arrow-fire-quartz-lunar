@@ -805,3 +805,6 @@ body.reduce-fx .view.pg-in { animation: none; }
 .tb .ac-lesson .tb-zh { font-size: 17px; }
 @media (max-width: 600px) { .tb-bub { max-width: 100%; } .tb-line { flex-direction: column; } .tb-line.s1 { flex-direction: column; align-items: flex-end; } .tb-wd { padding-left: 14px; } }
 .tb .btn { white-space: normal; max-width: 100%; text-align: left; }
+
+.ac-drill .dopts .btn.pick { background: #cfe3ff; } .tb-list { margin: 6px 0 10px; padding-left: 26px; } .tb-list li { cursor: pointer; margin: 3px 0; font-family: 'Noto Sans SC', sans-serif; }
+.tb-theme { margin: 4px 0; } .tb-theme span { cursor: pointer; } .tb-wrrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 6px 0; } .tb-part { margin: 26px 0 4px; padding-bottom: 4px; border-bottom: 3px solid var(--ink); }
