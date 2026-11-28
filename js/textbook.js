@@ -83,7 +83,7 @@ const TB = {
     if (L.ex?.length) s.push(['ex', '🧩', '综合练习']);
     if (L.act?.length) s.push(['act', '🗣', '课堂活动']);
     if (L.wb?.length) s.push(['wb', '📒', 'Sách bài tập']);
-    if (L.bonus) s.push(['bonus', '🌟', '小语加油站']);
+    if (L.bonus) s.push(['bonus', '🎁', '小语的彩蛋']);
     s.push(['sum', '✅', L.review ? '学习小结 · Tổng kết' : 'Tổng kết']);
     return s;
   },
@@ -142,6 +142,7 @@ const TB = {
       <h3>💬 课文${i + 1} <small class="muted">${T.kind === 'para' ? 'Bài đọc' : 'Hội thoại'} · bấm vào câu để nghe máy đọc</small></h3>
       ${!T.listen?.length ? this.audio(T.audio) : ''}
       <div class="tb-text ${open ? '' : 'shut'}" id="tbText">${open ? this.linesHTML(T, B) : `<button class="btn" id="tbOpen">👀 Mở bài khoá <small class="muted">(nên nghe và làm câu hỏi trước)</small></button>`}</div>
+      ${(T.tips || []).map(x => `<div class="tb-tip">💡 <b>小语助力 · Xiaoyu's Tip</b><div class="tb-zh">${esc(x.zh)}</div><div class="tb-vi">${esc(x.vi || '')}</div>${x.html ? `<div class="rich">${x.html}</div>` : ''}</div>`).join('')}
       ${T.words?.length ? `<h3>🆕 生词 New Words <small class="muted">${T.words.length} từ</small></h3>${this.audio(T.wAudio, '🎧 Đọc từ mới')}${this.wordsHTML(T.words)}` : ''}
       ${T.ask?.length ? `<h3>🎭 ${T.kind === 'para' ? '朗读课文' : '分角色朗读对话'}，读后回答问题 <small class="muted">${T.kind === 'para' ? 'Đọc to bài, rồi trả lời' : 'Đọc phân vai, rồi trả lời'}</small></h3>${T.ask.map((q, j) => `<div class="ac-guide">${this.sent(q, B)}${this.ta(r, `a${i}_${j}`, 'Trả lời bằng tiếng Trung…')}${q.a ? `<details class="tb-hint"><summary>Đáp án gợi ý</summary>${this.sent(q.a, B)}</details>` : ''}</div>`).join('')}` : ''}
       ${pts.map(p => this.pointHTML(p, L, r, B)).join('')}`;
@@ -288,20 +289,26 @@ Từ mới của bài: ${words}. Ngữ pháp của bài: ${pts}. Chỗ học vi�
 
   /* ---------- 小语加油站 ---------- */
   step_bonus(el, B, L, r) {
-    el.innerHTML = `<div class="tb-point"><h3>🌟 小语加油站 · ${esc(L.bonus.zh || '')}</h3><div class="muted sm">${esc(L.bonus.en || '')}${L.bonus.vi ? ` · <b>${esc(L.bonus.vi)}</b>` : ''}</div><div class="rich">${L.bonus.html || ''}</div></div>`;
+    el.innerHTML = `<div class="tb-point"><h3>🎁 小语的彩蛋 · ${esc(L.bonus.zh || '')}</h3>${L.bonus.own ? '<p class="muted sm">Sách in chỉ ghi “xem trong bản số”; phần dưới đây do Claude soạn bổ sung theo chủ đề của sách.</p>' : ''}<div class="muted sm">${esc(L.bonus.en || '')}${L.bonus.vi ? ` · <b>${esc(L.bonus.vi)}</b>` : ''}</div><div class="rich">${L.bonus.html || ''}</div></div>`;
   },
 
   /* ---------- tổng kết ---------- */
   step_sum(el, B, L, r) {
     const words = (L.texts || []).flatMap(t => t.words || []);
     r.goal = r.goal || {};
-    el.innerHTML = `${L.review ? `<div class="tb-point"><h3>🔁 学习小结 · ${esc(L.review.zh || 'Tổng kết')}</h3><div class="rich">${L.review.html || ''}</div></div>` : ''}
+    const R = L.review, rv = r.rv = r.rv || {};
+    const revHTML = R ? `<div class="tb-point"><h3>🔁 学习小结 · Learning Summary</h3><p>${esc(R.zh || '')} <span class="muted sm">${esc(R.vi || '')}</span></p>
+      <h4>词语学习 · Từ vựng</h4>${this.ta(r, 'rvW1', 'Từ mình đã nhớ và dùng được (我已经记住并会使用的词语)…', 2)}${this.ta(r, 'rvW2', 'Từ mình chưa nhớ (我还没记住的词语)…', 2)}
+      <h4>我理解并会用 · Tự đánh giá ngữ pháp</h4><table class="ac-tbl tb-rv"><tr><th>Điểm ngữ pháp</th><th>理解<br><small>hiểu</small></th><th>会用<br><small>dùng được</small></th></tr>${(R.points || []).map((x, i) => `<tr><td><b class="tb-zh">${esc(x.zh)}</b> <small class="muted">${esc(x.vi || '')}</small><div class="tb-zh sm" data-say="${esc(x.ex)}">例：${esc(x.ex)}</div></td><td><input type="checkbox" data-rv="u${i}" ${rv['u' + i] ? 'checked' : ''}></td><td><input type="checkbox" data-rv="c${i}" ${rv['c' + i] ? 'checked' : ''}></td></tr>`).join('')}</table>
+      <h4>我需要努力的 · Điều mình cần cố gắng</h4>${this.ta(r, 'rvImp', 'Ví dụ: còn nhầm 就 và 才; chưa quen đặt nhiều định ngữ…', 3)}</div>` : '';
+    el.innerHTML = `${revHTML}
       <h3>🎯 Tự đánh giá mục tiêu</h3><div class="tb-goals">${(L.goals || []).map((g, i) => `<label class="tb-gl"><input type="checkbox" data-g="${i}" ${r.goal[i] ? 'checked' : ''}> ${this.tri(g)}</label>`).join('')}</div>
       <h3>🆕 ${words.length} từ mới của bài</h3><div class="tb-chipw">${words.map(w => `<span data-say="${esc(w.w)}" title="${esc(w.py + ' · ' + (w.vi || ''))}"><b class="tb-zh">${esc(w.w)}</b> ${esc(w.vi || '')}</span>`).join('')}</div>
       <div class="row"><button class="btn pri" id="tbAdd">➕ Đưa từ mới & ngữ pháp bài này vào lớp ngoại ngữ</button><span class="muted sm">để ôn bằng thẻ, tập viết, nghe chép, trò chơi</span></div>
       <h3>📐 Ngữ pháp đã học</h3><ul>${(L.points || []).map(p => `<li><b class="tb-zh">${esc(p.zh)}</b> — ${esc(p.vi || p.en || '')}</li>`).join('')}</ul>
       <h3>✍️ Ghi chép cuối bài</h3>${this.ta(r, 'end', 'Điều mình nhớ nhất / còn hay sai…', 3)}`;
     $$('[data-g]', el).forEach(c => c.onchange = () => { r.goal[c.dataset.g] = c.checked; this.save(); });
+    $$('[data-rv]', el).forEach(c => c.onchange = () => { rv[c.dataset.rv] = c.checked; this.save(); });
     $('#tbAdd', el).onclick = () => this.vocabDialog(B, [L.n]);
   },
 
