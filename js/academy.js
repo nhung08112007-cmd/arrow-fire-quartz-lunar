@@ -12,14 +12,16 @@ const Academy = {
     { id: 'konrad', src: 'js/data/acad-konrad.js', name: 'ACAD_KONRAD', title: 'Konrad: Phương Tây và Phương Đông', field: 'Văn học phương Đông', icon: '🌏', color: '#ffc0b0', n: 6 },
     { id: 'philo-west', src: 'js/data/acad-philo.js', name: 'ACAD_PHILO', title: 'Nhập môn Triết học phương Tây', field: 'Triết học', icon: '🏛', color: '#c9b6ff', n: 6 },
     { id: 'postmodern', src: 'js/data/acad-pomo.js', name: 'ACAD_POMO', title: 'Hiểu Hậu hiện đại', field: 'Lý luận văn hoá', icon: '🌀', color: '#9fdcff', n: 8 },
+    { id: 'tho-tru-tinh', src: 'js/data/acad-thott.js', name: 'ACAD_THOTT', title: 'Thơ trữ tình phương Đông', field: 'Văn học phương Đông', icon: '🌸', color: '#ffb8d8', n: 26 },
     { id: 'art-looking', src: 'js/data/acad-art.js', name: 'ACAD_ART', title: 'Cách xem một bức tranh', field: 'Nghệ thuật', icon: '🎨', color: '#ffd9b0', n: 3 },
   ],
   FIELDS: ['Đạo đức học', 'Triết học phương Đông', 'Lịch sử thế giới', 'Lịch sử Việt Nam', 'Văn học', 'Mỹ học', 'Âm nhạc', 'Kiến trúc', 'Tâm lý học', 'Xã hội học', 'Nhân học', 'Ngôn ngữ học', 'Chính trị học', 'Tôn giáo học', 'Logic & lập luận'],
   STEPS: [['q', '❓', 'Câu hỏi lớn'], ['read', '📜', 'Văn bản gốc'], ['concepts', '💡', 'Khái niệm'], ['arg', '🧩', 'Sơ đồ lập luận'], ['socra', '🗣', 'Đối thoại Socrates'], ['feyn', '✍️', 'Tự giảng lại']],
   LOOK: [['describe', 'Mô tả', 'Chỉ kể những gì mắt thấy: hình, màu, người, vật, vị trí. Chưa đánh giá, chưa đoán ý.'], ['analyze', 'Phân tích', 'Các yếu tố được sắp xếp thế nào: bố cục, đường dẫn mắt, ánh sáng, màu, nét, tỉ lệ.'], ['interpret', 'Diễn giải', 'Theo bạn tác phẩm nói về điều gì? Chỉ ra chi tiết nào làm bằng chứng.'], ['judge', 'Đánh giá', 'Tác phẩm có thành công không — theo tiêu chí nào? Bạn có đổi ý so với ấn tượng đầu không?']],
 
+  isL(l) { return l.kind === 'lang' || l.kind === 'thi'; },
   stepsOf(l) {
-    if (l.kind === 'lang') return [['q', '🎯', 'Mục tiêu'], ...(l.lecture?.length ? [['lecture', '🎓', 'Bài giảng']] : []), ['read', '📜', 'Văn bản'], ['concepts', '🔤', 'Chữ & từ'], ['practice', '✏️', 'Luyện tập'], ['socra', '🧑‍🏫', 'Hỏi gia sư'], ['feyn', '✍️', 'Tự dịch & tự giảng']];
+    if (this.isL(l)) return [['q', '🎯', 'Mục tiêu'], ...(l.lecture?.length ? [['lecture', '🎓', 'Bài giảng']] : []), ...(l.kind === 'thi' && !l.texts?.length && !l.text ? [] : [['read', '📜', 'Văn bản']]), ['concepts', l.kind === 'thi' ? '💡' : '🔤', l.kind === 'thi' ? 'Khái niệm' : 'Chữ & từ'], ['practice', '✏️', l.kind === 'thi' ? 'Luyện đề' : 'Luyện tập'], ['socra', '🧑‍🏫', 'Hỏi gia sư'], ['feyn', '✍️', l.kind === 'thi' ? 'Tự giảng & tự luận' : 'Tự dịch & tự giảng']];
     const st = this.STEPS.map((x, i) => i === 1 && l.kind === 'art' ? ['look', '👁', 'Nhìn chậm'] : x);
     if (l.lecture?.length) st.splice(1, 0, ['lecture', '🎓', 'Bài giảng']);
     return st;
@@ -207,8 +209,8 @@ const Academy = {
       ${art ? `<p class="muted">Bối cảnh của tác phẩm sẽ mở ra <b>sau</b> khi bạn tự nhìn — để mắt mình đi trước kiến thức.</p>` : `<div class="rich ac-ctx">${l.context || ''}</div>`}
       ${l.book ? `<div class="ac-book">📕 <b>Đọc kèm sách:</b> ${esc(l.book)}</div>` : ''}
       ${l.goals?.length ? `<div class="ac-goals"><b>🎯 Học xong bài này, bạn có thể:</b><ul>${l.goals.map(g => `<li>${esc(g)}</li>`).join('')}</ul></div>` : ''}
-      <h3>${l.kind === 'lang' ? 'Bạn đang vướng ở đâu?' : 'Câu trả lời đầu tiên của bạn'}</h3><p class="muted sm">${l.kind === 'lang' ? 'Ghi lại chỗ bạn thấy khó hoặc chưa hiểu ở chủ đề này (trên lớp, khi đọc sách). Gia sư ở bước sau sẽ dựa vào đây.' : 'Viết nhanh 2–3 câu, đúng sai không quan trọng. Cuối bài bạn sẽ đọc lại để thấy mình đã nghĩ khác đi thế nào.'}</p>
-      ${this.ta(r, 'q0', l.kind === 'lang' ? 'Mình chưa phân biệt được…' : art ? 'Ấn tượng đầu tiên khi nhìn tác phẩm…' : 'Theo mình thì…', 4)}`;
+      <h3>${this.isL(l) ? 'Bạn đang vướng ở đâu?' : 'Câu trả lời đầu tiên của bạn'}</h3><p class="muted sm">${this.isL(l) ? 'Ghi lại chỗ bạn thấy khó hoặc chưa hiểu ở chủ đề này (trên lớp, khi đọc sách). Gia sư ở bước sau sẽ dựa vào đây.' : 'Viết nhanh 2–3 câu, đúng sai không quan trọng. Cuối bài bạn sẽ đọc lại để thấy mình đã nghĩ khác đi thế nào.'}</p>
+      ${this.ta(r, 'q0', this.isL(l) ? 'Mình chưa phân biệt được…' : art ? 'Ấn tượng đầu tiên khi nhìn tác phẩm…' : 'Theo mình thì…', 4)}`;
     if (art && l.look) el.insertAdjacentHTML('afterbegin', `<figure class="ac-fig sm">${this.img(l)}</figure>`);
   },
   img(l) {
@@ -368,6 +370,14 @@ const Academy = {
     score();
   },
   socraSystem(c, l) {
+    if (l.kind === 'thi') return `Bạn là gia sư ôn thi môn Thơ trữ tình phương Đông cho một sinh viên Việt Nam, đang học bài “${l.title}”.
+Nội dung chính của bài: ${(l.concepts || []).map(k => k.term).join('; ')}.
+Chỗ sinh viên tự nói là đang vướng: ${(Store.find('acad', `L:${c.id}:${l.id}`)?.n?.q0) || '(chưa ghi)'}.
+CÁCH DẠY:
+- Giải thích ngắn, rõ, bằng tiếng Việt, đúng thuật ngữ của giáo trình (thể thơ, thi pháp, tác giả, phong trào, mỹ học).
+- Sau mỗi lần giải thích, hỏi lại MỘT câu ngắn kiểu đề thi (so sánh, nêu đặc điểm, phân tích một câu thơ) để sinh viên tự trả lời.
+- Khi sinh viên làm bài tự luận: chỉ ra thiếu ý, sai năm / tên, và gợi ý cách chia ý a), b), c) như giáo trình.
+- Nếu không chắc về niên đại hay chi tiết một tác phẩm, nói rõ là không chắc và khuyên đối chiếu giáo trình.`;
     if (l.kind === 'lang') return `Bạn là gia sư Hán văn (môn Cơ sở Hán Nôm) cho một sinh viên Việt Nam, đang học bài “${l.title}”.
 Nội dung chính của bài: ${(l.concepts || []).map(k => `${k.han || ''} ${k.term}`).join('; ')}.
 Chỗ sinh viên tự nói là đang vướng: ${(Store.find('acad', `L:${c.id}:${l.id}`)?.n?.q0) || '(chưa ghi)'}.
@@ -391,7 +401,7 @@ QUY TẮC:
     r.chat = r.chat || [];
     const ready = AI.ready();
     const draw = () => {
-      const L = l.kind === 'lang', who = L ? '🧑‍🏫' : '🏛';
+      const L = this.isL(l), who = L ? '🧑‍🏫' : '🏛';
       el.innerHTML = `<p class="muted">${L ? 'Hỏi gia sư bất cứ điều gì về bài: một chữ, một câu, một khái niệm chưa rõ. Gia sư giải thích rồi hỏi lại một câu để kiểm tra bạn đã hiểu chưa.' : 'Socrates không giảng — ông chỉ hỏi. Hãy trả lời thật lòng, kể cả “mình không chắc”. Mục tiêu không phải thắng, mà là thấy rõ mình đang nghĩ gì.'}</p>
         ${ready ? `<div class="ac-chat" id="acChat">${r.chat.length ? r.chat.map(m => `<div class="msg ${m.role === 'user' ? 'me' : 'so'}">${m.role === 'user' ? '' : `<span class="who">${who}</span>`}<div>${this.md(m.content)}</div></div>`).join('') : (L ? `<div class="msg so"><span class="who">${who}</span><div>Chào bạn! Mình là gia sư Hán văn. Bạn muốn hỏi gì về bài này? Hoặc thử trả lời câu này trước: <b>${esc(l.socra?.[0] || l.q)}</b></div></div>` : `<div class="msg so"><span class="who">🏛</span><div>Chào bạn. Trước khi nói về ${esc(l.title.split(':')[0])}, ta muốn hỏi: <b>${esc(l.socra?.[0] || l.q)}</b></div></div>`)}</div>
           <div class="ac-say"><textarea class="inp" id="acMsg" rows="2" placeholder="${L ? 'Hỏi gia sư hoặc trả lời câu hỏi…' : 'Trả lời Socrates…'} (Ctrl+Enter để gửi)"></textarea><button class="btn pri" id="acSend">Gửi</button></div>
@@ -403,7 +413,7 @@ QUY TẮC:
       const box = $('#acChat', el); box.scrollTop = box.scrollHeight;
       const send = async () => {
         const t = $('#acMsg', el).value.trim(); if (!t) return;
-        if (!r.chat.length) r.chat.push({ role: 'assistant', content: l.kind === 'lang' ? `Chào bạn! Bạn muốn hỏi gì? Hoặc thử trả lời: ${l.socra?.[0] || l.q}` : `Chào bạn. Ta muốn hỏi: ${l.socra?.[0] || l.q}` });
+        if (!r.chat.length) r.chat.push({ role: 'assistant', content: this.isL(l) ? `Chào bạn! Bạn muốn hỏi gì? Hoặc thử trả lời: ${l.socra?.[0] || l.q}` : `Chào bạn. Ta muốn hỏi: ${l.socra?.[0] || l.q}` });
         r.chat.push({ role: 'user', content: t }); this.save(); draw();
         const btn = $('#acSend', el); btn.disabled = true; btn.innerHTML = '<span class="spin">✦</span>';
         try { const a = await AI.ask({ system: this.socraSystem(c, l), messages: [{ role: 'user', content: 'Chào thầy Socrates, con sẵn sàng.' }, ...(h => h[0]?.role === 'user' ? h.slice(1) : h)(r.chat.slice(-15))], maxTokens: 400 }); r.chat.push({ role: 'assistant', content: a.trim() }); this.save(); }
@@ -414,7 +424,7 @@ QUY TẮC:
       $('#acMsg', el).onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } };
       $('#acNewChat', el).onclick = async () => { if (r.chat.length && !(await confirmBox('Xoá cuộc đối thoại này và bắt đầu lại?'))) return; r.chat = []; delete r.chatSum; this.save(); draw(); };
       $('#acSum', el).onclick = e => AI.withSpinner(e.target, async () => {
-        r.chatSum = l.kind === 'lang' ? await AI.ask({ system: 'Tóm tắt bằng tiếng Việt, gạch đầu dòng, 3 mục in đậm: **Đã hiểu**, **Còn hay nhầm**, **Nên ôn lại**. Chỉ dựa vào cuộc trò chuyện.', prompt: r.chat.map(m => (m.role === 'user' ? 'Sinh viên: ' : 'Gia sư: ') + m.content).join('\n') }) : await AI.ask({ system: 'Tóm tắt bằng tiếng Việt, ngắn, dạng gạch đầu dòng, 3 mục in đậm: **Lập trường của bạn lúc đầu**, **Bạn đã điều chỉnh điều gì**, **Câu hỏi còn bỏ ngỏ**. Chỉ dựa vào lời người học.', prompt: r.chat.map(m => (m.role === 'user' ? 'Người học: ' : 'Socrates: ') + m.content).join('\n') });
+        r.chatSum = this.isL(l) ? await AI.ask({ system: 'Tóm tắt bằng tiếng Việt, gạch đầu dòng, 3 mục in đậm: **Đã hiểu**, **Còn hay nhầm**, **Nên ôn lại**. Chỉ dựa vào cuộc trò chuyện.', prompt: r.chat.map(m => (m.role === 'user' ? 'Sinh viên: ' : 'Gia sư: ') + m.content).join('\n') }) : await AI.ask({ system: 'Tóm tắt bằng tiếng Việt, ngắn, dạng gạch đầu dòng, 3 mục in đậm: **Lập trường của bạn lúc đầu**, **Bạn đã điều chỉnh điều gì**, **Câu hỏi còn bỏ ngỏ**. Chỉ dựa vào lời người học.', prompt: r.chat.map(m => (m.role === 'user' ? 'Người học: ' : 'Socrates: ') + m.content).join('\n') });
         this.save(); draw();
       });
     };
@@ -427,7 +437,7 @@ QUY TẮC:
       ${l.exam ? this.examHTML(l) : ''}
       <h3>1 · Tự giảng lại (kỹ thuật Feynman)</h3><p class="muted">${esc(l.feynman || 'Giải thích lại bài này cho một người chưa biết gì, bằng lời đơn giản.')}</p>
       ${this.ta(r, 'feyn', 'Không dùng thuật ngữ nào mà bạn chưa giải thích…', 5)}
-      <h3>2 · ${l.kind === 'lang' ? 'Bài dịch / bài phân tích' : 'Bài viết ngắn'}</h3><p class="muted">${esc(l.essay || 'Bạn nghĩ gì về câu hỏi lớn của bài? Nêu một phản bác và trả lời nó.')}</p>
+      <h3>2 · ${l.kind === 'thi' ? 'Bài tự luận (luyện thi)' : this.isL(l) ? 'Bài dịch / bài phân tích' : 'Bài viết ngắn'}</h3><p class="muted">${esc(l.essay || 'Bạn nghĩ gì về câu hỏi lớn của bài? Nêu một phản bác và trả lời nó.')}</p>
       ${this.ta(r, 'essay', 'Mở bài nêu lập trường → lý lẽ & ví dụ → phản bác → trả lời → kết…', 8)}
       <div class="row"><span class="muted sm" id="acWc"></span><span class="grow"></span><button class="btn" id="acPost">📝 Lưu sang Phòng Viết</button><button class="btn pri" id="acFeynAI">✦ AI đánh giá mức hiểu</button></div>
       <details class="ac-self"><summary>Tự kiểm tra (không cần AI)</summary><ul class="ac-chk">${[
@@ -448,7 +458,7 @@ QUY TẮC:
     };
     $('#acFeynAI', el).onclick = e => AI.withSpinner(e.target, async () => {
       const f = this.getN(r, 'feyn'), es = this.getN(r, 'essay'); if (!f && !es) { toast('Viết phần tự giảng hoặc bài viết trước đã', 'err'); return; }
-      const o = await AI.json({ system: l.kind === 'lang' ? 'Bạn là giảng viên Hán văn chấm bài của sinh viên Việt Nam, khích lệ nhưng chính xác; với bài dịch, soát từng chữ, hư từ, cấu trúc câu. Trả lời tiếng Việt.' : 'Bạn là giáo sư nhân văn chấm bài theo tinh thần khích lệ nhưng trung thực, trả lời tiếng Việt.', prompt: `Bài học: ${l.title}\nCâu hỏi lớn: ${l.q}\nKhái niệm chính: ${(l.concepts || []).map(k => `${k.term}: ${k.def}`).join(' || ')}\n\nPhần tự giảng của người học:\n${f || '(trống)'}\n\nBài viết ngắn:\n${es || '(trống)'}\n\nTrả về JSON: {"level":1-5 (1 = còn mơ hồ, 3 = hiểu ý chính, 5 = hiểu sâu và có lập luận riêng),"understood":["điều đã hiểu đúng", …],"gaps":["chỗ còn mờ/chưa giải thích", …],"misconceptions":["hiểu sai cụ thể (nếu có)"],"argument":"nhận xét 1–2 câu về chất lượng lập luận trong bài viết","next":"một câu hỏi để người học đào sâu tiếp"}` });
+      const o = await AI.json({ system: l.kind === 'thi' ? 'Bạn là giảng viên văn học phương Đông chấm bài ôn thi của sinh viên Việt Nam, khích lệ nhưng chính xác; soát kiến thức (tác giả, năm, tác phẩm, thể thơ), luận điểm và cách lập luận. Trả lời tiếng Việt.' : l.kind === 'lang' ? 'Bạn là giảng viên Hán văn chấm bài của sinh viên Việt Nam, khích lệ nhưng chính xác; với bài dịch, soát từng chữ, hư từ, cấu trúc câu. Trả lời tiếng Việt.' : 'Bạn là giáo sư nhân văn chấm bài theo tinh thần khích lệ nhưng trung thực, trả lời tiếng Việt.', prompt: `Bài học: ${l.title}\nCâu hỏi lớn: ${l.q}\nKhái niệm chính: ${(l.concepts || []).map(k => `${k.term}: ${k.def}`).join(' || ')}\n\nPhần tự giảng của người học:\n${f || '(trống)'}\n\nBài viết ngắn:\n${es || '(trống)'}\n\nTrả về JSON: {"level":1-5 (1 = còn mơ hồ, 3 = hiểu ý chính, 5 = hiểu sâu và có lập luận riêng),"understood":["điều đã hiểu đúng", …],"gaps":["chỗ còn mờ/chưa giải thích", …],"misconceptions":["hiểu sai cụ thể (nếu có)"],"argument":"nhận xét 1–2 câu về chất lượng lập luận trong bài viết","next":"một câu hỏi để người học đào sâu tiếp"}` });
       r.feynFb = o; this.save(); $('#acFeynFb', el).innerHTML = this.feynHTML(o);
     });
   },
@@ -497,7 +507,7 @@ QUY TẮC:
       }
       const { r, c, l, k } = q[0]; r.srs = r.srs || {};
       const rel = (k.rel || []).map(id => this.lessons(c).flatMap(x => x.concepts || []).find(x => x.id === id)).filter(Boolean);
-      const modes = l.kind === 'lang' ? [['Nghĩa & cách dùng', `${k.han || ''} “${k.term}” — nghĩa là gì, dùng thế nào?`], ['Ví dụ', `Nêu một ví dụ (chữ Hán + âm Hán Việt + nghĩa) cho “${k.term}”.`], ...(rel.length ? [['Phân biệt', `Phân biệt “${k.term}” với “${rel[(r.srs.k || 0) % rel.length].term}”.`]] : [])] : [['Định nghĩa bằng lời của bạn', `“${k.term}” là gì?`], ['Ví dụ & phản ví dụ', `Cho một ví dụ của “${k.term}” — và một trường hợp trông giống nhưng KHÔNG phải.`],
+      const modes = l.kind === 'thi' ? [['Nêu đặc điểm', `Nêu các đặc điểm chính của “${k.term}”.`], ['Ví dụ', `Cho một tác giả / tác phẩm tiêu biểu của “${k.term}” và nói vì sao tiêu biểu.`], ...(rel.length ? [['So sánh', `So sánh “${k.term}” với “${rel[(r.srs.k || 0) % rel.length].term}”.`]] : [])] : this.isL(l) ? [['Nghĩa & cách dùng', `${k.han || ''} “${k.term}” — nghĩa là gì, dùng thế nào?`], ['Ví dụ', `Nêu một ví dụ (chữ Hán + âm Hán Việt + nghĩa) cho “${k.term}”.`], ...(rel.length ? [['Phân biệt', `Phân biệt “${k.term}” với “${rel[(r.srs.k || 0) % rel.length].term}”.`]] : [])] : [['Định nghĩa bằng lời của bạn', `“${k.term}” là gì?`], ['Ví dụ & phản ví dụ', `Cho một ví dụ của “${k.term}” — và một trường hợp trông giống nhưng KHÔNG phải.`],
         ...(rel.length ? [['So sánh', `“${k.term}” liên quan hoặc khác gì với “${rel[(r.srs.k || 0) % rel.length].term}”?`]] : []), ['Áp dụng', `Dùng “${k.term}” để trả lời: ${l.q}`]];
       const [mn, mq] = modes[(r.srs.k || 0) % modes.length];
       const mine = Store.find('acad', `L:${r.course}:${r.lesson}`)?.n?.['def_' + k.id];
