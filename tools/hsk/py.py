@@ -7,7 +7,8 @@ import json as _j, os as _o
 HSK = _j.load(open(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)), 'hskwords.json')))
 BAD_END = set('了的着过吧吗呢啊呀个')
 
-NEUTRAL = {  # từ → pinyin chuẩn sách (cách nhau bằng dấu cách = từng âm tiết)
+NEUTRAL = {
+ '慢慢还': 'màn man|huán',  # từ → pinyin chuẩn sách (cách nhau bằng dấu cách = từng âm tiết)
  '朋友': 'péng you', '东西': 'dōng xi', '衣服': 'yī fu', '头发': 'tóu fa', '行李': 'xíng li', '箱子': 'xiāng zi', '时候': 'shí hou', '什么': 'shén me',
  '怎么': 'zěn me', '他们': 'tā men', '我们': 'wǒ men', '你们': 'nǐ men', '她们': 'tā men', '咱们': 'zán men', '喜欢': 'xǐ huan', '漂亮': 'piào liang', '认识': 'rèn shi',
  '知道': 'zhī dào', '明白': 'míng bai', '告诉': 'gào su', '先生': 'xiān sheng', '妈妈': 'mā ma', '爸爸': 'bà ba', '哥哥': 'gē ge', '姐姐': 'jiě jie',
@@ -25,9 +26,9 @@ NEUTRAL = {  # từ → pinyin chuẩn sách (cách nhau bằng dấu cách = t�
  '时间': 'shí jiān', '中间': 'zhōng jiān', '房间': 'fáng jiān', '服务台': 'fú wù tái', '身高': 'shēn gāo', '号码': 'hào mǎ', '好像': 'hǎo xiàng', '重要': 'zhòng yào',
  '应该': 'yīng gāi', '年轻': 'nián qīng', '发现': 'fā xiàn', '不见': 'bú jiàn', '帮助': 'bāng zhù', '照片': 'zhào piàn', '以为': 'yǐ wéi', '机票': 'jī piào', '机场': 'jī chǎng',
  '大厅': 'dà tīng', '宾馆': 'bīn guǎn', '日记': 'rì jì', '还没': 'hái méi', '还是': 'hái shi', '一样': 'yí yàng', '一定': 'yí dìng', '一共': 'yí gòng', '一半': 'yí bàn',
- '一边': 'yì biān', '一直': 'yì zhí', '一些': 'yì xiē', '一天': 'yì tiān', '一般': 'yì bān', '一切': 'yí qiè', '不错': 'bú cuò', '不过': 'bú guò', '不用': 'bú yòng',
+ '一边': 'yì biān', '一直': 'yì zhí', '一些': 'yì xiē', '一天': 'yì|tiān', '一般': 'yì bān', '一切': 'yí qiè', '不错': 'bú cuò', '不过': 'bú guò', '不用': 'bú yòng',
  '不要': 'bú yào', '不会': 'bú huì', '不是': 'bú shì', '对不起': 'duì bu qǐ', '没关系': 'méi guān xi', '差不多': 'chà bu duō', '看见': 'kàn jiàn', '听见': 'tīng jiàn',
- '打算': 'dǎ suàn', '电话': 'diàn huà', '电视': 'diàn shì', '手机': 'shǒu jī', '黑色': 'hēi sè', '白色': 'bái sè', '红色': 'hóng sè', '新买': 'xīn mǎi',
+ '打算': 'dǎ suàn', '电话': 'diàn huà', '电视': 'diàn shì', '手机': 'shǒu jī', '黑色': 'hēi sè', '白色': 'bái sè', '红色': 'hóng sè', '新买': 'xīn|mǎi',
  '后面': 'hòu mian', '前面': 'qián mian', '外面': 'wài mian', '里面': 'lǐ mian', '上面': 'shàng mian', '下面': 'xià mian', '旁边': 'páng biān', '左边': 'zuǒ bian', '右边': 'yòu bian',
  '那边': 'nà bian', '这边': 'zhè bian', '东边': 'dōng bian', '西边': 'xī bian', '路上': 'lù shang', '晚上': 'wǎn shang', '身上': 'shēn shang', '早就': 'zǎo jiù',
  '行李箱': 'xíng li xiāng', '走错': 'zǒu cuò', '拿错': 'ná cuò', '坐在': 'zuò zài', '站在': 'zhàn zài', '写着': 'xiě zhe', '穿着': 'chuān zhe', '拿着': 'ná zhe', '带着': 'dài zhe',
@@ -35,7 +36,7 @@ NEUTRAL = {  # từ → pinyin chuẩn sách (cách nhau bằng dấu cách = t�
  '聊天': 'liáo tiān', '沙发': 'shā fā', '领取处': 'lǐng qǔ chù', '西安': "Xī'ān", '北京': 'Běi jīng', '中国': 'Zhōng guó', '上海': 'Shàng hǎi', '南京': 'Nán jīng', '英国': 'Yīng guó',
  '法国': 'Fǎ guó', '美国': 'Měi guó', '泰国': 'Tài guó', '加拿大': 'Jiā ná dà', '小语': 'Xiǎo yǔ', '有时候': 'yǒu shí hou', '有时间': 'yǒu|shí jiān', '没时间': 'méi|shí jiān', '服务员': 'fú wù yuán', '鸡肉': 'jī ròu', '鸡肉饭': 'jī ròu fàn', '国外': 'guó wài', '饭菜': 'fàn cài', '记住': 'jì zhù', '喜不喜欢': 'xǐ bu xǐ huan', '好几': 'hǎo jǐ', '外国': 'wài guó', '绿茶': 'lǜ chá', '红茶': 'hóng chá', '奶茶': 'nǎi chá', '冰激凌': 'bīng jī líng', '牛肉': 'niú ròu', '羊肉': 'yáng ròu', '鱼肉': 'yú ròu', '面条儿': 'miàn tiáor', '一块': 'yí kuài',  '很长': 'hěn cháng', '太长': 'tài cháng', '长时间': 'cháng shí jiān', '长头发': 'cháng|tóu fa', '慢慢': 'màn màn', '长大': 'zhǎng dà', '很短': 'hěn duǎn', '是不是': 'shì|bu|shì', '问问': 'wèn wen', '看看': 'kàn kan', '想想': 'xiǎng xiang', '试试': 'shì shi', '找找': 'zhǎo zhao', '说说': 'shuō shuo', '听听': 'tīng ting', '尝尝': 'cháng chang', '走走': 'zǒu zou', '谢谢': 'xiè xie', '玩儿玩儿': 'wánr wanr', '但是': 'dàn shì', '谁': 'shéi', '虽然': 'suī rán', '所以': 'suǒ yǐ', '因为': 'yīn wèi', '如果': 'rú guǒ', '可以': 'kě yǐ', '可能': 'kě néng', '现在': 'xiàn zài', '昨天': 'zuó tiān', '今天': 'jīn tiān', '明天': 'míng tiān', '星期': 'xīng qī', '好吃': 'hǎo chī', '好看': 'hǎo kàn', '好找': 'hǎo zhǎo',
 }
-NAMES = {'刘明': 'Liú Míng', '王一雪': 'Wáng Yīxuě', '一雪': 'Yīxuě', '白家月': 'Bái Jiāyuè', '家月': 'Jiāyuè', '李文': 'Lǐ Wén', '杨同乐': 'Yáng Tónglè', '王一飞': 'Wáng Yīfēi',
+NAMES = {'小雪': 'Xiǎoxuě', '刘明': 'Liú Míng', '王一雪': 'Wáng Yīxuě', '一雪': 'Yīxuě', '白家月': 'Bái Jiāyuè', '家月': 'Jiāyuè', '李文': 'Lǐ Wén', '杨同乐': 'Yáng Tónglè', '王一飞': 'Wáng Yīfēi',
          '安妮': 'Ānní', '陈天中': 'Chén Tiānzhōng', '刘小雪': 'Liú Xiǎoxuě', '刘小明': 'Liú Xiǎomíng', '小王': 'Xiǎo Wáng', '小刘': 'Xiǎo Liú', '小李': 'Xiǎo Lǐ', '小明': 'Xiǎomíng', '小文': 'Xiǎowén', '王老师': 'Wáng lǎoshī'}
 TONE4 = re.compile('[àèìòùǜ]')
 
