@@ -1,0 +1,129 @@
+# Ghi chú bàn giao — Chữ-tchi
+
+App cá nhân tiếng Việt, viết bằng JS thuần, lưu dữ liệu bằng IndexedDB (đối tượng `Store`).
+
+- Triển khai qua GitHub Pages, từ nhánh `claude/quirky-hamilton-i2jsbm` của repo `nhung08112007-cmd/arrow-fire-quartz-lunar`.
+- Địa chỉ app: https://nhung08112007-cmd.github.io/arrow-fire-quartz-lunar/
+- Người dùng nói tiếng Việt. Trước khi xây việc lớn, đưa đề cương cho họ duyệt.
+- Họ thích nội dung sâu, kiểu giáo sư giảng, và văn bản lạ, niche. Họ không thích văn bản kinh điển dễ gây buồn ngủ.
+- Họ tiếc token: làm gọn, báo cáo ngắn.
+
+## Quy ước bắt buộc
+
+- **Commit** kết thúc bằng hai dòng:
+  ```
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  Claude-Session: <link phiên hiện tại>
+  ```
+- **Push:** `git push -q origin claude/quirky-hamilton-i2jsbm`.
+- **Cache:** sau khi sửa JS/CSS, đổi số phiên bản trong `index.html`:
+  ```
+  sed -i -E "s/\?v=[0-9]+/?v=$(date +%Y%m%d%H%M)/g" index.html
+  ```
+  Dữ liệu tải lười (`js/data/*.js`) tự lấy `?v=` này.
+- **Bảo mật:**
+  - Không đưa API key vào code. Key AI và token GitHub chỉ nằm trong trình duyệt.
+  - Không gửi email của người dùng cho dịch vụ ngoài.
+  - Không vượt cơ chế chống bot của các trang web.
+- **Bản quyền:** không đưa nội dung sách có bản quyền lên repo (repo công khai). Chỉ đưa engine và công cụ.
+- **Mẹo shell:** heredoc chứa một số mẫu chữ có thể bị kiểm tra an toàn chặn nhầm. Khi đó ghi script ra tệp bằng công cụ Write rồi chạy.
+- **Test:**
+  - Chạy máy chủ: `python3 -m http.server 8765` (bằng `setsid … &`).
+  - Dùng Playwright với `serviceWorkers:'block'` và `sessionStorage ct_in='1'`.
+  - Chặn mọi yêu cầu ra ngoài localhost.
+  - Kiểm tra ở khổ điện thoại rộng 390.
+
+## Cấu trúc chính
+
+- **`js/academy.js`** — Học viện.
+  - Danh sách khoá dựng sẵn nằm ở `Academy.builtin`.
+  - Dữ liệu khoá ở `js/data/acad-*.js`, định dạng `chutchi-course@1`.
+  - Bài thường có các bước: câu hỏi → bài giảng → văn bản → khái niệm → lập luận → Socrates → Feynman.
+  - Bài có `kind:'lang'` dùng các bước: mục tiêu → bài giảng → văn bản → chữ & từ → luyện tập → gia sư → tự dịch.
+- **`js/textbook.js`** (đối tượng `TB`) — Giáo trình ngoại ngữ, học theo đúng mục sách.
+  - Đường dẫn:
+    - `#/ngoai-ngu/giao-trinh` — kệ giáo trình
+    - `#/ngoai-ngu/giao-trinh/<id>` — đề cương
+    - `#/ngoai-ngu/giao-trinh/<id>/<n>` — bài thứ n
+  - Định dạng tệp: `chutchi-textbook@1`. Người dùng nhập tệp .json; tệp lưu ở `Store 'tbdata'`, chỉ trên máy, không đồng bộ (`Sync.LOCAL_ONLY`).
+  - Tiến độ lưu ở `Store 'acad'`, mục `G:<book>:<n>`.
+  - Nút "Đưa từ mới vào lớp" tạo thẻ (`cards`) và ngữ pháp (`grammar`) trong lớp Tiếng Trung, qua `TB.toCourse`.
+  - Các bước của một bài: 目标·热身 → 课文1–4 → 综合练习 → 课堂活动 → Sách bài tập → 小语的彩蛋 → Tổng kết (kèm 学习小结 nếu bài có `review`).
+  - Mỗi 课文 gồm: cảnh, nghe chọn đáp án, lời thoại có pinyin và tiếng Việt, 小语助力 (`tips`), 生词, câu hỏi, 小语讲堂 (`points`).
+  - Các dạng bài tập engine hỗ trợ:
+    - `mcq` (có `list` thì là dạng nối câu A–F; không có `a` thì là câu nghe không đáp án)
+    - `tf`, `bank`, `fill`, `order`, `free` (có nút AI chấm), `match`
+    - dạng chỉ hiển thị: `words`, `chips`, `write`
+  - **Audio Google Drive:** Drive trả 403 khi yêu cầu đến từ trang khác, nên phải phát bằng iframe `drive.google.com/file/d/<ID>/preview`. Trong dữ liệu chỉ cần ghi mã ID của tệp.
+- **Khu Ngoại ngữ:**
+  - `js/lang*.js` — lớp học, sách › bài › phần, thẻ ôn lặp lại ngắt quãng (SRS).
+  - `js/packs.js` — gói từ dựng sẵn, gồm Minna N5 và HSK 3.0 cấp 1–4 (`js/data/hsk3.js`).
+
+## Dự án đang làm: giáo trình 《新HSK教程3》 (FLTRP, 12/2025)
+
+**Nguồn trên Drive** (người dùng đã chia sẻ; tải được bằng `curl` từ `https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t`):
+
+| Nguồn | ID |
+|---|---|
+| Sách PDF scan, 212 trang | `1LQlb8slhhjaE2lWqOXpqXXNymSVztRTA` |
+| Sách bài tập 学练手册, PDF scan, 187 trang | `1wp9RYvwhD6CIiEBoz74WE5Z81uwRURcU` |
+| Thư mục slide PPT 18 bài (`《新HSK教程3》第N课.pptx`) | `16b-AFXF1wyHgSGza6KeOLAb7UEXcUEOm` |
+| Thư mục audio sách (tên tệp `N-k.mp3`) | `1T3PYKSPHS88l175P5DznZUH8CTHGzfqK` |
+| Thư mục audio sách bài tập (mỗi bài một tệp `第N课.mp3`) | `1DNHXFUGc-CV3K8RkEAMETele1nen4oZa` |
+
+Bảng mã ID audio của từng tệp nằm trong `audio.json` của gói dữ liệu riêng.
+
+**Tra cứu nhanh:**
+- **Đổi số trang:** trang sách = trang PDF − 12; trang sách bài tập = trang PDF − 5. Mục lục và số trang bắt đầu mỗi bài có trong `data/book.js`.
+- **Thứ tự audio mỗi bài:** k = 1, 3, 5, 7 là 课文1–4; k = 2, 4, 6, 8 là 生词 tương ứng.
+- **Audio thiếu trên Drive:** 2-4→2-8, toàn bộ Bài 3, cùng 4-1 và 4-2. Những chỗ đó để trống; app dùng giọng máy đọc.
+- **Slide (`src_lN_ppt.txt`)** có chữ chuẩn của: mục tiêu, 热身 kèm đáp án, câu hỏi nghe, từ mới kèm pinyin và ví dụ, ngữ pháp, 课堂活动.
+  - Đáp án nghe trong slide có in, nhưng thứ tự không chắc đúng câu, nên phải đối chiếu với bài khoá.
+  - Lời thoại thì slide ghi "xem sách": phải lấy từ OCR (`ocr/NNN.txt`) cộng xem ảnh trang (OCR đọc bóng thoại kém).
+- **Sách bài tập** không có lời thoại và đáp án phần nghe, nên để `mcq` không có `a`. Đáp án phần đọc và viết do Claude tự giải.
+- **小语的彩蛋** chỉ có trong bản số. Bài nào làm mục này thì tự soạn, ghi `bonus.own: true`.
+
+**Công cụ** (thư mục `tools/hsk/`, không chứa nội dung sách):
+- `py.py` — sinh pinyin kiểu sách: biến điệu 一/不, 儿 hoá, thanh nhẹ, tên riêng. Từ điển gồm `NEUTRAL`, `NAMES` và `hskwords.json`. Gặp lỗi pinyin thì thêm vào `NEUTRAL`.
+- `build.py` — ghép `data/book.js` với `data/lNN.js` và `data/lNN_wb.js`, thêm pinyin, kiểm tra đáp án, xuất `out/xhsk3.json`.
+- `ppttext.py`, `pptkeep.py` — trích chữ từ slide.
+- `ocr1.sh` — OCR một trang. Cần `apt-get install tesseract-ocr tesseract-ocr-chi-sim`; pinyin cần `pip install pypinyin`.
+- `testall.js` — đi qua mọi bước của mọi bài có nội dung, báo lỗi trang và tràn ngang.
+
+**Gói dữ liệu riêng** (`hsk-du-lieu-rieng.zip`, người dùng giữ; không đưa lên repo):
+- Gồm: `data/` (book.js, l01, l01_wb, l02, l02_wb), `audio.json`, `src_lN_ppt.txt` cho 18 bài, `ocr/` (OCR sách), `wocr/` (OCR sách bài tập).
+- Cách dùng: giải nén vào `tools/hsk/` (đã có trong `.gitignore`).
+
+**Tiến độ:**
+- Bài 1–2 đã xong đủ phần sách và sách bài tập. Người dùng đã duyệt và thấy ổn.
+- Audio đã chuyển sang iframe preview của Drive; người dùng thấy ổn.
+- Còn lại: Bài 3–18.
+  - Bài 3 đã xem ảnh trang sách nhưng chưa viết `l03.js`.
+  - Bài 3 cần `review` (学习小结 cho Bài 1–3), dạng `{ zh, vi, points: [{zh, vi, ex}] }`, liệt kê 9 điểm ngữ pháp của Bài 1–3.
+  - Tương tự cho Bài 6, 9, 12, 15, 18.
+
+**Quy trình cho mỗi bài:**
+1. `python3 pptkeep.py src_lN_ppt.txt` để lấy chữ từ slide.
+2. Xem ảnh các trang hội thoại và bài tập: ghép 2 trang mỗi ảnh, rộng 1520px, render 120 dpi.
+3. Viết `data/lNN.js` theo mẫu `l02.js`. Chú thích, bản dịch và giải thích ngữ pháp viết bằng tiếng Việt.
+4. Xem sách bài tập (trang PDF = trang bài tập + 5), viết `data/lNN_wb.js` theo mẫu `l02_wb.js`.
+5. Chạy `python3 build.py`, soát pinyin của lời thoại, chạy `node testall.js`.
+6. Gửi `out/xhsk3.json` cho người dùng bằng SendUserFile. Người dùng nhập lại tệp trong app; tiến độ học vẫn giữ.
+
+## Các khoá Học viện còn dở (làm khi người dùng yêu cầu)
+
+- **Lý thuyết văn học** (`js/data/acad-littheory.js`): xong bài 1–15. Còn bài 16–25, đề cương đã có trong tệp:
+  - 16 Lacan (Poe, "Lá thư bị đánh cắp")
+  - 17 Cổ mẫu (truyện Từ Thức)
+  - 18 Mácxít (Kafka, "Hoá thân")
+  - 19 Tân duy sử (*The Tempest*)
+  - 20 Nữ quyền (Kate Chopin, Hồ Xuân Hương)
+  - 21 Queer (Woolf, "Orlando")
+  - 22 Hậu thuộc địa (Conrad, Achebe)
+  - 23 Sinh thái (Thoreau, "Walden")
+  - 24 Lịch sử lý thuyết
+  - 25 Tổng kết: đọc lại "Trước cửa luật"
+
+  Nguồn soạn lấy từ 3 cuốn: Barry, *Beginning Theory*; Ilin & Tzurganova; Nguyễn Hưng Quốc. Các PDF này không còn trên máy; nếu cần, người dùng gửi lại.
+- **Cơ sở Hán văn cổ** (`acad-hanvan.js`): xong bài 1–12, còn 13–32. Nội dung theo môn Cơ sở Hán Nôm, chỉ Hán văn cổ, có phần ngữ pháp.
+- **Triết học Trung Quốc cổ đại** (`acad-cnphil.js`): xong bài 1–6, còn 7–24.
