@@ -109,7 +109,7 @@ def to_py(text):
         if not re.search('[一-鿿]', w):
             p = {'，': ',', '。': '.', '？': '?', '！': '!', '、': ',', '：': ':', '；': ';', '“': '"', '”': '"', '（': '(', '）': ')', '…': '…', '—': '—'}
             t = ''.join(p.get(c, c) for c in w).strip()
-            if res and t and not t[0].isalnum(): res[-1] += t
+            if res and t and (not t[0].isalnum() or re.fullmatch('[A-Za-z0-9]+', res[-1])): res[-1] += t
             elif t: res.append(t)
             continue
         res.append((''.join(syls) if not nm else syls[0]).replace('|', ' '))
