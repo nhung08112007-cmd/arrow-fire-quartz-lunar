@@ -810,3 +810,4 @@ body.reduce-fx .view.pg-in { animation: none; }
 .tb-theme { margin: 4px 0; } .tb-theme span { cursor: pointer; } .tb-wrrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 6px 0; } .tb-part { margin: 26px 0 4px; padding-bottom: 4px; border-bottom: 3px solid var(--ink); }
 .tb-tip { margin: 12px 0; padding: 10px 14px; border: 2px dashed var(--ink); border-radius: 14px; background: #fff6d6; color: #2a2346; } .tb-tip .tb-zh { margin: 4px 0; }
 .tb-rv td:nth-child(2), .tb-rv td:nth-child(3), .tb-rv th:nth-child(2), .tb-rv th:nth-child(3) { text-align: center; width: 64px; } .tb-rv input { width: 20px; height: 20px; }
+.tb-gd { width: 100%; max-width: 520px; height: 76px; border: 2px solid var(--ink); border-radius: 12px; background: #111; }

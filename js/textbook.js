@@ -20,8 +20,22 @@ const TB = {
   rec(bid, n) { return Academy.rec(`G:${bid}:${n}`, { kind: 'tblesson', book: bid, lesson: +n, step: 0, ans: {}, n: {} }); },
   peek(bid, n) { return Store.find('acad', `G:${bid}:${n}`); },
   save() { Academy.save(); },
-  au(a) { return !a ? '' : /^https?:/.test(a) ? a : `https://drive.usercontent.google.com/download?id=${encodeURIComponent(a)}&export=download`; },
-  audio(a, label = '🎧 Audio gốc') { return a ? `<div class="tb-audio"><span>${label}</span><audio controls preload="none" src="${esc(this.au(a))}"></audio></div>` : ''; },
+  /* Audio gốc: link http(s) thường → thẻ <audio>; mã tệp Google Drive → trình phát preview nhúng của Drive
+     (Drive chặn tải trực tiếp từ trang khác: 403 khi Sec-Fetch-Site: cross-site). Khung chỉ tải khi bấm ▶. */
+  au(a) { return /^https?:/.test(a) ? a : ''; },
+  audio(a, label = '🎧 Audio gốc') {
+    if (!a) return '';
+    if (/^https?:/.test(a)) return `<div class="tb-audio"><span>${label}</span><audio controls preload="none" src="${esc(a)}"></audio></div>`;
+    const id = encodeURIComponent(a);
+    return `<div class="tb-audio"><span>${label}</span><button class="btn sm" data-gd="${id}">▶ Phát</button><a class="sm" href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener">mở trên Drive ↗</a></div>`;
+  },
+  bindAudio(el) {
+    $$('[data-gd]', el).forEach(b => b.onclick = () => {
+      const f = document.createElement('iframe');
+      f.className = 'tb-gd'; f.src = `https://drive.google.com/file/d/${b.dataset.gd}/preview`; f.allow = 'autoplay'; f.loading = 'lazy';
+      b.replaceWith(f);
+    });
+  },
   lang(B) { return B.lang || 'zh-CN'; },
   say(B, t, rate = .85) { Speech.speak(t, this.lang(B), rate); },
   tri(o) { return o ? `<span class="tb-zh">${esc(o.zh || '')}</span>${o.vi ? `<span class="tb-vi">${esc(o.vi)}</span>` : ''}${o.en ? `<span class="tb-en">${esc(o.en)}</span>` : ''}` : ''; },
@@ -117,6 +131,7 @@ const TB = {
     this.bindNotes(body, r);
     $$('[data-say]', body).forEach(x => x.addEventListener('click', e => { if (e.target.closest('button:not([data-say]),audio,a,input,textarea,select')) return; this.say(B, x.dataset.say); }));
     $$('[data-wr]', body).forEach(b => b.onclick = e => { e.stopPropagation(); Academy.writeModal(b.dataset.wr); });
+    this.bindAudio(body);
   },
   ta(r, k, ph, rows = 2) { return `<textarea class="inp" rows="${rows}" data-n="${esc(k)}" placeholder="${esc(ph)}">${esc(r.n?.[k] || '')}</textarea>`; },
   bindNotes(el, r) { const put = debounce(() => this.save(), 500); $$('[data-n]', el).forEach(t => t.addEventListener('input', () => { r.n[t.dataset.n] = t.value; r.at = Date.now(); put(); })); },
