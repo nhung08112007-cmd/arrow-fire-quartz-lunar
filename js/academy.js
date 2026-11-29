@@ -12,7 +12,7 @@ const Academy = {
     { id: 'konrad', src: 'js/data/acad-konrad.js', name: 'ACAD_KONRAD', title: 'Konrad: Phương Tây và Phương Đông', field: 'Văn học phương Đông', icon: '🌏', color: '#ffc0b0', n: 6 },
     { id: 'philo-west', src: 'js/data/acad-philo.js', name: 'ACAD_PHILO', title: 'Nhập môn Triết học phương Tây', field: 'Triết học', icon: '🏛', color: '#c9b6ff', n: 6 },
     { id: 'postmodern', src: 'js/data/acad-pomo.js', name: 'ACAD_POMO', title: 'Hiểu Hậu hiện đại', field: 'Lý luận văn hoá', icon: '🌀', color: '#9fdcff', n: 8 },
-    { id: 'tho-tru-tinh', src: 'js/data/acad-thott.js', name: 'ACAD_THOTT', title: 'Thơ trữ tình phương Đông', field: 'Văn học phương Đông', icon: '🌸', color: '#ffb8d8', n: 26 },
+    { id: 'tho-tru-tinh', src: 'js/data/acad-thott.js', name: 'ACAD_THOTT', title: 'Thơ trữ tình phương Đông', field: 'Văn học phương Đông', icon: '🌸', color: '#ffb8d8', n: 22 },
     { id: 'art-looking', src: 'js/data/acad-art.js', name: 'ACAD_ART', title: 'Cách xem một bức tranh', field: 'Nghệ thuật', icon: '🎨', color: '#ffd9b0', n: 3 },
   ],
   FIELDS: ['Đạo đức học', 'Triết học phương Đông', 'Lịch sử thế giới', 'Lịch sử Việt Nam', 'Văn học', 'Mỹ học', 'Âm nhạc', 'Kiến trúc', 'Tâm lý học', 'Xã hội học', 'Nhân học', 'Ngôn ngữ học', 'Chính trị học', 'Tôn giáo học', 'Logic & lập luận'],
