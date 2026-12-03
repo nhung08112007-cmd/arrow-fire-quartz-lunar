@@ -134,3 +134,6 @@ Bảng mã ID audio của từng tệp nằm trong `audio.json` của gói dữ 
 - Kiểu bài mới `kind:'thi'` (engine `Academy.isL`): mục tiêu → bài giảng → văn bản (bỏ nếu không có) → khái niệm → luyện đề (trắc nghiệm) → hỏi gia sư → tự giảng & tự luận; có `exam.points` cho “📌 Tóm tắt khoá”.
 - Đã có: Dẫn luận, Chương 1 (15 bài), Chương 2 (6 bài) = 22 bài. Chương 3 Hàn Quốc đã soạn nhưng tạm cất ở `tools/thott/hold/p5-hanquoc.js` (đổi tên thành `p5.js` để đưa lại vào khoá). Chưa làm Ch.4, Ch.5, Kết luận.
 - Nội dung soạn theo cấu trúc và số liệu của giáo trình người dùng; nhiều chi tiết bổ sung từ kiến thức chung, cần đối chiếu giáo trình khi duyệt.
+
+### Quy ước khoá Hán văn (cập nhật 3/12)
+Mỗi bài ngữ pháp mở đầu bằng mục **“📋 Theo bài giảng trên lớp”**, đi đúng khung slide của giảng viên (Ý nghĩa → Chức năng → Phân loại → ví dụ của cô, có âm Hán Việt và dịch), sau đó mới đến phần mở rộng. Đã làm cho: Thực từ (hv-tuloai), Danh từ (hv-danhtu: hoạt dụng 日/兄/廷), Động từ (hv-dongtu: thời thể 已曾既嘗/正當方/將, 8 loại, trật tự cụm Động Bổ/Động Tân/Giới Tân), Hình dung từ (hv-hinhdung). Bài **Đại từ (hv-daitu)** khi soạn phải theo slide: định nghĩa (thay thế tên gọi trực tiếp; thay cho từ/cụm từ/câu), phân loại nhân xưng/chỉ thị/nghi vấn, ngôi thứ ba 之 其 彼 (學而時習之; 彼智窮而力盡，束手待亡 — Bình Ngô đại cáo).
