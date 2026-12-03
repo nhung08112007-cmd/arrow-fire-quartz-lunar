@@ -8,6 +8,7 @@ HSK = _j.load(open(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)), 'hsk
 BAD_END = set('了的着过吧吗呢啊呀个')
 
 NEUTRAL = {
+ '不客气': 'bú|kè qi', '画画': 'huà hua', '画板': 'huà bǎn', '画笔': 'huà bǐ',
  '雨伞': 'yǔ sǎn', '下起来': 'xià qǐ lái',
  '只能': 'zhǐ|néng',
  '就得': 'jiù děi', '还给': 'huán gěi',
