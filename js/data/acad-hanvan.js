@@ -295,6 +295,11 @@ const HV_TULOAI = {
   q: 'Người xưa nói: chỉ cần dùng thông bảy chữ 之 乎 者 也 矣 焉 哉 là đủ làm tú tài. Bảy chữ ấy không chỉ sự vật nào, không chỉ hành động nào — vậy vì sao chúng quan trọng đến thế?',
   context: '<p>Bài này là <b>cửa ngõ vào phần Ngữ pháp</b>. Ba phần tiếp theo của khoá — Thực từ, Hư từ, Cú pháp — đều dựa trên sự phân biệt <b>thực từ / hư từ</b> mà bài này dựng lên.</p><p>Một lưu ý trước khi bắt đầu: văn ngôn <b>không có biến hình từ</b> (không có đuôi chỉ danh từ, động từ như tiếng Anh). Một chữ là danh từ hay động từ phụ thuộc vào <b>vị trí và chức năng</b> của nó trong câu. Vì vậy học từ loại trong Hán văn là học cách <b>nhìn chữ trong câu</b>.</p>',
   lecture: [
+    { h: '📋 Theo bài giảng trên lớp', html: `<div class="ac-book">Khung dưới đây đi đúng slide của cô; các mục sau là phần mở rộng.</div>
+<p><b>Thực từ 實詞 — khái niệm chung:</b> là những từ có <b>“nghĩa thực”</b>, còn gọi là <b>nghĩa từ vựng</b>, về sự vật, hiện tượng; nhờ loại nghĩa này mà có thể liên hệ từ với sự vật, hiện tượng nhất định.</p>
+<p>Thực từ có khả năng <b>đứng độc lập</b> để đảm nhiệm <b>phần đề</b> và <b>phần thuyết</b> trong một <b>nòng cốt câu</b>.</p>
+<p><b>Bốn thực từ cơ bản:</b></p>
+<ol><li>Danh từ</li><li>Hình dung từ</li><li>Động từ</li><li>Đại từ (nhân xưng, chỉ thị)</li></ol>` },
     { h: 'Khái quát về từ loại trong tiếng Hán', html: `<p><b>Từ loại</b> vốn là khái niệm do ngôn ngữ học châu Âu đưa vào thời kỳ cận đại. Năm 1898, Mã Kiến Trung xuất bản <i>Mã thị văn thông</i> — cuốn ngữ pháp tiếng Hán có hệ thống đầu tiên, phân chia từ loại theo mô hình ngữ pháp Latin. Từ đó, các công trình về ngữ pháp Hán ngữ đều vận dụng khái niệm từ loại, dù có nhiều quan điểm khác nhau khi phân chia.</p>
 <p>Trước đó, truyền thống Trung Hoa chỉ phân biệt <b>thực tự</b> 實字 (chữ “đặc”, có nội dung) và <b>hư tự</b> 虛字 (chữ “rỗng”, chỉ có tác dụng ngữ pháp) — phân biệt này đã thấy từ thời Tống trong các sách bàn về làm thơ, viết văn.</p>
 <p>Vấn đề từ loại trong Hán ngữ liên quan mật thiết đến việc xác định <b>đơn vị cơ bản là tự</b> (nhớ bài 6). Tuy có khác biệt trong quan niệm giữa 字 và 詞, ngữ văn học Trung Hoa vẫn dùng hệ thống từ loại để trình bày ngữ pháp, cả ngôn ngữ viết lẫn ngôn ngữ nói. Giáo trình của chúng ta chấp nhận cách phân chia phổ biến hiện hành: <b>thực từ và hư từ</b>.</p>` },
@@ -400,6 +405,12 @@ const HV_DANHTU = {
   q: '“君子之道” — nếu dịch từng chữ theo thứ tự thì thành “quân tử của đạo”. Nhưng nghĩa đúng là “đạo của người quân tử”. Vì sao tiếng Việt và Hán văn lại xếp ngược nhau, và làm sao để không bao giờ dịch nhầm?',
   context: '<p>Đây là bài đầu tiên của khối <b>Ngữ pháp</b>. Danh từ là loại thực từ nhiều nhất, và cũng là chỗ người Việt mắc một lỗi rất hệ thống: <b>trật tự định ngữ</b>. Tiếng Việt nói “nhà <i>đẹp</i>”, “sách <i>của tôi</i>” (bổ nghĩa đứng sau); Hán văn nói 美室, 吾書 (bổ nghĩa đứng trước). Nắm chắc điểm này là đã dịch đúng một nửa số cụm từ trong văn cổ.</p>',
   lecture: [
+    { h: '📋 Theo bài giảng trên lớp', html: `<p><b>Danh từ 名詞 — hoạt dụng: danh từ dùng như phó từ / trạng ngữ</b> (theo slide của cô):</p>
+<table class="ac-tbl"><tr><th>Loại</th><th>Ví dụ</th><th>Phân tích</th></tr>
+<tr><td>DT <b>thời gian</b> làm phó từ</td><td>吾<b>日</b>三省吾身<br><i>Ngô nhật tam tỉnh ngô thân</i></td><td>日 (dt: ngày) → trạng ngữ “ngày ngày”: ta ngày ngày tự xét mình ba lần.</td></tr>
+<tr><td>DT <b>chung</b> làm phó từ (so sánh)</td><td>君為我呼入，吾得<b>兄</b>事之<br><i>Quân vị ngã hô nhập, ngô đắc huynh sự chi</i> (Sử ký)</td><td>兄 (dt: anh trai) → phó từ “như anh trai”: ông vì tôi mà gọi người ấy vào, để tôi được đối đãi người ấy như anh.</td></tr>
+<tr><td>DT <b>nơi chốn</b> dùng như trạng ngữ</td><td>卒<b>廷</b>見相如<br><i>Tốt đình kiến Tương Như</i> (Sử ký)</td><td>廷 (dt: triều đình) → trạng ngữ “ở triều đình”: cuối cùng (vua) tiếp kiến Tương Như ở triều đình.</td></tr></table>
+<p><b>Mẹo nhận diện</b>: danh từ đứng <b>ngay trước động từ</b> mà không thể là chủ ngữ → thường là trạng ngữ (thời gian, nơi chốn, cách thức “như…”).</p>` },
     { h: 'Danh từ là gì và phân loại', html: `<p><b>Danh từ</b> 名詞 là thực từ nhằm <b>định danh sự vật, hiện tượng</b> (người, vật, nơi chốn, khái niệm, thời gian). Có thể phân loại:</p>
 <ul><li><b>Danh từ chung</b>: 人 nhân, 馬 mã, 山 sơn, 水 thuỷ; danh từ trừu tượng: 仁 nhân, 道 đạo, 德 đức.</li>
 <li><b>Danh từ riêng</b>: tên người (孔子, 孟子, 紂), tên nước, địa danh (魯 Lỗ, 齊 Tề, 南海 Nam Hải), tên sông núi (泰山, 易水).</li>
@@ -505,6 +516,34 @@ const HV_DONGTU = {
   q: 'Tiếng Việt cần chữ “là” để nói “Trần Thắng là người Dương Thành”. Hán văn cổ viết 陳勝者，陽城人也 — không có chữ nào là “là” cả. Vậy câu ấy đứng vững nhờ cái gì?',
   context: '<p>Động từ là trung tâm của phần lớn câu văn ngôn: tìm được động từ chính là tìm được xương sống của câu (bài 22, 30). Bài này phân loại động từ theo cách giáo trình của lớp — <b>tự động từ, tha động từ, hệ từ</b> — và bổ sung hai nhóm hay gặp: động từ năng nguyện và động từ xu hướng.</p>',
   lecture: [
+    { h: '📋 Theo bài giảng trên lớp', html: `<p><b>Động từ 動詞</b> (theo slide của cô):</p>
+<ul><li><b>Ý nghĩa</b>: những từ biểu thị hoạt động.</li><li><b>Chức năng</b>: làm vị ngữ của câu.</li></ul>
+<p><b>Thời thể</b> = <b>phó từ thời thể + động từ</b> (động từ văn ngôn không tự đổi theo thì):</p>
+<table class="ac-tbl"><tr><th>Thời</th><th>Phó từ</th><th>Ví dụ</th></tr>
+<tr><td>Quá khứ</td><td>已 <i>dĩ</i>, 曾 <i>tằng</i>, 既 <i>kí</i>, 嘗 <i>thường</i></td><td><b>既</b>來之，則安之 — đã đến rồi thì yên ở (Luận ngữ)<br>吾<b>嘗</b>終日而思矣 — ta từng suốt ngày suy nghĩ (Tuân Tử)</td></tr>
+<tr><td>Hiện tại</td><td>正 <i>chính</i>, 當 <i>đương</i>, 方 <i>phương</i></td><td><b>當</b>是時 — đương lúc ấy (Sử ký)<br>吾<b>方</b>高馳而不顧 — ta đang ruổi cao mà chẳng ngoảnh lại (Khuất Nguyên)</td></tr>
+<tr><td>Tương lai</td><td>將 <i>tương</i></td><td>天<b>將</b>降大任於是人也 — trời sắp trao trách nhiệm lớn cho người ấy (Mạnh Tử)</td></tr></table>
+<p><b>Phân loại</b> (cô cho ví dụ bằng tiếng Hán hiện đại để dễ nhớ):</p>
+<table class="ac-tbl"><tr><th>Loại</th><th>Ví dụ trên slide</th><th>Ví dụ văn ngôn tương ứng</th></tr>
+<tr><td>Đgt hành vi / động tác</td><td>看, 跑</td><td>走, 撫, 殺</td></tr>
+<tr><td>Đgt tâm lý</td><td>愛, 想念, 怕</td><td>愛, 思, 畏, 惡 (ố — ghét)</td></tr>
+<tr><td>Đgt phán đoán</td><td>是</td><td>為, 乃, 非 (văn ngôn Tiên Tần thường không cần “là”: …者，…也)</td></tr>
+<tr><td>Đgt tồn tại (cả xuất hiện, biến mất, biến đổi)</td><td>存在, 消失, 出現, 變成, 增加</td><td>有, 無, 在, 亡</td></tr>
+<tr><td>Đgt khả năng (trợ động từ)</td><td>能, 會, 可以, 願意</td><td>能, 可, 欲, 敢, 得, 足</td></tr>
+<tr><td>Đgt xu hướng</td><td>來, 去, 進, 出, 起來, 進去</td><td>來, 去, 入, 出, 歸</td></tr>
+<tr><td>Đgt ly hợp</td><td>跑步, 唱歌, 睡覺, 見面</td><td>(chủ yếu là hiện tượng tiếng Hán hiện đại)</td></tr>
+<tr><td>Đgt trùng điệp</td><td>看看, 休息休息, 商量商量</td><td>(chủ yếu là hiện tượng tiếng Hán hiện đại)</td></tr></table>
+<p><b>Trật tự kết cấu cụm động từ</b> — phần này rất hay ra trong bài phân tích câu:</p>
+<ul><li><b>Cụm Động Bổ</b>: {PT phủ/khẳng định … PT khả năng} – Đgt – (Tân ngữ). Phó từ phủ/khẳng định đứng <b>xa nhất</b>, phó từ khả năng đứng <b>gần</b> động từ nhất.</li>
+<li><b>Cụm Động Tân</b>: Bổ ngữ – Đgt – Tân ngữ.</li>
+<li><b>Cụm Giới Tân</b>: {Giới từ + Tân ngữ} – Đgt – Tân ngữ.</li></ul>
+<table class="ac-tbl"><tr><td>不</td><td>敢</td><td>明言，</td><td>乃</td><td>託</td><td>于</td><td>行役</td></tr>
+<tr><td><i>PT phủ định</i></td><td><i>PT khả năng</i></td><td><i>Đgt</i></td><td><i>liên</i></td><td><i>Đgt</i></td><td><i>giới</i></td><td><i>Tân ngữ</i></td></tr>
+<tr><td>không</td><td>dám</td><td>nói rõ,</td><td>bèn</td><td>xung (gửi mình)</td><td>vào</td><td>quân dịch</td></tr></table>
+<table class="ac-tbl"><tr><td>若</td><td>{以</td><td>米}</td><td>作</td><td>餅，</td><td>為圓</td><td>以</td><td>象天</td></tr>
+<tr><td><i>liên</i></td><td><i>{giới</i></td><td><i>tân}</i></td><td><i>Đgt</i></td><td><i>tân</i></td><td><i>Đgt</i></td><td><i>giới</i></td><td><i>tân</i></td></tr>
+<tr><td>bèn</td><td>{lấy</td><td>gạo}</td><td>làm</td><td>bánh,</td><td>thành hình tròn</td><td>để</td><td>giống trời</td></tr></table>
+<p class="muted sm">Câu sau là chuyện Lang Liêu làm bánh dày tròn tượng trời (bánh chưng vuông tượng đất). Phần gloss theo slide của cô; 若 thường gặp nghĩa “nếu, như”, ở đây cô phân tích là liên từ nối tiếp.</p>` },
     { h: 'Động từ là gì; động từ làm vị ngữ', html: `<p><b>Động từ</b> 動詞 là thực từ nhằm chỉ các <b>hành động, động tác</b>, và cả các hoạt động tâm lý, sự tồn tại, biến đổi: 來 lai (đến), 去 khứ (rời đi), 學 học, 愛 ái (yêu), 思 tư (nghĩ), 有 hữu (có), 無 vô (không có), 死 tử (chết).</p>
 <p>Chức năng chính của động từ là làm <b>vị ngữ</b> (phần thuyết). Trong câu 兔走觸株，折頸而死, các động từ 走 (chạy), 觸 (đâm vào), 折 (gãy), 死 (chết) tạo thành chuỗi hành động của con thỏ.</p>
 <p>Động từ văn ngôn <b>không biến hình</b>: không có “thì” (quá khứ, hiện tại, tương lai), không chia theo ngôi. 學 có thể là “học”, “đã học”, “đang học”, “sẽ học” — thời gian được biểu thị bằng <b>phó từ</b> (既 đã, 將 sắp, 方 đang, 嘗 từng) và <b>ngữ khí từ</b> (矣 đã rồi), hoặc chỉ hiểu qua ngữ cảnh. Đây là điểm rất giống tiếng Việt (“tôi ăn” — có thể là đã ăn hay sẽ ăn, tùy “đã / sẽ”).</p>` },
@@ -570,6 +609,11 @@ const HV_DONGTU = {
     { id: 'sudong', han: '使動用法', term: 'Cách dùng sử động (của động từ)', def: 'Tự động từ đứng trước tân ngữ mang nghĩa “làm cho tân ngữ …”; dịch bằng “làm cho, khiến cho” hoặc động từ có nghĩa sai khiến.', ex: '臣活之 (cứu sống ông ấy); 生死而肉骨; 富貴不能淫.', counter: 'Tha động từ thường: 殺人 — giết người (không cần “làm cho”).', rel: ['tu-tha'], write: '使' }
   ],
   drills: [
+    { t: 'mcq', ch: '既', q: 'Theo bài giảng, 既 thuộc nhóm phó từ thời thể nào?', o: ['Quá khứ', 'Hiện tại', 'Tương lai'], a: 0, why: 'Quá khứ: 已 dĩ, 曾 tằng, 既 kí, 嘗 thường. Hiện tại: 正, 當, 方. Tương lai: 將.' },
+    { t: 'mcq', ch: '方', q: 'Phó từ thời thể nào chỉ hiện tại (đang)?', o: ['嘗', '方', '將'], a: 1, why: '方 phương = đang; 嘗 = từng (quá khứ); 將 = sắp (tương lai).' },
+    { t: 'mcq', ch: '不敢明言', q: 'Trong cụm 不敢明言, thứ tự đúng theo bài giảng là:', o: ['PT khả năng – PT phủ định – Đgt', 'PT phủ định – PT khả năng – Đgt', 'Đgt – PT phủ định – PT khả năng'], a: 1, why: 'PT phủ/khẳng định đứng xa nhất (不), PT khả năng đứng gần động từ nhất (敢), rồi đến động từ 明言.' },
+    { t: 'mcq', ch: '以米作餅', q: 'Trong 以米作餅, 以米 là thành phần gì?', o: ['Tân ngữ của 作', 'Cụm giới tân đứng trước động từ', 'Chủ ngữ'], a: 1, why: 'Cụm Giới Tân: {以 + 米} – 作 (Đgt) – 餅 (Tân ngữ): lấy gạo làm bánh.' },
+    { t: 'tr', src: '不敢明言，乃託于行役', rd: 'Bất cảm minh ngôn, nãi thác vu hành dịch', a: 'Không dám nói rõ, bèn gửi mình vào việc quân dịch.', why: 'Phân tích: 不 (PT phủ định) – 敢 (PT khả năng) – 明言 (Đgt); 乃 (liên) – 託 (Đgt) – 于 (giới) – 行役 (tân ngữ).' },
     { t: 'mcq', ch: '死', q: '死 (chết) thuộc loại:', o: ['Tự động từ (không cần tân ngữ)', 'Tha động từ', 'Hệ từ', 'Động từ năng nguyện'], a: 0, why: 'Hành động không tác động lên đối tượng → tự động từ (nội động, bất cập vật).' },
     { t: 'mcq', ch: '撫', q: '撫 trong 撫孤松 thuộc loại:', o: ['Tự động từ', 'Tha động từ (có tân ngữ 孤松)', 'Hệ từ', 'Phó từ'], a: 1, why: '撫 (vuốt) tác động lên đối tượng 孤松 → tha động từ.' },
     { t: 'mcq', ch: '曰', q: '曰 trong 天子死曰崩 có chức năng:', o: ['Nói (dẫn lời trực tiếp)', 'Hệ từ “gọi là”', 'Ngữ khí từ', 'Giới từ'], a: 1, why: 'Ở đây 曰 nối chủ ngữ (thiên tử chết) với tên gọi (băng) → hệ từ “gọi là”.' },
@@ -598,6 +642,12 @@ const HV_HINHDUNG = {
   q: 'Tiếng Việt nói “núi cao” — không cần chữ “thì” hay “là”. Hán văn cũng nói 山高. Vậy giữa hình dung từ Hán văn và tính từ tiếng Việt, đâu là chỗ giống để dựa vào, và đâu là chỗ khác phải cảnh giác?',
   context: '<p>Hình dung từ (tính từ) là loại thực từ thứ ba. Tin vui: nó <b>gần với tiếng Việt</b> hơn danh từ và động từ — hình dung từ làm vị ngữ trực tiếp, không cần hệ từ. Tin cần chú ý: khi làm <b>định ngữ</b>, nó đứng <b>trước</b> danh từ (ngược tiếng Việt), và nó rất hay được <b>dùng như động từ</b> với nghĩa “làm cho…” hoặc “coi là…”.</p>',
   lecture: [
+    { h: '📋 Theo bài giảng trên lớp', html: `<p><b>Hình dung từ 形容詞</b> (theo slide của cô):</p>
+<ul><li><b>Ý nghĩa</b>: biểu thị tính chất, dáng vẻ, trạng thái.</li><li><b>Chức năng</b>: chủ yếu làm vị ngữ, định ngữ.</li></ul>
+<table class="ac-tbl"><tr><th>Chức năng</th><th>Ví dụ (Luận ngữ)</th><th>Âm Hán Việt — dịch</th></tr>
+<tr><td>Làm <b>định ngữ</b> hoặc tân ngữ</td><td>子曰：士志於道，而恥<b>惡</b>衣<b>惡</b>食者，未足與議也。</td><td><i>Tử viết: sĩ chí ư đạo, nhi sỉ ác y ác thực giả, vị túc dữ nghị dã</i> — Kẻ sĩ lập chí theo đạo mà còn hổ thẹn vì áo xấu cơm thô thì chưa đáng để cùng bàn luận. (惡 đọc <b>ác</b> = xấu, làm định ngữ cho 衣, 食)</td></tr>
+<tr><td>Làm <b>vị ngữ</b></td><td>子曰：里仁為<b>美</b>，擇不處仁，焉得知？</td><td><i>Tử viết: lý nhân vi mỹ, trạch bất xử nhân, yên đắc trí?</i> — Xóm có nhân là xóm tốt. Chọn chỗ ở mà không ở nơi có nhân thì sao gọi được là người trí? (知 đọc <b>trí</b> = 智)</td></tr>
+<tr><td>Làm <b>trạng ngữ</b></td><td>子曰：父母在，不<b>遠</b>遊，遊必有方。</td><td><i>Tử viết: phụ mẫu tại, bất viễn du, du tất hữu phương</i> — Cha mẹ còn sống thì (con) không đi chơi xa; nếu đi thì phải nói rõ đi đâu. (遠 làm trạng ngữ cho 遊)</td></tr></table>` },
     { h: 'Hình dung từ là gì', html: `<p><b>Hình dung từ</b> 形容詞 là thực từ nhằm <b>hình dung, định vị, chỉ ra tính chất</b> của sự vật, hiện tượng. Có thể chia:</p>
 <ul><li><b>Chỉ tính chất</b>: 大 đại (lớn), 小 tiểu (nhỏ), 高 cao, 長 trường (dài), 美 mỹ (đẹp), 善 thiện (tốt), 惡 ác (xấu), 新 tân (mới), 故 cố (cũ), 遠 viễn (xa).</li>
 <li><b>Chỉ trạng thái</b>: thường là từ láy hoặc có hậu tố 然 / 如 / 爾: 悠悠 (dằng dặc), 蕭蕭 (hiu hắt), 截然 (rõ ràng), 怡然 (vui vẻ), 坦蕩蕩 (thản nhiên rộng rãi).</li></ul>
