@@ -197,6 +197,22 @@ button.tag { cursor: pointer; } button.tag.on { background: var(--yellow); color
 .g3-flash.on { opacity: 1; }
 @media (max-width: 600px) { .g4-hint { font-size: 16px; padding: 3px 12px; } }
 @media (prefers-reduced-motion: reduce) { .g3-ring { animation: none; } }
+/* ---- Cổng vào: chuyển động nhân vật (mỗi nhân vật một nhóm filter riêng để không phải vẽ lại cả cảnh) ---- */
+.a-girl, .a-frog, .a-ufo, .a-note, .gg-arm, .gg-eye { transform-box: fill-box; }
+.a-girl { transform-origin: 50% 100%; animation: gBreath 3.2s ease-in-out infinite; }
+.gg-arm { transform-box: view-box; transform-origin: 66px 160px; animation: gWave 1.5s ease-in-out infinite; }
+.gg-eye { transform-origin: 50% 50%; animation: gBlink 4.6s infinite; }
+.a-frog { transform-origin: 50% 100%; animation: gBreath 3.8s ease-in-out -1.1s infinite; }
+.a-ufo { transform-origin: 50% 50%; animation: gFloat 4.4s ease-in-out infinite; }
+.a-note { transform-origin: 50% 100%; animation: gHop 2.6s ease-in-out infinite; }
+@keyframes gBreath { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, 1.035); } }
+@keyframes gWave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 50% { transform: rotate(5deg); } 75% { transform: rotate(-7deg); } }
+@keyframes gBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes gFloat { 0%, 100% { transform: translate(0, 0) rotate(-2deg); } 50% { transform: translate(10px, -9px) rotate(2deg); } }
+@keyframes gHop { 0%, 60%, 100% { transform: translateY(0) scale(1, 1); } 70% { transform: translateY(2px) scale(1.06, .92); } 82% { transform: translateY(-12px) scale(.96, 1.06); } 92% { transform: translateY(0) scale(1.03, .97); } }
+.gate.zooming .a-girl, .gate.zooming .a-frog, .gate.zooming .a-ufo, .gate.zooming .a-note, .gate.zooming .gg-arm, .gate.zooming .gg-eye { animation-play-state: paused; }
+body.reduce-fx .a-girl, body.reduce-fx .a-frog, body.reduce-fx .a-ufo, body.reduce-fx .a-note, body.reduce-fx .gg-arm, body.reduce-fx .gg-eye { animation: none; }
+@media (prefers-reduced-motion: reduce) { .a-girl, .a-frog, .a-ufo, .a-note, .gg-arm, .gg-eye { animation: none; } }
 
 /* =========================================================
    SẢNH (mặt cắt nhiều tầng)
