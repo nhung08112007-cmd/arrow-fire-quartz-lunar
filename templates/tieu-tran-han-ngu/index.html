@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小镇 · Tiểu Trấn Hán Ngữ</title>
+<style>
+  :root { --ink:#000; --paper:#fff; --yellow:#ffe14d; --gray:#c8c8c8; --ui: Geneva, Chicago, Tahoma, Verdana, 'Segoe UI', sans-serif; --han: 'PingFang SC','Microsoft YaHei','Noto Sans CJK SC','Noto Sans SC','WenQuanYi Zen Hei',sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 13px/1.35 var(--ui); color: var(--ink); background: #8a9bd6;
+    background-image: linear-gradient(45deg, #7788c4 25%, transparent 25%, transparent 75%, #7788c4 75%), linear-gradient(45deg, #7788c4 25%, transparent 25%, transparent 75%, #7788c4 75%);
+    background-size: 8px 8px; background-position: 0 0, 4px 4px; display: grid; place-items: center; padding: 10px; }
+  .app { width: min(1000px, 100%); height: min(720px, calc(100vh - 20px)); min-height: 520px; background: var(--paper); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); display: grid; grid-template-rows: 28px 1fr 64px; grid-template-columns: 58px 1fr; position: relative; overflow: hidden; }
+  /* thanh trạng thái trên cùng */
+  .top { grid-column: 1 / 3; display: flex; border-bottom: 2px solid var(--ink); background: var(--paper); }
+  .top > div { padding: 3px 12px; border-right: 2px solid var(--ink); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .top .grow { flex: 1; justify-content: center; font-weight: 700; letter-spacing: .5px; border-right: 0; }
+  .top .pop b { display: inline-block; min-width: 2ch; text-align: right; }
+  .top .pop.bump b { animation: bump .5s; }
+  @keyframes bump { 30% { transform: scale(1.5); color: #d4145a; } }
+  /* thanh công cụ trái */
+  .tools { border-right: 2px solid var(--ink); display: flex; flex-direction: column; background: var(--paper); }
+  .tool { flex: 0 0 auto; height: 52px; border: 0; border-bottom: 2px solid var(--ink); background: var(--paper); font: 22px var(--han); cursor: pointer; display: grid; place-items: center; padding: 0; position: relative; }
+  .tool small { position: absolute; bottom: 1px; left: 0; right: 0; text-align: center; font: 9px var(--ui); letter-spacing: .3px; }
+  .tool:hover { background: #fff7c2; }
+  .tool[aria-pressed="true"] { background: var(--yellow); }
+  .tool:focus-visible { outline: 2px dashed #d4145a; outline-offset: -4px; }
+  .tool.stop { margin-top: auto; border: 0; border-top: 2px solid var(--ink); background: #e8112d; color: #fff; font: 800 13px var(--ui); height: 58px; }
+  .tool.stop:hover { background: #ff3a52; }
+  /* khung cảnh */
+  .view { position: relative; background: #3fa34d; overflow: hidden; }
+  .view svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; shape-rendering: crispEdges; }
+  .bld { cursor: pointer; outline: none; }
+  .bld:hover .body, .bld:focus-visible .body { filter: brightness(1.14); }
+  .bld:hover .tag rect, .bld:focus-visible .tag rect { fill: #fff; }
+  .tag text { font-family: var(--han); font-weight: 700; paint-order: normal; }
+  /* thanh dưới */
+  .bottom { grid-column: 1 / 3; border-top: 2px solid var(--ink); display: flex; align-items: stretch; background: var(--paper); }
+  .status { width: 230px; border-right: 2px solid var(--ink); display: flex; flex-direction: column; justify-content: center; padding: 4px 10px; font-weight: 700; }
+  .status small { font-weight: 400; color: #333; }
+  .palette { flex: 1; display: flex; gap: 8px; padding: 6px 10px; background: #e9e9e9; align-items: center; overflow-x: auto; border-left: 0; }
+  .chip { flex: 0 0 auto; height: 50px; min-width: 112px; border: 2px solid var(--ink); background: var(--paper); box-shadow: 2px 2px 0 var(--ink); display: flex; align-items: center; gap: 8px; padding: 0 10px; cursor: pointer; font: 13px var(--ui); }
+  .chip .z { font: 700 22px var(--han); text-align: center; white-space: nowrap; }
+  .chip small { display: block; font-size: 11px; color: #333; }
+  .chip:hover { background: #fff7c2; }
+  .chip:active { transform: translate(2px, 2px); box-shadow: none; }
+  .chip.done { background: #d8f5c8; }
+  /* cửa sổ (kiểu Mac cổ) */
+  .win { position: absolute; width: min(460px, calc(100% - 20px)); background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); z-index: 10; display: flex; flex-direction: column; max-height: calc(100% - 20px); }
+  .win .title { height: 22px; border-bottom: 2px solid var(--ink); background: repeating-linear-gradient(#000 0 1px, #fff 1px 3px); display: flex; align-items: center; padding: 0 5px; cursor: grab; touch-action: none; user-select: none; }
+  .win .title:active { cursor: grabbing; }
+  .win .title span { background: #fff; padding: 0 8px; font-weight: 700; margin: 0 auto; }
+  .win .x { width: 14px; height: 14px; border: 2px solid var(--ink); background: #fff; padding: 0; cursor: pointer; flex: none; }
+  .win .x:hover { background: var(--yellow); }
+  .win .bar { display: flex; gap: 12px; align-items: center; padding: 5px 10px; border-bottom: 2px solid var(--ink); background: #f2f2f2; flex-wrap: wrap; }
+  .win .bar label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+  .win .bar .btn { margin-left: auto; }
+  .win .content { padding: 8px 10px; overflow: auto; flex: 1; }
+  .btn { font: 700 13px var(--ui); border: 2px solid var(--ink); background: #fff; padding: 3px 12px; border-radius: 6px; box-shadow: 2px 2px 0 var(--ink); cursor: pointer; }
+  .btn:hover { background: var(--yellow); }
+  .btn:active { transform: translate(2px, 2px); box-shadow: none; }
+  .btn:focus-visible { outline: 2px dashed #d4145a; outline-offset: 2px; }
+  .row { display: grid; grid-template-columns: 34px 1fr 26px; gap: 8px; align-items: center; padding: 5px 2px; border-bottom: 1px dotted #999; }
+  .row:last-child { border-bottom: 0; }
+  .row .say { font-size: 16px; width: 32px; height: 28px; border: 2px solid var(--ink); background: #fff; cursor: pointer; padding: 0; border-radius: 4px; }
+  .row .say:hover { background: var(--yellow); }
+  .han { font: 700 26px/1.1 var(--han); }
+  .py { color: #b0123f; font-weight: 700; }
+  .vi { color: #222; }
+  .row.known .han { color: #1b7a2e; }
+  .row input { width: 18px; height: 18px; accent-color: #1b7a2e; cursor: pointer; }
+  .hide-py .py, .hide-vi .vi { visibility: hidden; }
+  .row:hover .py, .row:hover .vi { visibility: visible; }
+  /* đố vui */
+  .quiz { text-align: center; padding: 6px 4px 2px; }
+  .quiz .q { font: 700 56px/1.1 var(--han); margin: 6px 0 2px; cursor: pointer; }
+  .quiz .qp { color: #b0123f; font-weight: 700; min-height: 1.4em; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .opts .btn { padding: 8px; font-size: 14px; }
+  .opts .btn.ok { background: #7be07b; }
+  .opts .btn.bad { background: #ff8a8a; }
+  .prog { font-size: 12px; color: #444; margin-bottom: 4px; }
+  .quiz .res { font-size: 18px; font-weight: 700; margin: 14px 0; }
+  .help p { margin: 0 0 8px; }
+  @media (max-width: 640px) {
+    .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: 28px 52px 1fr 64px; height: calc(100vh - 20px); }
+    .top, .bottom, .view { grid-column: 1; }
+    .tools { grid-column: 1; flex-direction: row; border-right: 0; border-bottom: 2px solid var(--ink); overflow-x: auto; }
+    .tool { width: 52px; border-bottom: 0; border-right: 2px solid var(--ink); }
+    .tool.stop { margin: 0 0 0 auto; border: 0; border-left: 2px solid var(--ink); width: 64px; height: auto; }
+    .status { width: 110px; font-size: 12px; }
+    .top div:nth-child(3) { display: none; }
+    .top { overflow: hidden; } .top .grow { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pop.bump b { animation: none; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top">
+    <div>Th12 · 1999</div>
+    <div class="pop" id="pop">Từ đã thuộc <b id="popN">0</b>/<span id="popT">0</span></div>
+    <div title="Cấp HSK 1" aria-hidden="true">🏘️ HSK 1</div>
+    <div class="grow">小镇 · Tiểu Trấn Hán Ngữ!</div>
+  </div>
+
+  <nav class="tools" aria-label="Công cụ" id="tools"></nav>
+
+  <div class="view" id="view">
+    <svg id="scene" viewBox="30 -50 740 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Thị trấn có bốn toà nhà: nhà, trường, chợ, quán ăn. Bấm vào để học từ vựng."></svg>
+  </div>
+
+  <div class="bottom">
+    <div class="status" id="status"><span id="stName">Khu vực</span><small id="stSub">Bấm một toà nhà để học</small></div>
+    <div class="palette" id="palette"></div>
+  </div>
+</div>
+
+<script>
+/* ============ DỮ LIỆU — thêm toà nhà/từ mới chỉ cần sửa mảng này ============ */
+const BUILDINGS = [
+  { id: 'home', zh: '家', name: 'Nhà', sub: 'Gia đình', words: [
+    ['爸爸', 'bàba', 'bố'], ['妈妈', 'māma', 'mẹ'], ['哥哥', 'gēge', 'anh trai'], ['姐姐', 'jiějie', 'chị gái'],
+    ['弟弟', 'dìdi', 'em trai'], ['妹妹', 'mèimei', 'em gái'], ['家', 'jiā', 'nhà, gia đình'], ['孩子', 'háizi', 'đứa trẻ'] ] },
+  { id: 'school', zh: '学校', name: 'Trường học', sub: 'Học tập', words: [
+    ['老师', 'lǎoshī', 'giáo viên'], ['学生', 'xuésheng', 'học sinh'], ['书', 'shū', 'sách'], ['汉语', 'Hànyǔ', 'tiếng Hán'],
+    ['写', 'xiě', 'viết'], ['读', 'dú', 'đọc'], ['学习', 'xuéxí', 'học, học tập'], ['同学', 'tóngxué', 'bạn học'] ] },
+  { id: 'shop', zh: '商店', name: 'Cửa hàng', sub: 'Mua sắm', words: [
+    ['买', 'mǎi', 'mua'], ['卖', 'mài', 'bán'], ['钱', 'qián', 'tiền'], ['多少钱', 'duōshao qián', 'bao nhiêu tiền'],
+    ['苹果', 'píngguǒ', 'quả táo'], ['水果', 'shuǐguǒ', 'trái cây'], ['贵', 'guì', 'đắt'], ['便宜', 'piányi', 'rẻ'] ] },
+  { id: 'food', zh: '饭馆', name: 'Quán ăn', sub: 'Ăn uống', words: [
+    ['米饭', 'mǐfàn', 'cơm'], ['面条', 'miàntiáo', 'mì sợi'], ['茶', 'chá', 'trà'], ['水', 'shuǐ', 'nước'],
+    ['吃', 'chī', 'ăn'], ['喝', 'hē', 'uống'], ['好吃', 'hǎochī', 'ngon'], ['菜', 'cài', 'món ăn, rau'] ] }
+];
+const TOTAL = BUILDINGS.reduce((n, b) => n + b.words.length, 0);
+
+/* ============ TRẠNG THÁI (lưu trên máy người dùng) ============ */
+const KEY = 'tieu-tran-han-ngu-v1';
+let S = { known: {}, pinyin: true, meaning: true, voice: true };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
+const $ = (s, r = document) => r.querySelector(s);
+const knownCount = b => b.words.filter(w => S.known[w[0]]).length;
+const allKnown = () => BUILDINGS.reduce((n, b) => n + knownCount(b), 0);
+
+function speak(t) {
+  if (!('speechSynthesis' in window)) return;
+  try { const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-CN'; u.rate = .8; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (_) {}
+}
+
+/* ============ CẢNH ISOMETRIC ============ */
+const OX = 400, OY = 30;
+const P = (i, j, z = 0) => `${(OX + (i - j) * 32).toFixed(1)},${(OY + (i + j) * 16 - z).toFixed(1)}`;
+const poly = (pts, fill, sw = 2, extra = '') => `<polygon points="${pts.join(' ')}" fill="${fill}" stroke="#000" stroke-width="${sw}" stroke-linejoin="round" ${extra}/>`;
+/* khối hộp: mặt phải (i = i0+w), mặt trái (j = j0+d), mặt trên */
+function box(i0, j0, w, d, h, c, z0 = 0) {
+  const i1 = i0 + w, j1 = j0 + d;
+  return poly([P(i1, j0, z0), P(i1, j1, z0), P(i1, j1, z0 + h), P(i1, j0, z0 + h)], c.r)
+    + poly([P(i0, j1, z0), P(i1, j1, z0), P(i1, j1, z0 + h), P(i0, j1, z0 + h)], c.l)
+    + poly([P(i0, j0, z0 + h), P(i1, j0, z0 + h), P(i1, j1, z0 + h), P(i0, j1, z0 + h)], c.t);
+}
+/* ô cửa trên mặt trái (j cố định) và mặt phải (i cố định) */
+const faceL = (j, a, b, z0, z1, fill, sw = 1.5) => poly([P(a, j, z0), P(b, j, z0), P(b, j, z1), P(a, j, z1)], fill, sw);
+const faceR = (i, a, b, z0, z1, fill, sw = 1.5) => poly([P(i, a, z0), P(i, b, z0), P(i, b, z1), P(i, a, z1)], fill, sw);
+/* mái đầu hồi, sống mái chạy theo trục i */
+function gable(i0, j0, w, d, h, r, cL, cR, overhang = .12) {
+  const a = i0 - overhang, b = i0 + w + overhang, j1 = j0 + d + overhang, jm = j0 + d / 2, jb = j0 - overhang;
+  return poly([P(b, jb, h), P(b, j1, h), P(b, jm, h + r)], cR)
+    + poly([P(a, j1, h), P(b, j1, h), P(b, jm, h + r), P(a, jm, h + r)], cL);
+}
+const tree = (i, j, s = 1) => { const [x, y] = P(i, j).split(',').map(Number);
+  return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="-18" width="6" height="18" fill="#7a4a21" stroke="#000" stroke-width="2"/>
+  <circle cx="0" cy="-34" r="15" fill="#2e9b3c" stroke="#000" stroke-width="2"/><circle cx="-9" cy="-26" r="10" fill="#38b04a" stroke="#000" stroke-width="2"/><circle cx="9" cy="-27" r="10" fill="#2a8c38" stroke="#000" stroke-width="2"/>
+  <circle cx="-3" cy="-37" r="2.5" fill="#e8112d"/><circle cx="8" cy="-31" r="2.5" fill="#e8112d"/></g>`; };
+const flower = (i, j, c) => { const [x, y] = P(i, j).split(',').map(Number); return `<g transform="translate(${x} ${y})"><rect x="-1" y="-6" width="2" height="6" fill="#1d6b27"/><circle cy="-8" r="3.2" fill="${c}" stroke="#000" stroke-width="1"/></g>`; };
+
+function ground() {
+  let g = '';
+  for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) {
+    const road = i === 4 || j === 4, side = !road && (i === 3 || i === 5 || j === 3 || j === 5);
+    const fill = road ? '#6f6f78' : side ? '#d9d9d9' : (i + j) % 2 ? '#3fa34d' : '#389a46';
+    const pts = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)];
+    g += `<polygon points="${pts.join(' ')}" fill="${fill}" stroke="${road ? '#5d5d66' : side ? '#bdbdbd' : 'none'}" stroke-width="1"/>`;
+    if (!road && !side) g += `<polygon points="${pts.join(' ')}" fill="url(#dith)"/>`;
+    if (road && !(i === 4 && j === 4)) {
+      const a = i === 4 ? [4.5, j + .3, 4.5, j + .7] : [i + .3, 4.5, i + .7, 4.5];
+      g += `<line x1="${P(a[0], a[1]).split(',')[0]}" y1="${P(a[0], a[1]).split(',')[1]}" x2="${P(a[2], a[3]).split(',')[0]}" y2="${P(a[2], a[3]).split(',')[1]}" stroke="#fff" stroke-width="3"/>`;
+    }
+  }
+  /* viền ngoài bản đồ */
+  g += `<polyline points="${[P(0, 10), P(10, 10), P(10, 0)].join(' ')}" fill="none" stroke="#000" stroke-width="3"/>`;
+  return g;
+}
+
+/* nhãn nổi trên mỗi toà nhà */
+function tag(b, i, j, z) {
+  const [x, y] = P(i, j, z).split(',').map(Number), n = knownCount(b), full = n === b.words.length;
+  const w = 118;
+  return `<g class="tag" transform="translate(${x - w / 2} ${y - 24})">
+    <rect width="${w}" height="24" fill="${full ? '#ffe14d' : '#ffffe8'}" stroke="#000" stroke-width="2"/>
+    <text x="8" y="17" font-size="15">${b.zh}</text>
+    <text x="${w - 8}" y="16" font-size="12" text-anchor="end" font-family="Verdana, sans-serif">${full ? '★ ' : ''}${n}/${b.words.length}</text></g>`;
+}
+
+const HOUSE = { l: '#2f9a4a', r: '#1f6f33', t: '#3fb35a' };
+function drawHome(b) {
+  const i0 = .6, j0 = .6, w = 2.4, d = 2.4, h = 32, jd = j0 + d, ir = i0 + w;
+  return `<g class="bld body-wrap" data-id="${b.id}" tabindex="0" role="button" aria-label="${b.name} ${b.zh}"><g class="body">
+    ${box(i0, j0, w, d, h, HOUSE)}
+    ${faceL(jd, i0 + .25, i0 + .85, 6, 24, '#8a5a2b')}${faceL(jd, i0 + 1.25, i0 + 1.75, 14, 26, '#bfe8ff')}${faceL(jd, i0 + 2.0, i0 + 2.3, 14, 26, '#bfe8ff')}
+    ${faceR(ir, j0 + .5, j0 + 1.1, 14, 26, '#bfe8ff')}${faceR(ir, j0 + 1.4, j0 + 2.0, 14, 26, '#bfe8ff')}
+    ${box(i0 + .1, jd, .9, .55, 4, { l: '#fff', r: '#ddd', t: '#fff' })}
+    ${gable(i0, j0, w, d, h, 26, '#2b2b36', '#454554')}
+    ${box(i0 + 1.7, j0 + .3, .35, .35, 22, { l: '#c0412b', r: '#8d2c1c', t: '#d8553d' }, h + 8)}
+    </g>${tag(b, i0 + w / 2, j0 + d / 2, h + 38)}</g>`;
+}
+function drawSchool(b) {
+  const i0 = 6, j0 = .5, w = 3, d = 2.5, h = 38, jd = j0 + d, ir = i0 + w;
+  const C = { l: '#f0d58a', r: '#cfae60', t: '#c4382d' };
+  let win = '';
+  for (let k = 0; k < 4; k++) win += faceL(jd, i0 + .25 + k * .65, i0 + .65 + k * .65, 20, 32, '#bfe8ff');
+  for (let k = 0; k < 3; k++) win += faceR(ir, j0 + .25 + k * .75, j0 + .75 + k * .75, 18, 30, '#bfe8ff');
+  return `<g class="bld" data-id="${b.id}" tabindex="0" role="button" aria-label="${b.name} ${b.zh}"><g class="body">
+    ${box(i0, j0, w, d, h, C)}${win}
+    ${faceL(jd, i0 + 1.5, i0 + 2.1, 0, 16, '#7a4a21')}
+    ${box(i0 + .15, j0 + .15, w - .3, d - .3, 5, { l: '#e0584a', r: '#a8352b', t: '#e0584a' }, h)}
+    ${box(i0 + 1.0, j0 + .7, .9, .9, 30, { l: '#f6e2a6', r: '#d3b56c', t: '#c4382d' }, h + 5)}
+    ${faceL(j0 + 1.6, i0 + 1.25, i0 + 1.65, h + 22, h + 32, '#fff')}
+    <line x1="${P(i0 + 2.7, j0 + .5, h + 5).split(',')[0]}" y1="${P(i0 + 2.7, j0 + .5, h + 5).split(',')[1]}" x2="${P(i0 + 2.7, j0 + .5, h + 36).split(',')[0]}" y2="${P(i0 + 2.7, j0 + .5, h + 36).split(',')[1]}" stroke="#000" stroke-width="2"/>
+    ${poly([P(i0 + 2.7, j0 + .5, h + 36), P(i0 + 2.7, j0 + .5, h + 28), P(i0 + 2.7, j0 + 1.1, h + 32)], '#e8112d', 1.5)}
+    </g>${tag(b, i0 + w / 2, j0 + d / 2, h + 44)}</g>`;
+}
+function drawShop(b) {
+  const i0 = .5, j0 = 6, w = 2.5, d = 3, h = 30, jd = j0 + d, ir = i0 + w;
+  const C = { l: '#5a78e0', r: '#3a52b0', t: '#8da0ee' };
+  let awn = '';
+  const n = 5, seg = (w - .2) / n;
+  for (let k = 0; k < n; k++) {
+    const a = i0 + .1 + k * seg, c = a + seg;
+    awn += poly([P(a, jd, 24), P(c, jd, 24), P(c, jd + .55, 15), P(a, jd + .55, 15)], k % 2 ? '#fff' : '#e8112d', 1.5);
+  }
+  return `<g class="bld" data-id="${b.id}" tabindex="0" role="button" aria-label="${b.name} ${b.zh}"><g class="body">
+    ${box(i0, j0, w, d, h, C)}
+    ${faceL(jd, i0 + .35, i0 + 1.5, 4, 15, '#bfe8ff')}${faceL(jd, i0 + 1.7, i0 + 2.2, 0, 14, '#ffe14d')}
+    ${faceR(ir, j0 + .5, j0 + 1.3, 10, 22, '#bfe8ff')}${faceR(ir, j0 + 1.7, j0 + 2.5, 10, 22, '#bfe8ff')}
+    ${awn}
+    ${box(i0, j0 - .1, w, .15, 6, { l: '#e0e0e0', r: '#bbb', t: '#fff' }, h)}
+    ${box(i0 + .2, jd + .15, .45, .4, 6, { l: '#e8112d', r: '#a80d22', t: '#ff5a5a' })}${box(i0 + .75, jd + .15, .45, .4, 6, { l: '#7ac943', r: '#4f9a22', t: '#a5e068' })}
+    </g>${tag(b, i0 + w / 2, j0 + d / 2, h + 14)}</g>`;
+}
+function drawFood(b) {
+  const i0 = 6, j0 = 6, w = 3, d = 3, h = 28, jd = j0 + d, ir = i0 + w;
+  const C = { l: '#f2894a', r: '#c4622a', t: '#f5a572' };
+  const lantern = (i, j, z) => { const [x, y] = P(i, j, z).split(',').map(Number); return `<g><line x1="${x}" y1="${y - 8}" x2="${x}" y2="${y}" stroke="#000" stroke-width="2"/><ellipse cx="${x}" cy="${y + 7}" rx="7" ry="8" fill="#e8112d" stroke="#000" stroke-width="2"/><rect x="${x - 3}" y="${y + 14}" width="6" height="4" fill="#ffe14d" stroke="#000" stroke-width="1"/></g>`; };
+  return `<g class="bld" data-id="${b.id}" tabindex="0" role="button" aria-label="${b.name} ${b.zh}"><g class="body">
+    ${box(i0, j0, w, d, h, C)}
+    ${faceL(jd, i0 + .3, i0 + 1.0, 4, 20, '#7a1f12')}${faceL(jd, i0 + 1.5, i0 + 2.7, 8, 20, '#fff2b8')}
+    ${faceR(ir, j0 + .5, j0 + 1.3, 8, 20, '#fff2b8')}${faceR(ir, j0 + 1.7, j0 + 2.5, 8, 20, '#fff2b8')}
+    ${gable(i0, j0, w, d, h, 20, '#b8232b', '#8a1a20', .35)}
+    ${poly([P(i0 - .35, jd + .35, h), P(i0 + w + .35, jd + .35, h), P(i0 + w + .35, jd + .35, h - 3), P(i0 - .35, jd + .35, h - 3)], '#ffe14d', 1.5)}
+    ${lantern(i0 + .35, jd + .25, h - 6)}${lantern(i0 + 1.5, jd + .25, h - 6)}${lantern(i0 + 2.65, jd + .25, h - 6)}
+    </g>${tag(b, i0 + w / 2, j0 + d / 2, h + 30)}</g>`;
+}
+const DRAW = { home: drawHome, school: drawSchool, shop: drawShop, food: drawFood };
+
+function person(c) { return `<g><rect x="-4" y="-22" width="8" height="9" fill="#ffd9a8" stroke="#000" stroke-width="1.5"/><rect x="-5" y="-13" width="10" height="9" fill="${c}" stroke="#000" stroke-width="1.5"/><rect x="-5" y="-4" width="4" height="5" fill="#2a2a5e"/><rect x="1" y="-4" width="4" height="5" fill="#2a2a5e"/></g>`; }
+
+function buildScene() {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const defs = `<defs><pattern id="dith" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#000" opacity=".07"/><rect x="2" y="2" width="2" height="2" fill="#fff" opacity=".07"/></pattern></defs>`;
+  /* vật thể xếp theo độ sâu để che nhau đúng */
+  const items = [];
+  BUILDINGS.forEach(b => { const o = { home: [3, 3], school: [9, 3], shop: [3, 9], food: [9, 9] }[b.id]; items.push([o[0] + o[1], DRAW[b.id](b)]); });
+  [[3.5, 1], [3.5, 2.4], [5.5, 1.3], [5.5, 2.7], [3.5, 6.6], [3.5, 8.4], [5.5, 5.6], [2.2, 3.6], [8.2, 3.7], [9.5, 5.5], [1.2, 9.6]].forEach(([i, j], k) => items.push([i + j, tree(i, j, k % 3 ? .8 : 1)]));
+  [[.7, 3.5, '#ff8fc8'], [1.4, 3.6, '#fff'], [6.5, 3.5, '#ffe14d'], [7.5, 3.6, '#ff8fc8'], [2, 5.7, '#ffe14d'], [8, 5.6, '#fff'], [.6, 5.5, '#ff8fc8'], [9.4, 9.6, '#ffe14d']].forEach(([i, j, c]) => items.push([i + j, flower(i, j, c)]));
+  items.sort((a, b) => a[0] - b[0]);
+
+  const anim = reduce ? '' : `
+    <g><animateMotion dur="16s" repeatCount="indefinite" path="M${P(-.5, 4.55)} L${P(10.5, 4.55)}"/>
+      <circle cx="-9" cy="-5" r="6" fill="none" stroke="#000" stroke-width="2"/><circle cx="9" cy="-5" r="6" fill="none" stroke="#000" stroke-width="2"/><path d="M-9 -5 L0 -14 L9 -5 M0 -14 L-3 -20" stroke="#000" stroke-width="2" fill="none"/>
+      <g transform="translate(-2 -6)">${person('#e8112d')}</g></g>
+    <g><animateMotion dur="24s" repeatCount="indefinite" path="M${P(4.45, 10.5)} L${P(4.45, -.5)}"/>${person('#ffe14d')}</g>`;
+  const still = reduce ? `<g transform="translate(${P(4.5, 6.5).split(',').join(' ')})">${person('#ffe14d')}</g>` : '';
+  $('#scene').innerHTML = defs + `` + ground() + anim + still + items.map(x => x[1]).join('');
+}
+
+/* ============ CỬA SỔ ============ */
+const wins = {}; let zTop = 10, cascade = 0;
+function focusWin(el) { el.style.zIndex = ++zTop; }
+function makeWin(id, title, w) {
+  const view = $('#view'), el = document.createElement('div');
+  el.className = 'win'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', title);
+  if (w) el.style.width = w;
+  el.innerHTML = `<div class="title"><button class="x" aria-label="Đóng"></button><span>${title}</span><i style="width:14px"></i></div><div class="bar"></div><div class="content"></div>`;
+  el.style.left = (24 + (cascade % 4) * 28) + 'px'; el.style.top = (18 + (cascade % 4) * 24) + 'px'; cascade++;
+  view.appendChild(el); focusWin(el); wins[id] = el;
+  $('.x', el).onclick = () => { el.remove(); delete wins[id]; };
+  el.addEventListener('pointerdown', () => focusWin(el));
+  const bar = $('.title', el); let ox, oy, drag = false;
+  bar.addEventListener('pointerdown', e => { if (e.target.closest('.x')) return; drag = true; ox = e.clientX - el.offsetLeft; oy = e.clientY - el.offsetTop; bar.setPointerCapture(e.pointerId); });
+  bar.addEventListener('pointermove', e => { if (!drag) return; const v = view.getBoundingClientRect();
+    el.style.left = Math.max(0, Math.min(v.width - 80, e.clientX - ox)) + 'px'; el.style.top = Math.max(0, Math.min(v.height - 30, e.clientY - oy)) + 'px'; });
+  bar.addEventListener('pointerup', () => drag = false);
+  el.addEventListener('keydown', e => { if (e.key === 'Escape') $('.x', el).click(); });
+  return el;
+}
+
+function openBuilding(id) {
+  const b = BUILDINGS.find(x => x.id === id); if (!b) return;
+  if (wins[id]) { focusWin(wins[id]); return; }
+  const el = makeWin(id, `${b.zh} · ${b.name}`), bar = $('.bar', el), box = $('.content', el);
+  const list = () => {
+    bar.innerHTML = `<label><input type="checkbox" id="cp" ${S.pinyin ? 'checked' : ''}> Pinyin</label><label><input type="checkbox" id="cv" ${S.meaning ? 'checked' : ''}> Nghĩa</label><button class="btn" id="goQuiz">Đố vui ▶</button>`;
+    box.className = 'content' + (S.pinyin ? '' : ' hide-py') + (S.meaning ? '' : ' hide-vi');
+    box.innerHTML = b.words.map((w, k) => `<div class="row ${S.known[w[0]] ? 'known' : ''}" data-k="${k}">
+      <button class="say" aria-label="Nghe ${w[1]}">🔊</button>
+      <div><span class="han">${w[0]}</span> &nbsp;<span class="py">${w[1]}</span><br><span class="vi">${w[2]}</span></div>
+      <input type="checkbox" aria-label="Đã thuộc ${w[0]}" ${S.known[w[0]] ? 'checked' : ''}></div>`).join('');
+    $('#cp', bar).onchange = e => { S.pinyin = e.target.checked; save(); box.classList.toggle('hide-py', !S.pinyin); };
+    $('#cv', bar).onchange = e => { S.meaning = e.target.checked; save(); box.classList.toggle('hide-vi', !S.meaning); };
+    $('#goQuiz', bar).onclick = quiz;
+    box.querySelectorAll('.row').forEach(r => {
+      const w = b.words[+r.dataset.k];
+      $('.say', r).onclick = () => speak(w[0]);
+      $('.han', r).style.cursor = 'pointer'; $('.han', r).onclick = () => speak(w[0]);
+      $('input', r).onchange = e => { setKnown(w[0], e.target.checked); r.classList.toggle('known', e.target.checked); };
+    });
+  };
+  const quiz = () => {
+    const qs = [...b.words].sort(() => Math.random() - .5); let n = 0, ok = 0;
+    bar.innerHTML = `<button class="btn" id="back" style="margin-left:0">◀ Danh sách</button>`; $('#back', bar).onclick = list;
+    const next = () => {
+      if (n >= qs.length) { box.innerHTML = `<div class="quiz"><div class="res">Đúng ${ok}/${qs.length} ${ok === qs.length ? '🎉' : ok >= qs.length / 2 ? '👍' : '💪'}</div><button class="btn" id="again">Chơi lại</button></div>`; $('#again', box).onclick = quiz; return; }
+      const q = qs[n], wrong = b.words.filter(w => w !== q).sort(() => Math.random() - .5).slice(0, 3);
+      const opts = [q, ...wrong].sort(() => Math.random() - .5);
+      box.className = 'content';
+      box.innerHTML = `<div class="quiz"><div class="prog">Câu ${n + 1}/${qs.length}</div><div class="q" title="Bấm để nghe">${q[0]}</div><div class="qp">&nbsp;</div>
+        <div class="opts">${opts.map((o, k) => `<button class="btn" data-k="${k}">${o[2]}</button>`).join('')}</div></div>`;
+      if (S.voice) speak(q[0]);
+      $('.q', box).onclick = () => speak(q[0]);
+      box.querySelectorAll('.opts .btn').forEach(btn => btn.onclick = () => {
+        const good = opts[+btn.dataset.k] === q;
+        box.querySelectorAll('.opts .btn').forEach(x => x.disabled = true);
+        btn.classList.add(good ? 'ok' : 'bad');
+        if (!good) box.querySelectorAll('.opts .btn')[opts.indexOf(q)].classList.add('ok');
+        $('.qp', box).textContent = q[1];
+        if (good) { ok++; setKnown(q[0], true); }
+        n++; setTimeout(next, good ? 700 : 1500);
+      });
+    };
+    next();
+  };
+  list();
+}
+
+function openHelp() {
+  if (wins.help) { focusWin(wins.help); return; }
+  const el = makeWin('help', '? Hướng dẫn', '400px');
+  $('.bar', el).remove();
+  $('.content', el).innerHTML = `<div class="help"><p><b>Chào mừng đến Tiểu Trấn!</b> Mỗi toà nhà là một chủ đề từ vựng HSK 1.</p>
+    <p>🖱️ Bấm vào toà nhà (hoặc ô ở thanh dưới) để mở danh sách từ.<br>🔊 Bấm chữ Hán hoặc nút loa để nghe phát âm.<br>☑️ Tick “đã thuộc” hoặc trả lời đúng trong <b>Đố vui</b> để thị trấn “đông dân” hơn.<br>🪟 Kéo thanh tiêu đề để dời cửa sổ.</p>
+    <p>Tiến độ được lưu ngay trên máy bạn.</p><button class="btn" id="hx">Đã hiểu</button></div>`;
+  $('#hx', el).onclick = () => $('.x', el).click();
+}
+
+/* ============ CẬP NHẬT GIAO DIỆN ============ */
+function setKnown(w, v) { if (v) S.known[w] = true; else delete S.known[w]; save(); refresh(true); }
+function refresh(bump) {
+  const n = allKnown(); $('#popN').textContent = n; $('#popT').textContent = TOTAL;
+  if (bump) { const p = $('#pop'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
+  buildScene();
+  $('#palette').innerHTML = BUILDINGS.map(b => `<button class="chip ${knownCount(b) === b.words.length ? 'done' : ''}" data-id="${b.id}"><span class="z">${b.zh}</span><span>${b.name}<small>${knownCount(b)}/${b.words.length} từ</small></span></button>`).join('');
+  bindScene();
+}
+function bindScene() {
+  document.querySelectorAll('.bld, .chip').forEach(el => {
+    const b = BUILDINGS.find(x => x.id === el.dataset.id);
+    el.onclick = () => openBuilding(el.dataset.id);
+    el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBuilding(el.dataset.id); } };
+    const on = () => { $('#stName').textContent = `${b.zh} ${b.name}`; $('#stSub').textContent = `${b.sub} · ${knownCount(b)}/${b.words.length} từ đã thuộc`; };
+    const off = () => { $('#stName').textContent = 'Khu vực'; $('#stSub').textContent = 'Bấm một toà nhà để học'; };
+    el.onmouseenter = on; el.onfocus = on; el.onmouseleave = off; el.onblur = off;
+  });
+}
+
+/* ============ THANH CÔNG CỤ ============ */
+const TOOLS = [
+  { k: 'pick', ic: '🖱️', lb: 'Chọn', tip: 'Bấm toà nhà để học', on: () => true, act: () => {} },
+  { k: 'voice', ic: '🔊', lb: 'Tự đọc', tip: 'Tự đọc to khi đố vui', on: () => S.voice, act: () => { S.voice = !S.voice; } },
+  { k: 'py', ic: '拼', lb: 'Pinyin', tip: 'Hiện/ẩn pinyin', on: () => S.pinyin, act: () => { S.pinyin = !S.pinyin; document.querySelectorAll('.win .content').forEach(c => c.classList.toggle('hide-py', !S.pinyin)); document.querySelectorAll('#cp').forEach(c => c.checked = S.pinyin); } },
+  { k: 'vi', ic: '译', lb: 'Nghĩa', tip: 'Hiện/ẩn nghĩa tiếng Việt', on: () => S.meaning, act: () => { S.meaning = !S.meaning; document.querySelectorAll('.win .content').forEach(c => c.classList.toggle('hide-vi', !S.meaning)); document.querySelectorAll('#cv').forEach(c => c.checked = S.meaning); } },
+  { k: 'help', ic: '❓', lb: 'Giúp', tip: 'Hướng dẫn', on: () => false, act: openHelp }
+];
+function buildTools() {
+  const nav = $('#tools');
+  nav.innerHTML = TOOLS.map(t => `<button class="tool" data-k="${t.k}" title="${t.tip}" aria-label="${t.tip}" aria-pressed="${t.on()}">${t.ic}<small>${t.lb}</small></button>`).join('') + `<button class="tool stop" id="reset" title="Xoá hết tiến độ" aria-label="Làm lại từ đầu">LÀM<br>LẠI</button>`;
+  nav.querySelectorAll('.tool[data-k]').forEach(btn => btn.onclick = () => {
+    const t = TOOLS.find(x => x.k === btn.dataset.k); t.act(); save();
+    nav.querySelectorAll('.tool[data-k]').forEach(b => b.setAttribute('aria-pressed', TOOLS.find(x => x.k === b.dataset.k).on()));
+    if (t.k === 'pick') btn.setAttribute('aria-pressed', 'true');
+  });
+  $('#reset').onclick = () => { if (confirm('Xoá toàn bộ tiến độ và làm lại từ đầu?')) { S.known = {}; save(); Object.values(wins).forEach(w => w.remove()); for (const k in wins) delete wins[k]; refresh(); } };
+}
+
+buildTools(); refresh();
+if (!localStorage.getItem(KEY)) { save(); openHelp(); }
+</script>
+</body>
+</html>
