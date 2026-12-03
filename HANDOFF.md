@@ -137,3 +137,36 @@ Bảng mã ID audio của từng tệp nằm trong `audio.json` của gói dữ 
 
 ### Quy ước khoá Hán văn (cập nhật 3/12)
 Mỗi bài ngữ pháp mở đầu bằng mục **“📋 Theo bài giảng trên lớp”**, đi đúng khung slide của giảng viên (Ý nghĩa → Chức năng → Phân loại → ví dụ của cô, có âm Hán Việt và dịch), sau đó mới đến phần mở rộng. Đã làm cho: Thực từ (hv-tuloai), Danh từ (hv-danhtu: hoạt dụng 日/兄/廷), Động từ (hv-dongtu: thời thể 已曾既嘗/正當方/將, 8 loại, trật tự cụm Động Bổ/Động Tân/Giới Tân), Hình dung từ (hv-hinhdung). Bài **Đại từ (hv-daitu)** khi soạn phải theo slide: định nghĩa (thay thế tên gọi trực tiếp; thay cho từ/cụm từ/câu), phân loại nhân xưng/chỉ thị/nghi vấn, ngôi thứ ba 之 其 彼 (學而時習之; 彼智窮而力盡，束手待亡 — Bình Ngô đại cáo).
+
+## VIỆC TIẾP THEO: mở rộng khoá Cơ sở Hán văn cổ để ôn thi (yêu cầu ngày 3/12)
+
+**Mục tiêu:** người dùng học môn Cơ sở Hán Nôm, phần Hán văn cổ, và cần chắc kiến thức để **đi thi**. Slide của cô chỉ là bộ khung; phải triển khai thêm cho đầy đủ và chắc chắn, có đối chiếu nhiều nguồn.
+
+**Nguyên tắc:**
+1. **Khung = bài giảng của cô.** Mục "📋 Theo bài giảng trên lớp" ở đầu mỗi bài, dùng đúng thuật ngữ và ví dụ của cô. Người dùng gửi slide (ảnh chụp) cho bài nào thì bám bài đó. Không sửa nội dung cô dạy; chỗ nào khác sách thì ghi chú "sách X giảng khác".
+2. **Triển khai thêm cho mỗi điểm ngữ pháp:**
+   - định nghĩa chuẩn, có thể học thuộc;
+   - dấu hiệu nhận diện trong câu;
+   - 3–5 ví dụ kinh điển (Luận ngữ, Mạnh Tử, Sử ký, Tả truyện, chư tử, thơ văn chữ Hán Việt Nam), mỗi ví dụ có nguyên văn, âm Hán Việt, dịch, phân tích từng chữ theo kiểu slide (dòng chữ / dòng chức năng / dòng nghĩa);
+   - lỗi hay nhầm;
+   - bảng so sánh các khái niệm dễ lẫn.
+3. **Ôn thi:**
+   - mỗi bài có mục "📌 Ý chính để thi" (dàn ý trả lời tự luận);
+   - nhiều bài tập dạng đề: nhận diện từ loại hoặc hoạt dụng trong câu, phân tích trật tự cụm (Động Bổ / Động Tân / Giới Tân), phiên âm, dịch nghĩa, giải thích hư từ;
+   - cuối mỗi phần có một bài kiểm tra tổng hợp.
+4. **Nguồn tham khảo để đối chiếu và trích ví dụ** (chỉ ghi nguồn chắc chắn có thật; nguyên văn ví dụ phải đúng — không chắc thì ghi "cần kiểm tra lại với giáo trình"):
+   - Lê Trí Viễn (chủ biên), *Cơ sở ngữ văn Hán Nôm* (4 tập, NXB Giáo dục)
+   - 王力《古代漢語》
+   - 郭錫良《古代漢語》
+   - 楊伯峻《古漢語虛詞》, 《文言語法》
+   - Thiều Chửu, *Hán Việt tự điển*; Đào Duy Anh, *Hán Việt từ điển*
+   - Nguyễn Tài Cẩn (phần âm Hán Việt)
+5. **Thứ tự làm:**
+   - Bổ sung sâu bài 9–12 (Từ loại, Danh từ, Động từ, Hình dung từ) theo nguyên tắc 2–3.
+   - Soạn bài 13–15: Số từ/lượng từ; **Đại từ** (theo slide: định nghĩa, nhân xưng/chỉ thị/nghi vấn, ngôi 3 之 其 彼); Hoạt dụng (danh từ dùng như động từ/phó từ, sử động, ý động).
+   - Rồi phần hư từ (bài 16–21) và cú pháp (bài 22–30).
+   - Hỏi người dùng **lịch thi và hình thức đề** (tự luận / phân tích câu / dịch / trắc nghiệm) và đã học đến bài nào, để ưu tiên đúng.
+6. **Kỹ thuật:**
+   - Dữ liệu ở `js/data/acad-hanvan.js` (các hằng `HV_*`, `kind:'lang'`). Mục bài giảng: `lecture[{h, html}]`; bài tập: `drills[{t:'mcq'|'tr'}]`; tổng kết: `exam{points, qs}`.
+   - Bài mới: tạo hằng `HV_…` rồi thay mục "sắp có" trong `ACAD_HANVAN`.
+   - Kiểm tra: dùng node (id khái niệm không trùng), rồi Playwright ở khổ 390. Đổi `?v=` trong `index.html`, commit, push.
