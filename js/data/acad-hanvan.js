@@ -1227,6 +1227,202 @@ const HV_AMHV = {
   readings: ['Giáo trình của lớp: phần Âm Hán Việt', 'Nguyễn Tài Cẩn — Nguồn gốc và quá trình hình thành cách đọc Hán Việt (đọc phần mở đầu)', 'Thiều Chửu: tra 樂, 惡, 見, 王 và đọc các mục “một âm là…”']
 };
 
+const HV_DAITU = {
+  id: 'hv-daitu', kind: 'lang', short: 'Đại từ', title: 'Đại từ', sub: 'Định nghĩa, ba loại: nhân xưng (ba ngôi, khiêm xưng – tôn xưng), chỉ thị, nghi vấn; 之 và 其 khác nhau thế nào; đại từ nghi vấn làm tân ngữ đứng trước động từ', who: 'Phần III · Ngữ pháp từ loại: thực từ',
+  goals: ['Phát biểu định nghĩa đại từ theo giáo trình và kể ba loại', 'Thuộc bảng đại từ nhân xưng ba ngôi (吾 我 余 予 朕 / 汝 爾 若 而 / 之 其 彼) và các cách khiêm xưng, tôn xưng', 'Phân biệt chức năng của 之 (chỉ làm tân ngữ) và 其 (định ngữ “của nó” hoặc chủ ngữ của cụm chủ – vị)', 'Nhận diện đại từ chỉ thị gần – xa (此 斯 是 茲 / 彼 夫) và phiếm chỉ (或, 莫)', 'Nhận diện đại từ nghi vấn và quy tắc đảo: đại từ nghi vấn làm tân ngữ đứng trước động từ (吾誰欺)'],
+  q: 'Tiếng Việt có “tôi, tao, tớ, mình, em, con, cháu, bản thân…”, chọn chữ nào tuỳ người nghe. Hán văn cổ cũng vậy: vua xưng 朕, bề tôi xưng 臣, người khiêm tốn xưng 愚. Vậy làm sao biết một chữ trong câu đang “thay thế” cho ai?',
+  context: '<p>Đại từ là thực từ thứ tư trong bốn thực từ cơ bản của giáo trình (danh từ, hình dung từ, động từ, đại từ). Đề thi rất hay hỏi: <b>phân loại một đại từ trong câu</b>, <b>chỉ ra nó thay thế cho ai/cái gì</b>, và <b>giải thích trật tự đảo</b> của đại từ nghi vấn. Bài này đi đúng khung slide của cô, rồi mở rộng bằng bảng tổng hợp và ví dụ kinh điển.</p>',
+  lecture: [
+    { h: '📋 Theo bài giảng trên lớp', html: `<p><b>Đại từ 代詞 — định nghĩa:</b> Đại từ là từ dùng để <b>thay thế cho tên gọi trực tiếp của các sự vật</b> (vì lí do không tiện lặp lại hoặc không thể nói ra).</p>
+<p>⇨ Đại từ có thể thay thế cho <b>một từ / cụm từ / câu</b>.</p>
+<p><b>Phân loại:</b></p><ul><li>Đại từ <b>nhân xưng</b>: thay thế cho người.</li><li>Đại từ <b>chỉ thị</b>.</li><li>Đại từ <b>nghi vấn</b>.</li></ul>
+<p><b>Đại từ nhân xưng — ngôi thứ ba (tha xưng):</b> <i>chi</i> 之, <i>kì</i> 其, <i>bỉ</i> 彼.</p>
+<ul><li>學而時習<b>之</b>，不亦說乎 (Luận ngữ) — <i>Học nhi thời tập chi, bất diệc duyệt hồ?</i> — Học rồi luyện tập cái đã học, chẳng vui lắm sao? (之 thay cho “điều đã học”)</li>
+<li><b>彼</b>智窮而力盡，束手待亡 (Bình Ngô đại cáo) — <i>Bỉ trí cùng nhi lực tận, thúc thủ đãi vong</i> — Chúng đã trí cùng lực tận, trói tay chờ chết. (彼 thay cho quân giặc)</li></ul>` },
+    { h: 'Đại từ nhân xưng: bảng ba ngôi', html: `<table class="ac-tbl"><tr><th>Ngôi</th><th>Chữ</th><th>Ví dụ</th><th>Lưu ý</th></tr>
+<tr><td><b>Ngôi 1</b> (tự xưng)</td><td>吾 ngô, 我 ngã, 余/予 dư, 朕 trẫm</td><td><b>吾</b>日三省<b>吾</b>身 (Luận ngữ 1.4)<br>三人行，必有<b>我</b>師焉 (7.22)<br>天生德於<b>予</b> (7.23)</td><td>朕: thời Tiên Tần ai cũng dùng được (朕皇考曰伯庸 — Ly tao); từ Tần Thuỷ Hoàng chỉ vua được xưng.</td></tr>
+<tr><td><b>Ngôi 2</b> (đối xưng)</td><td>汝/女 nhữ, 爾 nhĩ, 若 nhược, 而 nhi</td><td>賜也，<b>爾</b>愛其羊，我愛其禮 (3.17)<br><b>汝</b>心之固，固不可徹 (Liệt Tử, Ngu công)<br><b>若</b>為庸耕，何富貴也 (Sử ký, Trần Thiệp)</td><td>Khi gặp 女, 若, 而 phải xét ngữ cảnh: 女 cũng là “con gái”, 若 cũng là “nếu/như”, 而 thường là liên từ.</td></tr>
+<tr><td><b>Ngôi 3</b> (tha xưng)</td><td>之 chi, 其 kì, 彼 bỉ</td><td>學而時習<b>之</b><br>工欲善<b>其</b>事，必先利<b>其</b>器 (15.10)<br><b>彼</b>智窮而力盡</td><td>Văn ngôn Tiên Tần <b>không có</b> đại từ ngôi 3 chuyên làm chủ ngữ như 他 hiện đại; 彼 vốn là chỉ thị “kia”.</td></tr></table>
+<p><b>Số nhiều</b>: không biến hình; thêm 等, 輩, 儕, 曹 (吾儕 — bọn ta; 爾曹 — bọn bay) hoặc hiểu theo ngữ cảnh.</p>` },
+    { h: '之 và 其: hai chữ hay ra đề nhất', html: `<table class="ac-tbl"><tr><th></th><th>之 chi</th><th>其 kì</th></tr>
+<tr><td>Chức năng khi là đại từ ngôi 3</td><td><b>Chỉ làm tân ngữ</b> (sau động từ hoặc giới từ)</td><td><b>Định ngữ</b> “của nó, của họ, của mình”, hoặc <b>chủ ngữ của một cụm chủ – vị</b> làm thành phần câu</td></tr>
+<tr><td>Ví dụ</td><td>愛<b>之</b> — yêu nó; 學而時習<b>之</b></td><td>工欲善<b>其</b>事 — muốn làm tốt việc <b>của mình</b>; 吾知<b>其</b>能也 — ta biết <b>nó</b> làm được (其 là chủ ngữ của cụm 其能)</td></tr>
+<tr><td>Không làm được</td><td>Không làm chủ ngữ, không làm định ngữ</td><td>Không làm chủ ngữ của cả câu độc lập (thời Tiên Tần)</td></tr>
+<tr><td>Nghĩa khác (không phải đại từ)</td><td>Trợ từ kết cấu “của” (吾<b>之</b>身), trợ từ thủ tiêu tính độc lập câu (汝心<b>之</b>固), động từ “đi” (吾欲<b>之</b>南海)</td><td>Phó từ ngữ khí: chắc là, há (<b>其</b>如土石何 — biết làm sao với đất đá?)</td></tr></table>
+<p><b>Cách làm bài khi gặp 之</b>: hỏi lần lượt — (1) đứng sau động từ/giới từ, thay cho người/vật đã nói? → đại từ; (2) đứng giữa hai danh từ/định ngữ và trung tâm? → trợ từ “của”; (3) đứng giữa chủ ngữ và vị ngữ của một cụm? → trợ từ; (4) đứng một mình như động từ, sau nó là nơi chốn? → động từ “đi”. (Phần trợ từ học kỹ ở bài 19.)</p>` },
+    { h: 'Khiêm xưng và tôn xưng', html: `<p>Trong giao tiếp lễ nghi, người xưa thường <b>dùng danh từ thay đại từ</b> để tỏ khiêm tốn (với mình) hoặc kính trọng (với người). Đề thi hay yêu cầu “xác định từ xưng hô và sắc thái”.</p>
+<table class="ac-tbl"><tr><th>Khiêm xưng (tự hạ mình)</th><th>Tôn xưng (gọi người khác)</th></tr>
+<tr><td>臣 thần (bề tôi), 僕 bộc (kẻ hầu), 愚 ngu (kẻ ngu), 妾 thiếp (phụ nữ), 小人 tiểu nhân; vua tự xưng 寡人 quả nhân (người ít đức), 孤 cô, 不穀 bất cốc</td><td>子 tử (thầy, ngài), 君 quân (ông, ngài), 公 công, 先生 tiên sinh, 足下 túc hạ (bạn bè), 陛下 bệ hạ (vua), 大王 đại vương</td></tr></table>
+<p>例: <b>臣</b>活之 — thần đã cứu sống ông ấy (Trương Lương nói với Lưu Bang); <b>君</b>為我呼入 — ngài vì tôi gọi ông ấy vào (đã gặp ở bài Danh từ).</p>
+<p>Chú ý dịch: 子曰 — “Khổng Tử nói” (子 là tôn xưng “thầy”), không dịch là “con nói”.</p>` },
+    { h: 'Đại từ chỉ thị: gần, xa, phiếm chỉ', html: `<table class="ac-tbl"><tr><th>Loại</th><th>Chữ</th><th>Ví dụ</th></tr>
+<tr><td>Chỉ <b>gần</b> (này, đây)</td><td>此 thử, 斯 tư, 是 thị, 茲 tư</td><td><b>此</b>天之亡我，非戰之罪也 (Sử ký, Hạng Vũ) — đây là trời diệt ta…<br>逝者如<b>斯</b>夫 (9.17) — trôi đi như thế này ư!<br><b>是</b>可忍也，孰不可忍也 (3.1) — điều này mà nhẫn được thì điều gì không nhẫn được?</td></tr>
+<tr><td>Chỉ <b>xa</b> (kia, ấy)</td><td>彼 bỉ, 夫 phù</td><td>知<b>彼</b>知己 — biết người biết ta (Tôn Tử); <b>夫</b>執輿者為誰 — người cầm cương kia là ai (18.6)</td></tr>
+<tr><td><b>Phiếm chỉ</b> (không xác định)</td><td>或 hoặc (có người, có cái), 莫 mạc (không ai, không cái gì)</td><td><b>或</b>百步而後止，<b>或</b>五十步而後止 (Mạnh Tử) — có kẻ chạy trăm bước mới dừng, có kẻ năm mươi bước mới dừng<br><b>莫</b>己知也 (Luận ngữ 14.39) — không ai biết mình</td></tr></table>
+<p><b>Bẫy</b>: 是 thời Tiên Tần chủ yếu là đại từ chỉ thị “này, điều này”, <b>chưa phải hệ từ “là”</b> (nhớ bài Động từ). 是 trong 是可忍也 làm chủ ngữ “điều này”.</p>` },
+    { h: 'Đại từ nghi vấn và quy tắc đảo tân ngữ', html: `<table class="ac-tbl"><tr><th>Hỏi về</th><th>Chữ</th><th>Ví dụ</th></tr>
+<tr><td>Người</td><td>誰 thuỳ, 孰 thục</td><td><b>孰</b>為夫子 — ai là thầy? (18.7)</td></tr>
+<tr><td>Sự vật, nguyên nhân</td><td>何 hà, 奚 hề, 胡 hồ, 曷 hạt</td><td><b>何</b>陋之有 — có gì là quê mùa (Lậu thất minh)</td></tr>
+<tr><td>Nơi chốn</td><td>安 an, 焉 yên, 惡 ô</td><td>沛公<b>安</b>在 — Bái công ở đâu? (Sử ký)</td></tr></table>
+<p><b>Quy tắc quan trọng nhất (rất hay thi):</b> trong câu nghi vấn, <b>đại từ nghi vấn làm tân ngữ thì đứng TRƯỚC động từ hoặc giới từ</b>:</p>
+<ul><li>吾<b>誰</b>欺？欺天乎 (Luận ngữ 9.12) — ta lừa <b>ai</b>? lừa trời ư? (= 吾欺誰)</li><li>沛公<b>安</b>在 — Bái công ở <b>đâu</b>? (= 沛公在安)</li><li><b>何</b>以知之 — <b>lấy gì</b> mà biết? (= 以何, giới từ 以 + tân ngữ 何 đảo lên)</li></ul>
+<p>Cùng họ với quy tắc này: trong câu phủ định, đại từ làm tân ngữ cũng thường đảo lên trước động từ: 莫<b>己</b>知 = 莫知己; 不<b>吾</b>知也 = 不知吾 (không ai biết ta). Phần đảo trang học trọn ở bài 24.</p>` }
+  ],
+  texts: [
+    { title: 'Anh tiếc con dê, ta tiếc cái lễ', src: 'Luận ngữ · Bát dật 3.17', lang: 'zh-TW',
+      orig: '子貢欲去告朔之餼羊。子曰：「賜也！爾愛其羊，我愛其禮。」',
+      reading: 'Tử Cống dục khứ cốc sóc chi hí dương. Tử viết: “Tứ dã! Nhĩ ái kì dương, ngã ái kì lễ.”',
+      vi: 'Tử Cống muốn bỏ lệ dâng con dê sống trong lễ cáo sóc (ngày mồng một). Khổng Tử nói: “Tứ này! Anh tiếc con dê ấy, ta tiếc cái lễ ấy.”',
+      notes: [['去 khứ', 'động từ: bỏ đi, bãi bỏ'], ['告朔 cốc sóc', 'lễ cáo ngày mồng một (告 ở đây đọc cốc)'], ['餼羊 hí dương', 'con dê sống dùng làm lễ vật'], ['賜 Tứ', 'tên của Tử Cống (gọi tên là cách thầy gọi trò)'], ['爾 nhĩ', 'đại từ ngôi 2: anh'], ['其 kì', 'đại từ ngôi 3 làm định ngữ: (con dê) ấy, (cái lễ) ấy'], ['愛 ái', 'ở đây: tiếc, quý']],
+      guide: ['Tìm tất cả đại từ trong câu, nói rõ ngôi và chức năng.', '其 trong 其羊 và 其禮 làm thành phần gì? Có thể thay bằng 之 không? Vì sao?'],
+      comment: '<p>Ba ngôi xuất hiện đủ trong một câu: <b>爾</b> (ngôi 2, chủ ngữ), <b>我</b> (ngôi 1, chủ ngữ), <b>其</b> (ngôi 3, định ngữ — “của việc ấy”). 其 không thay bằng 之 được, vì 之 chỉ làm tân ngữ; muốn nói “con dê ấy” bằng 之 thì phải là 愛之 (tiếc nó). Câu đối xứng 爾愛其羊 / 我愛其禮 cũng là mẫu song hành hay gặp.</p>' },
+    { title: 'Ngu công trả lời Trí tẩu', src: 'Liệt Tử · Thang vấn — Ngu công di sơn (trích)', lang: 'zh-TW',
+      orig: '北山愚公長息曰：「汝心之固，固不可徹，曾不若孀妻弱子。雖我之死，有子存焉；子又生孫，孫又生子；子又有子，子又有孫；子子孫孫無窮匱也，而山不加增，何苦而不平？」',
+      reading: 'Bắc Sơn Ngu công trường tức viết: “Nhữ tâm chi cố, cố bất khả triệt, tằng bất nhược sương thê nhược tử. Tuy ngã chi tử, hữu tử tồn yên; tử hựu sinh tôn, tôn hựu sinh tử; tử hựu hữu tử, tử hựu hữu tôn; tử tử tôn tôn vô cùng quỹ dã, nhi sơn bất gia tăng, hà khổ nhi bất bình?”',
+      vi: 'Ngu công ở Bắc Sơn thở dài nói: “Lòng ông cố chấp, cố chấp đến mức không thông được, ngay cả goá phụ và trẻ nhỏ cũng không bằng. Dù ta có chết, thì còn con; con lại sinh cháu, cháu lại sinh con; con lại có con, con lại có cháu; con con cháu cháu không bao giờ hết, mà núi thì không cao thêm, lo gì không san phẳng được?”',
+      notes: [['汝 nhữ', 'đại từ ngôi 2: ông, mày'], ['之 (汝心之固)', 'trợ từ đặt giữa chủ ngữ và vị ngữ, KHÔNG phải đại từ'], ['徹 triệt', 'thông suốt'], ['曾 tằng', 'phó từ: ngay cả, vậy mà (ở đây không phải “từng”)'], ['我 ngã', 'đại từ ngôi 1'], ['之 (我之死)', 'trợ từ, như trên'], ['焉 yên', 'ngữ khí từ / kiêm đại từ “ở đó”'], ['何 hà', 'đại từ nghi vấn: lo gì']],
+      guide: ['Câu có hai chữ 之. Chúng có phải đại từ không? Dựa vào dấu hiệu nào?', 'Chữ 曾 ở đây có thuộc nhóm phó từ thời thể quá khứ (曾 tằng = từng) như bài Động từ không?'],
+      comment: '<p>Đoạn này là “bẫy” tuyệt vời để luyện phân biệt: <b>汝</b>, <b>我</b> là đại từ nhân xưng; nhưng cả hai chữ <b>之</b> đều là <b>trợ từ</b> đặt giữa chủ ngữ và vị ngữ (汝心 + 之 + 固; 我 + 之 + 死) — làm cho cả cụm thành một thành phần của câu lớn hơn. Còn <b>曾</b> ở đây nghĩa “ngay cả… cũng (không)”, không phải “từng” — một chữ có nhiều nghĩa, phải xét ngữ cảnh, đúng như cô nói về thời thể: phó từ thời thể nằm trong danh sách, nhưng không phải lần nào gặp chữ đó cũng là thời thể.</p>' },
+    { title: 'Ta lừa ai? Lừa trời ư?', src: 'Luận ngữ · Tử Hãn 9.12 (trích)', lang: 'zh-TW',
+      orig: '吾誰欺？欺天乎？',
+      reading: 'Ngô thuỳ khi? Khi thiên hồ?',
+      vi: 'Ta lừa ai đây? Lừa trời ư?',
+      notes: [['吾 ngô', 'đại từ ngôi 1, chủ ngữ'], ['誰 thuỳ', 'đại từ nghi vấn làm tân ngữ, đảo lên trước động từ'], ['欺 khi', 'lừa dối'], ['乎 hồ', 'ngữ khí từ nghi vấn']],
+      guide: ['Viết lại câu đầu theo trật tự bình thường (chủ – động – tân). Vì sao văn ngôn lại đảo?'],
+      comment: '<p>Bình thường: 吾欺誰. Nhưng vì 誰 là <b>đại từ nghi vấn làm tân ngữ</b> nên phải đứng trước động từ: 吾<b>誰</b>欺. Vế sau 欺天乎 không đảo vì 天 là danh từ chứ không phải đại từ nghi vấn. Đặt hai vế cạnh nhau là cách nhớ quy tắc đảo hiệu quả nhất.</p>' }
+  ],
+  concepts: [
+    { id: 'daitu', han: '代詞', term: 'Đại từ', def: 'Từ dùng để thay thế cho tên gọi trực tiếp của sự vật (vì không tiện lặp lại hoặc không thể nói ra); thay được cho một từ, cụm từ hoặc câu. Ba loại: nhân xưng, chỉ thị, nghi vấn.', ex: '學而時習之 — 之 thay cho “điều đã học”.', counter: 'Danh từ gọi tên trực tiếp sự vật.', rel: ['thuc-tu', 'nhanxung', 'chithi', 'nghivan'] },
+    { id: 'nhanxung', han: '人稱代詞', term: 'Đại từ nhân xưng', def: 'Thay cho người. Ngôi 1: 吾 我 余 予 朕; ngôi 2: 汝(女) 爾 若 而; ngôi 3 (tha xưng): 之 其 彼. Số nhiều thêm 等 輩 儕 曹.', ex: '爾愛其羊，我愛其禮 — đủ ba ngôi.', counter: 'Danh từ dùng để xưng hô khiêm/tôn (臣, 寡人, 子, 君…).', rel: ['daitu', 'chi-ki'], write: '吾汝彼' },
+    { id: 'chi-ki', han: '之 · 其', term: '之 và 其 (ngôi 3)', def: '之 chỉ làm tân ngữ (sau động từ/giới từ). 其 làm định ngữ “của nó/của mình” hoặc chủ ngữ của cụm chủ – vị. 之 còn là trợ từ (của; giữa chủ và vị) và động từ “đi”.', ex: '愛之 (yêu nó) / 工欲善其事 (việc của mình) / 汝心之固 (之 trợ từ).', counter: '他 hiện đại làm được mọi chức năng; 之 其 thì phân công rõ.', rel: ['nhanxung'], write: '之其' },
+    { id: 'khiemton', han: '謙稱 · 尊稱', term: 'Khiêm xưng và tôn xưng', def: 'Dùng danh từ thay đại từ để tự hạ mình (臣, 僕, 愚, 妾, 寡人, 孤) hoặc tôn người khác (子, 君, 公, 先生, 足下, 陛下).', ex: '臣活之 (thần cứu sống ông ấy); 子曰 (thầy nói).', counter: 'Đại từ nhân xưng trung tính 吾, 汝.', rel: ['nhanxung'] },
+    { id: 'chithi', han: '指示代詞', term: 'Đại từ chỉ thị', def: 'Chỉ gần: 此 斯 是 茲; chỉ xa: 彼 夫; phiếm chỉ: 或 (có người/có cái), 莫 (không ai/không cái gì). 是 thời Tiên Tần là chỉ thị “này”, chưa là hệ từ.', ex: '是可忍也，孰不可忍也; 或百步而後止.', counter: 'Hệ từ 是 “là” (hình thành muộn hơn).', rel: ['daitu', 'hetu'] },
+    { id: 'nghivan', han: '疑問代詞', term: 'Đại từ nghi vấn và đảo tân ngữ', def: 'Hỏi người: 誰 孰; hỏi vật/lý do: 何 奚 胡 曷; hỏi nơi chốn: 安 焉 惡. Làm tân ngữ trong câu nghi vấn thì đứng trước động từ/giới từ.', ex: '吾誰欺 (= 吾欺誰); 沛公安在; 何以知之.', counter: 'Danh từ làm tân ngữ: không đảo (欺天乎).', rel: ['daitu'] }
+  ],
+  drills: [
+    { t: 'mcq', q: 'Theo bài giảng, đại từ là gì?', o: ['Từ chỉ hành động', 'Từ dùng thay thế cho tên gọi trực tiếp của sự vật; thay được cho từ, cụm từ, câu', 'Từ chỉ tính chất', 'Hư từ nối câu'], a: 1, why: 'Định nghĩa trên slide: thay thế cho tên gọi trực tiếp (vì không tiện lặp lại hoặc không thể nói ra).' },
+    { t: 'mcq', q: 'Ba đại từ ngôi thứ ba (tha xưng) theo bài giảng là:', o: ['吾 我 予', '汝 爾 若', '之 其 彼', '此 斯 是'], a: 2, why: 'Ngôi 3: 之 chi, 其 kì, 彼 bỉ.' },
+    { t: 'mcq', ch: '彼', q: '彼智窮而力盡，束手待亡 (Bình Ngô đại cáo): 彼 chỉ ai?', o: ['Nguyễn Trãi', 'Quân giặc Minh', 'Nhà vua', 'Trời'], a: 1, why: '“Chúng đã trí cùng lực tận, trói tay chờ chết” — 彼 ngôi 3 thay cho quân giặc.' },
+    { t: 'mcq', ch: '其', q: '工欲善其事，必先利其器 — 其 làm thành phần gì?', o: ['Tân ngữ', 'Định ngữ: “của mình”', 'Chủ ngữ của cả câu', 'Trợ từ'], a: 1, why: '其 đứng trước danh từ 事, 器 làm định ngữ chỉ sở hữu.' },
+    { t: 'mcq', ch: '之', q: 'Chữ 之 nào là ĐẠI TỪ?', o: ['吾之身', '汝心之固', '學而時習之', '吾欲之南海'], a: 2, why: '習之: 之 đứng sau động từ, thay cho điều đã học → đại từ ngôi 3 làm tân ngữ. Các câu kia: trợ từ “của”, trợ từ giữa chủ – vị, động từ “đi”.' },
+    { t: 'mcq', ch: '爾', q: '爾愛其羊 — 爾 thuộc ngôi nào?', o: ['Ngôi 1', 'Ngôi 2', 'Ngôi 3', 'Không phải đại từ'], a: 1, why: '爾 nhĩ = anh (ngôi 2).' },
+    { t: 'mcq', ch: '寡人', q: '寡人 là cách xưng của ai, sắc thái gì?', o: ['Dân thường, tôn kính', 'Vua chư hầu tự xưng, khiêm tốn', 'Bề tôi gọi vua', 'Thầy gọi trò'], a: 1, why: '寡人 = người ít đức — vua tự xưng khiêm tốn.' },
+    { t: 'mcq', ch: '是', q: '是可忍也，孰不可忍也 — 是 là:', o: ['Hệ từ “là”', 'Đại từ chỉ thị “điều này”, làm chủ ngữ', 'Phó từ', 'Liên từ'], a: 1, why: 'Thời Tiên Tần 是 chủ yếu là đại từ chỉ thị.' },
+    { t: 'mcq', ch: '或', q: '或百步而後止 — 或 nghĩa là:', o: ['Hoặc là', 'Có người (phiếm chỉ)', 'Có lẽ', 'Hay sao'], a: 1, why: '或 làm chủ ngữ phiếm chỉ: có kẻ.' },
+    { t: 'mcq', ch: '吾誰欺', q: 'Vì sao viết 吾誰欺 mà không viết 吾欺誰?', o: ['Viết sai', 'Đại từ nghi vấn làm tân ngữ đứng trước động từ', 'Để vần', '誰 là chủ ngữ'], a: 1, why: 'Quy tắc đảo tân ngữ trong câu nghi vấn.' },
+    { t: 'mcq', ch: '安', q: '沛公安在 — 安 nghĩa là và đứng ở đâu?', o: ['Yên ổn; vị ngữ', 'Ở đâu; tân ngữ của 在 đảo lên trước', 'Sao; trạng ngữ', 'Ai; chủ ngữ'], a: 1, why: '安 = đâu, đại từ nghi vấn nơi chốn, làm tân ngữ của 在 nên đảo lên.' },
+    { t: 'mcq', ch: '莫己知', q: '莫己知也 viết lại theo trật tự thường là:', o: ['莫知己也', '己莫知也', '知莫己也', 'Không đổi được'], a: 0, why: 'Câu phủ định có đại từ làm tân ngữ → đảo: 莫己知 = 莫知己 (không ai biết mình).' },
+    { t: 'tr', src: '爾愛其羊，我愛其禮。', rd: 'Nhĩ ái kì dương, ngã ái kì lễ.', a: 'Anh tiếc con dê ấy, ta tiếc cái lễ ấy.', why: '爾 ngôi 2, 我 ngôi 1 (chủ ngữ); 其 ngôi 3 làm định ngữ.' },
+    { t: 'tr', src: '吾誰欺？欺天乎？', rd: 'Ngô thuỳ khi? Khi thiên hồ?', a: 'Ta lừa ai? Lừa trời ư?', why: '誰 đảo lên trước 欺.' },
+    { t: 'tr', src: '彼智窮而力盡，束手待亡。', rd: 'Bỉ trí cùng nhi lực tận, thúc thủ đãi vong.', a: 'Chúng đã trí cùng lực tận, trói tay chờ chết.', why: '彼 ngôi 3 (tha xưng); 而 liên từ nối hai vế.' }
+  ],
+  socra: ['Cho một câu bất kỳ có chữ 之: hãy nói nó là đại từ, trợ từ hay động từ, và dựa vào dấu hiệu nào.', 'Vì sao văn ngôn lại đảo đại từ nghi vấn lên trước động từ, trong khi tiếng Việt không đảo?', 'Kể ba cách xưng “tôi” trong văn ngôn và sắc thái của mỗi cách.'],
+  feynman: 'Giảng lại cho bạn cùng lớp: định nghĩa đại từ, ba loại, ba ngôi, và khác nhau giữa 之 và 其 — mỗi ý một ví dụ.',
+  essay: 'Lấy đoạn Ngu công trả lời Trí tẩu: phiên âm, dịch nghĩa, rồi lập bảng mọi chữ 之, 其, 汝, 我, 何, 焉 trong đoạn (từ loại, chức năng, nghĩa).',
+  exam: {
+    points: ['Định nghĩa (theo bài giảng): từ dùng thay thế tên gọi trực tiếp của sự vật (vì không tiện lặp lại hoặc không thể nói ra); thay được cho từ / cụm từ / câu', 'Ba loại: nhân xưng (thay cho người), chỉ thị, nghi vấn', 'Nhân xưng: ngôi 1 吾 我 余 予 朕; ngôi 2 汝 爾 若 而; ngôi 3 (tha xưng) 之 其 彼 — ví dụ 學而時習之; 彼智窮而力盡，束手待亡 (Bình Ngô đại cáo)', '之: chỉ làm tân ngữ; 其: định ngữ “của nó/mình” hoặc chủ ngữ cụm chủ – vị', 'Khiêm xưng 臣 僕 愚 寡人 孤; tôn xưng 子 君 公 先生 足下 陛下', 'Chỉ thị: gần 此 斯 是 茲, xa 彼 夫, phiếm chỉ 或 莫; 是 Tiên Tần = “này”', 'Nghi vấn: 誰 孰 / 何 奚 胡 曷 / 安 焉 惡; làm tân ngữ thì đảo lên trước động từ, giới từ (吾誰欺, 沛公安在, 何以)'],
+    qs: ['Trình bày khái niệm và phân loại đại từ trong Hán văn cổ. Cho ví dụ.', 'Phân biệt chức năng của 之 và 其. Chỉ ra 之 trong các câu sau là từ loại gì: 學而時習之 / 汝心之固 / 吾欲之南海.', 'Giải thích hiện tượng đảo vị trí trong 吾誰欺 và 莫己知也.']
+  },
+  readings: ['Giáo trình của lớp: phần Thực từ — Đại từ', 'Lê Trí Viễn (chủ biên), Cơ sở ngữ văn Hán Nôm — phần đại từ', '王力《古代漢語》— phần 代詞 (đối chiếu bảng ngôi và quy tắc đảo)', 'Liệt Tử · Ngu công di sơn (đọc trọn, đếm các chữ 之)']
+};
+
+const HV_HOATDUNG = {
+  id: 'hv-hoatdung', kind: 'lang', short: 'Hoạt dụng', title: 'Từ loại hoạt dụng', sub: 'Danh từ dùng như động từ, như phó từ / trạng ngữ; sử động; ý động — bảng nhận diện và quy trình làm bài', who: 'Phần III · Ngữ pháp từ loại: thực từ',
+  goals: ['Định nghĩa hoạt dụng: một từ tạm thời mang chức năng của từ loại khác trong một câu cụ thể', 'Nhận diện danh từ dùng như động từ (蹄之, 衣我, 雨雪, 目項王)', 'Nhận diện danh từ dùng như phó từ / trạng ngữ theo bài giảng (吾日三省, 兄事之, 廷見)', 'Phân biệt sử động (làm cho…) và ý động (coi là…, cho là…) ở danh từ, động từ, hình dung từ', 'Làm thành thạo quy trình 4 bước khi gặp một chữ “đứng sai chỗ”'],
+  q: 'Trong 驢不勝怒，蹄之, chữ 蹄 (móng chân) đứng ngay trước tân ngữ 之. Móng chân… “móng” con hổ? Câu chỉ có nghĩa khi ta để danh từ 蹄 làm động từ: “đá”. Vậy làm sao biết khi nào một chữ đang “đổi vai”?',
+  context: '<p><b>Hoạt dụng</b> (詞類活用) là chủ đề gần như chắc chắn có trong đề thi phần ngữ pháp Hán văn cổ, vì nó là chỗ người học dịch sai nhiều nhất. Các bài Danh từ, Động từ, Hình dung từ đã gặp từng mảnh; bài này <b>gom lại thành một hệ thống</b>, có bảng so sánh và quy trình làm bài.</p>',
+  lecture: [
+    { h: '📋 Theo bài giảng trên lớp', html: `<p><b>Danh từ — hoạt dụng: DT dùng như phó từ</b> (slide của cô):</p>
+<ul><li><b>DT thời gian làm phó từ</b>: 吾<b>日</b>三省吾身 — 日 (dt: ngày) → trạng ngữ “ngày ngày”. <i>Ngô nhật tam tỉnh ngô thân</i> — ta ngày ngày tự vấn bản thân 3 lần.</li>
+<li><b>DT riêng làm phó từ</b>: 君為我呼入，吾得<b>兄</b>事之 — 兄 (dt: anh trai) → phó từ “như anh trai”. <i>Quân vị ngã hô nhập, ngô đắc huynh sự chi</i> — ông vì tôi mà gọi người ấy tới, để tôi có thể đối đãi người ấy như anh trai.</li>
+<li><b>DT nơi chốn dùng như trạng ngữ</b>: 卒<b>廷</b>見相如 — 廷 (dt: triều đình) → trạng ngữ “nơi triều đình”. <i>Tốt đình kiến Tương Như</i> — cuối cùng (vua) ra triều đình gặp Tương Như.</li></ul>
+<p class="muted sm">Các mục sau mở rộng sang những kiểu hoạt dụng khác mà giáo trình Hán văn cổ thường dạy và hay ra đề.</p>` },
+    { h: 'Hoạt dụng là gì — và vì sao văn ngôn có nhiều hoạt dụng', html: `<p><b>Định nghĩa</b>: trong một câu cụ thể, một từ vốn thuộc từ loại này <b>tạm thời</b> mang chức năng ngữ pháp và ý nghĩa của từ loại khác; ra khỏi câu ấy, nó trở về từ loại gốc. Đó là <b>hoạt dụng</b> (dùng linh hoạt).</p>
+<p>Văn ngôn có nhiều hoạt dụng vì từ <b>không biến hình</b> (không có đuôi, không chia), nên <b>vị trí trong câu</b> quyết định chức năng. Tiếng Việt cũng có hiện tượng gần giống (“anh ấy <i>cà phê</i> với bạn suốt buổi”), nhưng văn ngôn dùng thường xuyên và có quy luật.</p>
+<p><b>Phân biệt với hiện tượng chuyển loại cố định</b>: nếu nghĩa mới đã thành nghĩa thường trực (ghi trong từ điển như một nghĩa riêng), thì đó là từ nhiều nghĩa, không còn là hoạt dụng. Đề thi thường lấy những trường hợp <b>tạm thời</b>, có ngữ cảnh rõ.</p>
+<p><b>Bốn nhóm chính</b>: (1) danh từ dùng như động từ; (2) danh từ dùng như phó từ / trạng ngữ (theo bài giảng); (3) cách dùng <b>sử động</b>; (4) cách dùng <b>ý động</b>.</p>` },
+    { h: '1. Danh từ dùng như động từ', html: `<p>Dấu hiệu: danh từ đứng ở vị trí mà chỉ động từ mới đứng được:</p>
+<ul><li>Đứng trước <b>tân ngữ</b> (thường là 之, 我): 驢不勝怒，<b>蹄</b>之 — lừa không nén được giận, <b>đá</b> (con hổ) (Liễu Tông Nguyên, Kiềm chi lư).</li>
+<li>Đứng sau <b>phó từ</b> hoặc <b>động từ năng nguyện</b>: 范增數<b>目</b>項王 — Phạm Tăng nhiều lần <b>đưa mắt ra hiệu</b> cho Hạng Vương (Sử ký, Hồng Môn yến) — 目 đứng sau phó từ 數 (nhiều lần).</li>
+<li>Hai danh từ đứng liền nhau mà không phải quan hệ định ngữ – trung tâm hay liên hợp: 天<b>雨</b>雪 — trời <b>rơi</b> tuyết (雨 đọc vụ: rơi xuống).</li>
+<li>Đứng sau 而 nối với một động từ: 解衣<b>衣</b>我，推食<b>食</b>我 — cởi áo <b>mặc cho</b> tôi, nhường cơm <b>cho</b> tôi <b>ăn</b> (Sử ký, Hoài Âm hầu) — 衣 đọc ý, 食 đọc tự.</li></ul>
+<p><b>Mẹo dịch</b>: nghĩ xem người ta <b>làm gì</b> với vật đó (蹄 móng → đá bằng móng; 目 mắt → đưa mắt; 衣 áo → mặc áo cho).</p>` },
+    { h: '2. Sử động: “làm cho tân ngữ…”', html: `<p><b>Sử động</b> (使動): chủ ngữ làm cho <b>tân ngữ</b> thực hiện hành động hoặc có tính chất mà từ ấy biểu thị. Công thức dịch: <b>làm cho + tân ngữ + nghĩa của từ</b>.</p>
+<table class="ac-tbl"><tr><th>Từ loại gốc</th><th>Ví dụ</th><th>Dịch</th></tr>
+<tr><td>Tự động từ (vốn không mang tân ngữ)</td><td>項伯殺人，臣<b>活</b>之 (Sử ký)</td><td>Hạng Bá giết người, thần đã <b>làm cho</b> ông ấy <b>sống</b> (cứu sống)</td></tr>
+<tr><td>Hình dung từ</td><td>必先<b>苦</b>其心志 (Mạnh Tử)<br>春風又<b>綠</b>江南岸 (Vương An Thạch)</td><td>làm cho tâm chí khổ sở<br>gió xuân lại làm cho bờ Giang Nam xanh</td></tr>
+<tr><td>Danh từ</td><td>先破秦入咸陽者<b>王</b>之 (Sử ký)</td><td>ai phá Tần vào Hàm Dương trước thì <b>cho</b> người ấy <b>làm vua</b> (王 đọc vượng)</td></tr></table>
+<p><b>Dấu hiệu</b>: một tự động từ / hình dung từ / danh từ đứng ngay trước tân ngữ, và nếu hiểu theo nghĩa thường thì câu vô lý (臣活之 không thể là “thần sống nó”).</p>` },
+    { h: '3. Ý động: “coi tân ngữ là…, thấy tân ngữ…”', html: `<p><b>Ý động</b> (意動): chủ ngữ <b>chủ quan cho rằng</b> tân ngữ có tính chất / là cái mà từ ấy biểu thị; tân ngữ <b>không thật sự thay đổi</b>. Công thức dịch: <b>coi + tân ngữ + là…</b> / <b>thấy + tân ngữ + …</b>. Ý động chủ yếu gặp ở <b>hình dung từ</b> và <b>danh từ</b>.</p>
+<table class="ac-tbl"><tr><th>Từ loại gốc</th><th>Ví dụ</th><th>Dịch</th></tr>
+<tr><td>Hình dung từ</td><td>孔子登東山而<b>小</b>魯 (Mạnh Tử)<br>吾妻之<b>美</b>我者，私我也 (Chiến quốc sách)</td><td>Khổng Tử lên núi Đông thì <b>thấy</b> nước Lỗ <b>nhỏ</b><br>vợ ta <b>cho là</b> ta <b>đẹp</b>, là vì thiên vị ta</td></tr>
+<tr><td>Danh từ</td><td>孟嘗君<b>客</b>我 (Chiến quốc sách, Phùng Hoan)</td><td>Mạnh Thường Quân <b>coi</b> tôi <b>là khách</b> (đối đãi như khách)</td></tr></table>` },
+    { h: 'Bảng phân biệt & quy trình 4 bước khi làm bài', html: `<table class="ac-tbl"><tr><th></th><th>Sử động</th><th>Ý động</th></tr>
+<tr><td>Nghĩa</td><td>làm cho tân ngữ…</td><td>coi / thấy tân ngữ là…</td></tr>
+<tr><td>Tân ngữ có thay đổi thật không?</td><td><b>Có</b> (người được cứu sống thật; bờ sông xanh thật)</td><td><b>Không</b> (nước Lỗ không nhỏ đi; chỉ là cách nhìn)</td></tr>
+<tr><td>Hay gặp ở</td><td>tự động từ, hình dung từ, danh từ</td><td>hình dung từ, danh từ</td></tr>
+<tr><td>Phép thử</td><td>thay bằng “làm cho…” — câu hợp lý</td><td>thay bằng “cho là / coi là…” — câu hợp lý, còn “làm cho…” thì vô lý</td></tr></table>
+<p><b>Quy trình 4 bước</b> (dùng cho mọi câu “có chữ đứng sai chỗ”):</p>
+<ol><li><b>Xác định từ loại gốc</b> của chữ (tra Thiều Chửu nếu cần).</li>
+<li><b>Xem vị trí</b>: trước tân ngữ? sau phó từ / năng nguyện? trước động từ mà không phải chủ ngữ?</li>
+<li><b>Xác định loại hoạt dụng</b>: dùng như động từ / như phó từ – trạng ngữ / sử động / ý động (dùng phép thử ở bảng trên).</li>
+<li><b>Dịch</b> theo công thức tương ứng, rồi đọc lại cả câu xem có hợp lý không.</li></ol>` }
+  ],
+  texts: [
+    { title: 'Con lừa đất Kiềm', src: 'Liễu Tông Nguyên · Kiềm chi lư (trích)', lang: 'zh-TW',
+      orig: '黔無驢，有好事者船載以入。至則無可用，放之山下。虎見之，龐然大物也，以為神，蔽林間窺之。稍出近之，慭慭然，莫相知。……驢不勝怒，蹄之。',
+      reading: 'Kiềm vô lư, hữu hiếu sự giả thuyền tải dĩ nhập. Chí tắc vô khả dụng, phóng chi sơn hạ. Hổ kiến chi, bàng nhiên đại vật dã, dĩ vi thần, tế lâm gian khuy chi. Sảo xuất cận chi, ngân ngân nhiên, mạc tương tri. …… Lư bất thắng nộ, đề chi.',
+      vi: 'Đất Kiềm không có lừa, có kẻ hiếu sự chở bằng thuyền mang vào. Đến nơi thì chẳng dùng vào việc gì, thả nó dưới chân núi. Hổ thấy nó, là một con vật to lớn sừng sững, cho là thần, nấp trong rừng rình xem. Dần dần bước ra đến gần nó, dè dặt cẩn thận, không biết nó là gì. …… Lừa không nén nổi giận, đá (hổ).',
+      notes: [['黔 Kiềm', 'tên đất (nay thuộc Quý Châu)'], ['好事者 hiếu sự giả', 'kẻ thích bày chuyện'], ['船載 thuyền tải', '船 (dt) làm trạng ngữ: chở BẰNG THUYỀN'], ['之 (放之, 見之…)', 'đại từ ngôi 3 làm tân ngữ: nó (con lừa)'], ['龐然 bàng nhiên', 'hình dung từ + hậu tố 然: to lớn'], ['神 thần', 'danh từ làm tân ngữ của 以為: cho là thần'], ['近 cận', 'hình dung từ dùng như động từ: đến gần'], ['慭慭然 ngân ngân nhiên', 'dè dặt cẩn thận (điệp tự + 然)'], ['蹄 đề', 'danh từ (móng) dùng như động từ: đá']],
+      guide: ['Tìm ba chữ hoạt dụng trong đoạn (gợi ý: 船, 近, 蹄). Mỗi chữ thuộc loại hoạt dụng nào?', 'Chữ 之 xuất hiện nhiều lần. Đó là từ loại gì, thay cho ai?'],
+      comment: '<p>Một đoạn ngắn mà đủ ba kiểu: <b>船</b>載 — danh từ làm trạng ngữ (chở bằng thuyền); <b>近</b>之 — hình dung từ dùng như động từ (đến gần nó); <b>蹄</b>之 — danh từ dùng như động từ (đá nó). Lại thêm 之 đại từ ngôi 3 (bài Đại từ) và 龐然, 慭慭然 (hậu tố 然 của bài Hình dung từ). Đây là kiểu đoạn trích rất hợp để đề thi yêu cầu “chỉ ra và giải thích các hiện tượng ngữ pháp”.</p>' },
+    { title: 'Phạm Tăng ra hiệu', src: 'Tư Mã Thiên · Sử ký, Hạng Vũ bản kỷ — Hồng Môn yến (trích)', lang: 'zh-TW',
+      orig: '范增數目項王，舉所佩玉玦以示之者三，項王默然不應。',
+      reading: 'Phạm Tăng sác mục Hạng Vương, cử sở bội ngọc quyết dĩ thị chi giả tam, Hạng Vương mặc nhiên bất ứng.',
+      vi: 'Phạm Tăng nhiều lần đưa mắt ra hiệu cho Hạng Vương, ba lần giơ miếng ngọc quyết đang đeo lên để ra hiệu cho ông, Hạng Vương lặng thinh không đáp.',
+      notes: [['數 sác', 'phó từ: nhiều lần (đọc sác, không đọc số)'], ['目 mục', 'danh từ (mắt) dùng như động từ: đưa mắt ra hiệu'], ['所佩 sở bội', 'cái (mà) đeo — 所 + động từ thành cụm danh từ'], ['玦 quyết', 'ngọc hình vòng có khuyết; đồng âm với 決 “quyết” → ám chỉ “hãy quyết giết Lưu Bang”'], ['示之 thị chi', '之: đại từ, chỉ Hạng Vương'], ['者三 giả tam', '(việc ấy) ba lần'], ['默然 mặc nhiên', 'hình dung từ + 然: lặng thinh']],
+      guide: ['Vì sao 目 ở đây phải hiểu là động từ? Chỉ ra dấu hiệu vị trí.', 'Vì sao Phạm Tăng giơ ngọc 玦 mà không phải vật khác?'],
+      comment: '<p>目 đứng sau phó từ <b>數</b> (nhiều lần) và trước tân ngữ <b>項王</b> — hai dấu hiệu cùng lúc cho thấy nó đang làm động từ. Chi tiết ngọc 玦 (quyết) đồng âm với 決 (quyết định) là lối ám chỉ quen thuộc của Sử ký.</p>' },
+    { title: 'Cởi áo mặc cho tôi', src: 'Sử ký · Hoài Âm hầu liệt truyện (trích lời Hàn Tín)', lang: 'zh-TW',
+      orig: '漢王授我上將軍印，予我數萬眾，解衣衣我，推食食我。',
+      reading: 'Hán Vương thụ ngã thượng tướng quân ấn, dữ ngã sổ vạn chúng, giải y ý ngã, suy thực tự ngã.',
+      vi: 'Hán Vương trao cho tôi ấn thượng tướng quân, giao cho tôi mấy vạn quân, cởi áo mặc cho tôi, nhường cơm cho tôi ăn.',
+      notes: [['授 thụ', 'trao (động từ mang hai tân ngữ: 我 và 上將軍印)'], ['予 dữ', 'động từ: cho, giao (ở đây không phải đại từ “ta”)'], ['衣我 ý ngã', '衣 (dt: áo) dùng như động từ: mặc áo cho — đọc ý'], ['食我 tự ngã', '食 (dt: thức ăn) dùng như động từ: cho ăn — đọc tự'], ['推 suy', 'đẩy, nhường']],
+      guide: ['Trong 解衣衣我, hai chữ 衣 khác nhau thế nào về từ loại và cách đọc?', 'Chữ 予 ở đây có phải đại từ ngôi 1 không? Vì sao?'],
+      comment: '<p>Cặp 解<b>衣</b>（dt）<b>衣</b>（đt）我 và 推<b>食</b>（dt）<b>食</b>（đt）我 là ví dụ kinh điển nhất của danh từ dùng như động từ, và cũng cho thấy hoạt dụng thường kéo theo <b>đổi cách đọc</b> (y → ý; thực → tự). 予 ở đây là động từ “cho” — nhắc lại bài Đại từ: một chữ có thể vừa là đại từ (予 = ta) vừa là động từ (予 = cho), phải nhìn vị trí.</p>' }
+  ],
+  concepts: [
+    { id: 'hoatdung', han: '詞類活用', term: 'Từ loại hoạt dụng', def: 'Trong một câu cụ thể, một từ tạm thời mang chức năng và ý nghĩa của từ loại khác; ra khỏi câu thì trở về từ loại gốc. Nguyên nhân: từ văn ngôn không biến hình, vị trí quyết định chức năng.', ex: '蹄之 (danh từ → động từ: đá).', counter: 'Từ nhiều nghĩa cố định (nghĩa mới đã thành thường trực).', rel: ['dt-dong', 'dt-trangngu', 'sudong', 'ydong'] },
+    { id: 'dt-dong', han: '名詞用如動詞', term: 'Danh từ dùng như động từ', def: 'Danh từ đứng ở vị trí của động từ: trước tân ngữ, sau phó từ/năng nguyện, hai danh từ liền nhau, nối với động từ bằng 而. Dịch: làm gì với vật đó.', ex: '蹄之; 范增數目項王; 天雨雪; 解衣衣我.', counter: 'Danh từ làm chủ ngữ, tân ngữ thông thường.', rel: ['hoatdung', 'danhtu'], write: '蹄目衣' },
+    { id: 'ydong', han: '意動', term: 'Ý động', def: 'Chủ ngữ chủ quan coi tân ngữ là / thấy tân ngữ có tính chất mà từ biểu thị; tân ngữ không đổi thật. Chủ yếu ở hình dung từ và danh từ. Dịch: coi… là…, thấy… .', ex: '小魯 (thấy nước Lỗ nhỏ); 美我 (cho ta là đẹp); 客我 (coi tôi là khách).', counter: 'Sử động: làm cho tân ngữ thay đổi thật.', rel: ['sudong', 'hd-dong'] }
+  ],
+  drills: [
+    { t: 'mcq', q: 'Hoạt dụng là:', o: ['Từ có nhiều nghĩa cố định', 'Từ tạm thời mang chức năng của từ loại khác trong một câu cụ thể', 'Từ mượn của tiếng nước ngoài', 'Từ láy'], a: 1, why: 'Tạm thời, trong câu cụ thể; ra khỏi câu thì trở về từ loại gốc.' },
+    { t: 'mcq', ch: '日', q: '吾日三省吾身 — 日 thuộc kiểu hoạt dụng nào (theo bài giảng)?', o: ['DT dùng như động từ', 'DT thời gian làm phó từ / trạng ngữ: ngày ngày', 'Sử động', 'Ý động'], a: 1, why: 'Slide: DT thời gian làm phó từ.' },
+    { t: 'mcq', ch: '兄', q: '吾得兄事之 — 兄 nghĩa là:', o: ['Anh trai (chủ ngữ)', 'Như anh trai (DT dùng như phó từ)', 'Làm anh', 'Coi là anh (ý động)'], a: 1, why: 'Slide: DT riêng làm phó từ — đối đãi người ấy NHƯ anh trai.' },
+    { t: 'mcq', ch: '廷', q: '卒廷見相如 — 廷 làm thành phần gì?', o: ['Chủ ngữ', 'Trạng ngữ nơi chốn: ở triều đình', 'Tân ngữ', 'Động từ'], a: 1, why: 'Slide: DT nơi chốn dùng như trạng ngữ.' },
+    { t: 'mcq', ch: '蹄', q: '驢不勝怒，蹄之 — 蹄 là:', o: ['Danh từ: móng', 'Danh từ dùng như động từ: đá', 'Sử động', 'Trạng ngữ'], a: 1, why: 'Đứng trước tân ngữ 之 → làm động từ.' },
+    { t: 'mcq', ch: '船載', q: '有好事者船載以入 — 船 là:', o: ['Chủ ngữ', 'Danh từ làm trạng ngữ: bằng thuyền', 'Động từ: đi thuyền', 'Tân ngữ'], a: 1, why: 'Danh từ đứng trước động từ 載, chủ ngữ là 好事者 → trạng ngữ cách thức.' },
+    { t: 'mcq', ch: '活', q: '項伯殺人，臣活之 — 活 là:', o: ['Ý động: coi là sống', 'Sử động: làm cho sống (cứu sống)', 'Danh từ', 'Trạng ngữ'], a: 1, why: 'Tự động từ 活 mang tân ngữ 之 → sử động.' },
+    { t: 'mcq', ch: '小魯', q: '登東山而小魯 — sử động hay ý động?', o: ['Sử động', 'Ý động'], a: 1, why: 'Nước Lỗ không nhỏ đi thật — chỉ là thấy nhỏ.' },
+    { t: 'mcq', ch: '綠', q: '春風又綠江南岸 — sử động hay ý động?', o: ['Sử động', 'Ý động'], a: 0, why: 'Gió xuân làm cây cỏ bờ sông xanh thật.' },
+    { t: 'mcq', ch: '客我', q: '孟嘗君客我 nghĩa là:', o: ['Mạnh Thường Quân là khách của tôi', 'Mạnh Thường Quân coi tôi là khách', 'Mạnh Thường Quân làm khách', 'Tôi tiếp khách'], a: 1, why: 'Danh từ 客 dùng ý động.' },
+    { t: 'mcq', ch: '王之', q: '先破秦入咸陽者王之 — 王 là:', o: ['Vua (danh từ)', 'Ý động: coi là vua', 'Sử động: cho làm vua', 'Trạng ngữ'], a: 2, why: 'Lời hứa phong vương thật sự → sử động (đọc vượng).' },
+    { t: 'mcq', ch: '衣我', q: '解衣衣我 — hai chữ 衣:', o: ['Đều là danh từ', 'Chữ đầu danh từ (áo), chữ sau động từ (mặc cho)', 'Đều là động từ', 'Chữ đầu động từ, chữ sau danh từ'], a: 1, why: '解衣: cởi áo; 衣我: mặc (áo) cho tôi.' },
+    { t: 'tr', src: '驢不勝怒，蹄之。', rd: 'Lư bất thắng nộ, đề chi.', a: 'Lừa không nén nổi giận, đá (con hổ).', why: '蹄: danh từ dùng như động từ; 之: đại từ ngôi 3 (con hổ).' },
+    { t: 'tr', src: '項伯殺人，臣活之。', rd: 'Hạng Bá sát nhân, thần hoạt chi.', a: 'Hạng Bá giết người, thần đã cứu sống ông ấy.', why: '活: sử động — làm cho sống; 臣: khiêm xưng.' },
+    { t: 'tr', src: '解衣衣我，推食食我。', rd: 'Giải y ý ngã, suy thực tự ngã.', a: 'Cởi áo mặc cho tôi, nhường cơm cho tôi ăn.', why: 'Chữ 衣, 食 thứ hai: danh từ dùng như động từ.' }
+  ],
+  socra: ['Đưa mình một câu có chữ “đứng sai chỗ”, mình sẽ áp quy trình 4 bước.', 'Phân biệt sử động và ý động bằng phép thử nào? Thử với 美我 và 苦其心志.', 'Vì sao hoạt dụng hay đi kèm đổi cách đọc (衣 y → ý, 王 vương → vượng)?'],
+  feynman: 'Giảng lại cho bạn: hoạt dụng là gì, bốn nhóm (dùng như động từ, như phó từ/trạng ngữ, sử động, ý động) — mỗi nhóm một ví dụ và một dấu hiệu nhận biết.',
+  essay: 'Phân tích đoạn Kiềm chi lư: phiên âm, dịch, chỉ ra mọi hiện tượng hoạt dụng và đại từ, giải thích theo quy trình 4 bước.',
+  exam: {
+    points: ['Định nghĩa: từ tạm thời mang chức năng, ý nghĩa của từ loại khác trong câu cụ thể; do từ văn ngôn không biến hình, vị trí quyết định chức năng', 'Theo bài giảng — DT dùng như phó từ: thời gian (吾日三省吾身), DT riêng (吾得兄事之 — như anh trai), nơi chốn làm trạng ngữ (卒廷見相如)', 'DT dùng như động từ: trước tân ngữ (蹄之), sau phó từ (數目項王), hai DT liền nhau (雨雪), nối bằng 而 (解衣衣我)', 'Sử động = làm cho tân ngữ…: 臣活之, 苦其心志, 綠江南岸, 王之', 'Ý động = coi/thấy tân ngữ…: 小魯, 美我, 客我', 'Phân biệt: tân ngữ có thay đổi thật → sử động; chỉ là nhận định chủ quan → ý động', 'Quy trình 4 bước: từ loại gốc → vị trí → loại hoạt dụng → dịch theo công thức'],
+    qs: ['Trình bày hiện tượng từ loại hoạt dụng trong Hán văn cổ. Cho ví dụ từng loại.', 'Phân biệt cách dùng sử động và ý động. Phân tích: 臣活之 / 孔子登東山而小魯.', 'Chỉ ra và giải thích các chữ hoạt dụng trong: 黔無驢，有好事者船載以入……稍出近之……驢不勝怒，蹄之。']
+  },
+  readings: ['Giáo trình của lớp: Danh từ — hoạt dụng', 'Lê Trí Viễn (chủ biên), Cơ sở ngữ văn Hán Nôm — phần từ loại hoạt dụng', '王力《古代漢語》— 詞類活用 (使動用法, 意動用法, 名詞用如動詞, 名詞作狀語)', 'Liễu Tông Nguyên · Kiềm chi lư (đọc trọn)']
+};
+
 const ACAD_HANVAN = {
   format: 'chutchi-course@1', id: 'han-van', field: 'Hán Nôm', icon: '📜', color: '#ffe680',
   title: 'Cơ sở Hán văn cổ',
@@ -1249,8 +1445,8 @@ const ACAD_HANVAN = {
       HV_DONGTU,
       HV_HINHDUNG,
       { id: 'hv-soluong', title: 'Số từ và lượng từ', sub: 'Cách biểu thị số, số ước lượng' },
-      { id: 'hv-daitu', title: 'Đại từ', sub: 'Nhân xưng, khiêm xưng – tôn xưng, chỉ thị, phiếm chỉ, nghi vấn' },
-      { id: 'hv-hoatdung', title: 'Từ loại hoạt dụng', sub: 'Danh từ dùng như động từ, sử động, ý động' }] },
+      HV_DAITU,
+      HV_HOATDUNG] },
     { title: 'Phần IV · Ngữ pháp hư từ', lessons: [
       { id: 'hv-photu', title: 'Phó từ', sub: 'Phủ định, thời gian, mức độ, phạm vi, tình thái' },
       { id: 'hv-gioitu', title: 'Giới từ', sub: '以, 於, 自, 從, 與, 為' },

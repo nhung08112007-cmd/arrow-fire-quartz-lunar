@@ -811,3 +811,4 @@ body.reduce-fx .view.pg-in { animation: none; }
 .tb-tip { margin: 12px 0; padding: 10px 14px; border: 2px dashed var(--ink); border-radius: 14px; background: #fff6d6; color: #2a2346; } .tb-tip .tb-zh { margin: 4px 0; }
 .tb-rv td:nth-child(2), .tb-rv td:nth-child(3), .tb-rv th:nth-child(2), .tb-rv th:nth-child(3) { text-align: center; width: 64px; } .tb-rv input { width: 20px; height: 20px; }
 .tb-gd { width: 100%; max-width: 520px; height: 76px; border: 2px solid var(--ink); border-radius: 12px; background: #111; }
+.ac-drill .dopts .btn { white-space: normal; text-align: left; max-width: 100%; height: auto; }
