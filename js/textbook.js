@@ -114,7 +114,8 @@ const TB = {
     view.innerHTML = `<div class="page acad ac-lp tb ${r.py === false ? 'nopy' : ''} ${r.vi === false ? 'novi' : ''}">
       <div class="ac-crumb"><a href="#/ngoai-ngu/giao-trinh">📘 Giáo trình</a> › <a href="#/ngoai-ngu/giao-trinh/${esc(bid)}">${esc(B.title)}</a> › 第${L.n}课</div>
       <header class="ac-lhead"><div class="kicker">Lesson ${L.n}${L.page ? ` · sách tr. ${L.page}` : ''}</div><h1 class="tb-zh">${esc(L.zh)}</h1><p class="muted">${esc(L.vi || '')}${L.en ? ` · <i>${esc(L.en)}</i>` : ''}</p>
-        <div class="seg sm tb-tg"><button data-tg="py" class="${r.py === false ? '' : 'on'}">Pinyin</button><button data-tg="vi" class="${r.vi === false ? '' : 'on'}">Tiếng Việt</button></div></header>
+        <div class="seg sm tb-tg"><button data-tg="py" class="${r.py === false ? '' : 'on'}">Pinyin</button><button data-tg="vi" class="${r.vi === false ? '' : 'on'}">Tiếng Việt</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn sm" id="tbReset" title="Xoá tiến độ, đáp án và ghi chú của bài này để học lại từ đầu">🔄 Học lại bài này</button></div></header>
       <nav class="ac-steps">${steps.map((s, i) => `<button data-s="${i}" class="${i === S ? 'on' : ''} ${(r.seen || []).includes(i) ? 'seen' : ''}"><span>${s[1]}</span><small>${s[2]}</small></button>`).join('')}</nav>
       <section class="ac-body" id="acBody"></section>
       <div class="ac-foot">${S > 0 ? '<button class="btn" id="acPrev">← Trước</button>' : ''}<span class="grow"></span>
@@ -125,6 +126,14 @@ const TB = {
     $('#acPrev') && ($('#acPrev').onclick = () => go(S - 1));
     $('#acNext') && ($('#acNext').onclick = () => go(S + 1));
     $('#acDone') && ($('#acDone').onclick = () => { r.done = Date.now(); this.save(); Activity.add('lang'); toast(`🎉 Xong 第${L.n}课!`, 'ok'); Sfx.jingle && Sfx.jingle(); go(LAST); });
+    $('#tbReset', view).onclick = async () => {
+      if (!await confirmBox(`Học lại 第${L.n}课 từ đầu? Tiến độ, đáp án đã chọn, ô trả lời và ghi chú của bài này sẽ bị xoá (cài đặt Pinyin / Tiếng Việt giữ nguyên; thẻ từ đã đưa vào lớp không bị ảnh hưởng).`)) return;
+      const keep = ['id', 'kind', 'book', 'lesson', 'py', 'vi'];
+      Object.keys(r).forEach(k => { if (!keep.includes(k)) r[k] = undefined; });
+      Object.assign(r, { step: 0, ans: {}, n: {}, seen: [] });
+      this.save(); toast(`🔄 Đã đặt lại 第${L.n}课 — học lại từ đầu`, 'ok');
+      go(0);
+    };
     $$('[data-tg]', view).forEach(b => b.onclick = () => { const k = b.dataset.tg; if (k === 'py') r.py = r.py === false; else r.vi = r.vi === false; this.save(); $('.tb', view).classList.toggle('nopy', r.py === false); $('.tb', view).classList.toggle('novi', r.vi === false); b.classList.toggle('on'); });
     const body = $('#acBody', view), key = steps[S][0];
     if (/^t\d+$/.test(key)) this.step_text(body, B, L, r, +key.slice(1)); else this['step_' + key](body, B, L, r);

@@ -127,3 +127,10 @@ Bảng mã ID audio của từng tệp nằm trong `audio.json` của gói dữ 
   Nguồn soạn lấy từ 3 cuốn: Barry, *Beginning Theory*; Ilin & Tzurganova; Nguyễn Hưng Quốc. Các PDF này không còn trên máy; nếu cần, người dùng gửi lại.
 - **Cơ sở Hán văn cổ** (`acad-hanvan.js`): xong bài 1–12, còn 13–32. Nội dung theo môn Cơ sở Hán Nôm, chỉ Hán văn cổ, có phần ngữ pháp.
 - **Triết học Trung Quốc cổ đại** (`acad-cnphil.js`): xong bài 1–6, còn 7–24.
+
+## Khoá “Thơ trữ tình phương Đông” (`tho-tru-tinh`)
+
+- Dữ liệu: `js/data/acad-thott.js` — **tệp sinh ra**, đừng sửa tay. Nguồn ở `tools/thott/p*.js`; chạy `node tools/thott/build.js` để ghép và kiểm tra.
+- Kiểu bài mới `kind:'thi'` (engine `Academy.isL`): mục tiêu → bài giảng → văn bản (bỏ nếu không có) → khái niệm → luyện đề (trắc nghiệm) → hỏi gia sư → tự giảng & tự luận; có `exam.points` cho “📌 Tóm tắt khoá”.
+- Đã có: Dẫn luận, Chương 1 (15 bài), Chương 2 (6 bài) = 22 bài. Chương 3 Hàn Quốc đã soạn nhưng tạm cất ở `tools/thott/hold/p5-hanquoc.js` (đổi tên thành `p5.js` để đưa lại vào khoá). Chưa làm Ch.4, Ch.5, Kết luận.
+- Nội dung soạn theo cấu trúc và số liệu của giáo trình người dùng; nhiều chi tiết bổ sung từ kiến thức chung, cần đối chiếu giáo trình khi duyệt.
