@@ -72,11 +72,11 @@ function gateGirl() {
   <path d="M52 212 Q100 226 148 212" fill="none" stroke="#fff" stroke-width="5"/>
   <path d="M68 148 L100 180 L132 148Z" fill="#fff" stroke="${INK}" stroke-width="4.5"/>
   <path d="M92 176 l8 12 l8 -12z" fill="#ff5a5a" stroke="${INK}" stroke-width="3"/>
-  <g class="gg-arm"><path d="M66 160 Q32 142 24 96" fill="none" stroke="${INK}" stroke-width="17"/><path d="M66 160 Q32 142 24 96" fill="none" stroke="${skin}" stroke-width="10"/>
+  <path d="M66 160 Q32 142 24 96" fill="none" stroke="${INK}" stroke-width="17"/><path d="M66 160 Q32 142 24 96" fill="none" stroke="${skin}" stroke-width="10"/>
   <circle cx="24" cy="90" r="12" fill="${skin}" stroke="${INK}" stroke-width="4"/>
-  <path d="M8 74 l-10 -8 M14 64 l-6 -14 M30 66 l4 -14" stroke="${INK}" stroke-width="3"/></g>
   <path d="M134 166 Q168 164 196 140" fill="none" stroke="${INK}" stroke-width="17"/><path d="M134 166 Q168 164 196 140" fill="none" stroke="${skin}" stroke-width="10"/>
   <circle cx="198" cy="137" r="11" fill="${skin}" stroke="${INK}" stroke-width="4"/>
+  <path d="M8 74 l-10 -8 M14 64 l-6 -14 M30 66 l4 -14" stroke="${INK}" stroke-width="3"/>
   <circle cx="160" cy="34" r="22" fill="${hair}" stroke="${INK}" stroke-width="4.5"/>
   <path d="M140 18 l-14 -14 l2 20z M146 16 l12 -16 l6 20z" fill="#ff5a5a" stroke="${INK}" stroke-width="3"/>
   <circle cx="100" cy="88" r="62" fill="${skin}" stroke="${INK}" stroke-width="5"/>
@@ -84,7 +84,7 @@ function gateGirl() {
   <path d="M60 40 q14 -14 34 -12" fill="none" stroke="#fff" stroke-width="4" opacity=".6"/>
   <g transform="translate(40 38) rotate(-14)"><path d="M0 -12 l3.5 8 9 1 -7 6 2 9 -7.5 -4.6 -7.5 4.6 2 -9 -7 -6 9 -1z" fill="#ffe14d" stroke="${INK}" stroke-width="2.5"/></g>
   <path d="M66 98 q12 -12 24 0" fill="none" stroke="${INK}" stroke-width="5"/>
-  <g class="gg-eye"><ellipse cx="130" cy="96" rx="10" ry="13" fill="${INK}"/><circle cx="134" cy="91" r="4" fill="#fff"/><circle cx="127" cy="102" r="2" fill="#fff"/></g>
+  <ellipse cx="130" cy="96" rx="10" ry="13" fill="${INK}"/><circle cx="134" cy="91" r="4" fill="#fff"/><circle cx="127" cy="102" r="2" fill="#fff"/>
   <path d="M120 80 l18 -4" stroke="${INK}" stroke-width="3"/>
   <ellipse cx="64" cy="118" rx="11" ry="6" fill="#ff9fc4"/><ellipse cx="146" cy="116" rx="11" ry="6" fill="#ff9fc4"/>
   <path d="M60 116 l6 -4 M68 118 l6 -4" stroke="#e8669f" stroke-width="2"/>
@@ -190,9 +190,9 @@ const Gate = {
           <pattern id="shellDots" width="34" height="34" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="4" fill="#fff" opacity=".55"/></pattern>
         </defs>
 
-        <g filter="url(#rough)"><g class="a-ufo">${put(L.ufo.x, L.ufo.y, Art.deco.ufo(L.ufo.s))}</g></g>
-        <g filter="url(#rough)"><g class="a-note">${put(L.note.x, L.note.y, Art.creature('note', { size: 72, mood: 'joy' }))}</g></g>
         <g filter="url(#rough)">
+          ${put(L.ufo.x, L.ufo.y, Art.deco.ufo(L.ufo.s))}
+          ${put(L.note.x, L.note.y, Art.creature('note', { size: 72, mood: 'joy' }))}
           <g transform="rotate(-12 ${L.stamp.x} ${L.stamp.y})"><circle cx="${L.stamp.x}" cy="${L.stamp.y}" r="54" fill="#fff" stroke="#e8475f" stroke-width="5"/><circle cx="${L.stamp.x}" cy="${L.stamp.y}" r="45" fill="none" stroke="#e8475f" stroke-width="2"/>
             <text x="${L.stamp.x}" y="${L.stamp.y - 6}" class="g3-stamp">Chữ-tchi</text><text x="${L.stamp.x}" y="${L.stamp.y + 19}" class="g3-stamp">giám tu</text></g>
           <path d="M${H.x - 290} ${H.y2 + 16} ${[...Array(21)].map(() => 'c10 -16 26 -12 18 0 c-6 10 4 10 10 0').join(' ')}" fill="none" stroke="#ffd23f" stroke-width="4.5"/>
@@ -219,10 +219,8 @@ const Gate = {
 
         <g filter="url(#rough)">
           <g transform="translate(${dx} ${dy}) scale(${k})">${gateDevice()}</g>
-        </g>
-        <g filter="url(#rough)"><g class="a-girl">${put(L.girl.x, L.girl.y, gateGirl(), L.girl.s)}</g></g>
-        <g filter="url(#rough)"><g class="a-frog">${put(L.frog.x, L.frog.y, Art.creature('prof', { size: L.frog.s }))}</g></g>
-        <g filter="url(#rough)">
+          ${put(L.girl.x, L.girl.y, gateGirl(), L.girl.s)}
+          ${put(L.frog.x, L.frog.y, Art.creature('prof', { size: L.frog.s }))}
           ${curl(L.girl.x - 10, L.girl.y + 40)}${curl(L.frog.x + L.frog.s - 30, L.frog.y + 10, .9)}
           <g transform="translate(${S.hi[0]} ${S.hi[1]})"><path d="M0 0 h132 a18 18 0 0 1 18 18 v12 a18 18 0 0 1 -18 18 h-74 l-22 22 l4 -22 h-40 a18 18 0 0 1 -18 -18 v-12 a18 18 0 0 1 18 -18z" fill="#fff" stroke="${INK}" stroke-width="3.5"/><text x="66" y="34" class="g4-jp sm" text-anchor="middle">やっほー!</text></g>
           ${cos}
