@@ -11,7 +11,7 @@ NEUTRAL = {
  '不客气': 'bú|kè qi', '画画': 'huà hua', '画板': 'huà bǎn', '画笔': 'huà bǐ',
  '雨伞': 'yǔ sǎn', '下起来': 'xià qǐ lái',
  '只能': 'zhǐ|néng',
- '就得': 'jiù děi', '还给': 'huán gěi',
+ '就得': 'jiù děi', '还给': 'huán gěi', '还书': 'huán|shū', '今天还': 'jīn tiān|huán', '还得帮': 'hái|děi|bāng', '我得一点': 'wǒ|děi|yì diǎn', '一点儿给': 'yì diǎnr|gěi', '有关系': 'yǒu|guān xi',
  '教你': 'jiāo nǐ', '游完泳': 'yóu wán yǒng', '睡一觉': 'shuì yí jiào', '还得': 'hái děi', '还你': 'huán nǐ', '球员': 'qiú yuán', '奥运会': 'ào yùn huì',
  '充电宝': 'chōng diàn bǎo', '爸妈': 'bà ma',
  '草原': 'cǎo yuán', '海边': 'hǎi biān', '不好意思': 'bù|hǎo yì si', '有意思': 'yǒu|yì si', '张张': 'zhāng zhāng', '阴天': 'yīn tiān', '哈哈': 'hā hā', '后边': 'hòu bian', '树上': 'shù shang', '打个': 'dǎ ge', '几只': 'jǐ zhī', '音乐会': 'yīn yuè huì', '没关系': 'méi|guān xi',
@@ -43,7 +43,7 @@ NEUTRAL = {
  '聊天': 'liáo tiān', '沙发': 'shā fā', '领取处': 'lǐng qǔ chù', '西安': "Xī'ān", '北京': 'Běi jīng', '中国': 'Zhōng guó', '上海': 'Shàng hǎi', '南京': 'Nán jīng', '英国': 'Yīng guó',
  '法国': 'Fǎ guó', '美国': 'Měi guó', '泰国': 'Tài guó', '加拿大': 'Jiā ná dà', '小语': 'Xiǎo yǔ', '有时候': 'yǒu shí hou', '有时间': 'yǒu|shí jiān', '没时间': 'méi|shí jiān', '服务员': 'fú wù yuán', '鸡肉': 'jī ròu', '鸡肉饭': 'jī ròu fàn', '国外': 'guó wài', '饭菜': 'fàn cài', '记住': 'jì zhù', '喜不喜欢': 'xǐ bu xǐ huan', '好几': 'hǎo jǐ', '外国': 'wài guó', '绿茶': 'lǜ chá', '红茶': 'hóng chá', '奶茶': 'nǎi chá', '冰激凌': 'bīng jī líng', '牛肉': 'niú ròu', '羊肉': 'yáng ròu', '鱼肉': 'yú ròu', '面条儿': 'miàn tiáor', '一块': 'yí kuài',  '很长': 'hěn cháng', '太长': 'tài cháng', '长时间': 'cháng shí jiān', '长头发': 'cháng|tóu fa', '慢慢': 'màn màn', '长大': 'zhǎng dà', '很短': 'hěn duǎn', '是不是': 'shì|bu|shì', '问问': 'wèn wen', '看看': 'kàn kan', '想想': 'xiǎng xiang', '试试': 'shì shi', '找找': 'zhǎo zhao', '说说': 'shuō shuo', '听听': 'tīng ting', '尝尝': 'cháng chang', '走走': 'zǒu zou', '谢谢': 'xiè xie', '玩儿玩儿': 'wánr wanr', '但是': 'dàn shì', '谁': 'shéi', '虽然': 'suī rán', '所以': 'suǒ yǐ', '因为': 'yīn wèi', '如果': 'rú guǒ', '可以': 'kě yǐ', '可能': 'kě néng', '现在': 'xiàn zài', '昨天': 'zuó tiān', '今天': 'jīn tiān', '明天': 'míng tiān', '星期': 'xīng qī', '好吃': 'hǎo chī', '好看': 'hǎo kàn', '好找': 'hǎo zhǎo',
 }
-NAMES = {'老张': 'Lǎo Zhāng', '李老师': 'Lǐ lǎoshī', '刘长春': 'Liú Chángchūn', '天中': 'Tiānzhōng', '北京南站': 'Běijīng Nán Zhàn', '一飞': 'Yīfēi', '小白': 'Xiǎo Bái', '小雪': 'Xiǎoxuě', '刘明': 'Liú Míng', '王一雪': 'Wáng Yīxuě', '一雪': 'Yīxuě', '白家月': 'Bái Jiāyuè', '家月': 'Jiāyuè', '李文': 'Lǐ Wén', '杨同乐': 'Yáng Tónglè', '王一飞': 'Wáng Yīfēi',
+NAMES = {'蓝天小区': 'Lántiān xiǎoqū', '黄河': 'Huáng Hé', '刘小明': 'Liú Xiǎomíng', '小明': 'Xiǎomíng', '老张': 'Lǎo Zhāng', '李老师': 'Lǐ lǎoshī', '刘长春': 'Liú Chángchūn', '天中': 'Tiānzhōng', '北京南站': 'Běijīng Nán Zhàn', '一飞': 'Yīfēi', '小白': 'Xiǎo Bái', '小雪': 'Xiǎoxuě', '刘明': 'Liú Míng', '王一雪': 'Wáng Yīxuě', '一雪': 'Yīxuě', '白家月': 'Bái Jiāyuè', '家月': 'Jiāyuè', '李文': 'Lǐ Wén', '杨同乐': 'Yáng Tónglè', '王一飞': 'Wáng Yīfēi',
          '安妮': 'Ānní', '陈天中': 'Chén Tiānzhōng', '刘小雪': 'Liú Xiǎoxuě', '刘小明': 'Liú Xiǎomíng', '小王': 'Xiǎo Wáng', '小刘': 'Xiǎo Liú', '小李': 'Xiǎo Lǐ', '小明': 'Xiǎomíng', '小文': 'Xiǎowén', '王老师': 'Wáng lǎoshī'}
 TONE4 = re.compile('[àèìòùǜ]')
 
