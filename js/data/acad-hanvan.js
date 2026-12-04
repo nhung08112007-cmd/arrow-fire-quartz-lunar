@@ -1423,6 +1423,287 @@ const HV_HOATDUNG = {
   readings: ['Giáo trình của lớp: Danh từ — hoạt dụng', 'Lê Trí Viễn (chủ biên), Cơ sở ngữ văn Hán Nôm — phần từ loại hoạt dụng', '王力《古代漢語》— 詞類活用 (使動用法, 意動用法, 名詞用如動詞, 名詞作狀語)', 'Liễu Tông Nguyên · Kiềm chi lư (đọc trọn)']
 };
 
+const HV_SOLUONG = {
+  id: 'hv-soluong', kind: 'lang', short: 'Số từ – lượng từ', title: 'Số từ và lượng từ', sub: 'Số đếm, số thứ tự, phân số, bội số, số ước lượng (數, 餘, 可, 許), hư số (三, 九, 百, 千); số từ chỉ số lần đứng trước động từ; văn ngôn Tiên Tần ít lượng từ', who: 'Phần III · Ngữ pháp từ loại: thực từ',
+  goals: ['Nêu ý nghĩa, chức năng và phân loại số từ', 'Đọc đúng số ước lượng: 數百, 十餘, 可百許', 'Nhận diện hư số: 三, 九, 百, 千 chỉ “nhiều”, không phải con số thật', 'Biết số từ đứng trước động từ chỉ số lần (三省, 再而衰) và 有 = 又 nối số lẻ (十有五)', 'Hiểu vì sao văn ngôn Tiên Tần thường không cần lượng từ (三人行)'],
+  q: 'Khổng Tử nói 三思而後行 — “nghĩ ba lần rồi mới làm”. Vậy nghĩ bốn lần thì sai à? Câu này dạy ta điều gì về con số trong văn cổ?',
+  context: '<p>Số từ và lượng từ là bài ngắn nhưng hay có trong đề dưới dạng <b>dịch câu có số</b> (dịch sai 十有五, 可百許, 三思 là mất điểm). Bài này cũng là chỗ văn ngôn khác tiếng Việt và tiếng Hán hiện đại rõ nhất: <b>số từ đi thẳng với danh từ</b>, gần như không cần lượng từ.</p>',
+  lecture: [
+    { h: '📋 Khung bài (trình bày theo cách của lớp)', html: `<p class="muted sm">Chưa có slide của cô cho bài này — khung dưới đây theo cách cô trình bày các bài thực từ (Ý nghĩa → Chức năng → Phân loại). Có slide thì gửi để chỉnh cho khớp.</p>
+<ul><li><b>Ý nghĩa</b>: số từ 數詞 biểu thị <b>số lượng</b> hoặc <b>thứ tự</b>; lượng từ 量詞 biểu thị <b>đơn vị</b> tính sự vật hoặc hành động.</li>
+<li><b>Chức năng</b>: số từ chủ yếu làm <b>định ngữ</b> (三人), <b>trạng ngữ</b> chỉ số lần (三省), <b>vị ngữ</b> (車千乘 — xe nghìn cỗ).</li></ul>
+<table class="ac-tbl"><tr><th>Loại</th><th>Ví dụ</th><th>Nghĩa</th></tr>
+<tr><td>Số đếm (cơ số)</td><td>一 二 三 … 十 百 千 萬</td><td>một, hai, ba … mười, trăm, nghìn, vạn</td></tr>
+<tr><td>Số thứ tự</td><td>二十四年; 第一</td><td>năm thứ 24 (thường không cần 第)</td></tr>
+<tr><td>Phân số</td><td>三分之一; 什一</td><td>một phần ba; một phần mười</td></tr>
+<tr><td>Bội số</td><td>倍; 五倍 (Mạnh Tử: 或相倍蓰)</td><td>gấp đôi; gấp năm</td></tr>
+<tr><td>Số ước lượng</td><td>數 sổ, 餘 dư, 可 khả, 許 hử, 所 sở</td><td>vài; hơn; khoảng</td></tr>
+<tr><td>Hư số</td><td>三, 九, 百, 千, 萬</td><td>chỉ “nhiều”, không phải con số thật</td></tr></table>` },
+    { h: 'Vị trí của số từ và cách nối số lẻ', html: `<ul><li><b>Trước danh từ, không cần lượng từ</b>: <b>三</b>人行，必有我師焉 (Luận ngữ 7.22) — ba người cùng đi. Tiếng Việt và Hán hiện đại phải thêm “người/個”; văn ngôn Tiên Tần thì không.</li>
+<li><b>Sau danh từ</b> (hay gặp khi liệt kê, đếm của cải): 千乘之國 — nước có nghìn cỗ xe (乘 thặng: cỗ xe bốn ngựa).</li>
+<li><b>Trước động từ, chỉ số lần</b>: 吾日<b>三</b>省吾身 (ba lần); 先帝不以臣卑鄙，猥自枉屈，<b>三</b>顧臣於草廬之中 (Xuất sư biểu — ba lần đến thăm). <b>再</b> = hai lần, lần thứ hai: 一鼓作氣，<b>再</b>而衰，<b>三</b>而竭 (Tả truyện).</li>
+<li><b>有 nối số lẻ</b> (有 đọc như 又): 吾十<b>有</b>五而志於學 (Luận ngữ 2.4) — năm mười lăm tuổi ta để chí vào việc học. Không dịch là “mười có năm”.</li></ul>` },
+    { h: 'Số ước lượng: đọc đúng để dịch đúng', html: `<table class="ac-tbl"><tr><th>Chữ</th><th>Vị trí</th><th>Ví dụ</th><th>Dịch</th></tr>
+<tr><td>數 sổ</td><td>trước số / danh từ</td><td>數百人; 數年</td><td>vài trăm người; vài năm</td></tr>
+<tr><td>餘 dư</td><td>sau số</td><td>十餘年; 百餘騎</td><td>hơn mười năm; hơn trăm kỵ binh</td></tr>
+<tr><td>可 khả</td><td>trước số</td><td>潭中魚<b>可</b>百<b>許</b>頭</td><td>cá trong đầm <b>khoảng</b> trăm con</td></tr>
+<tr><td>許 hử</td><td>sau số</td><td>(như trên)</td><td>khoảng chừng</td></tr></table>
+<p><b>Bẫy</b>: 可 ở đây không phải “có thể”; 許 không phải “cho phép”. Gặp 可 + số, hoặc số + 許 → nghĩ ngay đến “khoảng”.</p>` },
+    { h: 'Hư số: con số không phải để đếm', html: `<p><b>三, 九</b> (và 百, 千, 萬) rất hay chỉ <b>nhiều lần, rất nhiều</b>, không phải con số chính xác:</p>
+<ul><li>季文子<b>三</b>思而後行 (Luận ngữ 5.20) — Quý Văn Tử nghĩ đi nghĩ lại nhiều lần rồi mới làm.</li>
+<li>亦余心之所善兮，雖<b>九</b>死其猶未悔 (Ly tao) — dù chết bao lần cũng chưa hối hận.</li>
+<li>Thành ngữ: <b>千</b>言<b>萬</b>語, <b>九</b>牛一毛, <b>三</b>令<b>五</b>申.</li></ul>
+<p><b>Cách làm bài</b>: nếu dịch đúng con số mà câu nghe gượng hoặc phóng đại vô lý → là hư số, dịch “nhiều lần, rất nhiều”.</p>` },
+    { h: 'Lượng từ trong văn ngôn', html: `<ul><li><b>Danh lượng từ</b> (đơn vị của vật): chủ yếu là <b>đơn vị đo lường</b> và một số từ chỉ loại: 尺 xích, 寸 thốn, 斗 đẩu, 升 thăng, 斤 cân, 乘 thặng (cỗ xe), 匹 thất (con ngựa / tấm lụa), 頭 đầu (con — gia súc, cá).</li>
+<li><b>Động lượng từ</b> (đơn vị của hành động, như “lần”): thời Tiên Tần <b>hầu như chưa có</b> — dùng số từ đặt trước động từ (三省, 三顧).</li>
+<li>Từ đời Hán trở đi, lượng từ phát triển dần (個, 隻, 枚…), đến tiếng Hán hiện đại thì gần như bắt buộc.</li></ul>
+<p>So sánh: 三人行 (văn ngôn) — 三個人一起走 (hiện đại) — “ba người cùng đi” (tiếng Việt).</p>` }
+  ],
+  texts: [
+    { title: 'Mười lăm tuổi để chí vào việc học', src: 'Luận ngữ · Vi chính 2.4', lang: 'zh-TW',
+      orig: '子曰：「吾十有五而志於學，三十而立，四十而不惑，五十而知天命，六十而耳順，七十而從心所欲，不踰矩。」',
+      reading: 'Tử viết: “Ngô thập hữu ngũ nhi chí ư học, tam thập nhi lập, tứ thập nhi bất hoặc, ngũ thập nhi tri thiên mệnh, lục thập nhi nhĩ thuận, thất thập nhi tòng tâm sở dục, bất du củ.”',
+      vi: 'Khổng Tử nói: “Ta mười lăm tuổi để chí vào việc học, ba mươi tuổi đứng vững, bốn mươi tuổi không còn nghi hoặc, năm mươi tuổi biết mệnh trời, sáu mươi tuổi nghe gì cũng thuận tai, bảy mươi tuổi theo lòng muốn mà không vượt khuôn phép.”',
+      notes: [['十有五 thập hữu ngũ', '有 = 又: mười (lại) năm = mười lăm'], ['志於學 chí ư học', '志 (dt) dùng như động từ: để chí vào; 於 giới từ'], ['立 lập', 'đứng vững (trong lễ, trong đời)'], ['惑 hoặc', 'nghi hoặc'], ['耳順 nhĩ thuận', 'nghe gì cũng thuận tai, hiểu được'], ['踰 du', 'vượt qua'], ['矩 củ', 'cái thước vuông → khuôn phép']],
+      guide: ['Các số 三十, 四十… làm thành phần gì trong câu (chủ ngữ, trạng ngữ thời gian…)?', 'Vì sao 十有五 không dịch là “mười có năm”?'],
+      comment: '<p>Các số tuổi (十有五, 三十…) đứng đầu mỗi vế làm <b>trạng ngữ thời gian</b> (“đến năm…”), không cần chữ 歲 (tuổi). 十<b>有</b>五 là cách nối số lẻ cổ: 有 đọc như 又. Đây là đoạn hay ra đề dịch, cũng là nguồn của các từ “nhi lập, bất hoặc, tri thiên mệnh” trong tiếng Việt.</p>' },
+    { title: 'Cá trong đầm khoảng trăm con', src: 'Liễu Tông Nguyên · Chí Tiểu Khâu tây Tiểu Thạch Đàm ký (trích)', lang: 'zh-TW',
+      orig: '潭中魚可百許頭，皆若空游無所依。',
+      reading: 'Đàm trung ngư khả bách hử đầu, giai nhược không du vô sở y.',
+      vi: 'Cá trong đầm khoảng chừng một trăm con, con nào cũng như bơi giữa khoảng không, chẳng dựa vào đâu cả.',
+      notes: [['可 khả', 'phó từ chỉ số ước lượng: khoảng'], ['許 hử', 'đặt sau số: chừng'], ['頭 đầu', 'lượng từ đếm cá, gia súc: con'], ['皆 giai', 'phó từ phạm vi: đều'], ['若 nhược', 'như (động từ so sánh)'], ['無所依 vô sở y', 'không có chỗ nào dựa (所 + động từ)']],
+      guide: ['可 và 許 trong câu này nghĩa là gì? Vì sao không dịch “có thể” và “cho phép”?', 'Tìm lượng từ trong câu.'],
+      comment: '<p>Một câu có đủ hai dấu hiệu ước lượng <b>可…許</b> bọc quanh con số 百, cộng lượng từ <b>頭</b> — ví dụ mẫu để thuộc. Nước trong tới mức cá như bơi trong không khí: “giai nhược không du vô sở y” là câu tả nước trong nổi tiếng.</p>' },
+    { title: 'Một hồi trống thì hăng hái', src: 'Tả truyện · Trang công năm thứ 10 — Tào Quế luận chiến (trích)', lang: 'zh-TW',
+      orig: '夫戰，勇氣也。一鼓作氣，再而衰，三而竭。彼竭我盈，故克之。',
+      reading: 'Phù chiến, dũng khí dã. Nhất cổ tác khí, tái nhi suy, tam nhi kiệt. Bỉ kiệt ngã doanh, cố khắc chi.',
+      vi: 'Phàm đánh trận là nhờ dũng khí. Hồi trống thứ nhất làm hăng hái khí thế, đến lần thứ hai thì khí suy, lần thứ ba thì khí cạn. Bên kia cạn, bên ta đầy, nên thắng được họ.',
+      notes: [['夫 phù', 'trợ từ phát ngữ đầu câu: phàm, ôi'], ['一鼓 nhất cổ', '一 số từ + 鼓 (dt trống → động từ: đánh trống)'], ['再 tái', 'số từ: lần thứ hai'], ['竭 kiệt', 'cạn'], ['彼 bỉ', 'đại từ: bên kia (quân Tề)'], ['盈 doanh', 'đầy'], ['克 khắc', 'thắng']],
+      guide: ['一, 再, 三 ở đây làm thành phần gì? 再 có nghĩa “lại” như tiếng Hán hiện đại không?', 'Tìm một chữ hoạt dụng trong đoạn (gợi ý: 鼓).'],
+      comment: '<p>Ba số từ 一, <b>再</b>, 三 đứng trước động từ, làm trạng ngữ chỉ <b>số lần</b>. 再 trong văn ngôn là <b>“hai lần, lần thứ hai”</b>, không phải “lại, nữa” như hiện đại — bẫy dịch rất phổ biến. 鼓 vốn là danh từ “trống”, ở đây dùng như động từ “đánh trống” (bài Hoạt dụng). Thành ngữ “nhất cổ tác khí” ra đời từ đây.</p>' }
+  ],
+  concepts: [
+    { id: 'sotu', han: '數詞', term: 'Số từ', def: 'Từ biểu thị số lượng hoặc thứ tự. Làm định ngữ (三人), trạng ngữ chỉ số lần (三省), vị ngữ (車千乘). Văn ngôn Tiên Tần đặt số từ thẳng trước danh từ, không cần lượng từ.', ex: '三人行，必有我師焉; 吾日三省吾身.', counter: 'Hán hiện đại: 三個人 (bắt buộc lượng từ).', rel: ['thuc-tu', 'uocso', 'huso'] },
+    { id: 'uocso', han: '約數', term: 'Số ước lượng và cách nối số lẻ', def: '數 (vài) đặt trước; 餘 (hơn) đặt sau; 可 (khoảng) đặt trước, 許 (chừng) đặt sau. 有 = 又 nối số lẻ: 十有五 = mười lăm. 再 = hai lần, lần thứ hai.', ex: '潭中魚可百許頭; 十餘年; 吾十有五而志於學; 再而衰.', counter: '可 = có thể, 許 = cho phép, 再 = lại (nghĩa khác, khi không đi với số).', rel: ['sotu'] },
+    { id: 'huso', han: '虛數', term: 'Hư số', def: '三, 九, 百, 千, 萬 dùng để chỉ “nhiều lần, rất nhiều”, không phải con số chính xác.', ex: '三思而後行; 雖九死其猶未悔; 九牛一毛.', counter: 'Thực số (số đếm thật): 三人行.', rel: ['sotu'] }
+  ],
+  drills: [
+    { t: 'mcq', ch: '十有五', q: '吾十有五而志於學 — 十有五 là:', o: ['Mười có năm', 'Mười lăm (有 = 又 nối số lẻ)', 'Mười hoặc năm', 'Năm mươi'], a: 1, why: '有 đọc như 又, dùng nối số chẵn với số lẻ.' },
+    { t: 'mcq', ch: '可百許', q: '潭中魚可百許頭 — dịch:', o: ['Cá trong đầm có thể cho phép trăm con', 'Cá trong đầm khoảng trăm con', 'Cá trong đầm hơn trăm con', 'Trăm con cá có thể ở đầm'], a: 1, why: '可…許 bao quanh số = khoảng chừng.' },
+    { t: 'mcq', ch: '再', q: '一鼓作氣，再而衰 — 再 nghĩa là:', o: ['Lại, nữa', 'Lần thứ hai', 'Rồi sau đó', 'Mãi mãi'], a: 1, why: 'Trong văn ngôn 再 = hai lần / lần thứ hai.' },
+    { t: 'mcq', ch: '三思', q: '季文子三思而後行 — 三 là:', o: ['Đúng ba lần', 'Hư số: nhiều lần', 'Người thứ ba', 'Ba người'], a: 1, why: '三 chỉ nhiều lần, cân nhắc kỹ.' },
+    { t: 'mcq', ch: '三人行', q: 'Vì sao 三人行 không có lượng từ?', o: ['Viết thiếu', 'Văn ngôn Tiên Tần số từ đi thẳng với danh từ', '人 là lượng từ', 'Vì là thơ'], a: 1, why: 'Lượng từ chỉ phát triển dần từ đời Hán.' },
+    { t: 'mcq', ch: '三顧', q: '三顧臣於草廬之中 — 三 làm thành phần gì?', o: ['Định ngữ', 'Trạng ngữ chỉ số lần', 'Chủ ngữ', 'Tân ngữ'], a: 1, why: 'Số từ đứng trước động từ 顧 → số lần.' },
+    { t: 'mcq', ch: '十餘年', q: '十餘年 nghĩa là:', o: ['Mười năm thừa', 'Hơn mười năm', 'Mười một năm', 'Gần mười năm'], a: 1, why: '餘 sau số = hơn.' },
+    { t: 'tr', src: '潭中魚可百許頭，皆若空游無所依。', rd: 'Đàm trung ngư khả bách hử đầu, giai nhược không du vô sở y.', a: 'Cá trong đầm khoảng trăm con, đều như bơi giữa khoảng không, chẳng dựa vào đâu.', why: '可…許: khoảng; 頭: lượng từ; 皆: đều.' },
+    { t: 'tr', src: '一鼓作氣，再而衰，三而竭。', rd: 'Nhất cổ tác khí, tái nhi suy, tam nhi kiệt.', a: 'Hồi trống đầu làm hăng khí thế, lần thứ hai thì suy, lần thứ ba thì cạn.', why: '再 = lần thứ hai; số từ làm trạng ngữ số lần.' }
+  ],
+  socra: ['Gặp con số trong câu, làm sao biết đó là số thật hay hư số?', 'Đặt một câu văn ngôn có số ước lượng dùng 餘 và một câu dùng 可…許.'],
+  feynman: 'Giảng lại: số từ đứng ở đâu, 有 nối số lẻ, bốn chữ ước lượng 數 餘 可 許, và hư số — mỗi ý một ví dụ.',
+  essay: 'Dịch đoạn Luận ngữ 2.4 (吾十有五而志於學…) và giải thích mọi số từ trong đoạn.',
+  exam: {
+    points: ['Số từ: biểu thị số lượng, thứ tự; làm định ngữ, trạng ngữ (số lần), vị ngữ', 'Loại: số đếm, thứ tự, phân số (三分之一, 什一), bội số (倍), ước lượng, hư số', 'Đứng thẳng trước danh từ, không cần lượng từ (三人行); sau danh từ khi đếm (千乘之國)', '有 = 又 nối số lẻ (十有五); 再 = hai lần', 'Ước lượng: 數 (vài), 餘 (hơn), 可…許 (khoảng)', 'Hư số 三 九 百 千 萬 = nhiều (三思而後行, 九死)', 'Lượng từ: Tiên Tần chủ yếu là đơn vị đo (尺 寸 斗 乘 匹 頭); động lượng từ hầu như chưa có'],
+    qs: ['Trình bày đặc điểm số từ và lượng từ trong Hán văn cổ, so sánh với tiếng Hán hiện đại.', 'Giải thích các con số trong: 吾十有五而志於學 / 潭中魚可百許頭 / 三思而後行.']
+  },
+  readings: ['Giáo trình của lớp: Số từ, lượng từ', '王力《古代漢語》— 數詞和量詞', 'Tả truyện · Tào Quế luận chiến (đọc trọn)']
+};
+
+const HV_PHOTU = {
+  id: 'hv-photu', kind: 'lang', short: 'Phó từ', title: 'Phó từ', sub: 'Sáu nhóm: thời gian, phủ định, mức độ, phạm vi, tình thái – ngữ khí, khiêm kính; phân biệt 不 弗 / 毋 勿 / 未 / 非; những chữ “giống hiện đại mà nghĩa khác” (少, 稍, 再, 卒)', who: 'Phần IV · Ngữ pháp hư từ',
+  goals: ['Phát biểu ý nghĩa, chức năng của phó từ và kể sáu nhóm', 'Phân biệt các phó từ phủ định 不 弗 毋 勿 未 非 莫', 'Nhận diện phó từ phạm vi toàn bộ (皆 咸 悉 俱) và hạn chế (唯 獨 但 徒)', 'Nhận diện phó từ khiêm kính (請 敬 竊 謹 伏) và dịch đúng sắc thái', 'Tránh bẫy nghĩa: 少 = hơi, 稍 = dần dần, 再 = hai lần, 卒 = cuối cùng, 益 = càng'],
+  q: 'Khuất Nguyên nói 舉世皆濁我獨清 — “cả đời đều đục, mình ta trong”. Hai chữ nhỏ 皆 và 獨 làm nên toàn bộ sức nặng của câu. Những chữ “nhỏ” ấy là gì, và tại sao bỏ chúng đi thì câu mất hồn?',
+  context: '<p>Phó từ mở đầu phần <b>hư từ</b> (虛詞) — những từ không có nghĩa thực mà chỉ có <b>nghĩa ngữ pháp</b>. Một số giáo trình xếp phó từ vào thực từ, một số xếp vào hư từ; giáo trình của lớp xếp vào hư từ cùng giới từ, liên từ, trợ từ, ngữ khí từ. Đề thi hay hỏi <b>phân loại phó từ trong câu</b> và <b>dịch đúng sắc thái</b> (nhất là phủ định và khiêm kính).</p>',
+  lecture: [
+    { h: '📋 Khung bài (trình bày theo cách của lớp)', html: `<p class="muted sm">Chưa có slide của cô cho bài này — khung dưới theo cách trình bày của các bài trước; phần thời thể khớp với slide Động từ của cô.</p>
+<ul><li><b>Ý nghĩa</b>: phó từ 副詞 biểu thị <b>thời gian, phủ định, mức độ, phạm vi, tình thái</b>… của hành động hay tính chất.</li>
+<li><b>Chức năng</b>: làm <b>trạng ngữ</b>, đứng <b>trước</b> động từ hoặc hình dung từ; thường không đứng một mình làm vị ngữ.</li></ul>
+<table class="ac-tbl"><tr><th>Nhóm</th><th>Chữ thường gặp</th></tr>
+<tr><td>Thời gian (thời thể)</td><td>quá khứ 已 曾 既 嘗; hiện tại 正 當 方; tương lai 將 且; khác: 始 (mới), 遂 (bèn), 卒 (cuối cùng), 復 (lại)</td></tr>
+<tr><td>Phủ định</td><td>不 弗 毋 勿 未 非 莫 無</td></tr>
+<tr><td>Mức độ</td><td>甚 至 極 最 太 頗 益 愈 尤 少 稍</td></tr>
+<tr><td>Phạm vi</td><td>toàn bộ: 皆 咸 悉 俱 盡 / hạn chế: 唯(惟) 獨 但 徒 特 止</td></tr>
+<tr><td>Tình thái – ngữ khí</td><td>必 固 誠 信 果 蓋 殆 其 豈 寧 庶幾</td></tr>
+<tr><td>Khiêm kính</td><td>請 敬 謹 竊 伏 (khiêm); 幸 辱 惠 (kính, cảm ơn người)</td></tr></table>
+<p><b>Trật tự</b> (nhớ slide Động từ): {PT phủ/khẳng định … PT khả năng} – Đgt. Phó từ phủ định thường đứng xa nhất: 不敢明言.</p>` },
+    { h: 'Phó từ phủ định — phân biệt kỹ', html: `<table class="ac-tbl"><tr><th>Chữ</th><th>Nghĩa, cách dùng</th><th>Ví dụ</th></tr>
+<tr><td>不 bất</td><td>phủ định thông thường: không</td><td><b>不</b>亦說乎</td></tr>
+<tr><td>弗 phất</td><td>không (thường trước tha động từ, tân ngữ lược đi; gần như 不 + 之)</td><td>雖有嘉肴，<b>弗</b>食，不知其旨也 (Lễ ký) — dù có món ngon, không ăn (nó) thì không biết vị ngon</td></tr>
+<tr><td>毋 vô / 勿 vật</td><td>cấm chỉ, khuyên ngăn: chớ, đừng</td><td>己所不欲，<b>勿</b>施於人 (Luận ngữ 15.24) — điều mình không muốn, chớ làm cho người</td></tr>
+<tr><td>未 vị</td><td>chưa</td><td><b>未</b>知生，焉知死 (11.12) — chưa biết sống, sao biết chết</td></tr>
+<tr><td>非 phi</td><td>phủ định phán đoán: không phải (là)</td><td>子<b>非</b>魚 (Trang Tử) — anh không phải là cá</td></tr>
+<tr><td>莫 mạc</td><td>(đại từ phiếm chỉ) không ai; về sau cũng dùng như “chớ”</td><td><b>莫</b>己知也 — không ai biết mình</td></tr>
+<tr><td>無 vô</td><td>động từ “không có”; cũng dùng như 毋 “chớ”</td><td><b>無</b>欲速 (13.17) — chớ muốn nhanh</td></tr></table>
+<p><b>Phủ định kép</b> = khẳng định mạnh: 非不 (không phải không), 無不 (không gì không), 莫不 (không ai không): 城非不高也 (bài Hình dung từ).</p>` },
+    { h: 'Mức độ và phạm vi', html: `<p><b>Mức độ</b>: 甚 thậm (rất), 至 chí (cực), 最 tối (nhất), 太 thái (quá), 頗 phả (khá), 益/愈 ích/dũ (càng), 尤 vưu (càng, nhất là).</p>
+<ul><li><b>甚</b>矣，汝之不惠 (Liệt Tử) — quá lắm, cái sự không khôn của ông.</li>
+<li><b>Bẫy</b>: <b>少</b> thiểu = <b>hơi, một chút</b> (太后之色<b>少</b>解 — sắc mặt thái hậu hơi dịu đi, Chiến quốc sách); <b>稍</b> sảo = <b>dần dần</b> (稍出近之 — dần dần ra đến gần, Kiềm chi lư), không phải “hơi” như hiện đại.</li></ul>
+<p><b>Phạm vi</b>:</p>
+<ul><li>Toàn bộ: 皆 giai, 咸 hàm, 悉 tất, 俱 câu, 盡 tận — đều, hết thảy.</li>
+<li>Hạn chế: 唯/惟 duy, 獨 độc, 但 đãn, 徒 đồ, 特 đặc — chỉ.<br><b>唯</b>仁者能好人，能惡人 (Luận ngữ 4.3) — chỉ người có nhân mới biết yêu người, biết ghét người.<br>空山不見人，<b>但</b>聞人語響 (Vương Duy) — núi vắng không thấy người, chỉ nghe tiếng người vọng.</li></ul>` },
+    { h: 'Tình thái – ngữ khí và khiêm kính', html: `<p><b>Tình thái</b> (thái độ của người nói):</p>
+<ul><li>Khẳng định: <b>必</b> tất (ắt): 三人行，<b>必</b>有我師焉; <b>固</b> cố (vốn, vốn dĩ): 汝心之固，<b>固</b>不可徹 (chữ 固 thứ hai là phó từ); <b>誠</b>/<b>信</b> (thật).</li>
+<li>Phỏng đoán: <b>蓋</b> cái (có lẽ, đại khái), <b>殆</b> đãi (e rằng), <b>其</b> kì (có lẽ, há).</li>
+<li>Phản vấn: <b>豈</b> khởi (há, lẽ nào), <b>寧</b> ninh (há, thà).</li></ul>
+<p><b>Khiêm kính</b> — hay ra đề dịch vì dịch sai sắc thái là mất ý:</p>
+<table class="ac-tbl"><tr><th>Chữ</th><th>Sắc thái</th><th>Dịch</th></tr>
+<tr><td>請 thỉnh</td><td>khiêm: xin (để tôi…)</td><td>王好戰，<b>請</b>以戰喻 (Mạnh Tử) — vua thích đánh trận, xin lấy việc đánh trận làm ví dụ</td></tr>
+<tr><td>敢 cảm</td><td>khiêm: dám (mạo muội)</td><td><b>敢</b>問死 (Luận ngữ 11.12) — dám hỏi về cái chết</td></tr>
+<tr><td>竊 thiết</td><td>khiêm: trộm (nghĩ)</td><td><b>竊</b>以為 — trộm nghĩ rằng</td></tr>
+<tr><td>伏 phục</td><td>khiêm: cúi (mong)</td><td><b>伏</b>惟 — cúi nghĩ</td></tr>
+<tr><td>幸 hạnh, 辱 nhục</td><td>kính: may được (người) …; (người) hạ cố</td><td>幸教 — may được dạy; 辱臨 — hạ cố đến</td></tr></table>` },
+    { h: 'Những phó từ “giống hiện đại mà nghĩa khác”', html: `<table class="ac-tbl"><tr><th>Chữ</th><th>Văn ngôn</th><th>Hiện đại (dễ nhầm)</th></tr>
+<tr><td>少</td><td>hơi, một chút</td><td>ít</td></tr><tr><td>稍</td><td>dần dần</td><td>hơi, chút</td></tr>
+<tr><td>再</td><td>hai lần, lần thứ hai</td><td>lại, nữa</td></tr><tr><td>卒</td><td>cuối cùng (卒廷見相如)</td><td>lính (danh từ)</td></tr>
+<tr><td>益</td><td>càng thêm</td><td>có ích</td></tr><tr><td>遂</td><td>bèn, liền</td><td>như ý (thành công)</td></tr>
+<tr><td>曾</td><td>từng (thời thể); <b>ngay cả… cũng</b> (曾不若孀妻弱子)</td><td>từng</td></tr></table>
+<p><b>Quy tắc làm bài</b>: gặp chữ quen mặt đứng trước động từ/hình dung từ, đừng vội dịch theo nghĩa hiện đại — đối chiếu bảng trên và ngữ cảnh.</p>` }
+  ],
+  texts: [
+    { title: 'Cả đời đều đục, mình ta trong', src: 'Khuất Nguyên (tương truyền) · Ngư phủ (trích)', lang: 'zh-TW',
+      orig: '屈原曰：「舉世皆濁我獨清，眾人皆醉我獨醒，是以見放。」',
+      reading: 'Khuất Nguyên viết: “Cử thế giai trọc ngã độc thanh, chúng nhân giai tuý ngã độc tỉnh, thị dĩ kiến phóng.”',
+      vi: 'Khuất Nguyên nói: “Cả đời đều đục, mình ta trong; mọi người đều say, mình ta tỉnh, vì thế mà bị đuổi.”',
+      notes: [['舉世 cử thế', 'cả đời, khắp thiên hạ'], ['皆 giai', 'phó từ phạm vi toàn bộ: đều'], ['獨 độc', 'phó từ phạm vi hạn chế: chỉ, một mình'], ['是以 thị dĩ', 'vì thế (= 以是, giới tân đảo)'], ['見放 kiến phóng', '見 + động từ = bị (bị động): bị đuổi']],
+      guide: ['Tìm các phó từ phạm vi, chia thành hai nhóm (toàn bộ / hạn chế).', '見放: 見 ở đây có nghĩa “thấy” không? (gợi ý: bài câu bị động)'],
+      comment: '<p>Câu đối xứng hai vế, mỗi vế đặt <b>皆</b> (toàn bộ) đối với <b>獨</b> (hạn chế) — phó từ phạm vi tạo nên toàn bộ sức căng của câu. Cuối câu, <b>見</b>放 là dạng bị động bằng 見 (sẽ học ở bài câu bị động), không phải “thấy đuổi”.</p>' },
+    { title: 'Chưa biết sống, sao biết chết', src: 'Luận ngữ · Tiên tiến 11.12', lang: 'zh-TW',
+      orig: '季路問事鬼神。子曰：「未能事人，焉能事鬼？」曰：「敢問死。」曰：「未知生，焉知死？」',
+      reading: 'Quý Lộ vấn sự quỷ thần. Tử viết: “Vị năng sự nhân, yên năng sự quỷ?” Viết: “Cảm vấn tử.” Viết: “Vị tri sinh, yên tri tử?”',
+      vi: 'Quý Lộ hỏi về việc thờ quỷ thần. Khổng Tử nói: “Chưa thờ được người, sao thờ được quỷ?” (Quý Lộ) hỏi: “Dám hỏi về cái chết.” (Khổng Tử) nói: “Chưa biết sống, sao biết chết?”',
+      notes: [['季路 Quý Lộ', 'tức Tử Lộ, học trò Khổng Tử'], ['事 sự', 'động từ: thờ, phụng sự'], ['未 vị', 'phó từ phủ định: chưa'], ['焉 yên', 'đại từ nghi vấn: sao, làm sao'], ['敢 cảm', 'phó từ khiêm kính: dám (xin)']],
+      guide: ['未 khác 不 thế nào trong câu này? Thay 未 bằng 不 thì nghĩa đổi ra sao?', '敢 trong 敢問死 thuộc loại phó từ nào?'],
+      comment: '<p>Hai lần <b>未</b> (chưa) tạo nên lập luận theo thứ tự: chưa làm được việc gần thì chưa nói việc xa. Nếu thay bằng 不 (không), câu thành phủ nhận tuyệt đối — mất đi ý “học theo trình tự”. <b>敢</b>問 là cách hỏi khiêm tốn quen thuộc của học trò.</p>' },
+    { title: 'Trại hươu', src: 'Vương Duy · Lộc trại (thơ Đường, ngũ ngôn tứ tuyệt)', lang: 'zh-TW',
+      orig: '空山不見人，但聞人語響。返景入深林，復照青苔上。',
+      reading: 'Không sơn bất kiến nhân, đãn văn nhân ngữ hưởng. Phản ảnh nhập thâm lâm, phục chiếu thanh đài thượng.',
+      vi: 'Núi vắng không thấy người, chỉ nghe tiếng người nói vọng lại. Bóng nắng chiều hắt vào rừng sâu, lại chiếu lên trên lớp rêu xanh.',
+      notes: [['空山 không sơn', 'núi vắng'], ['不 bất', 'phó từ phủ định'], ['但 đãn', 'phó từ phạm vi hạn chế: chỉ'], ['響 hưởng', 'tiếng vọng'], ['返景 phản ảnh', '景 đọc ảnh = 影: ánh sáng phản chiếu, nắng chiều'], ['復 phục', 'phó từ: lại']],
+      guide: ['Tìm ba phó từ trong bài, xếp vào nhóm.', 'Vì sao chữ 但 làm cảnh núi càng vắng hơn?'],
+      comment: '<p>Ba phó từ nhỏ dựng nên cả bài: <b>不</b> (không thấy), <b>但</b> (chỉ nghe), <b>復</b> (lại chiếu). Chữ 但 làm cho tiếng người trở thành dấu hiệu duy nhất của sự sống — lấy động tả tĩnh.</p>' }
+  ],
+  concepts: [
+    { id: 'photu', han: '副詞', term: 'Phó từ', def: 'Từ biểu thị thời gian, phủ định, mức độ, phạm vi, tình thái, khiêm kính… của hành động/tính chất; làm trạng ngữ, đứng trước động từ, hình dung từ.', ex: '舉世皆濁我獨清 (皆, 獨 — phạm vi).', counter: 'Động từ, hình dung từ (thực từ, làm vị ngữ được).', rel: ['hu-tu', 'pt-phudinh', 'pt-phamvi', 'pt-khiemkinh'] },
+    { id: 'pt-phudinh', han: '不 弗 毋 勿 未 非', term: 'Phó từ phủ định', def: '不: không (thường); 弗: không (≈ 不之); 毋/勿: chớ (cấm chỉ); 未: chưa; 非: không phải (phủ định phán đoán); 莫: không ai (phiếm chỉ). Phủ định kép = khẳng định mạnh.', ex: '己所不欲，勿施於人; 未知生，焉知死; 子非魚.', counter: 'Động từ 無 (không có).', rel: ['photu'], write: '弗勿未' },
+    { id: 'pt-phamvi', han: '皆 · 唯 · 獨 · 但', term: 'Phó từ phạm vi và mức độ', def: 'Phạm vi toàn bộ: 皆 咸 悉 俱 盡; hạn chế: 唯 獨 但 徒 特. Mức độ: 甚 至 最 太 頗 益 愈 尤; bẫy 少 = hơi, 稍 = dần dần.', ex: '舉世皆濁我獨清; 但聞人語響; 太后之色少解.', counter: 'Nghĩa hiện đại của 少 (ít), 稍 (hơi).', rel: ['photu'] },
+    { id: 'pt-khiemkinh', han: '請 敢 竊 伏', term: 'Phó từ khiêm kính và tình thái', def: 'Khiêm: 請 (xin), 敢 (dám), 竊 (trộm), 伏 (cúi); kính: 幸, 辱. Tình thái: 必 (ắt), 固 (vốn), 蓋 (có lẽ), 殆 (e rằng), 豈 (há).', ex: '請以戰喻; 敢問死; 竊以為; 三人行，必有我師焉.', counter: 'Động từ 請 (mời), 敢 (năng nguyện).', rel: ['photu', 'khiemton'] }
+  ],
+  drills: [
+    { t: 'mcq', q: 'Phó từ chủ yếu làm thành phần gì?', o: ['Chủ ngữ', 'Trạng ngữ, đứng trước động từ/hình dung từ', 'Tân ngữ', 'Định ngữ của danh từ'], a: 1, why: 'Phó từ bổ nghĩa cho động từ, hình dung từ.' },
+    { t: 'mcq', ch: '勿', q: '己所不欲，勿施於人 — 勿 là:', o: ['Phủ định thường: không', 'Cấm chỉ: chớ', 'Chưa', 'Không phải'], a: 1, why: '毋/勿: chớ, đừng.' },
+    { t: 'mcq', ch: '未', q: '未知生，焉知死 — 未 nghĩa là:', o: ['Không', 'Chưa', 'Chớ', 'Không phải'], a: 1, why: '未: chưa.' },
+    { t: 'mcq', ch: '非', q: '子非魚 — 非 là:', o: ['Phủ định phán đoán: không phải là', 'Cấm chỉ', 'Chưa', 'Không có'], a: 0, why: '非 phủ định câu phán đoán.' },
+    { t: 'mcq', ch: '皆…獨', q: '舉世皆濁我獨清 — 皆 và 獨 thuộc nhóm:', o: ['Thời gian', 'Phạm vi (toàn bộ / hạn chế)', 'Mức độ', 'Khiêm kính'], a: 1, why: '皆 đều (toàn bộ), 獨 chỉ (hạn chế).' },
+    { t: 'mcq', ch: '但', q: '但聞人語響 — 但 nghĩa là:', o: ['Nhưng', 'Chỉ', 'Đều', 'Lại'], a: 1, why: 'Trong văn ngôn 但 thường là phó từ “chỉ”.' },
+    { t: 'mcq', ch: '少', q: '太后之色少解 — 少 là:', o: ['Ít', 'Hơi (dịu đi một chút)', 'Trẻ', 'Dần dần'], a: 1, why: '少 phó từ mức độ = hơi.' },
+    { t: 'mcq', ch: '稍', q: '稍出近之 (Kiềm chi lư) — 稍 là:', o: ['Hơi', 'Dần dần', 'Vội vàng', 'Một lần'], a: 1, why: '稍 văn ngôn = dần dần.' },
+    { t: 'mcq', ch: '請', q: '王好戰，請以戰喻 — 請 thể hiện:', o: ['Mời vua', 'Khiêm: xin (để tôi) lấy việc đánh trận làm ví dụ', 'Cầu khẩn trời', 'Ra lệnh'], a: 1, why: '請 + động từ của người nói = xin được (khiêm).' },
+    { t: 'mcq', ch: '固', q: '汝心之固，固不可徹 — chữ 固 thứ hai là:', o: ['Hình dung từ: cố chấp', 'Phó từ tình thái: vốn, thật là', 'Danh từ', 'Liên từ'], a: 1, why: 'Chữ 固 thứ nhất là hình dung từ (vị ngữ), chữ thứ hai đứng trước 不可徹 làm phó từ.' },
+    { t: 'mcq', ch: '弗食', q: '雖有嘉肴，弗食，不知其旨也 — 弗食 hiểu là:', o: ['Không ăn (món ấy)', 'Chớ ăn', 'Chưa ăn', 'Không phải ăn'], a: 0, why: '弗 ≈ 不 + 之 (tân ngữ lược).' },
+    { t: 'tr', src: '舉世皆濁我獨清，眾人皆醉我獨醒。', rd: 'Cử thế giai trọc ngã độc thanh, chúng nhân giai tuý ngã độc tỉnh.', a: 'Cả đời đều đục, mình ta trong; mọi người đều say, mình ta tỉnh.', why: '皆 phạm vi toàn bộ, 獨 phạm vi hạn chế.' },
+    { t: 'tr', src: '未能事人，焉能事鬼？', rd: 'Vị năng sự nhân, yên năng sự quỷ?', a: 'Chưa thờ được người, sao thờ được quỷ?', why: '未: chưa; 焉: sao (nghi vấn); 事: thờ.' }
+  ],
+  socra: ['Lấy một câu có phủ định, thử thay 不 bằng 未, 勿, 非 — nghĩa đổi ra sao?', 'Kể ba phó từ có nghĩa văn ngôn khác nghĩa hiện đại.'],
+  feynman: 'Giảng lại: phó từ là gì, sáu nhóm, cách phân biệt 不 弗 毋 勿 未 非 — mỗi chữ một ví dụ.',
+  essay: 'Dịch và phân tích bài Lộc trại của Vương Duy: chỉ ra mọi phó từ, xếp nhóm, giải thích vai trò của chúng trong việc tả cảnh.',
+  exam: {
+    points: ['Phó từ: biểu thị thời gian, phủ định, mức độ, phạm vi, tình thái, khiêm kính; làm trạng ngữ trước động từ/hình dung từ', 'Thời gian (thời thể): 已 曾 既 嘗 / 正 當 方 / 將 且; 遂 卒 復', 'Phủ định: 不 (không), 弗 (≈不之), 毋 勿 (chớ), 未 (chưa), 非 (không phải), 莫 (không ai); phủ định kép = khẳng định mạnh', 'Mức độ: 甚 至 最 太 頗 益 愈; bẫy 少 = hơi, 稍 = dần dần', 'Phạm vi: toàn bộ 皆 咸 悉 俱 盡 / hạn chế 唯 獨 但 徒 特', 'Tình thái: 必 固 誠 蓋 殆 豈; khiêm kính: 請 敢 竊 伏 / 幸 辱', 'Trật tự: PT phủ định xa nhất … PT khả năng gần động từ nhất (不敢明言)'],
+    qs: ['Trình bày phân loại phó từ trong Hán văn cổ, cho ví dụ mỗi loại.', 'Phân biệt 不, 未, 勿, 非 qua ví dụ.', 'Giải thích các phó từ trong: 舉世皆濁我獨清 / 王好戰，請以戰喻 / 太后之色少解.']
+  },
+  readings: ['Giáo trình của lớp: Hư từ — Phó từ', '楊伯峻《古漢語虛詞》 (tra từng phó từ)', '王力《古代漢語》— 副詞']
+};
+
+const HV_GIOITU = {
+  id: 'hv-gioitu', kind: 'lang', short: 'Giới từ', title: 'Giới từ', sub: '於(于) 以 為 與 自 從 因; cụm giới tân đứng trước động từ (以米作餅) hay sau động từ (青於藍); 於 so sánh, 於 bị động; tân ngữ của 以 bị lược hoặc đảo', who: 'Phần IV · Ngữ pháp hư từ',
+  goals: ['Phát biểu ý nghĩa, chức năng giới từ; nhận diện cụm giới tân', 'Nắm các nghĩa chính của 於: ở, từ, đối với, hơn (so sánh), bởi (bị động)', 'Nắm các nghĩa chính của 以: lấy, bằng, vì, theo; phân biệt giới từ 以 và liên từ 以', 'Nắm 為 (wèi: vì, cho; 為…所: bị), 與 (cùng, với), 自/從 (từ)', 'Xác định vị trí cụm giới tân (trước/sau động từ) và hiện tượng đảo, lược tân ngữ'],
+  q: 'Tuân Tử viết 青，取之於藍，而青於藍 — trong một câu có hai chữ 於, một chữ là “từ”, một chữ là “hơn”. Cùng một chữ mà hai nghĩa — dựa vào đâu để biết?',
+  context: '<p>Giới từ là hư từ <b>giới thiệu</b> một danh từ (tân ngữ của giới từ) vào câu để chỉ nơi chốn, thời gian, công cụ, nguyên nhân, đối tượng, so sánh… Slide Động từ của cô đã có <b>trật tự cụm Giới Tân</b>: {Giới từ + Tân ngữ} – Đgt – Tân ngữ (若以米作餅). Bài này đi sâu vào từng giới từ hay ra đề.</p>',
+  lecture: [
+    { h: '📋 Khung bài (trình bày theo cách của lớp)', html: `<p class="muted sm">Chưa có slide riêng của cô cho bài này; phần trật tự lấy từ slide Động từ của cô.</p>
+<ul><li><b>Ý nghĩa</b>: giới từ 介詞 nối danh từ/đại từ với động từ, chỉ <b>nơi chốn, thời gian, công cụ, nguyên nhân, đối tượng, so sánh, bị động</b>.</li>
+<li><b>Chức năng</b>: giới từ <b>không đứng một mình</b>; nó kết hợp với tân ngữ thành <b>cụm giới tân</b>, cụm này làm <b>trạng ngữ</b> (đứng trước động từ) hoặc <b>bổ ngữ</b> (đứng sau động từ).</li></ul>
+<p><b>Trật tự cụm Giới Tân</b> (slide của cô): {Giới từ + Tân ngữ} – Đgt – Tân ngữ:</p>
+<table class="ac-tbl"><tr><td>若</td><td>{以</td><td>米}</td><td>作</td><td>餅</td></tr><tr><td><i>liên</i></td><td><i>{giới</i></td><td><i>tân}</i></td><td><i>Đgt</i></td><td><i>tân</i></td></tr><tr><td>bèn</td><td>{lấy</td><td>gạo}</td><td>làm</td><td>bánh</td></tr></table>
+<table class="ac-tbl"><tr><th>Giới từ</th><th>Nghĩa chính</th></tr>
+<tr><td>於 (于, 乎) ư</td><td>ở, tại; từ; đối với; hơn (so sánh); bởi (bị động)</td></tr>
+<tr><td>以 dĩ</td><td>lấy, bằng (công cụ); vì (nguyên nhân); theo; với tư cách</td></tr>
+<tr><td>為 vị (wèi)</td><td>vì, cho, thay cho; 為…所 = bị</td></tr>
+<tr><td>與 dữ</td><td>cùng, với</td></tr>
+<tr><td>自, 從 tự, tòng</td><td>từ (nơi chốn, thời gian)</td></tr>
+<tr><td>因 nhân</td><td>nhân, nhờ, theo</td></tr></table>` },
+    { h: '於: một chữ, năm nghĩa — xác định bằng vị trí', html: `<p>Cụm 於 + tân ngữ thường đứng <b>sau</b> động từ/hình dung từ (làm bổ ngữ). Nghĩa của 於 tuỳ <b>từ đứng trước nó</b>:</p>
+<table class="ac-tbl"><tr><th>Trước 於 là…</th><th>於 =</th><th>Ví dụ</th></tr>
+<tr><td>động từ chỉ nơi chốn, tồn tại</td><td>ở, tại</td><td>公與之乘，戰<b>於</b>長勺 (Tả truyện) — đánh nhau <b>ở</b> Trường Thược<br>志<b>於</b>學 — để chí <b>vào</b> việc học</td></tr>
+<tr><td>động từ chỉ lấy, rời, đến</td><td>từ</td><td>青，取之<b>於</b>藍 — màu xanh lấy <b>từ</b> cây chàm</td></tr>
+<tr><td><b>hình dung từ</b></td><td><b>hơn</b> (so sánh)</td><td>而青<b>於</b>藍 — mà xanh <b>hơn</b> chàm; 苛政猛<b>於</b>虎也 — chính sự hà khắc dữ <b>hơn</b> hổ</td></tr>
+<tr><td>động từ, chủ ngữ là bên chịu tác động</td><td><b>bởi</b> (bị động)</td><td>勞心者治人，勞力者治<b>於</b>人 (Mạnh Tử) — kẻ lao tâm cai trị người, kẻ lao lực bị người cai trị</td></tr>
+<tr><td>động từ tâm lý, thái độ</td><td>đối với</td><td>吾<b>於</b>人也 — ta đối với người…</td></tr></table>
+<p><b>Mẹo nhớ</b>: hình dung từ + 於 → “hơn”; động từ mà chủ ngữ là người chịu → “bởi”.</p>` },
+    { h: '以: lấy, bằng, vì — và khi nào 以 là liên từ', html: `<ul><li><b>Công cụ, phương tiện</b> (lấy, bằng): <b>以</b>五十步笑百步 (Mạnh Tử) — <b>lấy</b> (việc chạy) năm mươi bước mà cười trăm bước; 若<b>以</b>米作餅 — lấy gạo làm bánh.</li>
+<li><b>Nguyên nhân</b> (vì): 不<b>以</b>物喜，不<b>以</b>己悲 (Phạm Trọng Yêm, Nhạc Dương lâu ký) — không <b>vì</b> ngoại vật mà vui, không <b>vì</b> bản thân mà buồn.</li>
+<li><b>Tân ngữ bị lược</b>: 以告 = 以之告 (đem việc ấy báo lại). <b>Tân ngữ đảo lên trước</b>: 何<b>以</b>知之 (lấy gì mà biết — đại từ nghi vấn); 是<b>以</b> (vì thế — 是 đảo).</li>
+<li><b>Liên từ 以</b> (để, mà): nối hai động từ, vế sau là mục đích: 為圓<b>以</b>象天 — làm tròn <b>để</b> giống trời (slide). Phép thử: sau 以 là <b>danh từ</b> → giới từ; sau 以 là <b>động từ / cụm động từ</b> → liên từ.</li></ul>` },
+    { h: '為, 與, 自/從', html: `<ul><li><b>為</b> (đọc vị, wèi): vì, cho, thay cho: <b>為</b>人謀而不忠乎 (Luận ngữ 1.4) — mưu tính <b>cho</b> người mà không hết lòng chăng?<br><b>Bị động</b>: <b>為</b> + tác nhân (+ 所) + động từ: 身死人手，<b>為</b>天下笑者，何也 (Giả Nghị, Quá Tần luận) — thân chết trong tay người, <b>bị</b> thiên hạ chê cười, là vì sao?<br>Phân biệt với động từ 為 (vi): làm, là (為圓 — làm thành hình tròn).</li>
+<li><b>與</b>: cùng, với: <b>與</b>朋友交而不信乎 (1.4) — giao thiệp <b>với</b> bạn bè mà không giữ chữ tín chăng? (與 còn là liên từ “và”, động từ “cho, tham dự”.)</li>
+<li><b>自, 從</b>: từ: 有朋<b>自</b>遠方來 (1.1) — có bạn <b>từ</b> phương xa đến.</li></ul>` },
+    { h: 'Vị trí cụm giới tân & quy trình phân tích', html: `<table class="ac-tbl"><tr><th>Vị trí</th><th>Giới từ hay gặp</th><th>Ví dụ</th></tr>
+<tr><td><b>Trước</b> động từ (trạng ngữ)</td><td>以, 為, 與, 自, 從, 因</td><td>以米作餅; 為人謀; 與朋友交; 自遠方來</td></tr>
+<tr><td><b>Sau</b> động từ / hình dung từ (bổ ngữ)</td><td>於 (乎)</td><td>取之於藍; 青於藍; 治於人</td></tr></table>
+<p>Khi dịch sang tiếng Việt, cụm 於 sau động từ thường giữ nguyên vị trí (“lấy từ chàm”); còn cụm 以 trước động từ thường dịch “lấy… mà…”.</p>
+<p><b>Quy trình 4 bước khi gặp giới từ</b>: (1) tìm tân ngữ của giới từ (có bị lược hay đảo không?); (2) xem cụm giới tân đứng trước hay sau động từ; (3) xem từ đứng trước nó (động từ? hình dung từ?) để chọn nghĩa; (4) dịch rồi đọc lại.</p>` }
+  ],
+  texts: [
+    { title: 'Xanh lấy từ chàm mà xanh hơn chàm', src: 'Tuân Tử · Khuyến học (trích)', lang: 'zh-TW',
+      orig: '君子曰：學不可以已。青，取之於藍，而青於藍；冰，水為之，而寒於水。',
+      reading: 'Quân tử viết: Học bất khả dĩ dĩ. Thanh, thủ chi ư lam, nhi thanh ư lam; băng, thuỷ vi chi, nhi hàn ư thuỷ.',
+      vi: 'Người quân tử nói: Việc học không thể dừng lại. Màu xanh lấy từ cây chàm mà xanh hơn chàm; băng do nước làm thành mà lạnh hơn nước.',
+      notes: [['不可以已 bất khả dĩ dĩ', '可以: có thể; 已 (động từ): thôi, dừng'], ['取之於藍 thủ chi ư lam', '於 = từ (sau động từ 取 “lấy”)'], ['青於藍 thanh ư lam', '於 = hơn (sau hình dung từ 青)'], ['水為之 thuỷ vi chi', '為 (vi) động từ: làm thành; 之 đại từ (băng)'], ['寒於水 hàn ư thuỷ', '於 = hơn (sau hình dung từ 寒)']],
+      guide: ['Câu có bao nhiêu chữ 於? Nghĩa mỗi chữ là gì, dựa vào từ đứng trước?', 'Chữ 為 trong 水為之 là giới từ hay động từ?'],
+      comment: '<p>Ba chữ 於 trong một đoạn ngắn là bài tập hoàn hảo: <b>取之於藍</b> (sau động từ “lấy” → <b>từ</b>), <b>青於藍</b> và <b>寒於水</b> (sau hình dung từ → <b>hơn</b>). 為 trong 水為之 là <b>động từ</b> (làm thành), không phải giới từ. “Thanh xuất ư lam” — trò giỏi hơn thầy — là thành ngữ rút từ câu này.</p>' },
+    { title: 'Năm mươi bước cười trăm bước', src: 'Mạnh Tử · Lương Huệ vương thượng (trích)', lang: 'zh-TW',
+      orig: '王好戰，請以戰喻。填然鼓之，兵刃既接，棄甲曳兵而走。或百步而後止，或五十步而後止。以五十步笑百步，則何如？',
+      reading: 'Vương hiếu chiến, thỉnh dĩ chiến dụ. Điền nhiên cổ chi, binh nhận ký tiếp, khí giáp duệ binh nhi tẩu. Hoặc bách bộ nhi hậu chỉ, hoặc ngũ thập bộ nhi hậu chỉ. Dĩ ngũ thập bộ tiếu bách bộ, tắc hà như?',
+      vi: 'Vua thích đánh trận, xin lấy việc đánh trận làm ví dụ. Trống thúc thùng thùng, binh khí vừa giáp nhau, (quân lính) vứt giáp kéo binh khí mà chạy. Có kẻ chạy trăm bước mới dừng, có kẻ chạy năm mươi bước mới dừng. Kẻ (chạy) năm mươi bước lấy đó mà cười kẻ trăm bước, thì thế nào?',
+      notes: [['請 thỉnh', 'phó từ khiêm kính: xin'], ['以戰喻 dĩ chiến dụ', '以 giới từ: lấy (việc đánh trận) làm ví dụ'], ['填然 điền nhiên', 'từ tượng thanh: thùng thùng'], ['鼓之 cổ chi', '鼓 dt → động từ: đánh trống; 之 trợ từ đệm âm tiết'], ['既 ký', 'phó từ thời gian: đã'], ['或 hoặc', 'đại từ phiếm chỉ: có kẻ'], ['以五十步笑百步', '以 giới từ: lấy (việc chạy 50 bước) mà cười']],
+      guide: ['Tìm hai chữ 以. Tân ngữ của mỗi chữ là gì?', 'Đoạn này ôn được những bài nào khác? (phó từ, đại từ, hoạt dụng)'],
+      comment: '<p>Đoạn “ngũ thập bộ tiếu bách bộ” là bài ôn tập tuyệt vời: giới từ <b>以</b> (hai lần), phó từ khiêm kính <b>請</b>, phó từ thời gian <b>既</b>, đại từ phiếm chỉ <b>或</b>, danh từ dùng như động từ <b>鼓</b>. Rất hợp kiểu đề “chỉ ra và giải thích các hiện tượng ngữ pháp trong đoạn văn”.</p>' },
+    { title: 'Ba điều tự xét mỗi ngày', src: 'Luận ngữ · Học nhi 1.4', lang: 'zh-TW',
+      orig: '曾子曰：「吾日三省吾身：為人謀而不忠乎？與朋友交而不信乎？傳不習乎？」',
+      reading: 'Tăng Tử viết: “Ngô nhật tam tỉnh ngô thân: Vị nhân mưu nhi bất trung hồ? Dữ bằng hữu giao nhi bất tín hồ? Truyền bất tập hồ?”',
+      vi: 'Tăng Tử nói: “Ta mỗi ngày ba lần tự xét mình: mưu tính cho người khác mà không hết lòng chăng? Giao thiệp với bạn bè mà không giữ chữ tín chăng? (Thầy) truyền dạy mà không ôn tập chăng?”',
+      notes: [['日 nhật', 'danh từ làm trạng ngữ: mỗi ngày (slide hoạt dụng)'], ['三 tam', 'số từ chỉ số lần'], ['為 vị', 'giới từ: cho, vì'], ['與 dữ', 'giới từ: với'], ['傳 truyền', 'điều được truyền dạy'], ['乎 hồ', 'ngữ khí từ nghi vấn']],
+      guide: ['為 và 與 ở đây là giới từ. Tân ngữ của chúng là gì? Cụm giới tân đứng trước hay sau động từ?', 'Đoạn này còn ôn được bài nào? (日, 三)'],
+      comment: '<p>Hai cụm giới tân <b>為人</b> và <b>與朋友</b> đều đứng <b>trước</b> động từ (謀, 交), đúng mô hình {Giới + Tân} – Đgt trong slide của cô. Đoạn này còn có 日 (danh từ làm trạng ngữ — đúng ví dụ slide hoạt dụng) và 三 (số từ chỉ số lần).</p>' }
+  ],
+  concepts: [
+    { id: 'gioitu', han: '介詞', term: 'Giới từ và cụm giới tân', def: 'Hư từ giới thiệu danh từ/đại từ vào câu (nơi chốn, thời gian, công cụ, nguyên nhân, đối tượng, so sánh, bị động). Không đứng một mình; cùng tân ngữ tạo cụm giới tân làm trạng ngữ (trước động từ) hoặc bổ ngữ (sau động từ).', ex: '{以米}作餅; 取之{於藍}.', counter: 'Động từ (vị ngữ được); liên từ (nối hai vế).', rel: ['hu-tu', 'gt-yu', 'gt-yi'] },
+    { id: 'gt-yu', han: '於', term: 'Giới từ 於 (于, 乎)', def: 'Ở, tại; từ; đối với; hơn (sau hình dung từ — so sánh); bởi (bị động). Cụm 於 thường đứng sau động từ/hình dung từ. Chọn nghĩa dựa vào từ đứng trước.', ex: '取之於藍 (từ); 青於藍 (hơn); 治於人 (bởi); 苛政猛於虎 (hơn).', counter: '於 thán từ (ô — ôi) hiếm gặp.', rel: ['gioitu'], write: '於' },
+    { id: 'gt-yi', han: '以 · 為 · 與', term: 'Giới từ 以, 為, 與, 自/從', def: '以: lấy, bằng, vì (tân ngữ có thể lược: 以告, hoặc đảo: 何以, 是以); 以 + động từ = liên từ “để”. 為 (vị): vì, cho; 為…(所) = bị. 與: cùng, với. 自/從: từ.', ex: '以五十步笑百步; 不以物喜; 為人謀; 為天下笑; 與朋友交; 有朋自遠方來.', counter: '為 (vi) động từ: làm, là.', rel: ['gioitu'] }
+  ],
+  drills: [
+    { t: 'mcq', q: 'Đặc điểm nào đúng với giới từ?', o: ['Đứng một mình làm vị ngữ', 'Kết hợp với tân ngữ thành cụm giới tân, làm trạng ngữ hoặc bổ ngữ', 'Luôn đứng cuối câu', 'Là thực từ'], a: 1, why: 'Giới từ không đứng một mình.' },
+    { t: 'mcq', ch: '取之於藍', q: '於 trong 取之於藍 nghĩa là:', o: ['Ở', 'Từ', 'Hơn', 'Bởi'], a: 1, why: 'Sau động từ 取 (lấy) → từ.' },
+    { t: 'mcq', ch: '青於藍', q: '於 trong 青於藍 nghĩa là:', o: ['Từ', 'Ở', 'Hơn', 'Vì'], a: 2, why: 'Sau hình dung từ 青 → so sánh: hơn.' },
+    { t: 'mcq', ch: '治於人', q: '勞力者治於人 — 於 nghĩa là:', o: ['Hơn', 'Bởi (bị động)', 'Từ', 'Đối với'], a: 1, why: 'Kẻ lao lực bị người cai trị.' },
+    { t: 'mcq', ch: '以', q: '不以物喜，不以己悲 — 以 nghĩa là:', o: ['Lấy', 'Vì (nguyên nhân)', 'Để', 'Từ'], a: 1, why: 'Không vì ngoại vật mà vui.' },
+    { t: 'mcq', ch: '以象天', q: '為圓以象天 — 以 ở đây là:', o: ['Giới từ: lấy', 'Liên từ: để (sau nó là động từ 象)', 'Động từ', 'Đại từ'], a: 1, why: 'Sau 以 là động từ → liên từ chỉ mục đích.' },
+    { t: 'mcq', ch: '何以', q: '何以知之 — vì sao 何 đứng trước 以?', o: ['Viết sai', 'Đại từ nghi vấn làm tân ngữ của giới từ được đảo lên trước', '何 là chủ ngữ', 'Để vần'], a: 1, why: 'Giống quy tắc 吾誰欺 ở bài Đại từ.' },
+    { t: 'mcq', ch: '為人謀', q: '為人謀而不忠乎 — 為 đọc và nghĩa:', o: ['vi — làm', 'vị — cho, vì (giới từ)', 'vi — là', 'vị — bị'], a: 1, why: 'Mưu tính cho người.' },
+    { t: 'mcq', ch: '為天下笑', q: '身死人手，為天下笑者 — 為 là:', o: ['Làm', 'Bị (bị động)', 'Cho', 'Là'], a: 1, why: '為 + tác nhân + động từ = bị.' },
+    { t: 'mcq', ch: '與朋友交', q: 'Cụm 與朋友 trong 與朋友交 đứng ở đâu so với động từ?', o: ['Sau động từ (bổ ngữ)', 'Trước động từ (trạng ngữ)'], a: 1, why: '{與 + 朋友} – 交: đúng mô hình giới tân của slide.' },
+    { t: 'tr', src: '青，取之於藍，而青於藍。', rd: 'Thanh, thủ chi ư lam, nhi thanh ư lam.', a: 'Màu xanh lấy từ cây chàm mà xanh hơn chàm.', why: '於 thứ nhất: từ; 於 thứ hai: hơn.' },
+    { t: 'tr', src: '以五十步笑百步，則何如？', rd: 'Dĩ ngũ thập bộ tiếu bách bộ, tắc hà như?', a: 'Lấy (việc chạy) năm mươi bước mà cười (kẻ chạy) trăm bước, thì thế nào?', why: '以: giới từ “lấy”; 何如: thế nào.' },
+    { t: 'tr', src: '勞心者治人，勞力者治於人。', rd: 'Lao tâm giả trị nhân, lao lực giả trị ư nhân.', a: 'Kẻ lao tâm cai trị người, kẻ lao lực bị người cai trị.', why: '於 sau động từ, chủ ngữ là bên chịu → bị động.' }
+  ],
+  socra: ['Đưa mình một câu có 於, mình sẽ xác định nghĩa theo từ đứng trước.', 'Phép thử nào phân biệt 以 giới từ và 以 liên từ?'],
+  feynman: 'Giảng lại: giới từ là gì, cụm giới tân đứng ở đâu, năm nghĩa của 於, và 以 giới từ khác 以 liên từ thế nào.',
+  essay: 'Dịch đoạn Tuân Tử “Học bất khả dĩ dĩ…” và đoạn “ngũ thập bộ tiếu bách bộ”, chỉ ra mọi giới từ, phó từ, đại từ trong hai đoạn.',
+  exam: {
+    points: ['Giới từ: giới thiệu danh từ/đại từ vào câu; không đứng một mình; cụm giới tân làm trạng ngữ (trước Đgt) hoặc bổ ngữ (sau Đgt)', 'Trật tự (slide): {Giới từ + Tân ngữ} – Đgt – Tân ngữ (若以米作餅)', '於: ở/tại; từ (取之於藍); hơn — sau hình dung từ (青於藍, 猛於虎); bởi — bị động (治於人); đối với', '以: lấy, bằng (以五十步笑百步); vì (不以物喜); tân ngữ lược (以告) hoặc đảo (何以, 是以); 以 + động từ = liên từ “để” (以象天)', '為 (vị): vì, cho (為人謀); 為…(所): bị (為天下笑); khác 為 (vi) động từ', '與: cùng, với; 自/從: từ; 因: nhân, nhờ'],
+    qs: ['Trình bày khái niệm giới từ và vị trí cụm giới tân trong Hán văn cổ.', 'Phân tích các nghĩa của 於 qua: 取之於藍 / 青於藍 / 勞力者治於人.', 'Phân biệt 以 giới từ và 以 liên từ. Cho ví dụ.']
+  },
+  readings: ['Giáo trình của lớp: Hư từ — Giới từ', '楊伯峻《古漢語虛詞》— mục 於, 以, 為, 與', 'Tuân Tử · Khuyến học (đọc trọn)']
+};
+
 const ACAD_HANVAN = {
   format: 'chutchi-course@1', id: 'han-van', field: 'Hán Nôm', icon: '📜', color: '#ffe680',
   title: 'Cơ sở Hán văn cổ',
@@ -1444,12 +1725,12 @@ const ACAD_HANVAN = {
       HV_DANHTU,
       HV_DONGTU,
       HV_HINHDUNG,
-      { id: 'hv-soluong', title: 'Số từ và lượng từ', sub: 'Cách biểu thị số, số ước lượng' },
+      HV_SOLUONG,
       HV_DAITU,
       HV_HOATDUNG] },
     { title: 'Phần IV · Ngữ pháp hư từ', lessons: [
-      { id: 'hv-photu', title: 'Phó từ', sub: 'Phủ định, thời gian, mức độ, phạm vi, tình thái' },
-      { id: 'hv-gioitu', title: 'Giới từ', sub: '以, 於, 自, 從, 與, 為' },
+      HV_PHOTU,
+      HV_GIOITU,
       { id: 'hv-lientu', title: 'Liên từ', sub: '而, 與, 且, 則, 雖, 故, 若, 苟' },
       { id: 'hv-trotu', title: 'Trợ từ', sub: '之, 者, 所, 所以, hậu tố 然' },
       { id: 'hv-ngukhi', title: 'Ngữ khí từ, thán từ, tượng thanh từ', sub: '也, 矣, 乎, 哉, 焉, 耳' },
