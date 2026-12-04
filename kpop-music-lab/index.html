@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K-Pop Music Lab — Phòng lab học nhạc</title>
+<style>
+:root{--bg:#0e0a18;--panel:#181226;--panel2:#211a33;--line:#322850;--text:#ede8f8;--mut:#a095bd;--pink:#ff5fa2;--vio:#8a7bff;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--r:12px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--pink);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{margin:0 0 .5em;line-height:1.25}
+h2{font-size:1.5rem}h3{font-size:1.1rem}h4{font-size:.95rem;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+p{margin:.4em 0}
+header{position:sticky;top:0;z-index:20;background:rgba(14,10,24,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:14px;padding:10px 16px;max-width:1200px;margin:auto}
+.brand{font-weight:800;font-size:1.05rem;white-space:nowrap}
+.brand b{color:var(--pink)}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;flex:1}
+nav a{color:var(--mut);padding:7px 12px;border-radius:999px;white-space:nowrap;font-size:.9rem}
+nav a:hover{color:var(--text);text-decoration:none;background:var(--panel)}
+nav a.on{background:var(--pink);color:#1a0b14;font-weight:700}
+main{max-width:1200px;margin:auto;padding:20px 16px 60px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mut{color:var(--mut)}.sm{font-size:.85rem}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:.78rem;color:var(--mut)}
+button,select,input,textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 11px}
+textarea{width:100%;resize:vertical;min-height:70px}
+input[type=text],input[type=search],input:not([type]){min-width:0}
+button{cursor:pointer}
+button:hover{border-color:var(--vio)}
+button.pri{background:var(--pink);border-color:var(--pink);color:#1a0b14;font-weight:700}
+button.sec{background:var(--vio);border-color:var(--vio);color:#0d0a22;font-weight:700}
+button.on{background:var(--vio);border-color:var(--vio);color:#0d0a22;font-weight:700}
+button.ghost{background:transparent}
+button.sm{padding:4px 9px;font-size:.82rem}
+input[type=range]{padding:0;accent-color:var(--pink)}
+input[type=checkbox]{accent-color:var(--pink);width:16px;height:16px;padding:0}
+label{display:inline-flex;gap:6px;align-items:center}
+.hero{background:linear-gradient(135deg,#2a1745,#161027 60%);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}
+.hero h1{font-size:1.7rem}
+.bar{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--vio));width:0;transition:width .3s}
+.stat{display:flex;flex-direction:column;background:var(--panel2);border-radius:10px;padding:10px 14px;min-width:120px}
+.stat b{font-size:1.5rem}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:5px 0}
+.chk input{margin-top:3px;flex:none}
+.chk.done span{color:var(--mut);text-decoration:line-through}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{border-radius:999px;padding:4px 12px;font-size:.85rem}
+.note{border-left:3px solid var(--vio);background:var(--panel2);padding:10px 12px;border-radius:0 8px 8px 0;margin:10px 0;font-size:.9rem}
+.warn{border-left-color:var(--warn)}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.links a{font-size:.8rem;border:1px solid var(--line);padding:2px 9px;border-radius:999px;background:var(--panel2)}
+.links a:hover{border-color:var(--pink);text-decoration:none}
+.bpm{font-variant-numeric:tabular-nums;color:var(--warn);font-weight:700}
+/* sequencer */
+.seq{overflow-x:auto;padding-bottom:6px}
+.seqrow{display:flex;align-items:center;gap:8px;margin:5px 0;min-width:640px}
+.seqrow .nm{width:92px;font-size:.82rem;color:var(--mut);flex:none}
+.steps{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;flex:1}
+.st{height:34px;padding:0;border-radius:6px;background:var(--panel2)}
+.st:nth-child(4n+1){background:#2a2145}
+.st.on{background:var(--pink);border-color:var(--pink)}
+.st.play{outline:2px solid var(--warn)}
+.stepnum{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;flex:1;font-size:.7rem;color:var(--mut);text-align:center}
+/* keyboard */
+.kbd{position:relative;height:130px;margin:12px 0;user-select:none;touch-action:manipulation}
+.wk{position:absolute;top:0;bottom:0;background:#f1edf9;border:1px solid #9b92b5;border-radius:0 0 6px 6px;cursor:pointer;color:#6a6085;font-size:.65rem;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}
+.bk{position:absolute;top:0;height:62%;background:#1b1530;border:1px solid #000;border-radius:0 0 5px 5px;cursor:pointer;z-index:2}
+.wk.lit{background:var(--pink);color:#1a0b14}
+.bk.lit{background:var(--vio)}
+.deg{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.deg button{padding:10px 6px;text-align:center;line-height:1.3}
+.deg small{display:block;color:var(--mut)}
+.deg button.on small{color:#1c1540}
+.prog{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.prog div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;text-align:center;min-width:80px}
+.prog div.now{background:var(--pink);color:#1a0b14;border-color:var(--pink)}
+.prog small{display:block;opacity:.75}
+/* timeline */
+.tl{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:8px 0;background:var(--panel2)}
+.tl div{display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#12091f;font-weight:700;overflow:hidden;white-space:nowrap;border-right:1px solid rgba(0,0,0,.25)}
+.secrow{display:grid;grid-template-columns:130px 90px 1fr auto;gap:6px;margin:5px 0}
+@media(max-width:620px){.secrow{grid-template-columns:1fr 80px}.secrow input:nth-child(3){grid-column:1/3}}
+.opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.opt button{padding:11px}
+.opt button.ok{background:var(--ok);border-color:var(--ok);color:#06210f;font-weight:700}
+.opt button.no{background:var(--bad);border-color:var(--bad);color:#2a0707;font-weight:700}
+.fc{min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;font-size:1.1rem}
+.fc b{font-size:1.5rem;color:var(--pink)}
+dl{margin:0}dt{font-weight:700;color:var(--pink)}dd{margin:0 0 10px}
+.gl{border-bottom:1px solid var(--line);padding:9px 0}
+.gl b{color:var(--pink)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.ov>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:560px;width:100%}
+.ratings{display:grid;grid-template-columns:90px 1fr 22px;gap:4px 8px;align-items:center;font-size:.82rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+th{color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+footer{max-width:1200px;margin:auto;padding:0 16px 40px;color:var(--mut);font-size:.82rem}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="brand">🎧 K-Pop <b>Music Lab</b></div>
+  <nav id="nav">
+   <a href="#overview">Tổng quan</a>
+   <a href="#atlas">Atlas thể loại</a>
+   <a href="#studio">Studio nhịp</a>
+   <a href="#harmony">Hòa âm</a>
+   <a href="#ear">Luyện tai</a>
+   <a href="#analyze">Phân tích bài</a>
+   <a href="#producers">Producer</a>
+   <a href="#glossary">Thuật ngữ</a>
+   <a href="#listen">Nghe nhạc</a>
+  </nav>
+ </div>
+</header>
+
+<main>
+<!-- ============ OVERVIEW ============ -->
+<section id="overview" class="view">
+ <div class="hero">
+  <h1>Phòng lab học nhạc cho fan K-pop</h1>
+  <p class="mut">Từ nghe cho sướng → nghe để hiểu → tự làm thử. Mỗi tab là một dụng cụ thí nghiệm: nghe thể loại, tự lập trình nhịp, thử hợp âm, luyện tai, mổ xẻ bài hát và hồ sơ producer. Dữ liệu bạn nhập được lưu trong trình duyệt này.</p>
+  <div class="row" style="margin-top:12px">
+   <a href="#listen"><button class="pri">Mở playlist của bạn</button></a>
+   <a href="#studio"><button class="sec">Làm nhịp đầu tiên</button></a>
+  </div>
+ </div>
+ <div class="row" id="stats" style="margin-bottom:16px"></div>
+ <div class="grid g2">
+  <div class="card">
+   <h3>🎯 Nhiệm vụ hôm nay</h3>
+   <div id="todayTask"></div>
+  </div>
+  <div class="card">
+   <h3>Tiến độ lộ trình</h3>
+   <div class="bar"><i id="progBar"></i></div>
+   <p class="sm mut" id="progTxt"></p>
+   <p class="sm mut">Tick từng mục khi bạn làm xong. Bấm tên tab để nhảy tới công cụ tương ứng.</p>
+  </div>
+ </div>
+ <div id="roadmap" class="grid g2"></div>
+</section>
+
+<!-- ============ ATLAS ============ -->
+<section id="atlas" class="view">
+ <h2>Atlas thể loại và nhánh con</h2>
+ <p class="mut">Mỗi thẻ cho BPM tham khảo, thành phần đặc trưng, mẹo nhận ra trong 10 giây và bài mẫu để nghe. Nút nghe mở thẳng trang tìm kiếm Spotify/YouTube nên luôn mở được.</p>
+ <div class="row" style="margin:10px 0">
+  <input type="search" id="atSearch" placeholder="Tìm thể loại, ví dụ: house, ballad, 808…" style="flex:1;min-width:200px">
+  <label class="sm mut">BPM: <input type="number" id="atBpm" placeholder="vd 124" style="width:90px"></label>
+ </div>
+ <div class="chips" id="atFam"></div>
+ <p class="sm mut" id="atBpmHint"></p>
+ <div id="atGrid" class="grid g3"></div>
+ <div class="note warn">Ranh giới thể loại luôn mờ: một bài K-pop thường trộn 2–4 phong cách, đổi thể loại giữa verse và chorus. Dùng BPM và đặc điểm ở đây như la bàn, đừng xem như luật. Nhiều tên gọi ("UK house", "bassline", "speed garage") chồng lấn nhau tùy người gọi.</div>
+</section>
+
+<!-- ============ STUDIO ============ -->
+<section id="studio" class="view">
+ <h2>Studio nhịp (drum machine + bass + pad)</h2>
+ <p class="mut">Chọn preset để nghe sự khác nhau giữa các thể loại, rồi tự sửa từng ô. Bật/tắt <b>sidechain</b> để nghe hiệu ứng "thở" của nhạc dance.</p>
+ <div class="chips" id="presetBtns"></div>
+ <div class="note" id="presetDesc"></div>
+ <div class="card">
+  <div class="row" style="margin-bottom:10px">
+   <button class="pri" id="seqPlay">▶ Phát</button>
+   <label>BPM <input type="range" id="seqBpm" min="60" max="180" value="124"> <span class="bpm" id="seqBpmV">124</span></label>
+   <button id="seqTap" class="sm">Tap tempo</button>
+   <label>Swing <input type="range" id="seqSwing" min="0" max="70" value="0"> <span id="seqSwingV">0</span>%</label>
+   <label>Âm lượng <input type="range" id="seqVol" min="0" max="100" value="80"></label>
+  </div>
+  <div class="row" style="margin-bottom:10px">
+   <label>Giọng/key <select id="seqRoot"></select></label>
+   <label>Hợp âm pad <select id="seqChord"></select></label>
+   <label><input type="checkbox" id="seqPad" checked> Pad</label>
+   <label><input type="checkbox" id="seqSide" checked> Sidechain</label>
+   <label><input type="checkbox" id="seqBass" checked> Bass</label>
+   <button class="sm" id="seqClear">Xóa hết</button>
+   <button class="sm" id="seqHat">Hi-hat ngẫu nhiên</button>
+  </div>
+  <p class="sm" id="seqHint"></p>
+  <div class="seq" id="seqGrid"></div>
+ </div>
+ <div class="grid g2">
+  <div class="card"><h3>Thí nghiệm gợi ý</h3>
+   <ol class="sm">
+    <li>Chọn <b>House 4/4</b>, tắt Sidechain rồi bật lại: nghe pad "thở" theo kick.</li>
+    <li>Chuyển <b>UK Garage</b>, kéo Swing lên 40–55%: nhịp bắt đầu "lắc".</li>
+    <li>Chuyển <b>Trap</b>: nghe snare nằm ở phách 3 (half-time) nên cảm giác chậm, dù BPM cao.</li>
+    <li>Ở <b>Ballad</b>, đổi hợp âm sang maj7 và m7: nghe khác nhau về cảm xúc.</li>
+    <li>Tự vẽ một nhịp mới và đặt cho nó tên thể loại gần nhất ở tab Atlas.</li>
+   </ol></div>
+  <div class="card"><h3>Đọc lưới nhịp</h3>
+   <p class="sm">1 hàng = 1 ô nhịp 4/4 chia 16 bước (16th notes). Số 1-5-9-13 là bốn phách chính. Kick ở 1-5-9-13 là "four-on-the-floor" (house, disco). Snare/clap ở 5 và 13 là backbeat phổ biến nhất. Hi-hat mở ở 3-7-11-15 là "offbeat" đặc trưng của house.</p>
+   <p class="sm mut">Preset là mẫu giản lược để học khái niệm, không phải bản sao nhịp của một bài cụ thể.</p></div>
+ </div>
+</section>
+
+<!-- ============ HARMONY ============ -->
+<section id="harmony" class="view">
+ <h2>Phòng hòa âm</h2>
+ <div class="card">
+  <div class="row">
+   <label>Giọng <select id="hKey"></select></label>
+   <label>Điệu <select id="hMode"><option value="major">Trưởng (major)</option><option value="minor">Thứ (minor)</option></select></label>
+   <label>Âm sắc <select id="hVoice"><option value="piano">Piano</option><option value="pad">Pad</option><option value="pluck">Pluck</option></select></label>
+   <label><input type="checkbox" id="hSev"> Hợp âm 7</label>
+   <label><input type="checkbox" id="hFlat"> Dùng ♭</label>
+   <button id="hScale" class="sm">▶ Nghe thang âm</button>
+  </div>
+  <div class="kbd" id="kbd"></div>
+  <h4>Các hợp âm thuộc giọng (nhấn để nghe)</h4>
+  <div class="deg" id="hDeg"></div>
+ </div>
+ <div class="card">
+  <h3>Vòng hợp âm</h3>
+  <div class="row">
+   <select id="pPreset"></select>
+   <input id="pInput" type="text" style="flex:1;min-width:220px" placeholder="vd: I V vi IV">
+  </div>
+  <div class="row" style="margin-top:10px">
+   <button class="pri" id="pPlay">▶ Phát</button>
+   <label>BPM <input type="range" id="pBpm" min="50" max="160" value="80"> <span class="bpm" id="pBpmV">80</span></label>
+   <label>Phách/hợp âm <select id="pBeats"><option>2</option><option selected>4</option></select></label>
+   <label><input type="checkbox" id="pLoop" checked> Lặp</label>
+   <label><input type="checkbox" id="pBass" checked> Bass</label>
+  </div>
+  <div class="prog" id="pChords"></div>
+  <p class="sm" id="pErr" style="color:var(--bad)"></p>
+  <div class="note" id="pDesc"></div>
+  <p class="sm mut">Cú pháp: số La Mã, HOA = trưởng, thường = thứ. Thêm <code>b</code> hoặc <code>#</code> phía trước để hạ/nâng bậc (bVII), <code>°</code> cho dim (vii°), thêm <code>7</code> (V7, ii7) hoặc <code>M7</code> (IM7). Số La Mã luôn tính theo thang trưởng của giọng chọn.</p>
+ </div>
+ <div class="note">Mẹo nghe K-pop: hãy thử hát/ngân theo bass của bài, tìm nốt gốc ở chữ đầu của mỗi ô nhịp, rồi đối chiếu với vòng hợp âm gần nhất ở trên. Với ballad, để ý điệp khúc cuối thường <b>chuyển giọng</b> (nâng lên 1–2 nửa cung) để tạo cao trào.</div>
+</section>
+
+<!-- ============ EAR ============ -->
+<section id="ear" class="view">
+ <h2>Luyện tai</h2>
+ <p class="mut">Âm thanh chỉ phát sau khi bạn bấm nút. Nên đeo tai nghe. Luyện 5–10 phút mỗi ngày hiệu quả hơn học một buổi dài.</p>
+ <div class="chips" id="earModes"></div>
+ <div class="card">
+  <div class="row"><b id="earTitle"></b><span class="tag" id="earScore"></span><span class="tag" id="earStreak"></span></div>
+  <p class="sm mut" id="earHelp"></p>
+  <div class="row"><button class="pri" id="earPlay">▶ Nghe câu hỏi</button><button id="earNext" class="ghost">Câu mới ↻</button></div>
+  <div class="opt" id="earOpts"></div>
+  <p id="earFb"></p>
+ </div>
+</section>
+
+<!-- ============ ANALYZE ============ -->
+<section id="analyze" class="view">
+ <h2>Phân tích một bài hát</h2>
+ <p class="mut">Mở bài ở app nhạc, nghe 3 lượt rồi điền vào đây. Lưu lại để so sánh nhiều bài của cùng một producer hoặc nhóm.</p>
+ <div class="grid g2">
+  <div class="card">
+   <h3>Thông tin</h3>
+   <div class="grid" style="gap:8px">
+    <input id="aTitle" placeholder="Tên bài">
+    <input id="aArtist" placeholder="Nghệ sĩ">
+    <input id="aCredits" placeholder="Credits (composer / arranger / lyricist)">
+    <div class="row">
+     <input id="aBpm" type="number" placeholder="BPM" style="width:90px">
+     <button id="aTap" class="sm">Tap tempo</button>
+     <select id="aKey"></select>
+     <select id="aMode"><option value="major">trưởng</option><option value="minor">thứ</option><option value="">chưa rõ</option></select>
+     <input id="aLen" placeholder="Độ dài (m:ss)" style="width:120px">
+    </div>
+    <p class="sm" id="aHint" style="margin:0"></p>
+    <div class="row"><a id="aLinkSp" href="#" target="_blank" rel="noopener noreferrer"><button class="sm">Tìm trên Spotify</button></a><a id="aLinkYt" href="#" target="_blank" rel="noopener noreferrer"><button class="sm">Tìm trên YouTube</button></a></div>
+   </div>
+   <h4 style="margin-top:14px">Thể loại nghe thấy</h4>
+   <div class="chips" id="aGenres"></div>
+   <h4>Yếu tố nghe thấy</h4>
+   <div class="chips" id="aElems"></div>
+  </div>
+  <div class="card">
+   <h3>Cấu trúc bài</h3>
+   <div id="aSecs"></div>
+   <div class="row" style="margin-top:6px"><button class="sm" id="aAddSec">+ Thêm đoạn</button></div>
+   <div class="tl" id="aTl"></div>
+   <h4 style="margin-top:12px">Hook / điểm gây nghiện</h4>
+   <textarea id="aHook" placeholder="Điều gì khiến bài này dính tai? Giai điệu, nhịp, âm sắc, khoảnh khắc im lặng trước drop…"></textarea>
+   <h4>Chuyển giọng / bất ngờ</h4>
+   <textarea id="aSurprise" placeholder="Có đổi tempo, đổi giọng, đổi thể loại giữa bài không? Ở giây thứ mấy?"></textarea>
+   <div class="row" style="margin-top:10px"><button class="pri" id="aSave">Lưu phân tích</button><button class="ghost" id="aReset">Làm mới</button></div>
+  </div>
+ </div>
+ <div class="card"><h3>Đã lưu (<span id="aCount">0</span>)</h3><div id="aList"></div></div>
+ <div class="note"><b>Quy trình 3 lượt nghe:</b> (1) chỉ nghe trống và bass, vỗ tay theo nhịp, tìm BPM; (2) chỉ nghe hợp âm và giai điệu, đánh dấu khi nào đổi cảnh; (3) nghe các lớp phụ như bè, ad-lib, hiệu ứng, khoảng im lặng.</div>
+</section>
+
+<!-- ============ PRODUCERS ============ -->
+<section id="producers" class="view">
+ <h2>Hồ sơ producer</h2>
+ <p class="mut">Mỗi producer có "chữ ký" riêng. Công cụ này giúp bạn tự xây hồ sơ từ tai của mình. Lab không tự điền thông tin tiểu sử để tránh sai: hãy tra credits ở nguồn chính thức rồi ghi vào ô ghi chú.</p>
+ <div class="card">
+  <h3>Cách tra credits một bài K-pop</h3>
+  <ol class="sm">
+   <li>Spotify: mở bài → dấu ⋯ → <b>Show credits</b> (hiện người viết/sản xuất).</li>
+   <li>Apple Music: mở bài → ⋯ → <b>View credits</b>.</li>
+   <li>Namuwiki hoặc trang chính thức của nhóm thường có mục "Credits/Staff" theo từng album; tìm bằng nút bên dưới.</li>
+   <li>Melon (Hàn): trang bài hát có mục 작곡/작사/편곡 (sáng tác/viết lời/hòa âm).</li>
+   <li>Ghi lại tên đúng chính tả, rồi tìm các bài khác cùng tên để so sánh.</li>
+  </ol>
+ </div>
+ <div class="row" style="margin-bottom:12px"><input id="pdName" placeholder="Thêm producer / team mới" style="flex:1;min-width:200px"><button class="pri" id="pdAdd">Thêm</button></div>
+ <div id="pdGrid" class="grid g3"></div>
+ <div class="card" style="margin-top:16px"><h3>Bảng so sánh (điểm bạn chấm)</h3><div class="scroll" id="pdCmp"></div></div>
+ <div class="card"><h3>5 câu hỏi để "đọc" một producer</h3>
+  <ol class="sm"><li>Bass: sub dài hay ngắn, có dùng 808 không?</li><li>Hợp âm: vòng quen thuộc hay hay chuyển bất ngờ?</li><li>Cấu trúc: có pre-chorus dài, drop, đoạn rap/dance break không?</li><li>Âm sắc: synth sáng/tối, có chất liệu retro (disco, funk) hay hiện đại (trap, hyperpop)?</li><li>Giọng: xếp bè dày, chop vocal, hay để giọng khô và gần?</li></ol></div>
+</section>
+
+<!-- ============ GLOSSARY ============ -->
+<section id="glossary" class="view">
+ <h2>Thuật ngữ và flashcard</h2>
+ <div class="row" style="margin:8px 0">
+  <input type="search" id="glSearch" placeholder="Tìm thuật ngữ…" style="flex:1;min-width:200px">
+  <button id="glMode">Chuyển sang flashcard</button>
+ </div>
+ <div class="chips" id="glCats"></div>
+ <div id="glList"></div>
+ <div id="glCard" style="display:none">
+  <div class="card fc" id="fcBox"></div>
+  <div class="row"><button id="fcKnow" class="sec">Đã nhớ ✓</button><button id="fcNo">Chưa nhớ</button><button id="fcSkip" class="ghost">Bỏ qua</button><span class="tag" id="fcStat"></span></div>
+ </div>
+</section>
+
+<!-- ============ LISTEN ============ -->
+<section id="listen" class="view">
+ <h2>Nghe nhạc có chủ đích</h2>
+ <div class="card">
+  <h3>Playlist của bạn</h3>
+  <p class="sm mut">Spotify không cho nhúng trình phát vào trang này, nên nút bên dưới mở playlist trực tiếp trên Spotify (app hoặc web).</p>
+  <div class="row"><a href="https://open.spotify.com/playlist/6bi8UmykgDIOZSDFNJLPy6" target="_blank" rel="noopener noreferrer"><button class="pri">▶ Mở playlist trên Spotify</button></a></div>
+ </div>
+ <div class="card">
+  <h3>Nghệ sĩ bạn thích</h3>
+  <p class="sm mut">Mỗi nghệ sĩ có link tìm trên Spotify, YouTube và Namuwiki (xem credits). Tick khi bạn đã nghe có chủ đích ít nhất một bài.</p>
+  <div class="row" style="margin:8px 0"><input id="arName" placeholder="Thêm nghệ sĩ" style="flex:1;min-width:180px"><button id="arAdd" class="pri">Thêm</button></div>
+  <div id="arGrid" class="grid g3"></div>
+ </div>
+ <div class="grid g2">
+  <div class="card">
+   <h3>Nhật ký nghe</h3>
+   <div class="grid" style="gap:8px">
+    <input id="lgTitle" placeholder="Tên bài">
+    <input id="lgArtist" placeholder="Nghệ sĩ">
+    <select id="lgGenre"></select>
+    <input id="lgTags" placeholder="Tag tự đặt, cách nhau bằng dấu phẩy (vd: ballad, neo, piano)">
+    <label class="sm">Chấm điểm <input type="range" id="lgRate" min="1" max="5" value="4"> <b id="lgRateV">4</b>/5</label>
+    <textarea id="lgNote" placeholder="Bạn nghe thấy gì đáng chú ý? (bass, hợp âm, cấu trúc, cảm xúc…)"></textarea>
+    <button class="pri" id="lgAdd">Lưu vào nhật ký</button>
+   </div>
+  </div>
+  <div class="card">
+   <h3>Nhật ký (<span id="lgCount">0</span>)</h3>
+   <input type="search" id="lgFilter" placeholder="Lọc theo tag, tên bài, nghệ sĩ…" style="width:100%;margin-bottom:8px">
+   <div id="lgList"></div>
+  </div>
+ </div>
+ <div class="note"><b>Bài tập 3 lượt:</b> Lượt 1 chỉ để ý bass và trống. Lượt 2 chỉ để ý hợp âm và giai điệu. Lượt 3 chỉ để ý giọng hát, bè, hiệu ứng. Mỗi lượt ghi một câu vào nhật ký.</div>
+</section>
+</main>
+<footer>BPM và mô tả mang tính tham khảo để học. Hãy kiểm tra lại với bài cụ thể bằng tai và tap tempo của bạn. Dữ liệu lưu trong trình duyệt này (localStorage), không đồng bộ giữa thiết bị.</footer>
+
+<script>
+'use strict';
+/* ===================== helpers ===================== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc=encodeURIComponent;
+const store={get(k,d){try{const v=localStorage.getItem('kpl:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('kpl:'+k,JSON.stringify(v))}catch(e){}}};
+const U={
+ sp:s=>'https://open.spotify.com/search/'+enc(s),
+ yt:s=>'https://www.youtube.com/results?search_query='+enc(s),
+ g:s=>'https://www.google.com/search?q='+enc(s),
+ namu:s=>'https://namu.wiki/Search?q='+enc(s)
+};
+const A=(href,txt)=>`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${txt}</a>`;
+function linkSet(q,opts){opts=opts||{};return `<div class="links">${A(U.sp(q),'▶ Spotify')}${A(U.yt(q+(opts.ytExtra||'')),'YouTube')}${opts.namu?A(U.namu(q),'Namuwiki'):''}${opts.g?A(U.g(opts.g),'Tra cứu'):''}</div>`}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'], FL=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+let useFlat=false;
+const nn=pc=>(useFlat?FL:SH)[((pc%12)+12)%12];
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function fillSelect(sel,items,val){sel.innerHTML=items.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');if(val!=null)sel.value=val}
+function copyText(text,btn){
+ const done=()=>{if(btn){const o=btn.textContent;btn.textContent='Đã copy ✓';setTimeout(()=>btn.textContent=o,1200)}};
+ const fallback=()=>{const ov=document.createElement('div');ov.className='ov';ov.innerHTML='<div><p class="sm">Chọn toàn bộ và copy thủ công (Ctrl/Cmd+C):</p><textarea rows="10"></textarea><div class="row" style="margin-top:8px"><button class="pri">Đóng</button></div></div>';document.body.appendChild(ov);const t=$('textarea',ov);t.value=text;t.focus();t.select();$('button',ov).onclick=()=>ov.remove()};
+ try{navigator.clipboard.writeText(text).then(done).catch(fallback)}catch(e){fallback()}
+}
+function makeTap(btn,onBpm){let taps=[];btn.addEventListener('click',()=>{const n=performance.now();if(taps.length&&n-taps[taps.length-1]>2500)taps=[];taps.push(n);if(taps.length>8)taps.shift();if(taps.length>=3){const iv=[];for(let i=1;i<taps.length;i++)iv.push(taps[i]-taps[i-1]);const avg=iv.reduce((a,b)=>a+b,0)/iv.length;onBpm(Math.round(60000/avg))}else btn.textContent='Tap… ('+taps.length+')';if(taps.length>=3)btn.textContent='Tap tempo'})}
+function bpmHint(b){
+ b=+b;if(!b)return '';
+ const r=[[0,85,'chậm: ballad, R&B, hoặc nhạc nhanh chạy half-time (trap, future bass)'],[85,100,'hip-hop, reggaeton, R&B nhịp vừa'],[100,116,'tropical house, moombahton, amapiano, nu-disco, dance-pop chậm'],[116,132,'vùng của house, disco, dance-pop'],[132,148,'UK garage, trap/future bass full-time, jersey club'],[148,166,'future bass nhanh, eurodance/hard dance, hoặc nhạc half-time ở ~75–80'],[166,200,'drum & bass, hardcore; hoặc double-time của nhạc 85–95']];
+ const x=r.find(a=>b>=a[0]&&b<a[1])||r[r.length-1];
+ return `~${b} BPM: ${x[2]}. (Lưu ý half-time/double-time: một bài ${b} BPM có thể được cảm nhận là ${Math.round(b/2)} hoặc ${b*2}.)`;
+}
+
+/* ===================== audio engine ===================== */
+let AC=null,master=null,noiseBuf=null;
+const CH={maj:[0,4,7],min:[0,3,7],dim:[0,3,6],aug:[0,4,8],sus4:[0,5,7],maj7:[0,4,7,11],m7:[0,3,7,10],dom7:[0,4,7,10]};
+const CHN={maj:'Major',min:'Minor',dim:'Dim',aug:'Aug',sus4:'Sus4',maj7:'Maj7',m7:'Min7',dom7:'Dom7'};
+function ac(){
+ try{
+  if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();
+   const comp=AC.createDynamicsCompressor();master=AC.createGain();master.gain.value=.8;master.connect(comp);comp.connect(AC.destination);
+   const len=AC.sampleRate;noiseBuf=AC.createBuffer(1,len,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1}
+  if(AC.state==='suspended')AC.resume();
+  return AC;
+ }catch(e){return null}
+}
+function kick(t,v){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(155,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);g.gain.setValueAtTime(v||1,t);g.gain.exponentialRampToValueAtTime(.001,t+.38);o.connect(g);g.connect(master);o.start(t);o.stop(t+.4)}
+function noise(t,dur,hp,vol,peak){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*.5);s.stop(t+dur+.02)}
+function snare(t,v){noise(t,.17,1500,.55*(v||1));const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(210,t);o.frequency.exponentialRampToValueAtTime(130,t+.08);g.gain.setValueAtTime(.45*(v||1),t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(master);o.start(t);o.stop(t+.15)}
+function clap(t){[0,.011,.022].forEach(d=>noise(t+d,.05,1100,.4));noise(t+.033,.16,1100,.35)}
+function hat(t,open,v){noise(t,open?.28:.045,7000,(open?.22:.2)*(v||1))}
+function bassNote(f,t,dur,dest){const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type='sine';o2.type='sawtooth';o.frequency.value=f;o2.frequency.value=f;fl.type='lowpass';fl.frequency.value=380;const g2=AC.createGain();g2.gain.value=.35;o2.connect(g2);g2.connect(fl);o.connect(g);fl.connect(g);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+.01);g.gain.setValueAtTime(.55,t+Math.max(.02,dur-.05));g.gain.linearRampToValueAtTime(0,t+dur);g.connect(dest||master);o.start(t);o2.start(t);o.stop(t+dur+.02);o2.stop(t+dur+.02)}
+function voice(f,t,dur,kind,dest,vol){
+ const a=AC;vol=vol||.2;const g=a.createGain(),fl=a.createBiquadFilter();fl.type='lowpass';const os=[];let end;
+ if(kind==='pad'){[-7,7].forEach(d=>{const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=d;o.connect(fl);os.push(o)});fl.frequency.value=1300;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*.55,t+.07);g.gain.setValueAtTime(vol*.55,t+Math.max(.1,dur-.05));g.gain.linearRampToValueAtTime(0,t+dur+.25);end=t+dur+.3}
+ else if(kind==='pluck'){const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(fl);os.push(o);fl.frequency.setValueAtTime(3800,t);fl.frequency.exponentialRampToValueAtTime(420,t+.28);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.55);end=t+.6}
+ else{const o=a.createOscillator();o.type='triangle';o.frequency.value=f;o.connect(fl);os.push(o);const o2=a.createOscillator(),g2=a.createGain();o2.type='sine';o2.frequency.value=f*2;g2.gain.value=.3;o2.connect(g2);g2.connect(fl);os.push(o2);fl.frequency.value=3200;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(vol*.3,t+.5);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.9,dur+.35));end=t+Math.max(.9,dur+.35)+.05}
+ fl.connect(g);g.connect(dest||master);os.forEach(o=>{o.start(t);o.stop(end)});
+}
+function blip(t,f,v){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||1000;g.gain.setValueAtTime(v||.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);g.connect(master);o.start(t);o.stop(t+.06)}
+function playChordMidis(ms,dur,kind,when){const a=ac();if(!a)return;const t=when||a.currentTime+.02;ms.forEach(m=>voice(mtof(m),t,dur,kind,master,.2/Math.sqrt(ms.length)))}
+function stopAllSoon(){/* voices are short-lived; nothing to cancel */}
+function noAudioMsg(){return 'Trình duyệt này không hỗ trợ Web Audio hoặc đang chặn âm thanh.'}
+
+/* ===================== router ===================== */
+const VIEWS=['overview','atlas','studio','harmony','ear','analyze','producers','glossary','listen'];
+function route(){
+ let h=location.hash.slice(1);if(!VIEWS.includes(h))h='overview';
+ VIEWS.forEach(v=>{$('#'+v).classList.toggle('on',v===h)});
+ $$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));
+ if(h!=='studio')seqStop();
+ if(h!=='harmony')progStop();
+ if(h==='overview')renderOverview();
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+
+/* ===================== ATLAS data ===================== */
+const FAMS={house:'House',edm:'EDM & bass',dance:'Dance-pop & retro',ballad:'Ballad',rnb:'R&B & hip-hop',world:'Latin & Afro',band:'Band & khác'};
+const GENRES=[
+{n:'Chicago House',f:'house',bpm:[118,125],sig:['Trống máy TR-909/808, kick 4/4','Piano stab, sample giọng lặp','Bố cục thô, ít đổi'],tell:'Âm thanh khô, "máy móc", loop gần như không đổi; clap/snare rõ trên phách 2 và 4.',refs:['Marshall Jefferson Move Your Body','Frankie Knuckles Your Love']},
+{n:'Deep House',f:'house',bpm:[120,125],sig:['Hợp âm 7/9 êm, kiểu jazz','Bass tròn ấm, kick nhẹ','Pad và vocal mượt'],tell:'Không có drop dữ dội, mood ấm và "đêm khuya"; hợp âm nghe đầy hơn pop thường.',refs:['Mr. Fingers Can You Feel It','Disclosure Latch']},
+{n:'Progressive House',f:'house',bpm:[122,130],sig:['Xây dần nhiều lớp trong thời gian dài','Giai điệu synth/pluck bay bổng','Sidechain vừa phải'],tell:'Đoạn build dài, thêm từng lớp, cảm giác hành trình rồi mới bùng nổ.',refs:["Swedish House Mafia Don't You Worry Child",'Eric Prydz Pjanoo']},
+{n:'Electro House',f:'house',bpm:[126,132],sig:['Bass saw méo, "gầm gừ"','Lead nhọn, drop nặng','Sidechain mạnh'],tell:'Tên đúng của "electric house" bạn nhắc. Nghe bass gắt, synth chói và drop dồn dập kiểu sàn nhảy lớn.',refs:['Deadmau5 Ghosts n Stuff','Justice D.A.N.C.E.'],k:'Nhiều bài dance K-pop mượn tiếng lead/bass kiểu này ở đoạn drop hoặc dance break.'},
+{n:'Diva House / Vocal House',f:'house',bpm:[120,130],sig:['Giọng nữ mạnh, kiểu gospel/soul','Piano house chords (stab)','Chorus bùng nổ cảm xúc'],tell:'Giọng hát là nhân vật chính, hợp âm piano nảy theo nhịp, cảm xúc cao như ballad nhưng trên nền 4/4.',refs:['Robin S Show Me Love','CeCe Peniston Finally']},
+{n:'Future House',f:'house',bpm:[124,128],sig:['Bass kim loại nảy ("bouncy")','Pluck ngắn, sidechain nhẹ','Drop gọn, hook ngắn'],tell:'Bass nghe như bị "bật" lên-xuống, kim loại, không kéo dài như electro house.',refs:['Tchami Promesses','Oliver Heldens Gecko']},
+{n:'Tropical House',f:'house',bpm:[100,115],sig:['Marimba / steel drum / pluck sáng','Kick nhẹ, drop mềm','Giọng ấm, mood nghỉ mát'],tell:'Nghe như nhạc bãi biển; drop không "đập", chỉ là hook nhạc cụ nhẹ.',refs:['Kygo Firestone']},
+{n:'Tech House',f:'house',bpm:[124,130],sig:['Groove bass tối giản','Percussion lặp, vocal sample ngắn','Ít giai điệu'],tell:'Gần như chỉ có nhịp và bass; mê hoặc nhờ groove, không nhờ giai điệu.',refs:['Fisher Losing It']},
+{n:'French House / Filter House',f:'house',bpm:[118,128],sig:['Sample disco/funk bị filter','Compressor/sidechain "pumping"','Vòng lặp ngắn, ma sát nhịp'],tell:'Loop disco bị quét filter lên xuống, nhịp "thở" rất rõ.',refs:['Daft Punk One More Time','Daft Punk Da Funk']},
+{n:'UK Garage / 2-step',f:'house',bpm:[128,135],sig:['Nhịp 2-step lệch, hi-hat swing','Vocal cắt ghép (chopped)','Sub bass trầm'],tell:'Nhịp "nhảy cà tưng", không đều như house; vocal bị cắt nhỏ. "UK house / bassline / speed garage" là các nhánh chồng lấn, bạn có thể thử tag các tên này.',refs:['Artful Dodger Re-Rewind','MJ Cole Sincere','Disclosure Latch']},
+{n:'Future Bass',f:'edm',bpm:[130,160],sig:['Supersaw hợp âm lớn, sidechain mạnh','Vocal chop cao độ','Drop mềm, "lấp lánh" cảm xúc'],tell:'Hợp âm rộng, bay bổng ở drop; thường chạy half-time nên nhịp đập cảm giác ~70–80.',refs:['Flume Never Be Like You','Illenium Good Things Fall Apart'],k:'Rất phổ biến trong chorus/drop của dance-pop châu Á.'},
+{n:'Trap (EDM/Pop trap)',f:'edm',bpm:[130,160],sig:['808 sub dài, kick lệch','Hi-hat roll dồn, nhịp gấp đôi','Snare/clap ở phách 3 (half-time)'],tell:'Hi-hat chạy 16/32 và có "roll", snare chậm ở giữa ô nhịp.',refs:['Baauer Harlem Shake','Metro Boomin']},
+{n:'Moombahton / Dembow-pop',f:'world',bpm:[100,115],sig:['Kick 4/4 chậm','Snare kiểu dembow lệch','Percussion Latin, bass ngắn'],tell:'Nhịp 4/4 chậm với lực đẩy kiểu "boom-ch-boom-chick" Latin.',refs:['Major Lazer Pon de Floor']},
+{n:'Jersey Club',f:'edm',bpm:[130,145],sig:['Kick dồn dập dạng "bounce"','Sample giọng lặp, tiếng giường kêu','Clap/snare nhanh'],tell:'Chuỗi kick liên tiếp tạo cảm giác nảy, thường kèm sample giọng cắt ngắn.',refs:['jersey club remix']},
+{n:'Drum & Bass',f:'edm',bpm:[170,180],sig:['Breakbeat nhanh (kick–snare lệch)','Bass reese/sub đồ sộ','Pad/atmos'],tell:'Nhịp rất nhanh nhưng snare vẫn chạy half-time, bass chuyển động liên tục.',refs:['Goldie Inner City Life','Sub Focus Rock It']},
+{n:'Hyperpop',f:'edm',bpm:[120,180],sig:['Giọng pitch lên/méo','Bass distortion cực mạnh','Đổi đoạn đột ngột, hơi "glitch"'],tell:'Mọi thứ "quá tay": giọng cao, bass vỡ, bố cục đứt gãy, nhưng hook vẫn pop.',refs:['100 gecs money machine','SOPHIE Immaterial']},
+{n:'Eurodance / Euro-pop',f:'dance',bpm:[125,150],sig:['Synth lead nhấn','Rap hoặc giọng nữ xen kẽ','Kick 4/4, hợp âm đơn giản'],tell:'Hook synth cực dính tai, cấu trúc ngắn gọn, hơi "cổ điển" của thập niên 90.',refs:['Haddaway What Is Love','Snap! Rhythm Is a Dancer']},
+{n:'Dance-pop hiện đại',f:'dance',bpm:[108,128],sig:['Kick 4/4 + clap','Bass nu-disco hoặc synth','Hook giọng rõ, pre-chorus cao trào'],tell:'Cấu trúc pop rõ (verse–pre–chorus) trên nền nhịp dance; chorus là drop có giọng hát.',refs:["Dua Lipa Don't Start Now",'Dua Lipa Levitating']},
+{n:'Disco / Nu-disco',f:'dance',bpm:[110,125],sig:['Bass nhảy octave','Guitar chicken-scratch, strings','Hi-hat mở offbeat'],tell:'Bass chạy 8 nốt đều như nhảy, strings và guitar rút nốt nghe "lấp lánh".',refs:['Chic Good Times','Daft Punk Get Lucky','Purple Disco Machine Hypnotized']},
+{n:'Synth-pop / Synthwave',f:'dance',bpm:[100,125],sig:['Synth analog/arp','Reverb lớn, drum cổ điển','Mood 80s'],tell:'Âm sắc synth dày kiểu thập niên 80, trống có gated reverb.',refs:["Depeche Mode Just Can't Get Enough",'Kavinsky Nightcall']},
+{n:'City Pop / Future Funk',f:'dance',bpm:[90,120],sig:['Hợp âm 7/9 sang trọng, jazz-fusion','Bass slap, horn, synth ấm','Giai điệu mượt'],tell:'Hợp âm giàu màu sắc, bass chạy rộn ràng nhưng mood thư thái, kiểu Nhật 80s.',refs:['Mariya Takeuchi Plastic Love','Tatsuro Yamashita Ride on Time']},
+{n:'K-Ballad / Pop Ballad',f:'ballad',bpm:[60,85],sig:['Piano hoặc guitar là trục','Strings vào dần, drum nhẹ','Điệp khúc cuối thường nâng giọng'],tell:'Giọng hát ở trung tâm, cấu trúc xây cảm xúc từ nhẹ lên cao trào, lớp dây xuất hiện ở đoạn cuối.',refs:['IU Through the Night','Taeyeon I'],k:'Đối với playlist thiên về ballad của bạn: hãy thử đoán xem bài đổi giọng ở đâu.'},
+{n:'Power / Soul Ballad',f:'ballad',bpm:[60,80],sig:['Giọng belting, melisma','Gospel-style harmony','Dynamics cực rộng (rất nhỏ → rất lớn)'],tell:'Đỉnh điểm giọng hát rất cao, ngân luyến láy; phần đệm dâng theo từng đợt.',refs:['Whitney Houston I Will Always Love You','Adele Someone Like You']},
+{n:'Acoustic / Guitar Pop',f:'ballad',bpm:[80,120],sig:['Guitar acoustic đệm','Trống nhẹ hoặc percussion','Giọng gần, ít xử lý'],tell:'Mộc, ít lớp, nghe như ngồi cạnh người hát.',refs:['Ed Sheeran Perfect']},
+{n:'Gospel / Choral Pop',f:'ballad',bpm:[60,120],sig:['Dàn đồng ca, organ','Call & response','Cao trào bùng nổ'],tell:'Nhiều giọng hát chồng lớp thành "dàn", có đối đáp giữa solo và đồng ca; organ/piano dày.',refs:['Kirk Franklin Stomp','Aretha Franklin Amazing Grace']},
+{n:'Cinematic / Orchestral Pop',f:'ballad',bpm:[60,120],sig:['Dàn dây, brass, timpani','Crescendo dài','Hợp âm mở, tính điện ảnh'],tell:'Cảm giác nhạc phim: dàn nhạc xây cao trào lớn thay vì synth.',refs:['Hans Zimmer Time']},
+{n:'Contemporary R&B',f:'rnb',bpm:[60,100],sig:['Bass 808/sub chậm','Hợp âm 7 và melisma','Nhịp trống thưa'],tell:'Nhịp chậm, giọng luyến láy, không gian trống nhiều; mềm hơn hip-hop.',refs:['Aaliyah Try Again']},
+{n:'Neo-soul',f:'rnb',bpm:[60,95],sig:['Hợp âm jazz phức tạp','Nhịp "lười", hơi lệch (laid-back)','Bass đàn thật'],tell:'Nhịp trễ nhẹ, hợp âm bất ngờ, cảm giác sống động như nhạc live.',refs:["D'Angelo Untitled (How Does It Feel)",'Erykah Badu On & On']},
+{n:'Boom Bap / Hip-hop',f:'rnb',bpm:[80,100],sig:['Kick–snare nặng, sample','Bass dày','Rap nhịp ngang'],tell:'Kick và snare rõ như tiếng trống đập, thường có sample soul/jazz.',refs:['Nas N.Y. State of Mind']},
+{n:'Afrobeats / Amapiano',f:'world',bpm:[100,115],sig:['Percussion nhiều lớp, nhịp lệch','Log drum (amapiano)','Bass thoáng'],tell:'Nhiều percussion nhỏ chạy chéo nhau, bass dạng "log drum" tròn ở amapiano.',refs:['Burna Boy Last Last','Tyla Water']},
+{n:'Reggaeton / Latin pop',f:'world',bpm:[85,100],sig:['Dembow beat đặc trưng','Bass sub, synth đơn giản','Giọng rap-hát'],tell:'Nhịp dembow "boom-ch-boom-chick" lặp lại suốt bài.',refs:['Daddy Yankee Gasolina']},
+{n:'Pop-rock / Band sound',f:'band',bpm:[100,160],sig:['Guitar điện, bass, trống thật','Giọng belt, đệm mạnh','Cấu trúc verse–chorus rõ'],tell:'Nghe được tiếng ngón tay trên dây, trống live; năng lượng đến từ cả nhóm nhạc cụ.',refs:['DAY6 Congratulations']}
+];
+let atFam='all';
+function renderAtlas(){
+ const q=$('#atSearch').value.trim().toLowerCase(),b=+$('#atBpm').value;
+ $('#atBpmHint').textContent=b?bpmHint(b):'';
+ $('#atFam').innerHTML=`<button class="${atFam==='all'?'on':''}" data-f="all">Tất cả</button>`+Object.entries(FAMS).map(([k,v])=>`<button class="${atFam===k?'on':''}" data-f="${k}">${v}</button>`).join('');
+ $$('#atFam button').forEach(x=>x.onclick=()=>{atFam=x.dataset.f;renderAtlas()});
+ const list=GENRES.filter(g=>(atFam==='all'||g.f===atFam)&&(!q||(g.n+' '+g.sig.join(' ')+' '+g.tell).toLowerCase().includes(q))&&(!b||(b>=g.bpm[0]-3&&b<=g.bpm[1]+3)||(b*2>=g.bpm[0]&&b*2<=g.bpm[1])||(b/2>=g.bpm[0]&&b/2<=g.bpm[1])));
+ $('#atGrid').innerHTML=list.map(g=>`<div class="card" style="margin:0"><h3>${esc(g.n)}</h3><div class="row"><span class="tag">${FAMS[g.f]}</span><span class="tag bpm">${g.bpm[0]}–${g.bpm[1]} BPM</span></div>
+ <h4 style="margin-top:10px">Thành phần</h4><ul class="sm" style="margin:0;padding-left:18px">${g.sig.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+ <h4 style="margin-top:10px">Nhận ra trong 10 giây</h4><p class="sm">${esc(g.tell)}</p>${g.k?`<p class="sm mut">K-pop: ${esc(g.k)}</p>`:''}
+ <h4>Nghe thử</h4><div class="links">${g.refs.map(r=>A(U.sp(r),'▶ '+esc(r))).join('')}</div>
+ <div class="links">${A(U.yt(g.n+' music explained'),'YouTube: giải thích thể loại')}${A(U.sp(g.n+' playlist'),'Playlist trên Spotify')}</div></div>`).join('')||'<p class="mut">Không có thể loại phù hợp với bộ lọc.</p>';
+}
+
+/* ===================== STUDIO ===================== */
+const PRESETS=[
+{id:'house',n:'House 4/4',bpm:124,sw:0,chord:'m7',kick:'x...x...x...x...',clap:'....x.......x...',chat:'.x.x.x.x.x.x.x.x',ohat:'..x...x...x...x.',bass:'..x...x...x...x.',d:'Kick đặt đều trên 4 phách (four-on-the-floor), clap ở phách 2 và 4, hi-hat mở ở offbeat, bass nhảy xen kẽ giữa các kick. Đây là bộ khung của hầu hết house và dance-pop.'},
+{id:'disco',n:'Disco / Nu-disco',bpm:118,sw:0,chord:'maj7',kick:'x...x...x...x...',clap:'....x.......x...',chat:'xxxxxxxxxxxxxxxx',ohat:'..x...x...x...x.',bass:'x.x.x.x.x.x.x.x.',d:'Giống house nhưng bass chạy nốt đều (8th), hi-hat 16th dày hơn và hợp âm maj7 cho cảm giác "lấp lánh" hơn.'},
+{id:'ukg',n:'UK Garage 2-step',bpm:132,sw:45,chord:'min',kick:'x.......x..x....',clap:'....x.......x...',chat:'x.x.x.x.x.x.x.x.',ohat:'..............x.',bass:'x.....x...x.....',d:'Kick không còn đều từng phách mà lệch, snare vẫn ở 2 và 4; swing làm nhịp "lắc". Phiên bản giản lược để học khái niệm.'},
+{id:'trap',n:'Trap (half-time)',bpm:140,sw:0,chord:'min',kick:'x.....x...x.....',clap:'........x.......',chat:'x.x.x.x.x.x.xxxx',ohat:'..............x.',bass:'x.....x...x.....',d:'Snare/clap chỉ ở phách 3 nên cảm giác chậm một nửa; bass 808 bám theo kick; hi-hat có "roll" ở cuối ô nhịp.'},
+{id:'fb',n:'Future Bass',bpm:150,sw:0,chord:'maj7',kick:'x.....x...x.....',clap:'........x.......',chat:'x.x.x.x.x.x.x.x.',ohat:'',bass:'x...............',d:'Trống half-time giống trap nhưng thưa; điểm chính là hợp âm maj7 dày và sidechain mạnh. Bật Pad và Sidechain để nghe đặc trưng.'},
+{id:'dem',n:'Dembow / Moombahton',bpm:108,sw:0,chord:'min',kick:'x...x...x...x...',clap:'...x..x....x..x.',chat:'x.x.x.x.x.x.x.x.',ohat:'',bass:'x.....x.x.....x.',d:'Kick đều như house nhưng snare đi theo nhịp lệch "boom-ch-boom-chick" Latin. Chạy chậm hơn house.'},
+{id:'jc',n:'Jersey Club',bpm:140,sw:0,chord:'min',kick:'x..x..x...x.x...',clap:'....x.......x...',chat:'x.x.x.x.x.x.x.x.',ohat:'',bass:'x..x..x.........',d:'Chuỗi kick dồn tạo nảy; bản giản lược để nghe cảm giác bounce.'},
+{id:'dnb',n:'Drum & Bass',bpm:174,sw:0,chord:'min',kick:'x.........x.....',clap:'....x.......x...',chat:'x.x.x.x.x.x.x.x.',ohat:'',bass:'x.........x.....',d:'Kick ở phách 1 và "và" của phách 3, snare ở 2 và 4; tốc độ cực nhanh nhưng cảm giác nhịp half-time.'},
+{id:'ballad',n:'Ballad',bpm:70,sw:0,chord:'maj7',kick:'x.....x.x.......',clap:'....x.......x...',chat:'x.x.x.x.x.x.x.x.',ohat:'',bass:'x.......x.......',d:'Nhịp thưa, snare nhẹ, bass chỉ nhấn nốt gốc; hợp âm rộng để giọng hát ở trung tâm. Hãy thử tắt Sidechain và tăng chậm BPM.'}
+];
+const TRACKS=[['kick','Kick'],['clap','Snare/Clap'],['chat','Hi-hat đóng'],['ohat','Hi-hat mở'],['bass','Bass']];
+const seq={pat:{},playing:false,step:0,next:0,timer:null,bus:null,vis:[],bpm:124,swing:0,root:0,chord:'m7',pad:true,side:true,bass:true,raf:0,preset:'house'};
+function loadPreset(id){
+ const p=PRESETS.find(x=>x.id===id);if(!p)return;seq.preset=id;
+ TRACKS.forEach(([k])=>{seq.pat[k]=[...(p[k]||'').padEnd(16,'.')].map(c=>c==='x')});
+ seq.bpm=p.bpm;seq.swing=p.sw;seq.chord=p.chord;
+ $('#seqBpm').value=p.bpm;$('#seqBpmV').textContent=p.bpm;$('#seqSwing').value=p.sw;$('#seqSwingV').textContent=p.sw;$('#seqChord').value=p.chord;
+ $('#presetDesc').innerHTML=`<b>${esc(p.n)}</b> · <span class="bpm">${p.bpm} BPM</span><br>${esc(p.d)}`;
+ $$('#presetBtns button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+ renderGrid();seqHintUpd();
+}
+function seqHintUpd(){$('#seqHint').textContent=bpmHint(seq.bpm)}
+function renderGrid(){
+ let h='<div class="seqrow"><div class="nm"></div><div class="stepnum">'+Array.from({length:16},(_,i)=>`<span>${i%4===0?(i/4+1):'·'}</span>`).join('')+'</div></div>';
+ TRACKS.forEach(([k,n])=>{h+=`<div class="seqrow"><div class="nm">${n}</div><div class="steps">`+seq.pat[k].map((on,i)=>`<button class="st${on?' on':''}" data-k="${k}" data-i="${i}" aria-label="${n} bước ${i+1}"></button>`).join('')+'</div></div>'});
+ $('#seqGrid').innerHTML=h;
+ $$('#seqGrid .st').forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=+b.dataset.i;seq.pat[k][i]=!seq.pat[k][i];b.classList.toggle('on',seq.pat[k][i])});
+}
+function duck(t){if(!seq.bus)return;const g=seq.bus.gain;g.cancelScheduledValues(t);g.setValueAtTime(.08,t);g.linearRampToValueAtTime(1,t+.22)}
+function schedStep(step,t0){
+ const sd=60/seq.bpm/4,t=t0+(step%2?seq.swing/100*sd*.66:0),p=seq.pat;
+ if(p.kick[step]){kick(t);if(seq.side&&seq.pad)duck(t)}
+ if(p.clap[step]){if(seq.preset==='ballad'||seq.preset==='fb')snare(t,.8);else clap(t)}
+ if(p.chat[step])hat(t,false,step%4===0?1:.7);
+ if(p.ohat[step])hat(t,true);
+ if(p.bass[step]&&seq.bass)bassNote(mtof(36+seq.root),t,sd*1.7,master);
+ if(step===0&&seq.pad){const ms=CH[seq.chord].map(i=>60+seq.root+i);const bar=sd*16;ms.forEach(m=>voice(mtof(m),t,bar*.97,'pad',seq.bus,.2/Math.sqrt(ms.length)))}
+}
+function seqTick(){
+ if(!seq.playing)return;
+ const sd=60/seq.bpm/4;
+ while(seq.next<AC.currentTime+.14){schedStep(seq.step,seq.next);seq.vis.push({s:seq.step,t:seq.next});seq.next+=sd;seq.step=(seq.step+1)%16}
+ seq.timer=setTimeout(seqTick,25);
+}
+function seqFrame(){
+ if(!seq.playing)return;
+ while(seq.vis.length&&seq.vis[0].t<=AC.currentTime){const s=seq.vis.shift().s;$$('#seqGrid .st.play').forEach(e=>e.classList.remove('play'));$$(`#seqGrid .st[data-i="${s}"]`).forEach(e=>e.classList.add('play'))}
+ seq.raf=requestAnimationFrame(seqFrame);
+}
+function seqStart(){
+ const a=ac();if(!a){$('#seqHint').textContent=noAudioMsg();return}
+ if(seq.playing)return;
+ seq.playing=true;seq.step=0;seq.next=a.currentTime+.08;seq.vis=[];
+ seq.bus=a.createGain();seq.bus.connect(master);master.gain.value=(+$('#seqVol').value)/100*1.1;
+ $('#seqPlay').textContent='■ Dừng';seqTick();seqFrame();
+}
+function seqStop(){
+ if(!seq.playing)return;seq.playing=false;clearTimeout(seq.timer);cancelAnimationFrame(seq.raf);
+ const b=seq.bus;if(b&&AC){b.gain.cancelScheduledValues(0);b.gain.setTargetAtTime(0,AC.currentTime,.04);setTimeout(()=>{try{b.disconnect()}catch(e){}},400)}
+ seq.bus=null;$$('#seqGrid .st.play').forEach(e=>e.classList.remove('play'));const bt=$('#seqPlay');if(bt)bt.textContent='▶ Phát';
+}
+function initStudio(){
+ $('#presetBtns').innerHTML=PRESETS.map(p=>`<button data-id="${p.id}">${esc(p.n)}</button>`).join('');
+ $$('#presetBtns button').forEach(b=>b.onclick=()=>loadPreset(b.dataset.id));
+ fillSelect($('#seqRoot'),SH.map((_,i)=>[i,SH[i]]),0);
+ fillSelect($('#seqChord'),Object.keys(CH).map(k=>[k,CHN[k]]),'m7');
+ $('#seqPlay').onclick=()=>seq.playing?seqStop():seqStart();
+ $('#seqBpm').oninput=e=>{seq.bpm=+e.target.value;$('#seqBpmV').textContent=seq.bpm;seqHintUpd()};
+ $('#seqSwing').oninput=e=>{seq.swing=+e.target.value;$('#seqSwingV').textContent=seq.swing};
+ $('#seqVol').oninput=e=>{if(master)master.gain.value=e.target.value/100*1.1;seq.vol=e.target.value};
+ $('#seqRoot').onchange=e=>seq.root=+e.target.value;
+ $('#seqChord').onchange=e=>seq.chord=e.target.value;
+ $('#seqPad').onchange=e=>seq.pad=e.target.checked;
+ $('#seqSide').onchange=e=>seq.side=e.target.checked;
+ $('#seqBass').onchange=e=>seq.bass=e.target.checked;
+ $('#seqClear').onclick=()=>{TRACKS.forEach(([k])=>seq.pat[k]=Array(16).fill(false));renderGrid()};
+ $('#seqHat').onclick=()=>{seq.pat.chat=Array.from({length:16},(_,i)=>i%2===1?true:Math.random()<.4);renderGrid()};
+ makeTap($('#seqTap'),b=>{b=Math.max(60,Math.min(180,b));seq.bpm=b;$('#seqBpm').value=b;$('#seqBpmV').textContent=b;seqHintUpd()});
+ loadPreset('house');
+}
+
+/* ===================== HARMONY ===================== */
+const MAJ=[0,2,4,5,7,9,11],MIN=[0,2,3,5,7,8,10];
+const ROM=['I','II','III','IV','V','VI','VII'];
+function sym(rootPc,iv){ // iv: intervals array
+ const k=iv.slice(1).join(',');
+ const m={'4,7':'','3,7':'m','3,6':'dim','4,8':'aug','5,7':'sus4','4,7,11':'maj7','4,7,10':'7','3,7,10':'m7','3,6,10':'m7♭5','3,7,11':'m(maj7)','3,6,9':'dim7','4,8,11':'maj7#5'};
+ return nn(rootPc)+(m[k]!==undefined?m[k]:'?');
+}
+const H={root:0,mode:'major',sev:false,voice:'piano',timers:[],playing:false,pbpm:80,idx:-1};
+const KB={lo:48,hi:72};
+function buildKbd(){
+ const host=$('#kbd');host.innerHTML='';const blacks=[1,3,6,8,10];const whites=[];
+ for(let m=KB.lo;m<=KB.hi;m++)if(!blacks.includes(m%12))whites.push(m);
+ const w=100/whites.length;
+ whites.forEach((m,i)=>{const d=document.createElement('div');d.className='wk';d.dataset.m=m;d.style.left=i*w+'%';d.style.width=w+'%';d.textContent=m%12===0?'C'+(Math.floor(m/12)-1):'';d.onclick=()=>kbPlay(m);host.appendChild(d)});
+ for(let m=KB.lo;m<=KB.hi;m++)if(blacks.includes(m%12)){const wi=whites.indexOf(m-1);if(wi<0)continue;const d=document.createElement('div');d.className='bk';d.dataset.m=m;d.style.left=(wi+1)*w-w*.3+'%';d.style.width=w*.6+'%';d.onclick=()=>kbPlay(m);host.appendChild(d)}
+}
+function kbPlay(m){const a=ac();if(!a)return;playChordMidis([m],.8,H.voice);light([m],500)}
+let lightT=null;
+function light(ms,dur){$$('#kbd .lit').forEach(e=>e.classList.remove('lit'));ms.forEach(m=>{const e=$(`#kbd [data-m="${m}"]`);if(e)e.classList.add('lit')});clearTimeout(lightT);if(dur)lightT=setTimeout(()=>$$('#kbd .lit').forEach(e=>e.classList.remove('lit')),dur)}
+function diatonic(){
+ const sc=H.mode==='major'?MAJ:MIN,s=j=>sc[j%7]+12*Math.floor(j/7);
+ return sc.map((iv,i)=>{
+  const ivs=H.sev?[0,s(i+2)-s(i),s(i+4)-s(i),s(i+6)-s(i)]:[0,s(i+2)-s(i),s(i+4)-s(i)];
+  const rootPc=(H.root+iv)%12;const third=ivs[1],fifth=ivs[2];
+  let r=ROM[i];if(third===3)r=r.toLowerCase();if(fifth===6)r+='°';
+  return {r,rootPc,ivs,name:sym(rootPc,ivs),midi:ivs.map(x=>48+((H.root+iv)%12)+x)};
+ });
+}
+function renderDeg(){
+ const d=diatonic();
+ $('#hDeg').innerHTML=d.map((c,i)=>`<button data-i="${i}">${esc(c.r)}<br><b>${esc(c.name)}</b><small>${c.ivs.map(x=>nn(c.rootPc+x)).join(' ')}</small></button>`).join('');
+ $$('#hDeg button').forEach(b=>b.onclick=()=>{const c=d[+b.dataset.i];if(!ac())return;playChordMidis(c.midi,1.4,H.voice);light(c.midi,1300);$$('#hDeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
+}
+function parseNumeral(tok,rootPc){
+ const m=tok.match(/^(b|♭|#)?(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(°|dim)?(maj7|M7|7)?$/);
+ if(!m)return null;
+ const up=m[2]===m[2].toUpperCase(),deg=ROM.indexOf(m[2].toUpperCase());
+ let off=MAJ[deg]+(m[1]==='#'?1:m[1]?-1:0);
+ const dim=!!m[3];let ivs=dim?[0,3,6]:up?[0,4,7]:[0,3,7];
+ if(m[4]==='7'){ivs.push(dim?9:10)} else if(m[4]){ivs.push(11)}
+ const pc=(rootPc+off+120)%12;
+ return {pc,ivs,name:sym(pc,ivs),r:tok,midi:ivs.map(x=>48+pc+x),bassMidi:36+pc};
+}
+const PROGS=[
+{n:'I V vi IV (Axis / "pop 4 hợp âm")',p:'I V vi IV',m:'major',d:'Vòng hợp âm phổ biến nhất của pop toàn cầu, sáng và dễ hát. Nghe ở vô số bài pop và dance.'},
+{n:'vi IV I V (bản "buồn" của Axis)',p:'vi IV I V',m:'major',d:'Bắt đầu từ hợp âm thứ nên tâm trạng man mác, phù hợp ballad/mid-tempo cảm xúc.'},
+{n:'IV V iii vi (Royal Road / 王道進行)',p:'IV V iii vi',m:'major',d:'Vòng "đường vua" của pop Nhật, được dùng rất nhiều trong K-pop và anime song: cảm giác dâng lên rồi rơi vào hợp âm thứ buồn buồn ở cuối.'},
+{n:'I vi IV V (50s / doo-wop)',p:'I vi IV V',m:'major',d:'Vòng cổ điển của ballad và nhạc retro.'},
+{n:'ii7 V7 IM7 (jazz/city pop)',p:'ii7 V7 IM7',m:'major',d:'Tiến trình cốt lõi của jazz. Nghe "sang" và mượt, thường dùng ở city pop, R&B, ballad hiện đại.'},
+{n:'I iii IV V',p:'I iii IV V',m:'major',d:'Biến thể êm hơn của vòng cổ điển, mang cảm giác hy vọng.'},
+{n:'Canon (Pachelbel)',p:'I V vi iii IV I IV V',m:'major',d:'Tám hợp âm có tính trang trọng, hay dùng ở ballad hoành tráng, nhạc cưới.'},
+{n:'i bVI bIII bVII (thứ, epic)',p:'i bVI bIII bVII',m:'minor',d:'Vòng cổ điển ở giọng thứ, hùng tráng, dùng nhiều ở future bass, EDM và pop kịch tính.'},
+{n:'i bVII bVI V (Andalusian)',p:'i bVII bVI V',m:'minor',d:'Bốn hợp âm đi xuống kiểu Tây Ban Nha, kịch tính và bí ẩn.'},
+{n:'i iv bVII bIII',p:'i iv bVII bIII',m:'minor',d:'Giọng thứ, mood tối hơn và hướng nội.'}
+];
+function progUpdate(){
+ const txt=$('#pInput').value.trim();const toks=txt.split(/[\s,\-–]+/).filter(Boolean);
+ const ch=toks.map(t=>parseNumeral(t,H.root));const bad=toks.filter((t,i)=>!ch[i]);
+ $('#pErr').textContent=bad.length?`Không hiểu: ${bad.join(', ')}`:'';
+ H.chords=ch.filter(Boolean);
+ $('#pChords').innerHTML=H.chords.map((c,i)=>`<div data-i="${i}">${esc(c.name)}<small>${esc(c.r)}</small></div>`).join('')||'<span class="mut sm">Nhập một vòng hợp âm.</span>';
+}
+function progStop(){H.timers.forEach(clearTimeout);H.timers=[];H.playing=false;const b=$('#pPlay');if(b)b.textContent='▶ Phát';$$('#pChords .now').forEach(e=>e.classList.remove('now'))}
+function progPlay(){
+ if(H.playing){progStop();return}
+ const a=ac();if(!a){$('#pErr').textContent=noAudioMsg();return}
+ progUpdate();if(!H.chords.length)return;
+ H.playing=true;$('#pPlay').textContent='■ Dừng';
+ const beat=60/H.pbpm,dur=beat*(+$('#pBeats').value),n=H.chords.length;
+ const cycle=(t0)=>{
+  if(!H.playing)return;
+  H.chords.forEach((c,i)=>{
+   const t=t0+i*dur;playChordMidis(c.midi,dur*.95,H.voice,t);
+   if($('#pBass').checked)bassNote(mtof(c.bassMidi),t,dur*.9,master);
+   const dl=Math.max(0,(t-AC.currentTime)*1000);
+   H.timers.push(setTimeout(()=>{$$('#pChords div').forEach(e=>e.classList.toggle('now',+e.dataset.i===i));light(c.midi,0)},dl));
+  });
+  const endT=t0+n*dur;
+  if($('#pLoop').checked)H.timers.push(setTimeout(()=>cycle(endT),Math.max(0,(endT-AC.currentTime-.25)*1000)));
+  else H.timers.push(setTimeout(progStop,Math.max(0,(endT-AC.currentTime)*1000)+300));
+ };
+ cycle(AC.currentTime+.1);
+}
+function initHarmony(){
+ fillSelect($('#hKey'),SH.map((_,i)=>[i,SH[i]]),0);
+ buildKbd();
+ const refresh=()=>{renderDeg();progUpdate();const o=$('#hKey');const v=o.value;fillSelect(o,SH.map((_,i)=>[i,nn(i)]),v)};
+ $('#hKey').onchange=e=>{H.root=+e.target.value;renderDeg();progUpdate()};
+ $('#hMode').onchange=e=>{H.mode=e.target.value;renderDeg();const p=PROGS.find(x=>x.m===H.mode);if(p){$('#pPreset').value=PROGS.indexOf(p);setPreset()}};
+ $('#hVoice').onchange=e=>H.voice=e.target.value;
+ $('#hSev').onchange=e=>{H.sev=e.target.checked;renderDeg()};
+ $('#hFlat').onchange=e=>{useFlat=e.target.checked;refresh();$('#hKey').value=H.root};
+ $('#hScale').onclick=()=>{const a=ac();if(!a)return;const sc=(H.mode==='major'?MAJ:MIN).concat([12]);const t=a.currentTime+.05;sc.forEach((iv,i)=>{playChordMidis([60+H.root+iv],.4,H.voice,t+i*.34);setTimeout(()=>light([60+H.root+iv],300),i*340)})};
+ fillSelect($('#pPreset'),PROGS.map((p,i)=>[i,p.n]),0);
+ const setPreset=()=>{const p=PROGS[+$('#pPreset').value];$('#pInput').value=p.p;$('#pDesc').innerHTML=esc(p.d);if(H.mode!==p.m){H.mode=p.m;$('#hMode').value=p.m;renderDeg()}progUpdate();if(H.playing){progStop()}};
+ $('#pPreset').onchange=setPreset;
+ $('#pInput').oninput=()=>{progUpdate()};
+ $('#pPlay').onclick=progPlay;
+ $('#pBpm').oninput=e=>{H.pbpm=+e.target.value;$('#pBpmV').textContent=H.pbpm};
+ renderDeg();setPreset();
+}
+
+/* ===================== EAR TRAINING ===================== */
+const EAR={mode:'int',q:null,answered:false,score:store.get('earScore',{}),streak:0};
+const INTV=[[1,'2 thứ'],[2,'2 trưởng'],[3,'3 thứ'],[4,'3 trưởng'],[5,'4 đúng'],[6,'Tritone'],[7,'5 đúng'],[8,'6 thứ'],[9,'6 trưởng'],[10,'7 thứ'],[11,'7 trưởng'],[12,'8 đúng']];
+const EAR_MODES={
+ int:{n:'Quãng (interval)',help:'Hai nốt phát lần lượt, đi lên. Gợi ý: 5 đúng nghe "vững chãi" (đầu Star Wars), 3 trưởng sáng, 3 thứ buồn hơn, 8 đúng là cùng một nốt ở cao hơn.',
+  gen(){const set=Math.random()<.5?INTV.filter(x=>[3,4,5,7,12].includes(x[0])):INTV;const a=set[Math.floor(Math.random()*set.length)],base=55+Math.floor(Math.random()*12);return{opts:set.map(x=>x[1]),ans:a[1],play(){const t=AC.currentTime+.05;playChordMidis([base],.7,'piano',t);playChordMidis([base+a[0]],.9,'piano',t+.7)}}}},
+ chord:{n:'Màu hợp âm',help:'Nghe một hợp âm và đoán chất: Major sáng, Minor buồn, Dim căng thẳng, Aug mơ hồ, Sus4 lơ lửng, Maj7 mơ màng, Min7 êm buồn, Dom7 "blues/đòi giải quyết".',
+  gen(){const ks=['maj','min','dim','aug','sus4','maj7','m7','dom7'];const k=ks[Math.floor(Math.random()*ks.length)],r=48+Math.floor(Math.random()*12);return{opts:ks.map(x=>CHN[x]),ans:CHN[k],play(){playChordMidis(CH[k].map(i=>r+i),1.8,'piano',AC.currentTime+.05)}}}},
+ rhythm:{n:'Nhận diện nhịp / thể loại',help:'Một ô nhịp drum loop được phát hai lần, hãy đoán thể loại. Gợi ý: kick đều từng phách → house/disco; snare ở giữa ô → trap/future bass; kick lệch + swing → garage.',
+  gen(){const ids=['house','disco','ukg','trap','dem','dnb','ballad'];const id=ids[Math.floor(Math.random()*ids.length)],p=PRESETS.find(x=>x.id===id);return{opts:ids.map(i=>PRESETS.find(x=>x.id===i).n),ans:p.n,play(){const sd=60/p.bpm/4,t0=AC.currentTime+.1;for(let bar=0;bar<2;bar++)for(let s=0;s<16;s++){const t=t0+(bar*16+s)*sd+(s%2?p.sw/100*sd*.66:0);if(p.kick[s]==='x')kick(t);if(p.clap[s]==='x')clap(t);if(p.chat[s]==='x')hat(t,false,.8);if(p.ohat&&p.ohat[s]==='x')hat(t,true);if(p.bass[s]==='x')bassNote(mtof(36),t,sd*1.7)}}}}},
+ bpm:{n:'Ước lượng BPM',help:'Nghe tiếng click và chọn khoảng BPM gần nhất. Mẹo: vỗ chân theo 1 phách, đếm số lần trong 15 giây rồi nhân 4.',
+  gen(){const b=70+Math.floor(Math.random()*105);const ranges=[['<85',0,85],['85–100',85,100],['100–116',100,116],['116–132',116,132],['132–148',132,148],['148–166',148,166],['>166',166,999]];const r=ranges.find(x=>b>=x[1]&&b<x[2]);return{opts:ranges.map(x=>x[0]),ans:r[0],bpm:b,play(){const t0=AC.currentTime+.1,iv=60/b;for(let i=0;i<8;i++)blip(t0+i*iv,i%4===0?1400:1000)}}}}
+};
+function earNew(){
+ const m=EAR_MODES[EAR.mode];EAR.q=m.gen();EAR.answered=false;$('#earFb').textContent='';
+ $('#earOpts').innerHTML=EAR.q.opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('');
+ $$('#earOpts button').forEach(b=>b.onclick=()=>earAnswer(b));
+ earUpd();
+}
+function earUpd(){const s=EAR.score[EAR.mode]||{c:0,t:0};$('#earScore').textContent=`Đúng ${s.c}/${s.t}`;$('#earStreak').textContent=`Chuỗi ${EAR.streak} · Tốt nhất ${s.best||0}`;$('#earTitle').textContent=EAR_MODES[EAR.mode].n;$('#earHelp').textContent=EAR_MODES[EAR.mode].help}
+function earAnswer(b){
+ if(EAR.answered)return;EAR.answered=true;const ok=b.dataset.o===EAR.q.ans;
+ const s=EAR.score[EAR.mode]=EAR.score[EAR.mode]||{c:0,t:0,best:0};s.t++;if(ok){s.c++;EAR.streak++;if(EAR.streak>s.best)s.best=EAR.streak}else EAR.streak=0;
+ store.set('earScore',EAR.score);
+ $$('#earOpts button').forEach(x=>{if(x.dataset.o===EAR.q.ans)x.classList.add('ok');else if(x===b&&!ok)x.classList.add('no')});
+ $('#earFb').innerHTML=ok?'<span style="color:var(--ok)">Chính xác!</span>':`Đáp án: <b>${esc(EAR.q.ans)}</b>`+(EAR.q.bpm?` (thực tế ${EAR.q.bpm} BPM)`:'');
+ earUpd();
+}
+function initEar(){
+ $('#earModes').innerHTML=Object.entries(EAR_MODES).map(([k,v])=>`<button data-m="${k}" class="${k===EAR.mode?'on':''}">${v.n}</button>`).join('');
+ $$('#earModes button').forEach(b=>b.onclick=()=>{EAR.mode=b.dataset.m;EAR.streak=0;$$('#earModes button').forEach(x=>x.classList.toggle('on',x===b));earNew()});
+ $('#earPlay').onclick=()=>{if(!ac()){$('#earFb').textContent=noAudioMsg();return}EAR.q.play()};
+ $('#earNext').onclick=earNew;
+ earNew();
+}
+
+/* ===================== ANALYZER ===================== */
+const GEN_TAGS=GENRES.map(g=>g.n);
+const ELEMS=['Kick 4/4','Sidechain/pumping','808 / sub bass','Bass chạy nốt','Piano','Strings','Guitar acoustic','Guitar điện','Synth lead','Supersaw','Pad','Arpeggio','Vocal chop','Ad-lib','Bè nhiều lớp','Giọng thì thầm / ASMR','Auto-Tune đặc trưng','Rap','Dance break','Drop','Build-up / riser','Đổi tempo','Chuyển giọng','Khoảng im lặng trước hook','Tiếng cười/sample','Hợp âm 7/9','Nhịp swing','Hi-hat roll','Brass/horn','Dàn đồng ca'];
+const SECS=['Intro','Verse','Pre-chorus','Chorus','Drop','Break','Bridge','Rap','Dance break','Outro'];
+const SECCOL={Intro:'#a5b4fc',Verse:'#7dd3fc',['Pre-chorus']:'#fcd34d',Chorus:'#ff5fa2',Drop:'#f97316',Break:'#94a3b8',Bridge:'#c084fc',Rap:'#4ade80',['Dance break']:'#fb7185',Outro:'#a5b4fc'};
+let an={genres:[],elems:[],secs:[{type:'Intro',start:'0:00',note:''}]};
+const parseT=s=>{s=String(s||'').trim();if(!s)return NaN;if(s.includes(':')){const[m,x]=s.split(':');return (+m)*60+(+x)}return +s};
+const fmtT=n=>Math.floor(n/60)+':'+String(Math.round(n%60)).padStart(2,'0');
+function renderChipSet(host,items,sel,cb){host.innerHTML=items.map(x=>`<button class="${sel.includes(x)?'on':''}" data-v="${esc(x)}">${esc(x)}</button>`).join('');$$('button',host).forEach(b=>b.onclick=()=>{const v=b.dataset.v,i=sel.indexOf(v);if(i>=0)sel.splice(i,1);else sel.push(v);b.classList.toggle('on');cb&&cb()})}
+function renderSecs(){
+ $('#aSecs').innerHTML=an.secs.map((s,i)=>`<div class="secrow"><select data-i="${i}" data-f="type">${SECS.map(x=>`<option${x===s.type?' selected':''}>${x}</option>`).join('')}</select><input data-i="${i}" data-f="start" value="${esc(s.start)}" placeholder="m:ss"><input data-i="${i}" data-f="note" value="${esc(s.note)}" placeholder="Ghi chú (nhạc cụ, cảm xúc…)"><button class="sm ghost" data-del="${i}" aria-label="Xóa">✕</button></div>`).join('');
+ $$('#aSecs [data-f]').forEach(e=>{e.oninput=e.onchange=()=>{an.secs[+e.dataset.i][e.dataset.f]=e.value;renderTl()}});
+ $$('#aSecs [data-del]').forEach(b=>b.onclick=()=>{an.secs.splice(+b.dataset.del,1);renderSecs()});
+ renderTl();
+}
+function renderTl(){
+ const s=an.secs.map(x=>({...x,t:parseT(x.start)})).filter(x=>!isNaN(x.t)).sort((a,b)=>a.t-b.t);
+ if(!s.length){$('#aTl').innerHTML='';return}
+ let end=parseT($('#aLen').value);if(isNaN(end)||end<=s[s.length-1].t)end=s[s.length-1].t+30;
+ $('#aTl').innerHTML=s.map((x,i)=>{const e=i<s.length-1?s[i+1].t:end;const w=Math.max(0,(e-x.t)/end*100);return `<div style="width:${w}%;background:${SECCOL[x.type]||'#999'}" title="${esc(x.type)} ${fmtT(x.t)}–${fmtT(e)}">${w>6?esc(x.type):''}</div>`}).join('');
+}
+function aLinks(){const q=($('#aArtist').value+' '+$('#aTitle').value).trim();$('#aLinkSp').href=q?U.sp(q):'https://open.spotify.com';$('#aLinkYt').href=q?U.yt(q):'https://www.youtube.com'}
+function aText(e){
+ const lines=[`${e.title} — ${e.artist}`,e.credits?`Credits: ${e.credits}`:'',`BPM: ${e.bpm||'?'} | Giọng: ${e.key!==''?SH[e.key]+(e.mode?' '+(e.mode==='major'?'trưởng':'thứ'):''):'?'} | Độ dài: ${e.len||'?'}`,e.genres.length?'Thể loại: '+e.genres.join(', '):'',e.elems.length?'Yếu tố: '+e.elems.join(', '):'','Cấu trúc:',...e.secs.map(s=>`  ${s.start} ${s.type}${s.note?' - '+s.note:''}`),e.hook?'Hook: '+e.hook:'',e.surprise?'Bất ngờ: '+e.surprise:''];
+ return lines.filter(Boolean).join('\n');
+}
+function renderASaved(){
+ const L=store.get('analyses',[]);$('#aCount').textContent=L.length;
+ $('#aList').innerHTML=L.length?L.map(e=>`<div class="gl"><b>${esc(e.title)}</b> <span class="mut">— ${esc(e.artist)}</span> <span class="tag bpm">${esc(e.bpm||'?')} BPM</span>
+ <div class="chips">${e.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>
+ <p class="sm mut">${esc(e.hook||'')}</p>
+ <div class="row"><button class="sm" data-load="${e.id}">Mở lại</button><button class="sm" data-cp="${e.id}">Copy</button><button class="sm ghost" data-rm="${e.id}">Xóa</button>${A(U.sp(e.artist+' '+e.title),'▶ Spotify')}${A(U.yt(e.artist+' '+e.title),'YouTube')}</div></div>`).join(''):'<p class="mut sm">Chưa có phân tích nào. Hãy chọn một bài trong playlist và thử ngay.</p>';
+ $$('#aList [data-rm]').forEach(b=>b.onclick=()=>{store.set('analyses',store.get('analyses',[]).filter(x=>x.id!==b.dataset.rm));renderASaved()});
+ $$('#aList [data-cp]').forEach(b=>b.onclick=()=>{const e=store.get('analyses',[]).find(x=>x.id===b.dataset.cp);if(e)copyText(aText(e),b)});
+ $$('#aList [data-load]').forEach(b=>b.onclick=()=>{const e=store.get('analyses',[]).find(x=>x.id===b.dataset.load);if(!e)return;$('#aTitle').value=e.title;$('#aArtist').value=e.artist;$('#aCredits').value=e.credits||'';$('#aBpm').value=e.bpm||'';$('#aKey').value=e.key;$('#aMode').value=e.mode;$('#aLen').value=e.len||'';$('#aHook').value=e.hook||'';$('#aSurprise').value=e.surprise||'';an.genres=[...e.genres];an.elems=[...e.elems];an.secs=e.secs.map(x=>({...x}));renderChipSet($('#aGenres'),GEN_TAGS,an.genres);renderChipSet($('#aElems'),ELEMS,an.elems);renderSecs();aLinks();window.scrollTo(0,0)});
+}
+function aReset(){['aTitle','aArtist','aCredits','aBpm','aLen','aHook','aSurprise'].forEach(i=>$('#'+i).value='');$('#aKey').value='';$('#aMode').value='';an={genres:[],elems:[],secs:[{type:'Intro',start:'0:00',note:''}]};renderChipSet($('#aGenres'),GEN_TAGS,an.genres);renderChipSet($('#aElems'),ELEMS,an.elems);renderSecs();$('#aHint').textContent='';aLinks()}
+function initAnalyze(){
+ fillSelect($('#aKey'),[['','Giọng?']].concat(SH.map((n,i)=>[i,n])),'');
+ $('#aMode').value='';
+ renderChipSet($('#aGenres'),GEN_TAGS,an.genres);renderChipSet($('#aElems'),ELEMS,an.elems);renderSecs();
+ $('#aAddSec').onclick=()=>{const last=an.secs[an.secs.length-1];an.secs.push({type:'Verse',start:last?fmtT(parseT(last.start)+30||0):'0:00',note:''});renderSecs()};
+ $('#aBpm').oninput=e=>{$('#aHint').textContent=bpmHint(e.target.value)};
+ makeTap($('#aTap'),b=>{$('#aBpm').value=b;$('#aHint').textContent=bpmHint(b)});
+ $('#aLen').oninput=renderTl;$('#aTitle').oninput=$('#aArtist').oninput=aLinks;
+ $('#aSave').onclick=()=>{
+  const title=$('#aTitle').value.trim(),artist=$('#aArtist').value.trim();
+  if(!title){$('#aTitle').focus();$('#aHint').textContent='Hãy nhập tên bài trước khi lưu.';return}
+  const e={id:uid(),title,artist,credits:$('#aCredits').value.trim(),bpm:$('#aBpm').value,key:$('#aKey').value,mode:$('#aMode').value,len:$('#aLen').value,genres:[...an.genres],elems:[...an.elems],secs:an.secs.map(x=>({...x})),hook:$('#aHook').value.trim(),surprise:$('#aSurprise').value.trim()};
+  const L=store.get('analyses',[]);L.unshift(e);store.set('analyses',L);renderASaved();$('#aHint').textContent='Đã lưu ✓'
+ };
+ $('#aReset').onclick=aReset;aLinks();renderASaved();
+}
+
+/* ===================== PRODUCERS ===================== */
+const PD_DEFAULT=['Kenzie','E.One','Shinsadong Tiger','Black Eyed Pilseung','LDN Noise','Moonshine'];
+const PD_ATTR=[['hook','Hook'],['bass','Bass'],['synth','Synth'],['vocal','Giọng/bè'],['struct','Cấu trúc']];
+const PD_SIG=['Hook dồn dập','Bass nặng','Synth sáng','Retro/disco','Ballad cảm xúc','Cấu trúc nhiều đoạn','Drop/dance break','Giọng xếp bè dày','Nhịp trap','Hợp âm jazz','Đổi bất ngờ'];
+function pdLoad(){let d=store.get('producers',null);if(!d){d=PD_DEFAULT.map(n=>({id:uid(),name:n,note:'',sig:[],rate:{}}));store.set('producers',d)}return d}
+function renderProducers(){
+ const d=pdLoad();
+ $('#pdGrid').innerHTML=d.map(p=>`<div class="card" style="margin:0" data-id="${p.id}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(p.name)}</h3><button class="sm ghost" data-rm="${p.id}" aria-label="Xóa ${esc(p.name)}">✕</button></div>
+ <h4 style="margin-top:8px">Dấu ấn tôi nghe thấy</h4><div class="chips" data-sig>${PD_SIG.map(s=>`<button class="sm ${p.sig.includes(s)?'on':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+ <div class="ratings">${PD_ATTR.map(([k,n])=>`<span>${n}</span><input type="range" min="0" max="5" value="${p.rate[k]||0}" data-r="${k}"><b>${p.rate[k]||0}</b>`).join('')}</div>
+ <h4 style="margin-top:10px">Ghi chú / bài tiêu biểu / credits đã tra</h4><textarea data-note placeholder="Dán tên bài, nhóm, năm; ghi cảm nhận của bạn…">${esc(p.note)}</textarea>
+ ${linkSet(p.name,{namu:true,g:p.name+' producer songwriter discography',ytExtra:' producer'})}</div>`).join('');
+ const save=(id,fn)=>{const L=pdLoad(),p=L.find(x=>x.id===id);if(p){fn(p);store.set('producers',L)}};
+ $$('#pdGrid .card').forEach(c=>{
+  const id=c.dataset.id;
+  $$('[data-s]',c).forEach(b=>b.onclick=()=>{b.classList.toggle('on');save(id,p=>{const s=b.dataset.s,i=p.sig.indexOf(s);i>=0?p.sig.splice(i,1):p.sig.push(s)})});
+  $$('[data-r]',c).forEach(r=>r.oninput=()=>{r.nextElementSibling.textContent=r.value;save(id,p=>p.rate[r.dataset.r]=+r.value);renderCmp()});
+  $('[data-note]',c).oninput=e=>save(id,p=>p.note=e.target.value);
+  $('[data-rm]',c).onclick=()=>{store.set('producers',pdLoad().filter(x=>x.id!==id));renderProducers()};
+ });
+ renderCmp();
+}
+function renderCmp(){
+ const d=pdLoad();
+ $('#pdCmp').innerHTML='<table><tr><th>Producer</th>'+PD_ATTR.map(a=>`<th>${a[1]}</th>`).join('')+'<th>Dấu ấn</th></tr>'+d.map(p=>`<tr><td><b>${esc(p.name)}</b></td>${PD_ATTR.map(([k])=>`<td>${'●'.repeat(p.rate[k]||0)}<span class="mut">${'○'.repeat(5-(p.rate[k]||0))}</span></td>`).join('')}<td class="sm">${esc(p.sig.join(', '))}</td></tr>`).join('')+'</table>';
+}
+function initProducers(){
+ $('#pdAdd').onclick=()=>{const n=$('#pdName').value.trim();if(!n)return;const L=pdLoad();L.push({id:uid(),name:n,note:'',sig:[],rate:{}});store.set('producers',L);$('#pdName').value='';renderProducers()};
+ $('#pdName').onkeydown=e=>{if(e.key==='Enter')$('#pdAdd').click()};
+ renderProducers();
+}
+
+/* ===================== GLOSSARY ===================== */
+const GL=[
+['Nhịp & groove','BPM','Số phách mỗi phút; tốc độ bài hát. 60 BPM = 1 phách mỗi giây.'],
+['Nhịp & groove','Nhịp 4/4','Mỗi ô nhịp có 4 phách; chuẩn của pop, house, hip-hop.'],
+['Nhịp & groove','Four-on-the-floor','Kick đánh đều trên cả 4 phách; xương sống của house và disco.'],
+['Nhịp & groove','Backbeat','Snare/clap nhấn ở phách 2 và 4.'],
+['Nhịp & groove','Half-time','Cảm giác nhịp chậm một nửa (snare ở phách 3) dù BPM cao; điển hình của trap, future bass.'],
+['Nhịp & groove','Double-time','Cảm giác nhịp nhanh gấp đôi, ngược của half-time.'],
+['Nhịp & groove','Swing / shuffle','Nốt chẵn bị đẩy chậm một chút để tạo cảm giác "lắc".'],
+['Nhịp & groove','Syncopation','Nhấn vào chỗ yếu của nhịp (nốt lệch) để tạo bất ngờ và nảy.'],
+['Nhịp & groove','Quantize','Căn các nốt về đúng lưới nhịp trong phần mềm.'],
+['Nhịp & groove','Groove','Cảm giác nhịp "đúng" và cuốn, do vị trí và độ nhấn nhẹ của từng nốt.'],
+['Nhịp & groove','Fill','Đoạn trống ngắn nối giữa các phần.'],
+['Hòa âm','Key (giọng)','Nốt chủ của bài và thang âm đi kèm, ví dụ C trưởng, A thứ.'],
+['Hòa âm','Major / Minor','Thang âm/hợp âm trưởng (sáng) và thứ (buồn, tối).'],
+['Hòa âm','Chord (hợp âm)','Ba nốt trở lên vang cùng lúc.'],
+['Hòa âm','Triad','Hợp âm ba nốt: gốc, quãng ba, quãng năm.'],
+['Hòa âm','Hợp âm 7','Triad thêm nốt thứ tư (quãng bảy), nghe giàu màu sắc hơn: maj7, m7, 7.'],
+['Hòa âm','Sus4','Hợp âm thay quãng ba bằng quãng bốn, cảm giác lơ lửng.'],
+['Hòa âm','Chord progression','Chuỗi hợp âm lặp lại; vd I–V–vi–IV.'],
+['Hòa âm','Số La Mã','Cách ghi hợp âm theo bậc của thang âm (I, ii, V…), không phụ thuộc giọng.'],
+['Hòa âm','Diatonic','Thuộc về giọng; chỉ dùng nốt/hợp âm của thang âm đó.'],
+['Hòa âm','Borrowed chord','Hợp âm mượn từ điệu khác (vd bVII trong giọng trưởng) để đổi màu sắc.'],
+['Hòa âm','Key change / Modulation','Chuyển sang giọng mới, thường cao hơn 1–2 nửa cung ở điệp khúc cuối ballad để tăng cao trào.'],
+['Hòa âm','Tension & resolution','Hợp âm gây căng và hợp âm giải quyết; nền tảng của cảm xúc trong nhạc.'],
+['Hòa âm','Arpeggio','Chơi các nốt của hợp âm lần lượt thay vì cùng lúc.'],
+['Hòa âm','Voicing / Inversion','Cách sắp xếp nốt của hợp âm (đảo thế, nốt nào ở trên/dưới).'],
+['Hòa âm','Tritone','Quãng 6 nửa cung, nghe căng và bất ổn.'],
+['Cấu trúc','Intro / Outro','Mở đầu / kết bài.'],
+['Cấu trúc','Verse','Đoạn kể, giai điệu nhẹ hơn chorus.'],
+['Cấu trúc','Pre-chorus','Đoạn chuyển tiếp xây căng thẳng trước chorus.'],
+['Cấu trúc','Chorus / Hook','Điệp khúc; phần dính tai nhất. "Hook" là bất kỳ mẩu dễ nhớ nào.'],
+['Cấu trúc','Bridge','Đoạn đổi màu, thường ở 2/3 bài, trước chorus cuối.'],
+['Cấu trúc','Drop','Khoảnh khắc nhạc bùng nổ sau build-up trong nhạc dance.'],
+['Cấu trúc','Build-up / Riser','Đoạn tăng dần căng thẳng (trống dồn, tiếng rít lên) trước drop.'],
+['Cấu trúc','Breakdown','Đoạn giảm năng lượng, rút bớt lớp, trước khi bùng lại.'],
+['Cấu trúc','Dance break','Đoạn nhạc cụ ngắn dành cho vũ đạo, thường rất nặng nhịp.'],
+['Cấu trúc','Ad-lib','Câu ngân/hô chen ngoài lời chính.'],
+['Sản xuất','DAW','Phần mềm làm nhạc: Ableton Live, FL Studio, Logic, Cubase…'],
+['Sản xuất','Synth','Nhạc cụ điện tử tạo âm bằng dao động.'],
+['Sản xuất','Supersaw','Nhiều sóng răng cưa lệch tune nhẹ chồng lên nhau tạo âm thanh lớn, rộng; rất hay ở future bass, trance.'],
+['Sản xuất','Sub bass / 808','Bass cực trầm (hầu như cảm nhận bằng cơ thể); 808 là tiếng bass trống Roland TR-808, nhạc trap dùng nhiều.'],
+['Sản xuất','Sidechain','Giảm âm lượng một lớp (pad/bass) mỗi khi kick vang lên, tạo hiệu ứng "thở".'],
+['Sản xuất','Vocal chop','Cắt nhỏ mẫu giọng rồi chơi như nhạc cụ.'],
+['Sản xuất','Pluck / Pad / Lead','Pluck: nốt ngắn như gảy; Pad: nền dày kéo dài; Lead: giai điệu chính của synth.'],
+['Sản xuất','ADSR / Envelope','Attack–Decay–Sustain–Release; hình dạng âm lượng của nốt theo thời gian.'],
+['Sản xuất','LFO / Filter sweep','LFO là dao động chậm điều khiển thông số; filter sweep là quét bộ lọc để âm sáng/tối dần.'],
+['Sản xuất','Sample / Loop','Đoạn âm thanh thu sẵn được dùng lại / đoạn lặp.'],
+['Sản xuất','Automation','Thay đổi thông số theo thời gian (âm lượng, filter…).'],
+['Sản xuất','Layering','Chồng nhiều âm thanh để tạo một âm dày hơn.'],
+['Sản xuất','Vocal stacking / doubling','Thu nhiều lần giọng và xếp chồng để dày và rộng.'],
+['Sản xuất','Auto-Tune / pitch correction','Chỉnh cao độ; có thể dùng nhẹ để sửa nốt hoặc cực mạnh làm hiệu ứng.'],
+['Mix & master','EQ','Cân bằng tần số: cắt bớt hoặc nâng dải trầm/trung/cao.'],
+['Mix & master','Compressor','Giảm khoảng chênh âm lượng, làm âm thanh đầy và chắc hơn.'],
+['Mix & master','Limiter','Compressor cực mạnh chặn đỉnh, dùng ở khâu master để bài to hơn.'],
+['Mix & master','Reverb / Delay','Reverb tạo không gian; delay là tiếng vang lặp lại có nhịp.'],
+['Mix & master','Panning / Stereo width','Đặt âm thanh trái-phải và độ rộng không gian.'],
+['Mix & master','Headroom','Khoảng trống an toàn giữa đỉnh âm lượng và mức tối đa.'],
+['Mix & master','Mix vs Master','Mix: cân bằng các lớp trong bài. Master: xử lý cuối cùng cho cả bài (độ to, tổng thể, chuẩn phát hành).'],
+['Ngành nhạc','Producer','Người định hình âm thanh cả bài; có thể tự làm nhạc hoặc điều phối.'],
+['Ngành nhạc','Composer / Arranger / Lyricist','Sáng tác giai điệu-hòa âm / hòa âm phối khí / viết lời.'],
+['Ngành nhạc','Topline','Giai điệu và lời hát phía trên bản nhạc nền (track).'],
+['Ngành nhạc','Track','Phần nhạc nền (beat, hợp âm, bass) chưa có giai điệu hát.'],
+['Ngành nhạc','Song camp','Buổi cả nhóm songwriter/producer cùng viết nhiều bài trong vài ngày; mô hình phổ biến cho K-pop quốc tế.'],
+['Ngành nhạc','Demo / Guide vocal','Bản thu mẫu để nghệ sĩ nghe trước và học theo khi thu chính thức.'],
+['Ngành nhạc','Credits','Danh sách người sáng tác, viết lời, hòa âm, sản xuất của bài.']
+];
+const glx={cat:'all',mode:'list',fc:null,known:store.get('known',[])};
+function renderGl(){
+ const cats=['all',...new Set(GL.map(x=>x[0]))];
+ $('#glCats').innerHTML=cats.map(c=>`<button class="${glx.cat===c?'on':''}" data-c="${esc(c)}">${c==='all'?'Tất cả':esc(c)}</button>`).join('');
+ $$('#glCats button').forEach(b=>b.onclick=()=>{glx.cat=b.dataset.c;renderGl();if(glx.mode==='fc')fcNext()});
+ const q=$('#glSearch').value.trim().toLowerCase();
+ const list=GL.filter(x=>(glx.cat==='all'||x[0]===glx.cat)&&(!q||(x[1]+' '+x[2]).toLowerCase().includes(q)));
+ $('#glList').innerHTML=list.map(x=>`<div class="gl"><b>${esc(x[1])}</b> <span class="tag">${esc(x[0])}</span><br><span class="sm">${esc(x[2])}</span></div>`).join('')||'<p class="mut">Không tìm thấy.</p>';
+}
+function fcNext(){
+ const pool=GL.filter(x=>(glx.cat==='all'||x[0]===glx.cat)&&!glx.known.includes(x[1]));
+ if(!pool.length){$('#fcBox').innerHTML='<b>🎉 Bạn đã nhớ hết nhóm này!</b><span class="sm mut">Chọn nhóm khác hoặc xóa trạng thái bằng nút "Chưa nhớ".</span>';glx.fc=null;fcStat();return}
+ glx.fc=pool[Math.floor(Math.random()*pool.length)];glx.show=false;
+ $('#fcBox').innerHTML=`<span class="tag">${esc(glx.fc[0])}</span><b>${esc(glx.fc[1])}</b><span class="sm mut">Bấm để xem định nghĩa</span>`;fcStat();
+}
+function fcStat(){$('#fcStat').textContent=`Đã nhớ ${glx.known.length}/${GL.length}`}
+function initGlossary(){
+ $('#glSearch').oninput=renderGl;
+ $('#glMode').onclick=()=>{glx.mode=glx.mode==='list'?'fc':'list';const fc=glx.mode==='fc';$('#glList').style.display=fc?'none':'';$('#glCard').style.display=fc?'':'none';$('#glMode').textContent=fc?'Về danh sách':'Chuyển sang flashcard';if(fc)fcNext()};
+ $('#fcBox').onclick=()=>{if(!glx.fc)return;glx.show=!glx.show;$('#fcBox').innerHTML=glx.show?`<span class="tag">${esc(glx.fc[0])}</span><b>${esc(glx.fc[1])}</b><span>${esc(glx.fc[2])}</span>`:`<span class="tag">${esc(glx.fc[0])}</span><b>${esc(glx.fc[1])}</b><span class="sm mut">Bấm để xem định nghĩa</span>`};
+ $('#fcKnow').onclick=()=>{if(glx.fc&&!glx.known.includes(glx.fc[1])){glx.known.push(glx.fc[1]);store.set('known',glx.known)}fcNext()};
+ $('#fcNo').onclick=()=>{if(glx.fc){glx.known=glx.known.filter(x=>x!==glx.fc[1]);store.set('known',glx.known)}else{glx.known=[];store.set('known',glx.known)}fcNext()};
+ $('#fcSkip').onclick=fcNext;
+ renderGl();fcStat();
+}
+
+/* ===================== LISTEN ===================== */
+const ARTISTS=['NCT','Red Velvet','Lovelyz','WJSN','Golden Child','INFINITE','DRIPPIN','EXO','f(x)','Hearts2Hearts','Oh My Girl','MAMAMOO','April','KiiiKiii','A2O Soul','A2O Lite'];
+function arLoad(){return store.get('artists',{custom:[],done:[]})}
+function renderArtists(){
+ const s=arLoad(),all=[...ARTISTS,...s.custom];
+ $('#arGrid').innerHTML=all.map(n=>`<div class="card" style="margin:0;padding:12px"><label><input type="checkbox" data-d="${esc(n)}" ${s.done.includes(n)?'checked':''}> <b>${esc(n)}</b></label>${linkSet(n+' kpop',{namu:true,ytExtra:' discography'})}${s.custom.includes(n)?`<button class="sm ghost" data-rm="${esc(n)}" style="margin-top:6px">Xóa</button>`:''}</div>`).join('');
+ $$('#arGrid [data-d]').forEach(c=>c.onchange=()=>{const s=arLoad();c.checked?s.done.push(c.dataset.d):s.done=s.done.filter(x=>x!==c.dataset.d);store.set('artists',s)});
+ $$('#arGrid [data-rm]').forEach(b=>b.onclick=()=>{const s=arLoad();s.custom=s.custom.filter(x=>x!==b.dataset.rm);store.set('artists',s);renderArtists()});
+}
+function renderLog(){
+ const L=store.get('log',[]),q=$('#lgFilter').value.trim().toLowerCase();
+ const list=L.filter(e=>!q||(e.title+' '+e.artist+' '+e.tags.join(' ')+' '+e.genre).toLowerCase().includes(q));
+ $('#lgCount').textContent=L.length;
+ $('#lgList').innerHTML=list.map(e=>`<div class="gl"><b>${esc(e.title)}</b> <span class="mut">— ${esc(e.artist)}</span> <span class="tag">${'★'.repeat(e.rate)}${'☆'.repeat(5-e.rate)}</span>
+ <div class="chips">${e.genre?`<span class="tag">${esc(e.genre)}</span>`:''}${e.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div><p class="sm">${esc(e.note)}</p>
+ <div class="row">${A(U.sp(e.artist+' '+e.title),'▶ Spotify')}${A(U.yt(e.artist+' '+e.title),'YouTube')}<button class="sm ghost" data-rm="${e.id}">Xóa</button></div></div>`).join('')||'<p class="mut sm">Chưa có bài nào.</p>';
+ $$('#lgList [data-rm]').forEach(b=>b.onclick=()=>{store.set('log',store.get('log',[]).filter(x=>x.id!==b.dataset.rm));renderLog()});
+}
+function initListen(){
+ renderArtists();
+ $('#arAdd').onclick=()=>{const n=$('#arName').value.trim();if(!n)return;const s=arLoad();if(![...ARTISTS,...s.custom].includes(n))s.custom.push(n);store.set('artists',s);$('#arName').value='';renderArtists()};
+ $('#arName').onkeydown=e=>{if(e.key==='Enter')$('#arAdd').click()};
+ fillSelect($('#lgGenre'),[['','Thể loại (tùy chọn)']].concat(GENRES.map(g=>[g.n,g.n])),'');
+ $('#lgRate').oninput=e=>$('#lgRateV').textContent=e.target.value;
+ $('#lgAdd').onclick=()=>{
+  const title=$('#lgTitle').value.trim();if(!title){$('#lgTitle').focus();return}
+  const L=store.get('log',[]);L.unshift({id:uid(),title,artist:$('#lgArtist').value.trim(),genre:$('#lgGenre').value,tags:$('#lgTags').value.split(',').map(x=>x.trim().replace(/^#/,'')).filter(Boolean),rate:+$('#lgRate').value,note:$('#lgNote').value.trim()});
+  store.set('log',L);['lgTitle','lgArtist','lgTags','lgNote'].forEach(i=>$('#'+i).value='');renderLog();
+ };
+ $('#lgFilter').oninput=renderLog;renderLog();
+}
+
+/* ===================== OVERVIEW ===================== */
+const ROAD=[
+{t:'Giai đoạn 1 · Nghe có chủ đích',items:[['Nghe một bài trong playlist 3 lượt (bass–hợp âm–lớp phụ) và ghi nhật ký','listen'],['Dùng tap tempo tìm BPM của 3 bài yêu thích','analyze'],['Đọc thẻ của 5 thể loại trong Atlas rồi nghe bài mẫu','atlas'],['Tìm credits (người viết/sản xuất) của 5 bài','producers']]},
+{t:'Giai đoạn 2 · Nhịp và cấu trúc',items:[['Nghe và so sánh 4 preset nhịp trong Studio','studio'],['Tự vẽ một nhịp house 4/4 từ đầu','studio'],['Thử sidechain on/off và mô tả sự khác biệt','studio'],['Chép cấu trúc một bài K-pop (intro–verse–chorus…) trong Phân tích','analyze']]},
+{t:'Giai đoạn 3 · Hòa âm',items:[['Học thuộc 4 vòng hợp âm: I–V–vi–IV, vi–IV–I–V, IV–V–iii–vi, ii–V–I','harmony'],['Tìm giọng và vòng hợp âm của một bài ballad bạn thích','harmony'],['Nghe ra điểm chuyển giọng ở điệp khúc cuối của một ballad','analyze'],['Đạt 80% ở bài tập nhận màu hợp âm (20 câu)','ear']]},
+{t:'Giai đoạn 4 · Producer và tổng hợp',items:[['Phân tích 5 bài của cùng một producer','producers'],['So sánh chữ ký của 2 producer trong bảng so sánh','producers'],['Nhớ 40 thuật ngữ bằng flashcard','glossary'],['Viết một đoạn tổng hợp "dòng nhạc yêu thích" của bạn với các thể loại, producer và ví dụ','analyze']]}
+];
+const TASKS=['Nghe một bài của nhóm bạn thích chỉ tập trung vào bass, rồi ghi lại bass đi lên hay đi xuống ở chorus.','Mở Studio, chọn House 4/4 và đổi swing 0 → 40; mô tả khác biệt bằng một câu.','Dùng tap tempo để tìm BPM của một bài ballad trong playlist; kiểm tra bài đó thuộc vùng BPM nào ở Atlas.','Tìm credits của một bài bạn thích trên Spotify (Show credits) và ghi lại tên người sáng tác.','Nghe một bài và đánh dấu thời điểm chorus đầu tiên bắt đầu; nhập vào tab Phân tích.','Chơi vòng hợp âm IV V iii vi ở 3 giọng khác nhau và để ý mood.','Làm 10 câu luyện tai về màu hợp âm.','Học 5 flashcard mới trong tab Thuật ngữ.','So sánh hai bài cùng producer: điểm chung lớn nhất trong âm thanh là gì?','Nghe điệp khúc cuối của một ballad và tìm xem bài có chuyển giọng không.','Tìm một bài có sidechain rõ rệt và tả bằng lời cảm giác "thở".','Lấy preset Trap, tắt hi-hat đóng rồi thêm tay; hi-hat roll cuối ô nhịp tạo cảm giác gì?','Chọn một nghệ sĩ trong danh sách và nghe 3 bài ở 3 năm khác nhau; âm thanh thay đổi ra sao?','Thử nhận ra hợp âm đầu tiên và bass của một bài đơn giản bằng bàn phím trong tab Hòa âm.'];
+function renderOverview(){
+ const done=store.get('road',{});
+ let tot=0,dn=0;
+ $('#roadmap').innerHTML=ROAD.map((ph,pi)=>`<div class="card"><h3>${esc(ph.t)}</h3>${ph.items.map((it,ii)=>{const k=pi+'-'+ii;tot++;const d=!!done[k];if(d)dn++;return `<label class="chk ${d?'done':''}"><input type="checkbox" data-k="${k}" ${d?'checked':''}><span>${esc(it[0])} <a href="#${it[1]}">→ ${esc(({listen:'Nghe nhạc',analyze:'Phân tích',atlas:'Atlas',producers:'Producer',studio:'Studio',harmony:'Hòa âm',ear:'Luyện tai',glossary:'Thuật ngữ'})[it[1]])}</a></span></label>`}).join('')}</div>`).join('');
+ $$('#roadmap input').forEach(c=>c.onchange=()=>{const d=store.get('road',{});d[c.dataset.k]=c.checked;store.set('road',d);renderOverview()});
+ $('#progBar').style.width=(dn/tot*100)+'%';$('#progTxt').textContent=`${dn}/${tot} mục đã xong (${Math.round(dn/tot*100)}%)`;
+ const day=Math.floor(Date.now()/864e5);$('#todayTask').innerHTML=`<p>${esc(TASKS[day%TASKS.length])}</p><p class="sm mut">Nhiệm vụ đổi mỗi ngày.</p>`;
+ const es=store.get('earScore',{}),tc=Object.values(es).reduce((a,x)=>a+(x.c||0),0),tt=Object.values(es).reduce((a,x)=>a+(x.t||0),0);
+ $('#stats').innerHTML=[['Bài đã phân tích',store.get('analyses',[]).length],['Bài trong nhật ký',store.get('log',[]).length],['Câu luyện tai đúng',tc+'/'+tt],['Thuật ngữ đã nhớ',store.get('known',[]).length+'/'+GL.length],['Producer theo dõi',pdLoad().length]].map(([n,v])=>`<div class="stat"><b>${v}</b><span class="sm mut">${n}</span></div>`).join('');
+}
+
+/* ===================== boot ===================== */
+function boot(){
+ const inits=[['atlas',()=>{$('#atSearch').oninput=renderAtlas;$('#atBpm').oninput=renderAtlas;renderAtlas()}],['studio',initStudio],['harmony',initHarmony],['ear',initEar],['analyze',initAnalyze],['producers',initProducers],['glossary',initGlossary],['listen',initListen]];
+ inits.forEach(([n,f])=>{try{f()}catch(e){console.error('init '+n,e)}});
+ route();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){seqStop();progStop()}});
+boot();
+</script>
+</body>
+</html>
