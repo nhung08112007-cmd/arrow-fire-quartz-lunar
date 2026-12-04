@@ -62,21 +62,16 @@ const World = (() => {
 
   /* ---------- trang bản đồ ---------- */
   function page(v) {
-    Minna.ensure().then(() => draw(v)).catch(() => { v.innerHTML = '<div class="wd-wrap"><p>Không tải được dữ liệu Minna.</p></div>'; });
+    Minna.ensure().then(() => draw()).catch(() => { v.innerHTML = '<div class="wd-wrap"><p>Không tải được dữ liệu Minna.</p></div>'; });
     const draw = () => {
       const s = st(), ls = lessons().filter(l => l.n <= 25);
-      v.innerHTML = `<div class="wd-wrap"><div class="wd-head"><div>${Art.creature('ghost', { size: 70, mood: 'joy' })}</div><div><h1>Thế giới Chữ <small>言葉の町</small></h1>
-        <p>Mỗi bài Minna là một nơi trong thế giới. Từ chưa học là <b>linh hồn xám</b> — học xong nó hiện màu. Từ sắp quên bị <b>sương</b> phủ. Cứu hết sương mỗi ngày nhé!</p></div></div>
-        <div class="wd-map">${ls.map(l => {
-          const th = WArt.themeOf(l.n), cs = lessonCards(l.n), tot = l.rows.length, know = cs.filter(c => status(c) === 'know').length, fog = cs.filter(c => status(c) === 'fog').length;
-          const locked = l.n > s.open, pct = tot ? Math.round(know / tot * 100) : 0;
-          return `<a class="wd-node ${locked ? 'lock' : ''} th-${th}" href="${locked ? '#/the-gioi' : '#/the-gioi/' + l.n}" data-n="${l.n}" ${locked ? 'data-lock="1"' : ''}>
-            <span class="wd-ic">${WArt.item(WArt.GLYPH[th], 52)}</span><b>${NUM(l.n)}</b><em>${esc(l.jp)}</em><small>${esc(l.sub)}</small>
-            <span class="wd-bar"><i style="width:${pct}%"></i></span>
-            <span class="wd-meta">${locked ? '🔒 chưa mở' : `${know}/${tot} đã nhớ${fog ? ` · <u>🌫 ${fog}</u>` : ''}`}</span></a>`;
-        }).join('')}</div>
-        <p class="muted" style="text-align:center;margin-top:14px">Bài ${s.open} trở xuống đã mở sẵn. Học xong “cổng ngữ pháp” của một bài để mở bài kế tiếp.</p></div>`;
-      $$('.wd-node[data-lock]', v).forEach(a => a.onclick = e => { e.preventDefault(); toast('🔒 Học xong cổng ngữ pháp bài ' + s.open + ' để mở bài này'); });
+      let know = 0, fog = 0, tot = 0;
+      const stats = n => { const l = L(n), cs = lessonCards(n), t = l.rows.length, k = cs.filter(c => status(c) === 'know').length, f = cs.filter(c => status(c) === 'fog').length; know += k; fog += f; tot += t; return { tot: t, know: k, fog: f, pct: t ? Math.round(k / t * 100) : 0 }; };
+      const cache = {}; ls.forEach(l => cache[l.n] = stats(l.n));
+      v.innerHTML = `<div class="wd-wrap wd-wide"><div class="wd-head"><div>${Art.creature('ghost', { size: 64, mood: 'joy' })}</div><div><h1>Thế giới Chữ <small>言葉の町</small></h1>
+        <p>Mỗi bài Minna là một địa danh trên đảo. Đi theo con đường hồng: học từ, ôn sương 🌫, qua cổng ngữ pháp để mở bài kế tiếp. <span class="wd-chips"><b>✨ ${know}</b> nhớ · <b>🌫 ${fog}</b> sương · <b>🪙 ${s.coins || 0}</b></span></p></div></div>
+        <div id="wmHost"></div><p class="muted" style="text-align:center;margin-top:8px">Kéo/vuốt để đi quanh đảo · chạm địa danh để vào · bài ${s.open} trở xuống đã mở</p></div>`;
+      WMap.render($('#wmHost', v), { open: s.open, stats: n => cache[n], locked: n => n > s.open, go: n => { if (n > s.open) toast('🔒 Qua cổng ngữ pháp bài ' + s.open + ' để mở bài này'); else Router.go('/the-gioi/' + n); } });
     };
   }
 
