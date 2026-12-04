@@ -46,3 +46,16 @@
 .wd-ground{position:absolute;left:0;right:0;bottom:0;height:18%;background:#ffc6f0;border-top:var(--bd)}
 .wd-drop{position:absolute;width:70px;margin-left:-35px;text-align:center;color:#fff;font-weight:800;font-size:12px;transition:transform .2s}.wd-drop b{display:block;text-shadow:0 1px 2px #000}.wd-drop.pop{transform:scale(1.6);opacity:0}
 @media(max-width:600px){.wd-say{left:6px;right:6px;bottom:4px;padding:3px 8px;font-size:11px;border-radius:10px}.wd-lab{font-size:9px}.wd-opts{grid-template-columns:1fr}.wd-jp{font-size:32px}.wd-th{width:15%}}
+.wd-wide{max-width:1100px}.wd-chips{display:inline-block;margin-left:6px;font-size:13px}.wd-chips b{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:1px 8px;margin-right:4px}
+.wm-scroll{position:relative;width:100%;height:min(66vh,620px);overflow:auto;border:var(--bd);border-radius:var(--r);box-shadow:var(--sh);background:#7fd0ff;cursor:grab;-webkit-overflow-scrolling:touch}
+.wm{display:block;width:1400px;height:1000px;user-select:none}
+.wm-node{cursor:pointer;transition:transform .18s}.wm-node:hover .wm-ico{transform:translateY(-4px) scale(1.08)}.wm-ico{transition:transform .18s;transform-box:fill-box;transform-origin:center}
+.wm-node.lock{filter:grayscale(1) opacity(.62);cursor:not-allowed}
+.wm-node.cur circle:first-of-type{animation:wmpulse 1.6s ease-in-out infinite}
+@keyframes wmpulse{50%{opacity:.5}}
+.wm-me-in{animation:wmbob 1.8s ease-in-out infinite;transform-box:fill-box}@keyframes wmbob{50%{transform:translateY(-6px)}}
+.wm-wave{animation:wmwave 4s ease-in-out infinite}@keyframes wmwave{50%{transform:translateX(14px);opacity:.3}}
+.wm-cloud{animation:wmcloud var(--d,40s) linear infinite}@keyframes wmcloud{0%{transform:translateX(-40px)}50%{transform:translateX(40px)}100%{transform:translateX(-40px)}}
+.wm-bird{animation:wmbird 6s ease-in-out infinite}@keyframes wmbird{50%{transform:translate(30px,-14px)}}
+.wm-boat{animation:wmboat 5s ease-in-out infinite}@keyframes wmboat{50%{transform:translateY(-6px) rotate(2deg)}}
+@media(max-width:600px){.wm-scroll{height:62vh}}
