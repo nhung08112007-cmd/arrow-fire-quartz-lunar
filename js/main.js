@@ -76,6 +76,8 @@ ${Blocks.divider('eggs')}
   Router.on(/^\/thu$/, v => Mail.page(v));
   Router.on(/^\/so-tem$/, v => Stamps.page(v));
   Router.on(/^\/thu-cung$/, v => Pet.page(v));
+  Router.on(/^\/the-gioi$/, v => World.page(v));
+  Router.on(/^\/the-gioi\/(\d+)$/, (v, n) => World.lesson(v, n));
   Router.on(/^\/cai-dat$/, v => Settings.page(v));
   Planner.remind();
   window.addEventListener('hashchange', () => Router.resolve());
