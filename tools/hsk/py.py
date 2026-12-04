@@ -12,6 +12,7 @@ NEUTRAL = {
  '雨伞': 'yǔ sǎn', '下起来': 'xià qǐ lái',
  '只能': 'zhǐ|néng',
  '就得': 'jiù děi', '还给': 'huán gěi', '还书': 'huán|shū', '今天还': 'jīn tiān|huán', '还得帮': 'hái|děi|bāng', '我得一点': 'wǒ|děi|yì diǎn', '一点儿给': 'yì diǎnr|gěi', '有关系': 'yǒu|guān xi',
+ '我得慢慢': 'wǒ|děi|màn màn', '春节': 'Chūnjié', '中秋节': 'Zhōngqiūjié', '熊猫馆': 'xióngmāo guǎn', '大猫熊': 'dà māo xióng', '国宝': 'guó bǎo', '大学生活': 'dà xué|shēnghuó', '那只好像': 'nà zhī|hǎoxiàng', '一会儿': 'yíhuìr',
  '教你': 'jiāo nǐ', '游完泳': 'yóu wán yǒng', '睡一觉': 'shuì yí jiào', '还得': 'hái děi', '还你': 'huán nǐ', '球员': 'qiú yuán', '奥运会': 'ào yùn huì',
  '充电宝': 'chōng diàn bǎo', '爸妈': 'bà ma',
  '草原': 'cǎo yuán', '海边': 'hǎi biān', '不好意思': 'bù|hǎo yì si', '有意思': 'yǒu|yì si', '张张': 'zhāng zhāng', '阴天': 'yīn tiān', '哈哈': 'hā hā', '后边': 'hòu bian', '树上': 'shù shang', '打个': 'dǎ ge', '几只': 'jǐ zhī', '音乐会': 'yīn yuè huì', '没关系': 'méi|guān xi',
