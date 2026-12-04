@@ -2259,6 +2259,274 @@ const HV_DAOTRANG = {
   readings: ['Giáo trình của lớp: Cú pháp — Trật tự từ', '王力《古代漢語》— 賓語前置, 定語後置', 'Liệt Tử · Ngu công di sơn (đọc trọn)']
 };
 
+const HV_CAUPHUC = {
+  id: 'hv-cauphuc', kind: 'lang', short: 'Câu đơn – phức', title: 'Câu phân chia theo cấu tạo: câu đơn và câu phức hợp', sub: 'Khái niệm câu; câu đơn (một kết cấu chủ vị); câu phức hợp (từ hai cụm chủ vị trở lên); quan hệ giữa các vế và từ nối', who: 'Phần V · Ngữ pháp câu (cú pháp) — Bài 7 của tập bài giảng',
+  goals: ['Nêu khái niệm câu và ba tiêu chí phân loại câu theo tập bài giảng HN1', 'Phân biệt câu đơn và câu phức hợp bằng cách đếm kết cấu chủ vị', 'Không nhầm câu đơn có vị ngữ dài (liên động) với câu phức hợp', 'Gọi tên quan hệ giữa các vế câu và từ nối tương ứng'],
+  q: '耕田者釋其耒而守株，冀復得兔 và 舟已行矣，而劍不行 — cả hai đều có 而 ở giữa. Vì sao cô xếp câu thứ nhất là câu đơn, câu thứ hai là câu phức hợp?',
+  context: '<p>Bài 7 của tập bài giảng mở đầu bằng khái niệm câu và một bảng ba cách phân loại: <b>theo cấu tạo</b> (câu đơn, câu ghép/phức hợp), <b>theo tính chất của vị ngữ</b> (phán đoán, tồn tại, miêu tả, tự thuật), <b>theo mục đích nói</b> (trần thuật, nghi vấn, cầu khiến, cảm thán); sau đó là các dạng câu đặc biệt và kết cấu cố định. Khoá đi đúng thứ tự đó, bắt đầu từ cấu tạo.</p>',
+  lecture: [
+    { h: '📋 Theo tập bài giảng HN1 (Bài 7: Câu)', html: `<p><b>Câu</b> (dẫn Đinh Trọng Thanh): đơn vị của lời nói, cho một thông báo trọn vẹn — trần thuật hoàn chỉnh một ý; thông thường gồm <b>chủ ngữ</b> (đối tượng trần thuật, thường đứng trước) và <b>vị ngữ</b> (nội dung trần thuật, thường đứng sau).</p>
+<table class="ac-tbl"><tr><th>Theo cấu tạo</th><th>Theo tính chất vị ngữ</th><th>Theo mục đích nói</th></tr>
+<tr><td>Câu đơn<br>Câu ghép (phức hợp)</td><td>Câu phán đoán<br>Câu tồn tại<br>Câu miêu tả<br>Câu tự thuật</td><td>Câu trần thuật<br>Câu nghi vấn<br>Câu cầu khiến<br>Câu cảm thán</td></tr></table>
+<p><b>Câu đơn</b>: câu có <b>một</b> kết cấu chủ vị. Ví dụ của bài giảng: <b>耕田者</b> ‖ 釋其耒而守株，冀復得兔 — chủ ngữ 耕田者, toàn bộ phần còn lại là vị ngữ.</p>
+<p><b>Câu phức hợp</b>: gồm <b>từ hai cụm chủ vị trở lên</b>. Ví dụ: <b>舟</b> ‖ 已行矣，而 <b>劍</b> ‖ 不行 (hai vế nối bằng 而); <b>清風</b> ‖ 徐來，<b>水波</b> ‖ 不興 (Tiền Xích Bích phú — gió mát nhẹ đến, sóng nước chẳng gợn).</p>` },
+    { h: 'Mẹo phân biệt: đếm chủ ngữ, không đếm động từ', html: `<p>Bẫy hay gặp: câu có nhiều động từ, có cả 而, nhưng <b>chỉ một chủ ngữ</b> → vẫn là <b>câu đơn</b> (vị ngữ là chuỗi cụm động từ — câu liên động, xem bài sau).</p>
+<table class="ac-tbl"><tr><th>Câu</th><th>Số chủ ngữ</th><th>Loại</th></tr>
+<tr><td>耕田者釋其耒而守株，冀復得兔</td><td>1 (耕田者)</td><td>câu đơn</td></tr>
+<tr><td>兔走觸株，折頸而死</td><td>1 (兔)</td><td>câu đơn</td></tr>
+<tr><td>舟已行矣，而劍不行</td><td>2 (舟, 劍)</td><td>câu phức hợp</td></tr>
+<tr><td>水精後至…；山精捍之。水精襲之。</td><td>mỗi câu 1</td><td>các câu đơn đứng liền</td></tr>
+<tr><td>獄中無酒亦無花</td><td>1 (vị ngữ 無酒 / 無花 song song)</td><td>câu đơn (vị ngữ liên hợp)</td></tr></table>
+<p><b>Quy trình</b>: (1) tìm từng động từ / hình dung từ làm vị ngữ; (2) hỏi “ai / cái gì” cho mỗi vị ngữ; (3) nếu tất cả cùng một chủ thể → câu đơn; nếu có ≥ 2 chủ thể khác nhau, mỗi chủ thể có vị ngữ riêng → câu phức hợp.</p>` },
+    { h: 'Quan hệ giữa các vế câu phức hợp (mở rộng để ôn thi)', html: `<p>Khi đề hỏi “phân tích câu phức”, nên nêu cả <b>quan hệ giữa các vế</b> và <b>từ nối</b> (xem lại bài Liên từ):</p>
+<table class="ac-tbl"><tr><th>Quan hệ</th><th>Từ nối hay gặp</th><th>Ví dụ</th></tr>
+<tr><td>Đẳng lập (song song)</td><td>không từ nối; 而, 且, 亦</td><td>清風徐來，水波不興</td></tr>
+<tr><td>Chuyển ngoặt (đối lập)</td><td>而, 然, 然而</td><td>舟已行矣，<b>而</b>劍不行</td></tr>
+<tr><td>Nối tiếp (thời gian)</td><td>而, 乃, 遂, 則</td><td>山精神化以弩射之。水精退走。</td></tr>
+<tr><td>Nhân quả</td><td>故, 是以, 因</td><td>以其自西方來，(故)曰西瓜</td></tr>
+<tr><td>Giả thiết – kết quả</td><td>若, 苟, 如 … 則</td><td><b>若</b>以米作餅…，<b>則</b>親心可悅</td></tr>
+<tr><td>Nhượng bộ</td><td>雖</td><td><b>雖</b>我之死，有子存焉</td></tr></table>
+<p>Bài giảng gọi chung là <b>câu ghép / câu phức hợp</b>; một số sách tách thành câu phức <b>đẳng lập</b> (các vế ngang nhau) và <b>chính phụ</b> (giả thiết, nhượng bộ, nhân quả — một vế phụ thuộc vế kia).</p>` }
+  ],
+  texts: [
+    { title: 'Khắc thuyền tìm kiếm', src: 'Văn bản thực hành HN1 số 2 · theo Lã thị Xuân thu, Sát kim', lang: 'zh-TW',
+      orig: '楚人有涉江者，其劍自舟中墜於水。遽刻其舟，曰：「是吾劍之所從墜。」舟止，從其所刻者入水求之。舟已行矣，而劍不行。求劍若此，不亦惑乎！',
+      reading: 'Sở nhân hữu thiệp giang giả, kì kiếm tự chu trung truỵ ư thuỷ. Cự khắc kì chu, viết: “Thị ngô kiếm chi sở tùng truỵ.” Chu chỉ, tùng kì sở khắc giả nhập thuỷ cầu chi. Chu dĩ hành hĩ, nhi kiếm bất hành. Cầu kiếm nhược thử, bất diệc hoặc hồ!',
+      vi: 'Người nước Sở có kẻ qua sông, thanh kiếm của anh ta từ trong thuyền rơi xuống nước. (Anh ta) vội khắc dấu vào mạn thuyền, nói: “Đây là chỗ kiếm của ta rơi xuống.” Thuyền dừng, (anh ta) từ chỗ đã khắc dấu nhảy xuống nước tìm kiếm. Thuyền đã đi rồi, mà kiếm thì không đi. Tìm kiếm như thế, chẳng phải là mê muội lắm sao!',
+      notes: [['涉 thiệp', 'lội qua, qua (sông)'], ['自 tự', 'giới từ: từ'], ['墜於水', 'cụm động bổ: rơi xuống nước'], ['遽 cự', 'phó từ: vội vàng'], ['是 thị', 'đại từ chỉ thị: đây (chưa phải hệ từ “là”)'], ['之所從墜', '之 giữa C–V; 所從墜 = chỗ mà từ đó rơi'], ['其所刻者', 'chỗ mà anh ta đã khắc'], ['舟已行矣，而劍不行', 'câu phức hợp, hai vế đối lập nối bằng 而'], ['不亦…乎', 'kết cấu cố định: chẳng phải… sao']],
+      guide: ['Câu nào trong đoạn là câu phức hợp? Chỉ ra hai cụm chủ vị.', 'Câu 遽刻其舟 thiếu thành phần nào?', '是 trong 是吾劍之所從墜 là từ loại gì?'],
+      comment: '<p><b>舟已行矣，而劍不行</b> là ví dụ câu phức hợp của chính bài giảng: hai chủ ngữ (舟, 劍), hai vị ngữ đối nhau (已行 / 不行), 而 chỉ quan hệ <b>chuyển ngoặt</b>. Các câu còn lại phần lớn là <b>câu đơn lược chủ ngữ</b> (遽刻其舟; 從其所刻者入水求之 — chủ ngữ là người nước Sở). Câu cuối có kết cấu cố định <b>不亦…乎</b> (bài Kết cấu cố định).</p>' },
+    { title: 'Lê Thái Tổ', src: 'Văn bản thực hành HN1 số 10', lang: 'zh-TW',
+      orig: '黎太祖清化藍山人。有志。時明人以官職誘之。不屈。嘗曰：「大夫生當濟大難，立大功。何乃庇人宇下。」遂起兵於藍山。師至秋毫無犯。東都及各處無不響應。大破明寇。十年而天下大定。命阮廌作平吳大誥。誠我國之大英雄也。',
+      reading: 'Lê Thái Tổ Thanh Hoá Lam Sơn nhân. Hữu chí. Thời Minh nhân dĩ quan chức dụ chi. Bất khuất. Thường viết: “Đại phu sinh đương tế đại nạn, lập đại công. Hà nãi tí nhân vũ hạ.” Toại khởi binh ư Lam Sơn. Sư chí thu hào vô phạm. Đông Đô cập các xứ vô bất hưởng ứng. Đại phá Minh khấu. Thập niên nhi thiên hạ đại định. Mệnh Nguyễn Trãi tác Bình Ngô đại cáo. Thành ngã quốc chi đại anh hùng dã.',
+      vi: 'Lê Thái Tổ là người Lam Sơn, Thanh Hoá. Có chí lớn. Bấy giờ người Minh đem quan chức ra dụ ông. (Ông) không khuất phục. Từng nói: “Bậc nam nhi sinh ra phải cứu nạn lớn, lập công lớn. Sao lại nương nhờ dưới mái nhà người khác!” Bèn dấy binh ở Lam Sơn. Quân đi đến đâu không xâm phạm mảy may. Đông Đô và các nơi không đâu không hưởng ứng. Đánh tan giặc Minh. Mười năm thì thiên hạ đại định. Sai Nguyễn Trãi làm bài Bình Ngô đại cáo. Thật là bậc anh hùng lớn của nước ta.',
+      notes: [['清化藍山人', 'cụm danh từ, định ngữ không 之: người (ở) Lam Sơn, Thanh Hoá — vị ngữ của câu phán đoán'], ['以官職誘之', 'cụm trạng trung: 以官職 (trạng ngữ) + 誘之'], ['大夫 đại phu', 'ở đây: bậc nam nhi (nhiều bản chép 丈夫 trượng phu)'], ['當 đương', 'năng nguyện: phải, nên'], ['何乃 hà nãi', 'sao lại (phản vấn)'], ['庇 tí', 'nương nhờ, che chở'], ['宇下 vũ hạ', 'dưới mái nhà'], ['遂 toại', 'phó từ: bèn'], ['秋毫無犯', 'không phạm đến mảy may (lông thú mùa thu)'], ['無不 vô bất', 'phủ định kép: không đâu không'], ['阮廌 Nguyễn Trãi', 'tên riêng; 廌 đọc Trãi'], ['誠 thành', 'phó từ khẳng định: thật là']],
+      guide: ['Đoạn này có câu phức hợp nào không? Câu 十年而天下大定 thuộc loại nào?', 'Chỉ ra các câu đơn lược chủ ngữ và bổ sung chủ ngữ.'],
+      comment: '<p>Đoạn văn sử truyện điển hình: <b>hầu hết là câu đơn</b>, chủ ngữ “Lê Thái Tổ” nêu một lần rồi lược ở các câu sau (有志。不屈。遂起兵於藍山…). Câu phức hợp rõ nhất: <b>時明人以官職誘之</b>‖(太祖)<b>不屈</b> xét về ý (hai chủ thể: 明人 / 太祖) — nhưng văn bản ngắt thành hai câu. <b>十年而天下大定</b>: 十年 là trạng ngữ thời gian, 天下 ‖ 大定 là một cụm chủ vị → câu đơn. Câu cuối <b>誠我國之大英雄也</b> là câu phán đoán (bài sau).</p>' }
+  ],
+  concepts: [
+    { id: 'cau-cautao', han: '單句 · 複句', term: 'Câu đơn và câu phức hợp', def: 'Câu đơn: một kết cấu chủ vị (vị ngữ có thể là chuỗi nhiều động từ). Câu phức hợp (câu ghép): từ hai cụm chủ vị trở lên, các vế nối bằng từ nối hoặc đặt cạnh nhau; quan hệ: đẳng lập, chuyển ngoặt, nối tiếp, nhân quả, giả thiết, nhượng bộ.', ex: '耕田者釋其耒而守株 (đơn); 舟已行矣，而劍不行 (phức hợp); 清風徐來，水波不興 (phức hợp).', counter: 'Đếm động từ thay vì đếm chủ ngữ.', rel: ['thanhphan', 'lientu', 'lt-er'] }
+  ],
+  drills: [
+    { t: 'mcq', q: 'Theo tập bài giảng, câu đơn là câu:', o: ['Có một động từ', 'Có một kết cấu chủ vị', 'Không có liên từ', 'Có dưới mười chữ'], a: 1, why: 'Định nghĩa của bài giảng.' },
+    { t: 'mcq', ch: '耕田者釋其耒而守株', q: '耕田者釋其耒而守株，冀復得兔 là:', o: ['Câu phức hợp vì có 而', 'Câu đơn: một chủ ngữ 耕田者, vị ngữ là chuỗi cụm động từ', 'Câu phức hợp vì có dấu phẩy', 'Câu tồn tại'], a: 1, why: 'Ví dụ câu đơn của bài giảng.' },
+    { t: 'mcq', ch: '舟已行矣', q: '舟已行矣，而劍不行 — 而 chỉ quan hệ:', o: ['Đẳng lập', 'Chuyển ngoặt (đối lập): mà, nhưng', 'Giả thiết', 'Nhân quả'], a: 1, why: 'Thuyền đi — kiếm không đi.' },
+    { t: 'mcq', ch: '清風徐來', q: '清風徐來，水波不興 có mấy cụm chủ vị?', o: ['Một', 'Hai', 'Ba', 'Không có'], a: 1, why: '清風 ‖ 徐來; 水波 ‖ 不興.' },
+    { t: 'mcq', ch: '獄中無酒亦無花', q: '獄中無酒亦無花 là:', o: ['Câu phức hợp hai vế', 'Câu đơn, vị ngữ gồm hai cụm 無酒 / 無花 song song', 'Câu cầu khiến', 'Câu bị động'], a: 1, why: 'Chỉ một chủ thể nơi chốn 獄中.' },
+    { t: 'mcq', ch: '若…則', q: '若以米作餅…，則親心可悅 — quan hệ giữa hai vế:', o: ['Nhượng bộ', 'Giả thiết – kết quả', 'Chuyển ngoặt', 'Đẳng lập'], a: 1, why: '若… 則…: nếu… thì…' },
+    { t: 'mcq', ch: '是', q: '是吾劍之所從墜 — 是 là:', o: ['Hệ từ “là”', 'Đại từ chỉ thị “đây”', 'Phó từ', 'Động từ “đúng”'], a: 1, why: 'Văn ngôn Tiên Tần: 是 chủ yếu là đại từ chỉ thị.' },
+    { t: 'tr', src: '舟已行矣，而劍不行。', rd: 'Chu dĩ hành hĩ, nhi kiếm bất hành.', a: 'Thuyền đã đi rồi, mà kiếm thì không đi.', why: 'Câu phức hợp, 而 chuyển ngoặt.' },
+    { t: 'tr', src: '十年而天下大定。', rd: 'Thập niên nhi thiên hạ đại định.', a: 'Mười năm thì thiên hạ đại định.', why: '十年 trạng ngữ thời gian; 而 nối.' },
+    { t: 'tr', src: '求劍若此，不亦惑乎！', rd: 'Cầu kiếm nhược thử, bất diệc hoặc hồ!', a: 'Tìm kiếm như thế, chẳng phải là mê muội lắm sao!', why: '若此: như thế; 不亦…乎.' }
+  ],
+  socra: ['Đưa mình một câu trong 14 văn bản, mình đếm chủ ngữ và xếp loại câu đơn / phức hợp.', 'Tại sao văn sử truyện (Đinh Tiên Hoàng, Lê Thái Tổ) toàn câu đơn ngắn?'],
+  feynman: 'Giảng lại: khái niệm câu, ba cách phân loại câu, câu đơn và câu phức hợp — dùng hai ví dụ của bài giảng (耕田者… / 舟已行矣…).',
+  essay: 'Phân loại toàn bộ các câu trong “Khắc chu cầu kiếm” theo cấu tạo; với câu phức hợp, nêu quan hệ giữa các vế.',
+  exam: {
+    points: ['Câu: thông báo trọn vẹn, thường gồm chủ ngữ + vị ngữ (Đinh Trọng Thanh)', 'Ba tiêu chí: cấu tạo / tính chất vị ngữ / mục đích nói', 'Câu đơn: 1 kết cấu chủ vị — 耕田者釋其耒而守株，冀復得兔', 'Câu phức hợp: ≥ 2 cụm chủ vị — 舟已行矣，而劍不行; 清風徐來，水波不興', 'Mẹo: đếm chủ ngữ, không đếm động từ', 'Quan hệ vế: đẳng lập, chuyển ngoặt (而, 然), nối tiếp, nhân quả (故), giả thiết (若…則), nhượng bộ (雖)'],
+    qs: ['Trình bày cách phân loại câu theo cấu tạo trong Hán văn cổ, cho ví dụ.', 'Xác định câu đơn, câu phức hợp trong đoạn “Khắc chu cầu kiếm”.']
+  },
+  readings: ['Tập bài giảng HN1, Bài 7: Câu trong Hán văn cổ, mục 1', 'Đinh Trọng Thanh, giáo trình Hán văn (phần câu)', 'Tô Thức, Tiền Xích Bích phú (đoạn đầu)']
+};
+
+const HV_CAUVINGU = {
+  id: 'hv-cauvingu', kind: 'lang', short: 'Câu theo vị ngữ', title: 'Câu phân chia theo tính chất của vị ngữ', sub: 'Câu phán đoán (者…也, 乃/即/為), câu tồn tại (有, 無, 多, 少), câu miêu tả (vị ngữ hình dung từ), câu tự thuật (vị ngữ động từ) với hai dạng đặc biệt: câu liên động và câu kiêm ngữ', who: 'Phần V · Ngữ pháp câu (cú pháp) — Bài 7 của tập bài giảng',
+  goals: ['Nhận diện bốn loại câu theo tính chất vị ngữ', 'Thuộc các hình thức biểu thị phán đoán: không hệ từ; …者…也; 乃, 則, 即; 為', 'Phân biệt câu liên động và câu kiêm ngữ', 'Áp dụng vào 14 văn bản thực hành'],
+  q: '丁先皇華閭人 — sáu chữ, không có chữ “là” nào. Vậy vì sao vẫn dịch được “Đinh Tiên Hoàng là người Hoa Lư”?',
+  context: '<p>Đây là cách phân loại mà tập bài giảng trình bày kỹ nhất, mỗi loại có ví dụ lấy từ chính văn bản thực hành. Tiêu chí là <b>vị ngữ do loại từ nào đảm nhiệm</b>: danh từ → phán đoán; 有/無 → tồn tại; hình dung từ → miêu tả; động từ → tự thuật.</p>',
+  lecture: [
+    { h: '📋 Theo tập bài giảng HN1 (Bài 7, mục 2)', html: `<table class="ac-tbl"><tr><th>Loại</th><th>Vị ngữ</th><th>Ví dụ của bài giảng</th></tr>
+<tr><td><b>Câu phán đoán</b> (câu thể từ / danh từ vị ngữ)</td><td>danh từ, đại từ, cụm danh từ; giữa chủ và vị <b>không dùng hệ từ</b></td><td>丁先皇 ‖ 華閭人 — Đinh Tiên Hoàng (là) người Hoa Lư</td></tr>
+<tr><td><b>Câu tồn tại</b></td><td>có 有, 無, 多, 少</td><td>獄中無酒亦無花 (Vọng nguyệt); 其地之西有小石山 (Tây Hồ)</td></tr>
+<tr><td><b>Câu miêu tả</b> (câu vị ngữ hình dung từ)</td><td>hình dung từ / cụm hình dung từ: chủ ngữ <b>như thế nào</b></td><td>其味 ‖ 好清 (Mai An Tiêm); 土地 ‖ 平曠</td></tr>
+<tr><td><b>Câu tự thuật</b> (câu vị ngữ động từ)</td><td>động từ / cụm động từ: hoạt động hoặc trạng thái tâm lý</td><td>孔子 ‖ 過泰山側</td></tr></table>
+<p><b>Hình thức biểu thị phán đoán</b> (bài giảng quy nạp):</p>
+<ul><li>Dùng <b>…者…也</b>, hoặc chỉ <b>也</b> cuối câu: 孔子，魯人<b>也</b>; 枚安暹外國人<b>也</b>; 此西湖之事跡<b>也</b>.</li>
+<li>Dùng phó từ <b>乃, 則, 即</b> trước danh từ vị ngữ: <b>即</b>今之京城也 (tức là kinh thành ngày nay vậy).</li>
+<li>Dùng <b>為</b>: (丁先皇)<b>為</b>我國帝統之始.</li></ul>
+<p><b>Hai dạng đặc biệt của câu tự thuật</b>:</p>
+<ul><li><b>Câu liên động</b>: nhiều động từ <b>cùng một chủ ngữ</b>, liên quan nhau về thời gian. 水精 ‖ 後至，悔恨不及，乃作雲雨，率水族追之.</li>
+<li><b>Câu kiêm ngữ</b>: các động từ thuộc <b>chủ thể khác nhau</b>; thường có 使, 令, 命, 遣. 夫子式而聽之，<b>使</b> 子路 問之 — Phu tử là chủ thể của 式, 聽, 使; Tử Lộ là chủ thể của 問.</li></ul>` },
+    { h: 'Câu phán đoán: chi tiết để làm bài', html: `<p>Văn ngôn Tiên Tần <b>không có hệ từ “là”</b> bắt buộc; quan hệ “A là B” được biểu thị bằng vị trí (A đứng trước, B đứng sau) và ngữ khí từ 也. Các khuôn hay gặp:</p>
+<table class="ac-tbl"><tr><th>Khuôn</th><th>Ví dụ</th></tr>
+<tr><td>A，B</td><td>丁先皇華閭人; 黎太祖清化藍山人</td></tr>
+<tr><td>A，B 也</td><td>孔子，魯人也; 枚安暹外國人也</td></tr>
+<tr><td>A 者，B 也</td><td>陳勝者，陽城人也; 師者，所以傳道受業解惑也</td></tr>
+<tr><td>A 乃/即/則 B (也)</td><td>即今之京城也; 當立者乃公子扶蘇</td></tr>
+<tr><td>A 為 B</td><td>為我國帝統之始</td></tr>
+<tr><td>A 是 B (muộn hơn)</td><td>一是山精，一是水精 (Sơn Tinh – Thuỷ Tinh); 都是我前身之物</td></tr>
+<tr><td>Phủ định: A 非 B (也)</td><td>子非魚</td></tr></table>
+<p><b>Lưu ý 是</b>: trong văn Tiên Tần, 是 chủ yếu là <b>đại từ chỉ thị</b> “đây, này” (是吾劍之所從墜). Trong các truyện Việt Nam đời sau (Lĩnh Nam chích quái), 是 đã làm <b>hệ từ</b> “là”: 一是山精. Khi phân tích cần xem văn cảnh.</p>` },
+    { h: 'Liên động hay kiêm ngữ? — phép thử', html: `<p><b>Hỏi “ai làm?” cho từng động từ</b>:</p>
+<ul><li>Tất cả cùng một người → <b>liên động</b>: 遂起兵於藍山 / 大破明寇 (Lê Thái Tổ làm cả hai); 生而結成果 (cây dưa mọc rồi kết quả).</li>
+<li>Tân ngữ của động từ trước <b>đồng thời là chủ thể</b> của động từ sau → <b>kiêm ngữ</b> (tân ngữ “kiêm” chủ ngữ): <b>命</b> 阮廌 作平吳大誥 (sai Nguyễn Trãi → Nguyễn Trãi làm); <b>遣</b> 水府 引水攻破小石山 (Long Quân sai Thuỷ phủ → Thuỷ phủ dẫn nước).</li></ul>
+<p>Lưu ý: bài giảng (Bài 6) xếp 命阮廌作平吳大誥 vào ví dụ <b>cụm liên động</b> ở cấp cụm từ; ở cấp câu, cấu trúc “命/使/遣 + người + động từ” là <b>kiêm ngữ</b> (Bài 7). Khi làm bài, nói rõ: chủ thể của 命 là Lê Thái Tổ, chủ thể của 作 là Nguyễn Trãi.</p>` }
+  ],
+  texts: [
+    { title: 'Đinh Tiên Hoàng', src: 'Văn bản thực hành HN1 số 8', lang: 'zh-TW',
+      orig: '丁先皇華閭人。幼有大志。與兒童戲，多命以蘆花前導。別村兒童皆服之。及長起兵，每戰必克。號萬勝王。平十二使君。即帝位。都華閭。分國為十道。建元太平，國號大瞿越，為我國帝統之始。傳二世，凡十三年。',
+      reading: 'Đinh Tiên Hoàng Hoa Lư nhân. Ấu hữu đại chí. Dữ nhi đồng hí, đa mệnh dĩ lô hoa tiền đạo. Biệt thôn nhi đồng giai phục chi. Cập trưởng khởi binh, mỗi chiến tất khắc. Hiệu Vạn Thắng vương. Bình thập nhị sứ quân. Tức đế vị. Đô Hoa Lư. Phân quốc vi thập đạo. Kiến nguyên Thái Bình, quốc hiệu Đại Cồ Việt, vi ngã quốc đế thống chi thuỷ. Truyền nhị thế, phàm thập tam niên.',
+      vi: 'Đinh Tiên Hoàng là người Hoa Lư. Từ nhỏ đã có chí lớn. Chơi với trẻ con, thường sai (chúng) cầm bông lau đi trước dẫn đường. Trẻ con làng khác đều phục ông. Đến khi lớn lên dấy binh, mỗi trận đánh ắt thắng. Hiệu là Vạn Thắng vương. Dẹp yên mười hai sứ quân. Lên ngôi hoàng đế. Đóng đô ở Hoa Lư. Chia nước làm mười đạo. Đặt niên hiệu Thái Bình, quốc hiệu Đại Cồ Việt, là sự khởi đầu của dòng đế thống nước ta. Truyền được hai đời, cộng mười ba năm.',
+      notes: [['華閭人', 'vị ngữ danh từ → câu phán đoán không hệ từ'], ['幼 ấu', 'lúc nhỏ — làm trạng ngữ thời gian'], ['與兒童戲', 'cụm trạng trung (與兒童 trạng ngữ)'], ['多命以蘆花前導', '命 sai (lược tân ngữ: trẻ con); 以蘆花: cầm bông lau; 前導: đi trước dẫn đường'], ['服之', 'phục ông (之 = Đinh Bộ Lĩnh)'], ['及長 cập trưởng', 'đến khi lớn (長 đọc trưởng)'], ['克 khắc', 'thắng'], ['平 bình', 'dẹp yên'], ['即帝位 tức đế vị', 'lên ngôi vua (即 động từ: tới, lên)'], ['都華閭', 'danh từ 都 dùng như động từ: đóng đô ở Hoa Lư (cụm động bổ)'], ['為十道', '為: làm, thành'], ['瞿 Cồ', 'trong quốc hiệu đọc Cồ'], ['為…之始', '為 biểu thị phán đoán: là sự khởi đầu'], ['凡 phàm', 'cộng tất cả']],
+      guide: ['Xếp loại từng câu theo tính chất vị ngữ.', 'Tìm hai hình thức biểu thị phán đoán khác nhau trong đoạn.', 'Câu nào có danh từ dùng như động từ?'],
+      comment: '<p>Đoạn này gần như đủ các loại câu: <b>phán đoán</b> không hệ từ (丁先皇華閭人) và dùng 為 (為我國帝統之始); <b>tồn tại</b> (幼有大志); <b>tự thuật</b> chiếm đa số (起兵, 平十二使君, 即帝位…), trong đó 及長起兵，每戰必克 là chuỗi liên động. Lưu ý chữ 即 ở đây là <b>động từ</b> “lên (ngôi)”, khác 即 “tức là” trong câu phán đoán 即今之京城也.</p>' },
+    { title: 'Sự tích Hồ Tây', src: 'Văn bản thực hành HN1 số 5', lang: 'zh-TW',
+      orig: '昇龍之城，昔號龍編之地。上古無人居焉。至李太祖泛舟珥河津，有雙龍引路，因名昇龍而都之。即今之京城也。初，其地之西有小石山。山下之穴有九尾狐，能作妖怪。龍君遣水府引水攻破小石山，成大湖。深處之中呼為尸狐澤。此西湖之事跡也。',
+      reading: 'Thăng Long chi thành, tích hiệu Long Biên chi địa. Thượng cổ vô nhân cư yên. Chí Lý Thái Tổ phiếm chu Nhị Hà tân, hữu song long dẫn lộ, nhân danh Thăng Long nhi đô chi. Tức kim chi kinh thành dã. Sơ, kì địa chi tây hữu tiểu thạch sơn. Sơn hạ chi huyệt hữu cửu vĩ hồ, năng tác yêu quái. Long Quân khiển Thuỷ phủ dẫn thuỷ công phá tiểu thạch sơn, thành đại hồ. Thâm xứ chi trung hô vi Thi Hồ trạch. Thử Tây Hồ chi sự tích dã.',
+      vi: 'Thành Thăng Long xưa gọi là đất Long Biên. Thời thượng cổ không có người ở đó. Đến khi Lý Thái Tổ bơi thuyền ở bến sông Nhị, có đôi rồng dẫn đường, nhân đó đặt tên là Thăng Long và đóng đô ở đấy. Tức là kinh thành ngày nay vậy. Thuở trước, phía tây vùng đất ấy có một núi đá nhỏ. Trong hang dưới núi có con cáo chín đuôi, hay làm yêu quái. Long Quân sai Thuỷ phủ dâng nước đánh phá núi đá nhỏ, thành hồ lớn. Chỗ sâu nhất gọi là đầm Xác Cáo. Đó là sự tích Hồ Tây vậy.',
+      notes: [['昇龍之城', 'cụm danh từ có 之: thành Thăng Long'], ['號 hiệu', 'gọi là'], ['居焉', '焉 = 於之: ở đó'], ['泛舟 phiếm chu', 'bơi thuyền'], ['珥河津 Nhị Hà tân', 'bến sông Nhị (sông Hồng)'], ['名昇龍', '名 danh từ dùng như động từ: đặt tên'], ['都之', '都 danh từ dùng như động từ: đóng đô ở đó'], ['即今之京城也', 'câu phán đoán dùng 即…也'], ['其地之西有小石山', 'câu tồn tại (ví dụ của bài giảng)'], ['遣 khiển', 'sai — câu kiêm ngữ: 遣 水府 引水…'], ['呼為 hô vi', 'gọi là'], ['尸狐澤', 'đầm Xác Cáo'], ['此…也', 'câu phán đoán: đó là… vậy']],
+      guide: ['Tìm hai câu tồn tại và hai câu phán đoán.', 'Câu 龍君遣水府引水攻破小石山 là liên động hay kiêm ngữ? Vì sao?'],
+      comment: '<p>Hai câu tồn tại (<b>上古無人居焉</b>; <b>其地之西有小石山</b> — ví dụ của bài giảng) đều có cấu trúc <b>nơi chốn/thời gian + 有/無 + sự vật</b>. Hai câu phán đoán dùng <b>即…也</b> và <b>此…也</b>. Câu <b>龍君遣水府引水攻破小石山</b> là kiêm ngữ: 水府 vừa là tân ngữ của 遣 vừa là chủ thể của 引水, 攻破.</p>' }
+  ],
+  concepts: [
+    { id: 'cau-vingu', han: '判斷句 · 存在句 · 描寫句 · 敘述句', term: 'Bốn loại câu theo tính chất vị ngữ', def: 'Phán đoán: vị ngữ danh từ, không hệ từ (…者…也; 也; 乃/則/即; 為). Tồn tại: 有, 無, 多, 少. Miêu tả: vị ngữ hình dung từ. Tự thuật: vị ngữ động từ (hoạt động, tâm lý); dạng đặc biệt: liên động, kiêm ngữ.', ex: '丁先皇華閭人; 獄中無酒亦無花; 其味好清; 孔子過泰山側.', counter: 'Đi tìm chữ “là” để nhận câu phán đoán.', rel: ['hetu', 'cau-cautao', 'liendong'] },
+    { id: 'liendong', han: '連動句 · 兼語句', term: 'Câu liên động và câu kiêm ngữ', def: 'Liên động: nhiều động từ cùng một chủ ngữ, nối tiếp về thời gian (水精後至，悔恨不及，乃作雲雨…). Kiêm ngữ: tân ngữ của động từ trước đồng thời là chủ thể của động từ sau; hay có 使, 令, 命, 遣 (使子路問之).', ex: '命阮廌作平吳大誥; 龍君遣水府引水.', counter: 'Câu phức hợp (hai chủ ngữ độc lập).', rel: ['cau-vingu', 'sudong'] }
+  ],
+  drills: [
+    { t: 'mcq', ch: '丁先皇華閭人', q: '丁先皇華閭人 thuộc loại câu:', o: ['Tự thuật', 'Phán đoán (danh từ vị ngữ, không hệ từ)', 'Tồn tại', 'Miêu tả'], a: 1, why: 'Ví dụ của bài giảng.' },
+    { t: 'mcq', ch: '其地之西有小石山', q: '其地之西有小石山 là câu:', o: ['Tồn tại', 'Phán đoán', 'Miêu tả', 'Kiêm ngữ'], a: 0, why: 'Nơi chốn + 有 + sự vật.' },
+    { t: 'mcq', ch: '其味好清', q: '其味好清 là câu:', o: ['Tự thuật', 'Miêu tả (vị ngữ hình dung từ)', 'Tồn tại', 'Phán đoán'], a: 1, why: 'Vị của nó — ngon, thanh.' },
+    { t: 'mcq', ch: '使子路問之', q: '夫子式而聽之，使子路問之 — 子路 là:', o: ['Chủ ngữ của cả câu', 'Kiêm ngữ: tân ngữ của 使 và chủ thể của 問', 'Định ngữ', 'Bổ ngữ'], a: 1, why: 'Câu kiêm ngữ.' },
+    { t: 'mcq', ch: '水精後至', q: '水精後至，悔恨不及，乃作雲雨，率水族追之 là câu:', o: ['Kiêm ngữ', 'Liên động (một chủ ngữ, nhiều động từ nối tiếp)', 'Phức hợp', 'Phán đoán'], a: 1, why: 'Ví dụ của bài giảng.' },
+    { t: 'mcq', ch: '即今之京城也', q: 'Câu 即今之京城也 dùng hình thức phán đoán nào?', o: ['…者…也', '即 … 也', '為', 'Không có dấu hiệu'], a: 1, why: '即 trước danh từ vị ngữ + 也.' },
+    { t: 'mcq', ch: '一是山精', q: '一是山精，一是水精 — 是 là:', o: ['Đại từ chỉ thị “đây”', 'Hệ từ “là” (văn đời sau)', 'Phó từ', 'Liên từ'], a: 1, why: 'Truyện Lĩnh Nam chích quái: 是 đã làm hệ từ.' },
+    { t: 'mcq', ch: '都華閭', q: '都華閭 — 都 là:', o: ['Phó từ “đều”', 'Danh từ “kinh đô” dùng như động từ: đóng đô', 'Đại từ', 'Giới từ'], a: 1, why: 'Hoạt dụng danh từ → động từ.' },
+    { t: 'tr', src: '丁先皇華閭人。幼有大志。', rd: 'Đinh Tiên Hoàng Hoa Lư nhân. Ấu hữu đại chí.', a: 'Đinh Tiên Hoàng là người Hoa Lư. Từ nhỏ đã có chí lớn.', why: 'Câu phán đoán + câu tồn tại.' },
+    { t: 'tr', src: '龍君遣水府引水攻破小石山，成大湖。', rd: 'Long Quân khiển Thuỷ phủ dẫn thuỷ công phá tiểu thạch sơn, thành đại hồ.', a: 'Long Quân sai Thuỷ phủ dâng nước đánh phá núi đá nhỏ, thành hồ lớn.', why: 'Câu kiêm ngữ.' }
+  ],
+  socra: ['Cho mình một câu trong 14 văn bản, mình xếp loại theo vị ngữ và giải thích.', 'Vì sao câu phán đoán văn ngôn không cần hệ từ? 是 trở thành hệ từ từ khi nào?'],
+  feynman: 'Giảng lại bốn loại câu theo vị ngữ, các hình thức phán đoán, và phân biệt liên động – kiêm ngữ, mỗi loại một ví dụ từ văn bản thực hành.',
+  essay: 'Xếp loại toàn bộ câu trong “Sự tích Hồ Tây” theo tính chất vị ngữ; chỉ ra câu kiêm ngữ và các danh từ dùng như động từ.',
+  exam: {
+    points: ['Phán đoán: vị ngữ danh từ, không hệ từ — 丁先皇華閭人; hình thức: …者…也 / 也 / 乃, 則, 即 / 為', 'Tồn tại: 有, 無, 多, 少 — 獄中無酒亦無花; 其地之西有小石山', 'Miêu tả: vị ngữ hình dung từ — 其味好清; 土地平曠', 'Tự thuật: vị ngữ động từ — 孔子過泰山側', 'Liên động: một chủ ngữ, nhiều động từ — 水精後至，悔恨不及，乃作雲雨…', 'Kiêm ngữ: 使, 令, 命, 遣 — 使子路問之', '是: Tiên Tần chủ yếu là đại từ; văn đời sau là hệ từ'],
+    qs: ['Trình bày các loại câu phân chia theo tính chất vị ngữ, cho ví dụ.', 'Câu phán đoán trong Hán văn cổ có những hình thức biểu thị nào?', 'Phân biệt câu liên động và câu kiêm ngữ.']
+  },
+  readings: ['Tập bài giảng HN1, Bài 7, mục 2', '王力《古代漢語》— 判斷句, 敘述句', 'Lĩnh Nam chích quái (bản dịch): truyện Hồ Tây, Dưa hấu, Sơn Tinh – Thuỷ Tinh']
+};
+
+const HV_CAUMUCDICH = {
+  id: 'hv-caumucdich', kind: 'lang', short: 'Câu theo mục đích', title: 'Câu phân chia theo mục đích nói', sub: 'Câu trần thuật, câu cầu khiến (莫, 勿, 毋, 其), câu nghi vấn (hỏi thật và phản vấn: 豈, 何…哉, 不亦…乎), câu cảm thán (哉, 夫, 矣)', who: 'Phần V · Ngữ pháp câu (cú pháp) — Bài 7 của tập bài giảng',
+  goals: ['Nhận diện bốn loại câu theo mục đích nói và các dấu hiệu từ vựng', 'Phân biệt câu hỏi thật và câu phản vấn (hỏi tu từ) — dịch đúng sắc thái', 'Nhận ra câu cầu khiến không có chủ ngữ và các phó từ cấm chỉ'],
+  q: 'An Tiêm bị đày ra đảo hoang mà nói 吾何憂哉 — “ta lo gì chứ”. Đây có phải câu hỏi không? Nếu không, nó là gì?',
+  context: '<p>Cách phân loại thứ ba trong bài giảng dựa vào <b>mục đích người nói</b>. Dấu hiệu chủ yếu nằm ở <b>hư từ</b>: đại từ nghi vấn, ngữ khí từ cuối câu, phó từ cấm chỉ, thán từ — đã học ở các bài Đại từ, Phó từ, Ngữ khí từ.</p>',
+  lecture: [
+    { h: '📋 Theo tập bài giảng HN1 (Bài 7, mục 3)', html: `<table class="ac-tbl"><tr><th>Loại</th><th>Khái niệm</th><th>Ví dụ của bài giảng</th></tr>
+<tr><td><b>Trần thuật</b></td><td>trình bày, thuyết minh, miêu tả về sự vật</td><td>吾鄉多勝景 — Quê ta nhiều cảnh đẹp (Trương Hán Siêu, Dục Thuý sơn Linh Tế tháp kí)</td></tr>
+<tr><td><b>Cầu khiến</b></td><td>yêu cầu, mệnh lệnh, khuyên can, ngăn cấm; thường dùng từ biểu thị mệnh lệnh</td><td>莫謂春殘花落盡 — Đừng bảo xuân tàn hoa rụng hết (Mãn Giác thiền sư)</td></tr>
+<tr><td><b>Nghi vấn</b></td><td>dùng để hỏi; thường có đại từ nghi vấn hoặc trợ từ nghi vấn</td><td>何為不去也？— Vì sao (bà) không rời đi? (Hà chính mãnh ư hổ)</td></tr>
+<tr><td><b>Cảm thán</b></td><td>bày tỏ cảm xúc; thường có thán từ, trợ từ cảm thán</td><td>夫！善用兵者在乎審時勢而已 — Than ôi! Người giỏi dùng binh cốt ở chỗ xét rõ thời thế mà thôi (Nguyễn Trãi, Tái dụ Vương Thông thư)</td></tr></table>` },
+    { h: 'Dấu hiệu nhận diện từng loại', html: `<table class="ac-tbl"><tr><th>Loại</th><th>Dấu hiệu</th><th>Ví dụ (văn bản thực hành)</th></tr>
+<tr><td>Cầu khiến</td><td>phó từ cấm chỉ <b>莫, 勿, 毋, 無</b> (đừng); <b>其</b> (hãy); thường không có chủ ngữ hoặc chủ ngữ ngôi 2</td><td><b>小子</b>識之 (các trò hãy nhớ lấy); 陛下<b>無</b>煩他慮也 (bệ hạ đừng phiền lo nghĩ khác — Trần Thủ Độ)</td></tr>
+<tr><td>Nghi vấn — hỏi thật</td><td>đại từ nghi vấn 誰, 何, 安, 孰; ngữ khí từ 乎, 與 (歟), 耶</td><td>何為不去也; 子之哭也，似重有憂者？</td></tr>
+<tr><td>Nghi vấn — <b>phản vấn</b></td><td>hỏi mà không cần trả lời, để khẳng định/phủ định mạnh: 豈, 何…哉, 安…哉, 何乃, 不亦…乎</td><td>我有一女，<b>豈</b>得兩賢 (há được cả hai người hiền?); 吾<b>何</b>憂<b>哉</b>; <b>何乃</b>庇人宇下; <b>不亦</b>惑<b>乎</b></td></tr>
+<tr><td>Cảm thán</td><td>thán từ 嗚呼, 夫, 嗟; ngữ khí từ 哉, 矣, 夫 cuối câu; vị ngữ đảo lên trước</td><td>賢哉，回也; 甚矣，汝之不惠</td></tr></table>
+<p><b>Dịch phản vấn</b>: dịch theo ý khẳng định/phủ định ngầm, hoặc giữ dạng hỏi nhưng thêm “há, lẽ nào, …chứ, …sao”. 吾何憂哉 = ta chẳng có gì phải lo (dịch: “ta lo gì chứ!”).</p>` }
+  ],
+  texts: [
+    { title: 'Chính sách hà khắc dữ hơn hổ', src: 'Văn bản thực hành HN1 số 3 · theo Lễ ký, Đàn cung hạ', lang: 'zh-TW',
+      orig: '孔子過泰山側。有婦人哭於墓者而哀。夫子式而聽之。使子路問之，曰：「子之哭也，似重有憂者？」乃曰：「然，昔者，吾舅死於虎，吾夫又死焉，今吾子又死焉。」夫子問：「何為不去也？」曰：「無苛政。」夫子曰：「小子識之，苛政猛於虎也。」',
+      reading: 'Khổng Tử quá Thái Sơn trắc. Hữu phụ nhân khốc ư mộ giả nhi ai. Phu tử thức nhi thính chi. Sử Tử Lộ vấn chi, viết: “Tử chi khốc dã, tự trùng hữu ưu giả?” Nãi viết: “Nhiên. Tích giả, ngô cữu tử ư hổ, ngô phu hựu tử yên, kim ngô tử hựu tử yên.” Phu tử vấn: “Hà vi bất khứ dã?” Viết: “Vô hà chính.” Phu tử viết: “Tiểu tử chí chi, hà chính mãnh ư hổ dã.”',
+      vi: 'Khổng Tử đi qua bên núi Thái Sơn. Có người đàn bà khóc bên mộ rất thảm thiết. Phu tử vịn tay vào thanh ngang trước xe mà lắng nghe. (Ngài) sai Tử Lộ hỏi bà, rằng: “Bà khóc như thế, dường như có nhiều nỗi lo buồn chồng chất?” Bà bèn nói: “Phải. Ngày trước bố chồng tôi chết vì hổ, chồng tôi lại chết ở đó, nay con tôi lại chết ở đó.” Phu tử hỏi: “Vì sao không bỏ đi?” (Bà) đáp: “(Ở đây) không có chính sách hà khắc.” Phu tử nói: “Các trò hãy ghi nhớ: chính sách hà khắc còn dữ hơn cả hổ.”',
+      notes: [['過 quá', 'đi qua'], ['哭於墓者', 'định ngữ hậu trí với 者: người đàn bà khóc ở mộ'], ['式 thức', '= 軾: thanh gỗ ngang trước xe; ở đây dùng như động từ: vịn tay vào đó (cử chỉ kính cẩn)'], ['使子路問之', 'câu kiêm ngữ'], ['子 tử (子之哭)', 'đại từ ngôi 2 tôn xưng: bà'], ['重 trùng', 'chồng chất, nhiều lần'], ['然 nhiên', 'phải, đúng thế'], ['舅 cữu', 'bố chồng'], ['死於虎', 'câu bị động dùng 於: chết bởi hổ'], ['焉', '= 於之: ở đó (cũng vì hổ)'], ['何為 hà vi', 'vì sao (為 vị: vì; 何 tân ngữ đảo)'], ['小子 tiểu tử', 'các trò (thầy gọi học trò)'], ['識 chí', 'ghi nhớ (nhiều sách đọc thức)'], ['猛於虎', 'so sánh hơn: dữ hơn hổ']],
+      guide: ['Xếp loại từng câu theo mục đích nói.', 'Câu 子之哭也，似重有憂者 là câu hỏi thật hay phản vấn?', 'Câu 小子識之 thuộc loại nào? Dấu hiệu là gì?'],
+      comment: '<p>Văn bản có đủ bốn loại: <b>trần thuật</b> (孔子過泰山側…), <b>nghi vấn</b> hỏi thật (子之哭也，似重有憂者？; 何為不去也？ — ví dụ của bài giảng), <b>cầu khiến</b> (小子識之 — các trò hãy nhớ), và lời kết mang tính <b>cảm khái</b> 苛政猛於虎也. Văn bản này còn là nguồn ví dụ của <b>tỉnh lược</b> (何為不去也 / 曰 / 無苛政), <b>bị động</b> (吾舅死於虎) và <b>so sánh</b> (猛於虎) — học kỹ.</p>' },
+    { title: 'Mai An Tiêm', src: 'Văn bản thực hành HN1 số 6 · theo Lĩnh Nam chích quái, truyện Dưa hấu (lược)', lang: 'zh-TW',
+      orig: '雄王時，枚安暹外國人也。王賜一妾，漸成富貴。安暹曰：「都是我前身之物。」王大怒，置于海外無人之地。安暹曰：「天既生我，吾何憂哉。」忽見一鳥飛從西來，吐瓜核落于沙中，生而結成果，其味好清。以其自西方來曰西瓜。',
+      reading: 'Hùng Vương thời, Mai An Tiêm ngoại quốc nhân dã. Vương tứ nhất thiếp, tiệm thành phú quý. An Tiêm viết: “Đô thị ngã tiền thân chi vật.” Vương đại nộ, trí vu hải ngoại vô nhân chi địa. An Tiêm viết: “Thiên kí sinh ngã, ngô hà ưu tai.” Hốt kiến nhất điểu phi tòng tây lai, thổ qua hạch lạc vu sa trung, sinh nhi kết thành quả, kì vị hảo thanh. Dĩ kì tự tây phương lai viết tây qua.',
+      vi: 'Thời Hùng Vương, Mai An Tiêm là người nước ngoài. Vua ban cho một người vợ, dần dần trở nên giàu sang. An Tiêm nói: “(Những thứ này) đều là vật của tiền thân ta cả.” Vua giận lắm, đày (An Tiêm) ra nơi không người ngoài biển. An Tiêm nói: “Trời đã sinh ra ta, ta lo gì chứ!” Bỗng thấy một con chim từ phía tây bay đến, nhả hạt dưa rơi xuống cát, (hạt) mọc lên rồi kết thành quả, vị của nó ngon ngọt mát. Vì nó từ phương tây đến nên gọi là dưa tây (dưa hấu).',
+      notes: [['外國人也', 'câu phán đoán với 也'], ['賜 tứ', 'ban cho (vua cho bề tôi)'], ['妾 thiếp', 'vợ lẽ; ở đây: người vợ'], ['漸 tiệm', 'phó từ: dần dần'], ['都 đô', 'phó từ: đều (khác 都 = kinh đô)'], ['是 thị', 'hệ từ: là'], ['前身 tiền thân', 'kiếp trước'], ['置 trí', 'đặt, đày (lược tân ngữ: An Tiêm)'], ['既 kí', 'phó từ: đã'], ['吾何憂哉', 'câu phản vấn: ta lo gì chứ'], ['忽 hốt', 'bỗng'], ['吐 thổ', 'nhả ra'], ['瓜核 qua hạch', 'hạt dưa'], ['其味好清', 'câu miêu tả (ví dụ của bài giảng)'], ['以其…', '以: vì; 其 đại từ chủ ngữ cụm C–V']],
+      guide: ['Câu 天既生我，吾何憂哉 thuộc loại nào? Dịch sao cho đúng sắc thái?', 'Tìm câu lược chủ ngữ và câu lược tân ngữ.'],
+      comment: '<p><b>吾何憂哉</b> có hình thức nghi vấn (何 + 哉) nhưng là <b>phản vấn</b>: không hỏi, mà khẳng định “ta chẳng lo gì”. Đó là tinh thần của truyện: con người tự lực trước nghịch cảnh. Đoạn này cũng có <b>是</b> làm hệ từ (都是我前身之物) và <b>都</b> là phó từ “đều” — khác hẳn 都 “đóng đô” trong truyện Đinh Tiên Hoàng.</p>' }
+  ],
+  concepts: [
+    { id: 'cau-mucdich', han: '陳述 · 祈使 · 疑問 · 感歎', term: 'Bốn loại câu theo mục đích nói', def: 'Trần thuật (trình bày, miêu tả); cầu khiến (mệnh lệnh, khuyên can, ngăn cấm: 莫, 勿, 毋, 無, 其); nghi vấn (đại từ nghi vấn, 乎/與/耶) gồm hỏi thật và phản vấn (豈, 何…哉, 不亦…乎); cảm thán (嗚呼, 夫, 哉, 矣).', ex: '吾鄉多勝景; 莫謂春殘花落盡; 何為不去也; 賢哉，回也.', counter: 'Thấy chữ 何 là cho rằng câu hỏi thật.', rel: ['nghivan', 'ngukhi', 'pt-phudinh', 'phanvan'] },
+    { id: 'phanvan', han: '反問', term: 'Câu phản vấn (hỏi tu từ)', def: 'Câu có hình thức nghi vấn nhưng không cần trả lời, dùng để khẳng định hoặc phủ định mạnh. Dấu hiệu: 豈, 何…哉, 安…哉, 何乃, 不亦…乎, 寧. Dịch: “há…, lẽ nào…, …chứ, chẳng phải…sao”.', ex: '豈得兩賢; 吾何憂哉; 何乃庇人宇下; 不亦惑乎.', counter: 'Câu hỏi thật: 何為不去也 (cần câu trả lời 無苛政).', rel: ['cau-mucdich', 'nghivan'] }
+  ],
+  drills: [
+    { t: 'mcq', ch: '莫謂', q: '莫謂春殘花落盡 thuộc loại câu:', o: ['Trần thuật', 'Cầu khiến (莫 = đừng)', 'Nghi vấn', 'Cảm thán'], a: 1, why: 'Ví dụ của bài giảng.' },
+    { t: 'mcq', ch: '吾何憂哉', q: '吾何憂哉 là:', o: ['Câu hỏi thật', 'Câu phản vấn (khẳng định: ta chẳng lo gì)', 'Câu cầu khiến', 'Câu phán đoán'], a: 1, why: '何…哉 hỏi tu từ.' },
+    { t: 'mcq', ch: '何為不去也', q: '何為不去也 là:', o: ['Câu hỏi thật (có câu trả lời 無苛政)', 'Câu phản vấn', 'Câu cảm thán', 'Câu cầu khiến'], a: 0, why: 'Ví dụ câu nghi vấn của bài giảng.' },
+    { t: 'mcq', ch: '豈得兩賢', q: '我有一女，豈得兩賢 — dịch đúng sắc thái:', o: ['Ta có một con gái, được hai người hiền chưa?', 'Ta chỉ có một con gái, há lại gả được cho cả hai người hiền?', 'Ta có một con gái và hai người hiền', 'Ta muốn hai người hiền'], a: 1, why: '豈 phản vấn → phủ định.' },
+    { t: 'mcq', ch: '小子識之', q: '小子識之 thuộc loại:', o: ['Trần thuật', 'Cầu khiến (các trò hãy nhớ lấy)', 'Nghi vấn', 'Phán đoán'], a: 1, why: 'Lời dặn bảo, chủ ngữ ngôi 2.' },
+    { t: 'mcq', ch: '無煩', q: '陛下無煩他慮也 — 無 là:', o: ['Động từ “không có”', 'Phó từ cấm chỉ: đừng', 'Đại từ', 'Ngữ khí từ'], a: 1, why: 'Câu cầu khiến (khuyên).' },
+    { t: 'mcq', ch: '夫', q: '夫！善用兵者在乎審時勢而已 — 夫 đầu câu ở ví dụ này được bài giảng xem là:', o: ['Danh từ “chồng”', 'Thán từ (than ôi) — câu cảm thán', 'Đại từ', 'Liên từ'], a: 1, why: 'Ví dụ câu cảm thán của bài giảng.' },
+    { t: 'tr', src: '天既生我，吾何憂哉。', rd: 'Thiên kí sinh ngã, ngô hà ưu tai.', a: 'Trời đã sinh ra ta, ta lo gì chứ!', why: 'Câu phản vấn.' },
+    { t: 'tr', src: '小子識之，苛政猛於虎也。', rd: 'Tiểu tử chí chi, hà chính mãnh ư hổ dã.', a: 'Các trò hãy ghi nhớ: chính sách hà khắc còn dữ hơn cả hổ.', why: 'Cầu khiến + so sánh hơn.' }
+  ],
+  socra: ['Đưa mình một câu, mình xếp loại theo mục đích nói và chỉ ra dấu hiệu.', 'Làm sao biết một câu có 何 là hỏi thật hay phản vấn?'],
+  feynman: 'Giảng lại bốn loại câu theo mục đích nói, đặc biệt là phân biệt hỏi thật – phản vấn, dùng ví dụ trong Hà chính mãnh ư hổ và Mai An Tiêm.',
+  essay: 'Phân loại toàn bộ câu trong “Hà chính mãnh ư hổ” theo mục đích nói và theo tính chất vị ngữ; nhận xét giá trị của lối đối thoại trong văn bản.',
+  exam: {
+    points: ['Trần thuật: 吾鄉多勝景', 'Cầu khiến: 莫謂春殘花落盡; phó từ 莫, 勿, 毋, 無; 其 (hãy)', 'Nghi vấn: 何為不去也; đại từ nghi vấn, 乎/與/耶', 'Phản vấn: 豈得兩賢; 吾何憂哉; 何乃庇人宇下; 不亦惑乎 — dịch “há, lẽ nào, …chứ, chẳng phải…sao”', 'Cảm thán: 夫！善用兵者…; 賢哉，回也'],
+    qs: ['Trình bày các loại câu theo mục đích nói, cho ví dụ.', 'Thế nào là câu phản vấn? Tìm ví dụ trong các văn bản thực hành.']
+  },
+  readings: ['Tập bài giảng HN1, Bài 7, mục 3', 'Lễ ký, Đàn cung hạ (đoạn Hà chính mãnh ư hổ)', 'Mãn Giác thiền sư, Cáo tật thị chúng']
+};
+
+const HV_TINHLUOC = {
+  id: 'hv-tinhluoc', kind: 'lang', short: 'Tỉnh lược', title: 'Câu tỉnh lược', sub: 'Lược chủ ngữ (phổ biến nhất), lược tân ngữ, lược vị ngữ, lược giới từ; cách bổ sung khi dịch', who: 'Phần V · Ngữ pháp câu (cú pháp) — Bài 7 của tập bài giảng',
+  goals: ['Định nghĩa câu tỉnh lược theo bài giảng', 'Nhận diện và bổ sung chủ ngữ, tân ngữ, vị ngữ, giới từ bị lược', 'Dịch mạch lạc bằng cách đặt phần bổ sung trong ngoặc ( )'],
+  q: '何為不去也？曰：無苛政 — ba câu liền nhau, không câu nào có chủ ngữ. Ai hỏi, ai trả lời, và “không có chính sách hà khắc” ở đâu?',
+  context: '<p>Văn ngôn rất kiệm lời: cái gì đã rõ từ câu trước thì thường không nhắc lại. Đây là lý do số một khiến bản dịch của người học bị “cụt” hoặc hiểu sai chủ thể. Tập bài giảng xếp tỉnh lược vào mục <b>“Lưu ý một số dạng câu đặc biệt”</b>, cùng với đảo trang, bị động, so sánh.</p>',
+  lecture: [
+    { h: '📋 Theo tập bài giảng HN1 (Bài 7, mục 4.1)', html: `<p><b>Câu tỉnh lược</b>: câu loại bỏ bớt thành phần vốn phải có trong câu — <b>tỉnh lược chủ ngữ, tỉnh lược vị ngữ, tỉnh lược tân ngữ</b>. Câu tỉnh lược xuất hiện chủ yếu do nội dung bị lược <b>đã nói ở trước</b>. Cần chú ý <b>bổ sung các thành phần tỉnh lược khi dịch</b> để bản dịch mạch lạc, rõ ràng.</p>
+<p><b>Ví dụ của bài giảng</b> (Hà chính mãnh ư hổ):</p>
+<p>夫子問：「何為 <b>(CN1)</b> 不去也？」<b>(CN2)</b> 曰：「<b>(CN3)</b> 無苛政。」</p>
+<p>→ Khổng Tử hỏi: “Vì sao <b>(bà)</b> không bỏ đi nơi khác?” <b>(Người phụ nữ)</b> trả lời: “<b>(Ở đây)</b> không có chính sách hà khắc.”</p>
+<ul><li>CN1 = người phụ nữ; CN2 = người phụ nữ; CN3 = nơi người phụ nữ sống.</li></ul>` },
+    { h: 'Bốn kiểu tỉnh lược — ví dụ từ văn bản thực hành', html: `<table class="ac-tbl"><tr><th>Kiểu</th><th>Ví dụ</th><th>Bổ sung</th></tr>
+<tr><td><b>Lược chủ ngữ</b> (hay gặp nhất)</td><td>因釋其耒而守株 (Thủ chu); 遽刻其舟 (Khắc chu); 有志。不屈。(Lê Thái Tổ)</td><td>(người cày); (người nước Sở); (Lê Thái Tổ)</td></tr>
+<tr><td>— chủ ngữ của lời thoại 曰</td><td>王問之，曰一是山精… (Sơn Tinh)</td><td>(hai người) nói</td></tr>
+<tr><td><b>Lược tân ngữ</b></td><td>王大怒，置于海外 (Mai An Tiêm); 多命以蘆花前導 (Đinh Tiên Hoàng); 山精迎回傘圓山</td><td>置(之 — An Tiêm); 命(兒童); 迎(媚娘)</td></tr>
+<tr><td><b>Lược vị ngữ</b> (thường trong câu song song)</td><td>一鼓作氣，再而衰，三而竭 (Tả truyện)</td><td>再(鼓)而衰, 三(鼓)而竭</td></tr>
+<tr><td><b>Lược giới từ</b> (mở rộng)</td><td>將軍戰河北，臣戰河南 (Sử ký)</td><td>戰(於)河北 — đánh ở phía bắc sông</td></tr></table>
+<p><b>Nhận xét</b>: ở các truyện Việt Nam viết bằng Hán văn (Lĩnh Nam chích quái, sử truyện), chủ ngữ thường nêu <b>một lần ở đầu đoạn</b> rồi lược suốt các câu sau; khi chủ ngữ đổi, văn bản mới nêu tên mới (水精後至… 山精捍之。水精襲之。).</p>` },
+    { h: 'Quy trình bổ sung khi dịch', html: `<ol><li>Câu thiếu chủ ngữ? → hỏi “<b>ai</b> làm hành động này?” → tìm <b>nhân vật gần nhất đã được nhắc</b> và hợp nghĩa.</li>
+<li>Động từ ngoại động mà không có tân ngữ? → hỏi “làm <b>cái gì / ai</b>?” → lấy từ câu trước.</li>
+<li>Câu song song mà một vế chỉ còn trạng ngữ (再而衰)? → chép lại động từ của vế đầu.</li>
+<li>Danh từ nơi chốn đứng ngay sau động từ (戰河北)? → thêm “ở”.</li>
+<li>Khi dịch, đặt phần bổ sung trong <b>ngoặc đơn ( )</b> — đề thi thường chấm điểm chỗ này.</li></ol>` }
+  ],
+  texts: [
+    { title: 'Sơn Tinh – Thuỷ Tinh', src: 'Văn bản thực hành HN1 số 7 · theo Lĩnh Nam chích quái (lược)', lang: 'zh-TW',
+      orig: '初雄王有女曰媚娘。時有二人自外來，拜求婚。王問之，曰一是山精，一是水精。王曰：「我有一女，豈得兩賢。」約來日，具禮先來者與之。明日，山精將珍寶先來拜獻。王如約嫁之。山精迎回傘圓山。水精後至，悔恨不及，乃作雲雨，率水族追之。山精捍之。水精襲之。山精神化以弩射之。水精退走。每年常漲水相攻云。',
+      reading: 'Sơ Hùng Vương hữu nữ viết Mị Nương. Thời hữu nhị nhân tự ngoại lai, bái cầu hôn. Vương vấn chi, viết nhất thị Sơn Tinh, nhất thị Thuỷ Tinh. Vương viết: “Ngã hữu nhất nữ, khởi đắc lưỡng hiền.” Ước lai nhật, cụ lễ tiên lai giả dữ chi. Minh nhật, Sơn Tinh tương trân bảo tiên lai bái hiến. Vương như ước giá chi. Sơn Tinh nghênh hồi Tản Viên sơn. Thuỷ Tinh hậu chí, hối hận bất cập, nãi tác vân vũ, suất thuỷ tộc truy chi. Sơn Tinh hãn chi. Thuỷ Tinh tập chi. Sơn Tinh thần hoá dĩ nỗ xạ chi. Thuỷ Tinh thoái tẩu. Mỗi niên thường trướng thuỷ tương công vân.',
+      vi: 'Thuở xưa, Hùng Vương có người con gái tên là Mị Nương. Bấy giờ có hai người từ nơi khác đến, lạy xin cầu hôn. Vua hỏi họ, (họ) nói một người là Sơn Tinh, một người là Thuỷ Tinh. Vua nói: “Ta (chỉ) có một con gái, há gả được cho cả hai người hiền?” (Vua) hẹn ngày mai, ai đủ lễ đến trước thì gả cho người ấy. Hôm sau, Sơn Tinh đem châu báu đến trước lạy dâng. Vua theo đúng hẹn gả (Mị Nương) cho chàng. Sơn Tinh đón (Mị Nương) về núi Tản Viên. Thuỷ Tinh đến sau, hối hận không kịp, bèn làm mây mưa, dẫn loài thuỷ tộc đuổi theo (Sơn Tinh). Sơn Tinh chống lại. Thuỷ Tinh đánh úp. Sơn Tinh dùng phép thần biến hoá, lấy nỏ bắn. Thuỷ Tinh lui chạy. Hằng năm (Thuỷ Tinh) thường dâng nước đánh nhau, (người ta) nói như thế.',
+      notes: [['初 sơ', 'thuở đầu, thuở xưa'], ['曰 viết (有女曰媚娘)', 'gọi là, tên là'], ['拜 bái', 'lạy'], ['曰一是山精', 'lược chủ ngữ: (hai người) nói'], ['豈得兩賢', 'phản vấn'], ['約來日', 'lược chủ ngữ: (vua) hẹn'], ['具禮先來者', 'cụm 者: người đủ lễ đến trước'], ['與之', '與: cho, gả cho; lược tân ngữ trực tiếp (Mị Nương)'], ['將 tương', 'cầm, đem (động từ)'], ['嫁之', 'gả cho chàng (之 = Sơn Tinh)'], ['迎回', 'lược tân ngữ: đón (Mị Nương) về'], ['捍 hãn', 'chống giữ'], ['襲 tập', 'đánh úp'], ['神化 thần hoá', 'dùng phép thần biến hoá'], ['以弩 dĩ nỗ', 'trạng ngữ: bằng nỏ'], ['云 vân', 'cuối câu: (người ta) nói vậy — lược chủ ngữ phiếm chỉ']],
+      guide: ['Tìm tất cả chỗ lược chủ ngữ và bổ sung.', 'Tìm các chỗ lược tân ngữ (迎回, 與之…).', 'Vì sao từ 水精後至 trở đi, tên nhân vật lại được nhắc liên tục?'],
+      comment: '<p>Đoạn này là bài tập tỉnh lược lý tưởng: lược chủ ngữ ở <b>曰一是山精</b> (hai người nói), <b>約來日</b> (vua hẹn), <b>每年常漲水相攻云</b> (Thuỷ Tinh dâng nước; người ta nói); lược tân ngữ ở <b>迎回傘圓山</b> (đón Mị Nương). Đoạn giao chiến (山精捍之。水精襲之。…) thì <b>nhắc tên liên tục</b> vì chủ thể đổi qua lại từng câu — không nhắc sẽ không biết ai đánh ai.</p>' },
+    { title: 'Trần Thủ Độ', src: 'Văn bản thực hành HN1 số 9', lang: 'zh-TW',
+      orig: '陳守度才略過人。時元虜勢甚盛。陳太宗問攻守之計。陳守度對曰：「臣首未至地，陛下無煩他慮也。」太宗之得天下者皆其謀力也。甲子年春正月，陳守度卒，年七十一。',
+      reading: 'Trần Thủ Độ tài lược quá nhân. Thời Nguyên lỗ thế thậm thịnh. Trần Thái Tông vấn công thủ chi kế. Trần Thủ Độ đối viết: “Thần thủ vị chí địa, bệ hạ vô phiền tha lự dã.” Thái Tông chi đắc thiên hạ giả giai kì mưu lực dã. Giáp Tý niên xuân chính nguyệt, Trần Thủ Độ tốt, niên thất thập nhất.',
+      vi: 'Trần Thủ Độ tài năng mưu lược hơn người. Bấy giờ thế giặc Nguyên rất mạnh. Trần Thái Tông hỏi kế đánh hay giữ. Trần Thủ Độ đáp: “Đầu thần chưa rơi xuống đất, xin bệ hạ đừng lo nghĩ gì khác.” Thái Tông có được thiên hạ đều nhờ mưu sức của ông. Tháng giêng mùa xuân năm Giáp Tý, Trần Thủ Độ mất, (thọ) bảy mươi mốt tuổi.',
+      notes: [['才略過人', 'câu tự thuật: tài lược vượt hơn người'], ['元虜 Nguyên lỗ', 'giặc Nguyên (虜: tiếng gọi khinh)'], ['甚盛', 'phó từ mức độ + hình dung từ → câu miêu tả'], ['攻守之計', 'cụm danh từ có 之: kế đánh và giữ'], ['對曰 đối viết', 'đáp (bề tôi trả lời vua)'], ['首 thủ', 'đầu'], ['未 vị', 'chưa'], ['無 vô', 'đừng (cầu khiến)'], ['煩 phiền', 'phiền, bận lòng'], ['太宗之得天下者', 'cụm C–V có 之 + 者 làm phần đề: việc Thái Tông có được thiên hạ'], ['皆其謀力也', 'câu phán đoán: đều là (nhờ) mưu sức của ông'], ['卒 tốt', 'chết, mất'], ['年七十一', 'lược động từ: (hưởng) năm bảy mươi mốt']],
+      guide: ['Câu nào có phần bị lược? Bổ sung.', 'Phân tích câu 太宗之得天下者皆其謀力也.'],
+      comment: '<p>Câu <b>年七十一</b> là kiểu tỉnh lược rất hay gặp trong sử truyện: lược động từ (享/壽) — dịch “thọ bảy mươi mốt tuổi”. Câu <b>太宗之得天下者皆其謀力也</b> là câu phán đoán: phần đề là cụm C–V có 之 + 者 (việc Thái Tông được thiên hạ), phần thuyết là 皆其謀力 + 也. Lời đáp <b>臣首未至地，陛下無煩他慮也</b> là câu phức hợp (hai chủ ngữ 臣首 / 陛下), vế sau là cầu khiến.</p>' }
+  ],
+  concepts: [
+    { id: 'tinhluoc', han: '省略', term: 'Câu tỉnh lược', def: 'Câu bỏ bớt thành phần vốn phải có (chủ ngữ, vị ngữ, tân ngữ; mở rộng: giới từ) vì đã nói ở trước hoặc rõ từ ngữ cảnh. Khi dịch phải bổ sung, đặt trong ngoặc ( ).', ex: '何為(CN)不去也？(CN)曰：(CN)無苛政; 置(之)于海外; 再(鼓)而衰.', counter: 'Dịch thiếu chủ thể khiến câu tối nghĩa hoặc sai người.', rel: ['thanhphan', 'cau-cautao', 'phantich'] }
+  ],
+  drills: [
+    { t: 'mcq', ch: '因釋其耒', q: '因釋其耒而守株 — chủ ngữ bị lược là:', o: ['Con thỏ', 'Người cày ruộng (người nước Tống)', 'Gốc cây', 'Người nước Tống nói chung'], a: 1, why: 'Đã nói ở câu đầu 宋人有耕田者.' },
+    { t: 'mcq', ch: '無苛政', q: 'Trong 曰：「無苛政」, chủ thể của 無 (CN3 theo bài giảng) là:', o: ['Khổng Tử', 'Người phụ nữ', 'Nơi người phụ nữ sống', 'Con hổ'], a: 2, why: '(Ở đây) không có chính sách hà khắc.' },
+    { t: 'mcq', ch: '置于海外', q: '王大怒，置于海外無人之地 — lược thành phần nào?', o: ['Chủ ngữ', 'Tân ngữ (An Tiêm)', 'Vị ngữ', 'Không lược'], a: 1, why: '置(之).' },
+    { t: 'mcq', ch: '再而衰', q: '一鼓作氣，再而衰 — 再 lược:', o: ['Chủ ngữ', 'Vị ngữ (động từ 鼓)', 'Tân ngữ', 'Giới từ'], a: 1, why: '再(鼓)而衰.' },
+    { t: 'mcq', ch: '戰河北', q: '將軍戰河北 — lược:', o: ['Chủ ngữ', 'Giới từ 於 (đánh ở phía bắc sông)', 'Tân ngữ', 'Vị ngữ'], a: 1, why: '戰(於)河北.' },
+    { t: 'mcq', ch: '迎回', q: '山精迎回傘圓山 — bổ sung đúng:', o: ['Sơn Tinh đón (vua) về', 'Sơn Tinh đón (Mị Nương) về núi Tản Viên', '(Thuỷ Tinh) đón về', 'Không cần bổ sung'], a: 1, why: 'Lược tân ngữ.' },
+    { t: 'mcq', ch: '年七十一', q: '陳守度卒，年七十一 — 年七十一 dịch:', o: ['Năm 71', '(Thọ) bảy mươi mốt tuổi', 'Bảy mươi mốt năm sau', 'Năm thứ 71'], a: 1, why: 'Lược động từ chỉ tuổi thọ.' },
+    { t: 'tr', src: '夫子問：「何為不去也？」曰：「無苛政。」', rd: 'Phu tử vấn: “Hà vi bất khứ dã?” Viết: “Vô hà chính.”', a: 'Phu tử hỏi: “Vì sao (bà) không bỏ đi?” (Người phụ nữ) đáp: “(Ở đây) không có chính sách hà khắc.”', why: 'Ba chỗ lược chủ ngữ — ví dụ của bài giảng.' },
+    { t: 'tr', src: '約來日，具禮先來者與之。', rd: 'Ước lai nhật, cụ lễ tiên lai giả dữ chi.', a: '(Vua) hẹn ngày mai, ai đủ lễ đến trước thì gả (con gái) cho người ấy.', why: 'Lược chủ ngữ và tân ngữ trực tiếp.' }
+  ],
+  socra: ['Cho mình một đoạn trong 14 văn bản, mình đánh dấu mọi chỗ tỉnh lược.', 'Vì sao văn ngôn chấp nhận lược nhiều đến vậy mà người xưa vẫn hiểu?'],
+  feynman: 'Giảng lại: câu tỉnh lược là gì, bốn kiểu lược, quy trình bổ sung khi dịch — dùng ví dụ 何為不去也 của bài giảng.',
+  essay: 'Dịch “Sơn Tinh – Thuỷ Tinh”, bổ sung mọi thành phần tỉnh lược trong ngoặc đơn, và lập bảng thống kê các kiểu lược.',
+  exam: {
+    points: ['Định nghĩa: bỏ bớt thành phần vốn phải có (chủ ngữ, vị ngữ, tân ngữ) vì đã nói ở trước; khi dịch phải bổ sung', 'Ví dụ bài giảng: 夫子問：「何為(CN1)不去也？」(CN2)曰：「(CN3)無苛政」', 'Lược chủ ngữ: 因釋其耒而守株; 遽刻其舟; 不屈', 'Lược tân ngữ: 置(之)于海外; 迎(媚娘)回', 'Lược vị ngữ: 再(鼓)而衰; lược giới từ: 戰(於)河北', 'Bổ sung trong ngoặc ( ) khi dịch'],
+    qs: ['Thế nào là câu tỉnh lược? Cho ví dụ và cách bổ sung khi dịch.', 'Dịch và bổ sung thành phần tỉnh lược: đoạn Sơn Tinh – Thuỷ Tinh / Hà chính mãnh ư hổ.']
+  },
+  readings: ['Tập bài giảng HN1, Bài 7, mục 4.1', 'Lĩnh Nam chích quái — truyện Tản Viên (bản dịch)', '王力《古代漢語》— 省略']
+};
+
 const ACAD_HANVAN = {
   format: 'chutchi-course@1', id: 'han-van', field: 'Hán Nôm', icon: '📜', color: '#ffe680',
   title: 'Cơ sở Hán văn cổ',
@@ -2293,12 +2561,12 @@ const ACAD_HANVAN = {
     { title: 'Phần V · Ngữ pháp câu (cú pháp)', lessons: [
       HV_THANHPHAN,
       HV_DOANNGU,
+      HV_CAUPHUC,
+      HV_CAUVINGU,
+      HV_CAUMUCDICH,
+      HV_TINHLUOC,
       HV_DAOTRANG,
-      { id: 'hv-tinhluoc', title: 'Tỉnh lược', sub: 'Lược chủ ngữ, tân ngữ, giới từ, vị ngữ' },
-      { id: 'hv-cauvingu', title: 'Phân loại câu theo vị ngữ', sub: 'Phán đoán, trần thuật, miêu tả, tồn tại' },
-      { id: 'hv-caumucdich', title: 'Phân loại câu theo mục đích', sub: 'Trần thuật, nghi vấn – phản vấn, cầu khiến, cảm thán' },
-      { id: 'hv-phudinh', title: 'Câu phủ định, bị động, so sánh', sub: '見, 為…所, 於, 被; 於, 如, 莫…於' },
-      { id: 'hv-cauphuc', title: 'Câu phức', sub: 'Đẳng lập và chính phụ' },
+      { id: 'hv-phudinh', title: 'Câu bị động và câu so sánh', sub: 'Bị động: 於/于, 見, 被, 為…所; so sánh ngang bằng (如, 若, 猶), không bằng (不如, 不若), hơn (Hdt + 於) — theo bài giảng' },
       { id: 'hv-codinh', title: 'Các cấu trúc cố định', sub: '不亦…乎, 何…之有, 如…何, 無乃…乎, 以…為…; quy trình phân tích câu' }] },
     { title: 'Phần VI · Đọc – dịch văn bản cổ', lessons: [
       { id: 'hv-phuongphap', title: 'Phương pháp đọc – dịch', sub: 'Phiên âm, giải nghĩa, dịch nghĩa, dịch thơ; cú đậu' },
