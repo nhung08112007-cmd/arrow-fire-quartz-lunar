@@ -537,6 +537,7 @@ const HV_DONGTU = {
 <ul><li><b>Cụm Động Bổ</b>: {PT phủ/khẳng định … PT khả năng} – Đgt – (Tân ngữ). Phó từ phủ/khẳng định đứng <b>xa nhất</b>, phó từ khả năng đứng <b>gần</b> động từ nhất.</li>
 <li><b>Cụm Động Tân</b>: Bổ ngữ – Đgt – Tân ngữ.</li>
 <li><b>Cụm Giới Tân</b>: {Giới từ + Tân ngữ} – Đgt – Tân ngữ.</li></ul>
+<div class="ac-book">📘 <b>Đối chiếu tập bài giảng HN1 (bản viết của cô, Bài 6)</b>: thành phần đứng <b>trước</b> động từ gọi là <b>trạng ngữ</b> (cụm <b>trạng trung</b>: 與兒童戲, 以蘆花前導); thành phần đứng <b>sau</b> động từ chỉ nơi chốn, mục đích… gọi là <b>bổ ngữ</b> (cụm <b>động bổ</b>: 臥沙場, 都華閭, 起兵於藍山). Khi làm bài, dùng cách gọi trong tập bài giảng.</div>
 <table class="ac-tbl"><tr><td>不</td><td>敢</td><td>明言，</td><td>乃</td><td>託</td><td>于</td><td>行役</td></tr>
 <tr><td><i>PT phủ định</i></td><td><i>PT khả năng</i></td><td><i>Đgt</i></td><td><i>liên</i></td><td><i>Đgt</i></td><td><i>giới</i></td><td><i>Tân ngữ</i></td></tr>
 <tr><td>không</td><td>dám</td><td>nói rõ,</td><td>bèn</td><td>xung (gửi mình)</td><td>vào</td><td>quân dịch</td></tr></table>
@@ -2030,24 +2031,25 @@ const HV_BANGTRA = {
 };
 
 const HV_THANHPHAN = {
-  id: 'hv-thanhphan', kind: 'lang', short: 'Thành phần câu', title: 'Thành phần câu; phần đề – phần thuyết', sub: 'Chủ ngữ, vị ngữ, tân ngữ, định ngữ, bổ ngữ (theo cách gọi của lớp) / trạng ngữ; nòng cốt câu; phần đề – phần thuyết; quy trình phân tích một câu', who: 'Phần V · Ngữ pháp câu (cú pháp)',
-  goals: ['Kể và nhận diện các thành phần câu: chủ ngữ, vị ngữ, tân ngữ, định ngữ, thành phần phụ trước động từ, thành phần sau động từ', 'Hiểu khái niệm nòng cốt câu, phần đề – phần thuyết theo giáo trình', 'Dùng đúng thuật ngữ của lớp (cụm Động Bổ, Động Tân, Giới Tân) và biết cách gọi tương đương ở sách khác', 'Phân tích trọn một câu văn ngôn theo quy trình 5 bước'],
+  id: 'hv-thanhphan', kind: 'lang', short: 'Thành phần câu', title: 'Thành phần câu; phần đề – phần thuyết', sub: 'Chủ ngữ, vị ngữ, tân ngữ, định ngữ, trạng ngữ (trước động từ), bổ ngữ (sau động từ); nòng cốt câu; phần đề – phần thuyết; quy trình phân tích một câu', who: 'Phần V · Ngữ pháp câu (cú pháp)',
+  goals: ['Kể và nhận diện các thành phần câu: chủ ngữ, vị ngữ, tân ngữ, định ngữ, trạng ngữ, bổ ngữ', 'Hiểu khái niệm nòng cốt câu, phần đề – phần thuyết theo giáo trình', 'Dùng đúng thuật ngữ trong tập bài giảng HN1: trung tâm ngữ, định ngữ, trạng ngữ (trước Đgt), bổ ngữ (sau Đgt)', 'Phân tích trọn một câu văn ngôn theo quy trình 5 bước'],
   q: '兔走觸株，折頸而死 — một câu mà có bốn động từ. Đâu là “xương sống” của câu, đâu là phần phụ? Và làm sao trình bày điều đó cho đúng ý giám khảo?',
-  context: '<p>Phần cú pháp bắt đầu từ bài này. Câu hỏi phân tích câu (“xác định thành phần câu”, “phân tích cấu trúc câu sau”) là dạng đề rất hay gặp. Điều quan trọng nhất: <b>dùng đúng thuật ngữ của lớp</b>. Slide của cô dùng <b>“thực từ đảm nhiệm phần đề và phần thuyết trong một nòng cốt câu”</b> và các cụm <b>Động Bổ / Động Tân / Giới Tân</b>.</p>',
+  context: '<p>Phần cú pháp bắt đầu từ bài này. Câu hỏi phân tích câu (“xác định thành phần câu”, “phân tích cấu trúc câu sau”) là dạng đề rất hay gặp. Điều quan trọng nhất: <b>dùng đúng thuật ngữ của lớp</b>. Tập bài giảng HN1 của cô định nghĩa câu là đơn vị thông báo trọn vẹn, <b>thông thường gồm chủ ngữ và vị ngữ</b>; slide Thực từ nói thực từ đảm nhiệm <b>phần đề và phần thuyết trong nòng cốt câu</b>.</p>',
   lecture: [
-    { h: '📋 Thuật ngữ theo bài giảng trên lớp', html: `<p><b>Từ slide Thực từ</b>: thực từ có khả năng <b>đứng độc lập</b> để đảm nhiệm <b>phần đề</b> và <b>phần thuyết</b> trong một <b>nòng cốt câu</b>.</p>
-<p><b>Từ slide Động từ</b> (trật tự các cụm):</p>
-<ul><li><b>Cụm Động Bổ</b>: {PT phủ/khẳng định … PT khả năng} – Đgt – (Tân ngữ). Ở đây cô gọi các thành phần phụ <b>đứng trước động từ</b> (phó từ phủ định, phó từ khả năng…) là <b>bổ ngữ</b>.</li>
-<li><b>Cụm Động Tân</b>: Bổ ngữ – Đgt – Tân ngữ.</li>
-<li><b>Cụm Giới Tân</b>: {Giới từ + Tân ngữ} – Đgt – Tân ngữ.</li></ul>
-<div class="ac-book">⚠️ <b>Lưu ý thuật ngữ</b>: trong nhiều sách ngữ pháp (王力《古代漢語》 và đa số sách tiếng Hán), thành phần phụ đứng <b>trước</b> động từ gọi là <b>trạng ngữ</b> (狀語), còn <b>bổ ngữ</b> (補語) là thành phần đứng <b>sau</b> động từ (vd. cụm 於 sau động từ: 取之於藍). Khi làm bài cho lớp, <b>dùng cách gọi của cô</b>; nếu muốn chắc, có thể ghi thêm trong ngoặc “(sách khác gọi là trạng ngữ)”.</div>` },
+    { h: '📋 Thuật ngữ theo bài giảng trên lớp', html: `<p><b>Câu</b> (tập bài giảng HN1, Bài 7, dẫn Đinh Trọng Thanh): đơn vị của lời nói cho một thông báo trọn vẹn, thông thường gồm <b>chủ ngữ</b> (đối tượng trần thuật, thường đứng trước) và <b>vị ngữ</b> (nội dung trần thuật, thường đứng sau). <b>Slide Thực từ</b>: thực từ đảm nhiệm <b>phần đề</b> và <b>phần thuyết</b> trong nòng cốt câu.</p>
+<p><b>Thành phần phụ quanh động từ</b> (tập bài giảng, Bài 6 — cụm động từ, cụm giới tân):</p>
+<ul><li>Đứng <b>trước</b> động từ = <b>trạng ngữ</b> (cụm <b>trạng trung</b>): 與兒童戲, 以蘆花前導, 以官職誘.</li>
+<li>Đứng <b>sau</b> động từ, chỉ nơi chốn, mục đích… = <b>bổ ngữ</b> (cụm <b>động bổ</b>): 臥沙場, 都華閭, 鳴在澗中, 起兵於藍山.</li>
+<li>Đối tượng của động từ = <b>tân ngữ</b> (cụm <b>động tân</b>): 看明月, 濟大難, 問攻守之計.</li>
+<li>Trong cụm danh từ: danh từ chính là <b>trung tâm ngữ</b>, thành phần bổ sung đứng trước là <b>định ngữ</b>; dịch <b>từ trung tâm ngữ trước</b>, rồi đến định ngữ.</li></ul>
+<div class="ac-book">📌 Bản cũ của bài này hiểu sơ đồ “Động Bổ” trên slide Động từ là phó từ <i>trước</i> động từ. Tập bài giảng viết của cô cho thấy cách gọi đúng là <b>trạng ngữ trước – bổ ngữ sau</b>, trùng với sách ngữ pháp thông dụng (王力《古代漢語》). Khi làm bài, theo cách gọi này.</div>` },
     { h: 'Sáu thành phần câu', html: `<table class="ac-tbl"><tr><th>Thành phần</th><th>Vai trò</th><th>Thường là</th><th>Ví dụ</th></tr>
 <tr><td><b>Chủ ngữ</b></td><td>cái được nói đến</td><td>danh từ, đại từ, cụm 者, cụm 之 (C–V)</td><td><b>兔</b>走觸株</td></tr>
 <tr><td><b>Vị ngữ</b></td><td>điều nói về chủ ngữ</td><td>động từ, hình dung từ, danh từ (câu phán đoán)</td><td>兔<b>走觸株</b>; 城<b>高</b>; 陳勝者，<b>陽城人</b>也</td></tr>
 <tr><td><b>Tân ngữ</b></td><td>đối tượng của động từ / giới từ</td><td>danh từ, đại từ</td><td>觸<b>株</b>; 習<b>之</b>; 以<b>米</b></td></tr>
 <tr><td><b>Định ngữ</b></td><td>bổ nghĩa cho danh từ, đứng trước</td><td>hình dung từ, danh từ, đại từ, cụm + 之</td><td><b>孤</b>松; <b>千里之</b>行; <b>其</b>耒</td></tr>
-<tr><td><b>Thành phần phụ trước Đgt</b> (cô: <b>bổ ngữ</b>; sách khác: trạng ngữ)</td><td>chỉ phủ định, khả năng, thời gian, cách thức…</td><td>phó từ, năng nguyện, danh từ, cụm giới tân</td><td><b>不敢</b>明言; 吾<b>日三</b>省; <b>以米</b>作餅</td></tr>
-<tr><td><b>Thành phần sau Đgt</b> (sách khác: bổ ngữ)</td><td>nơi chốn, so sánh, đối tượng gián tiếp</td><td>cụm 於 / 乎</td><td>取之<b>於藍</b>; 青<b>於藍</b>; 戰<b>於長勺</b></td></tr></table>` },
+<tr><td><b>Trạng ngữ</b> (trước Đgt)</td><td>chỉ phủ định, khả năng, thời gian, cách thức…</td><td>phó từ, năng nguyện, danh từ, cụm giới tân</td><td><b>不敢</b>明言; 吾<b>日三</b>省; <b>以米</b>作餅</td></tr>
+<tr><td><b>Bổ ngữ</b> (sau Đgt)</td><td>nơi chốn, so sánh, đối tượng gián tiếp</td><td>cụm 於 / 乎</td><td>取之<b>於藍</b>; 青<b>於藍</b>; 戰<b>於長勺</b></td></tr></table>` },
     { h: 'Nòng cốt câu; phần đề – phần thuyết', html: `<p><b>Nòng cốt câu</b> là phần tối thiểu để câu đứng được: thường là <b>chủ ngữ + vị ngữ</b> (hoặc chỉ vị ngữ khi chủ ngữ bị lược). Các thành phần còn lại (định ngữ, thành phần phụ trước/sau động từ) mở rộng nòng cốt.</p>
 <p><b>Phần đề</b> (theo cách phân tích của ngữ pháp tiếng Việt, được giáo trình Hán Nôm ở Việt Nam dùng): <b>cái được đem ra để nói</b>; <b>phần thuyết</b>: <b>điều nói về nó</b>. Phần đề thường trùng chủ ngữ, nhưng có thể là:</p>
 <ul><li>Một chủ đề đánh dấu bằng 者: <b>師者</b> ‖ 所以傳道受業解惑也.</li>
@@ -2082,46 +2084,52 @@ const HV_THANHPHAN = {
       comment: '<p><b>師者</b> ‖ <b>所以傳道受業解惑也</b>. Câu phán đoán văn ngôn không cần hệ từ: 者 đánh dấu phần đề, 也 khép phần thuyết. Phần thuyết là cụm danh từ 所以 + ba cụm động – tân song song.</p>' }
   ],
   concepts: [
-    { id: 'thanhphan', han: '句子成分', term: 'Thành phần câu', def: 'Chủ ngữ, vị ngữ, tân ngữ, định ngữ, thành phần phụ trước Đgt (lớp gọi là bổ ngữ; sách khác gọi trạng ngữ), thành phần sau Đgt (cụm 於; sách khác gọi bổ ngữ).', ex: '兔(CN) 走觸株(VN); 觸株(Đgt–Tân); 不敢明言 (PT phủ định – PT khả năng – Đgt).', counter: 'Từ loại (danh từ, động từ…) — là loại từ, không phải chức năng trong câu.', rel: ['detuyet', 'phantich'] },
+    { id: 'thanhphan', han: '句子成分', term: 'Thành phần câu', def: 'Chủ ngữ, vị ngữ, tân ngữ, định ngữ (trước trung tâm ngữ), trạng ngữ (trước Đgt: phó từ, cụm giới tân 以/與…), bổ ngữ (sau Đgt: nơi chốn, mục đích — 臥沙場, 起兵於藍山).', ex: '兔(CN) 走觸株(VN); 觸株 (Đgt–Tân); 以蘆花(TrN) 前導; 起兵 於藍山(BN).', counter: 'Từ loại (danh từ, động từ…) — là loại từ, không phải chức năng trong câu.', rel: ['detuyet', 'phantich'] },
     { id: 'detuyet', han: '主題 · 述題', term: 'Nòng cốt câu; phần đề – phần thuyết', def: 'Nòng cốt: phần tối thiểu để câu đứng được (C + V). Phần đề: cái đem ra để nói (chủ ngữ, chủ đề 者, trạng ngữ đầu câu, cụm C–V có 之); phần thuyết: điều nói về nó.', ex: '師者 ‖ 所以傳道受業解惑也; 朝 ‖ 聞道.', counter: 'Chỉ phân tích theo chủ – vị, bỏ qua chủ đề.', rel: ['thanhphan', 'thuc-tu'] },
     { id: 'phantich', han: '句子分析', term: 'Quy trình phân tích câu', def: '(1) Ngắt câu; (2) tìm động từ / vị ngữ chính; (3) tìm chủ ngữ (có lược?); (4) tìm tân ngữ (có đảo?); (5) gắn thành phần phụ (định ngữ, thành phần trước/sau Đgt).', ex: '兔走觸株，折頸而死: CN 兔 + chuỗi vị ngữ liên động.', counter: 'Dịch từng chữ theo thứ tự.', rel: ['thanhphan'] }
   ],
   drills: [
-    { t: 'mcq', q: 'Theo slide của cô, trong cụm 不敢明言, 不 và 敢 được gọi chung là:', o: ['Tân ngữ', 'Bổ ngữ (đứng trước động từ)', 'Định ngữ', 'Chủ ngữ'], a: 1, why: 'Cụm Động Bổ: {PT phủ định … PT khả năng} – Đgt. (Sách khác gọi là trạng ngữ.)' },
+    { t: 'mcq', ch: '以蘆花前導', q: 'Theo tập bài giảng, 以蘆花 trong 多命以蘆花前導 (Đinh Tiên Hoàng) là:', o: ['Tân ngữ', 'Trạng ngữ (cụm giới tân đứng trước Đgt — cụm trạng trung)', 'Bổ ngữ', 'Định ngữ'], a: 1, why: 'Trước Đgt = trạng ngữ; sau Đgt = bổ ngữ.' },
     { t: 'mcq', ch: '觸株', q: '兔走觸株 — 株 là:', o: ['Chủ ngữ', 'Tân ngữ của 觸', 'Định ngữ', 'Vị ngữ'], a: 1, why: 'Đối tượng của động từ 觸.' },
     { t: 'mcq', ch: '其耒', q: '釋其耒 — 其 làm thành phần gì?', o: ['Chủ ngữ', 'Định ngữ', 'Tân ngữ', 'Vị ngữ'], a: 1, why: '其 + danh từ 耒.' },
     { t: 'mcq', ch: '師者', q: '師者，所以傳道受業解惑也 — phần đề là:', o: ['師', '師者', '所以', '傳道'], a: 1, why: '者 đánh dấu chủ đề.' },
     { t: 'mcq', ch: '因釋其耒', q: 'Câu 因釋其耒而守株 thiếu:', o: ['Vị ngữ', 'Chủ ngữ (người cày, đã nói ở câu trước)', 'Tân ngữ', 'Định ngữ'], a: 1, why: 'Chủ ngữ bị lược.' },
-    { t: 'mcq', ch: '取之於藍', q: 'Theo sách ngữ pháp Trung Quốc, 於藍 trong 取之於藍 là:', o: ['Định ngữ', 'Bổ ngữ (thành phần sau động từ)', 'Chủ ngữ', 'Tân ngữ trực tiếp'], a: 1, why: 'Cụm giới tân 於 sau động từ.' },
+    { t: 'mcq', ch: '取之於藍', q: 'Theo tập bài giảng, 於藍山 trong 起兵於藍山 (Lê Thái Tổ) là:', o: ['Định ngữ', 'Bổ ngữ (cụm giới tân sau động từ — cụm động bổ)', 'Chủ ngữ', 'Tân ngữ trực tiếp'], a: 1, why: 'Cụm giới tân 於 sau động từ.' },
     { t: 'mcq', ch: '田中有株', q: '田中有株 — 田中 là:', o: ['Chủ ngữ', 'Thành phần chỉ nơi chốn đứng đầu câu (phần đề)', 'Tân ngữ', 'Vị ngữ'], a: 1, why: 'Câu tồn tại: nơi chốn + 有 + vật.' },
     { t: 'tr', src: '兔走觸株，折頸而死。', rd: 'Thố tẩu xúc chu, chiết cảnh nhi tử.', a: 'Thỏ chạy đâm vào gốc cây, gãy cổ mà chết.', why: 'CN 兔; chuỗi vị ngữ liên động; 而 nối.' },
     { t: 'tr', src: '宋人有耕者，田中有株。', rd: 'Tống nhân hữu canh giả, điền trung hữu chu.', a: 'Người nước Tống có kẻ cày ruộng, trong ruộng có gốc cây.', why: 'Hai câu tồn tại.' }
   ],
-  socra: ['Đưa mình một câu, mình sẽ phân tích theo 5 bước và vạch phần đề ‖ phần thuyết.', 'Vì sao một số sách gọi 不敢 là trạng ngữ, còn cô gọi là bổ ngữ? Khi thi nên viết thế nào?'],
+  socra: ['Đưa mình một câu, mình sẽ phân tích theo 5 bước và vạch phần đề ‖ phần thuyết.', 'Phân biệt trạng ngữ và bổ ngữ: cho mỗi loại hai ví dụ từ văn bản thực hành (Đinh Tiên Hoàng, Lê Thái Tổ).'],
   feynman: 'Giảng lại: các thành phần câu (dùng thuật ngữ của lớp), phần đề – phần thuyết, quy trình 5 bước — dùng câu 兔走觸株，折頸而死.',
   essay: 'Phân tích trọn đoạn Thủ chu đãi thố: ngắt câu, xác định thành phần từng câu, vạch phần đề ‖ phần thuyết, chỉ ra chỗ lược chủ ngữ.',
   exam: {
-    points: ['Thành phần: chủ ngữ, vị ngữ, tân ngữ, định ngữ, thành phần phụ trước Đgt (lớp: bổ ngữ / sách khác: trạng ngữ), cụm 於 sau Đgt (sách khác: bổ ngữ)', 'Trật tự (slide): Động Bổ {PT phủ/khẳng định … PT khả năng} – Đgt; Động Tân: Bổ ngữ – Đgt – Tân ngữ; Giới Tân: {Giới + Tân} – Đgt – Tân', 'Nòng cốt câu = C + V; thực từ đảm nhiệm phần đề và phần thuyết', 'Phần đề: chủ ngữ / chủ đề 者 / trạng ngữ đầu câu / cụm C–V có 之; phần thuyết: điều nói về nó', 'Quy trình 5 bước: ngắt câu → vị ngữ chính → chủ ngữ (lược?) → tân ngữ (đảo?) → thành phần phụ'],
+    points: ['Thành phần: chủ ngữ, vị ngữ, tân ngữ, định ngữ (+ trung tâm ngữ), trạng ngữ (trước Đgt), bổ ngữ (sau Đgt)', 'Cụm trạng trung: 以蘆花前導; cụm động bổ: 起兵於藍山, 臥沙場; cụm động tân: 看明月', 'Nòng cốt câu = C + V; thực từ đảm nhiệm phần đề và phần thuyết', 'Phần đề: chủ ngữ / chủ đề 者 / trạng ngữ đầu câu / cụm C–V có 之; phần thuyết: điều nói về nó', 'Quy trình 5 bước: ngắt câu → vị ngữ chính → chủ ngữ (lược?) → tân ngữ (đảo?) → thành phần phụ'],
     qs: ['Phân tích thành phần câu: 兔走觸株，折頸而死 / 師者，所以傳道受業解惑也.', 'Thế nào là phần đề, phần thuyết? Cho ví dụ.']
   },
   readings: ['Giáo trình của lớp: Thực từ (phần đề, phần thuyết), Động từ (trật tự cụm)', '王力《古代漢語》— 句子成分 (đối chiếu thuật ngữ)', 'Cao Xuân Hạo, Tiếng Việt — sơ thảo ngữ pháp chức năng (nguồn của khái niệm đề – thuyết)']
 };
 
 const HV_DOANNGU = {
-  id: 'hv-doanngu', kind: 'lang', short: 'Đoản ngữ', title: 'Đoản ngữ (cụm từ)', sub: 'Sáu loại cụm: chủ – vị, động – tân, chính – phụ, động – bổ, liên hợp, giới – tân; cụm 者 và cụm 所; cụm làm thành phần câu', who: 'Phần V · Ngữ pháp câu (cú pháp)',
-  goals: ['Kể và nhận diện sáu loại đoản ngữ', 'Nhận ra cụm chủ – vị có 之 làm thành phần câu (汝心之固)', 'Nhận diện cụm 者 và cụm 所 như cụm danh từ', 'Phân tích cụm lồng cụm (cụm trong cụm)'],
+  id: 'hv-doanngu', kind: 'lang', short: 'Đoản ngữ', title: 'Đoản ngữ (cụm từ)', sub: 'Theo tập bài giảng HN1: cụm liên hợp, cụm chủ vị, cụm chính phụ (cụm danh từ, cụm động từ: động tân – động bổ – trạng trung, cụm giới tân); cụm liên động; cụm 者 và 所', who: 'Phần V · Ngữ pháp câu (cú pháp)',
+  goals: ['Phân loại cụm từ theo ba quan hệ (đẳng lập, chủ vị, chính phụ) như tập bài giảng HN1', 'Nhận diện ba loại cụm danh từ, ba loại cụm động từ, cụm giới tân trước/sau động từ, cụm liên động', 'Nhận ra cụm chủ – vị có 之 làm thành phần câu (汝心之固)', 'Nhận diện cụm 者 và cụm 所 như cụm danh từ', 'Phân tích cụm lồng cụm (cụm trong cụm)'],
   q: '千里之行，始於足下 — chỉ 8 chữ nhưng có ít nhất bốn cụm từ lồng vào nhau. Làm sao bóc từng lớp?',
-  context: '<p>Đoản ngữ (短語, còn gọi là cụm từ, từ tổ) là đơn vị lớn hơn từ, nhỏ hơn câu. Hiểu đoản ngữ là bước trung gian giữa từ loại và câu: câu văn ngôn thường là <b>cụm lồng trong cụm</b>. Bài này dùng đúng tên các cụm trong slide của cô (Động Bổ, Động Tân, Giới Tân) và bổ sung các loại còn lại.</p>',
+  context: '<p>Đoản ngữ (短語, còn gọi là cụm từ, từ tổ) là đơn vị lớn hơn từ, nhỏ hơn câu. Hiểu đoản ngữ là bước trung gian giữa từ loại và câu: câu văn ngôn thường là <b>cụm lồng trong cụm</b>. Bài này theo đúng cách phân loại trong tập bài giảng HN1 (Bài 6) của cô, ví dụ lấy từ chính các văn bản thực hành.</p>',
   lecture: [
-    { h: '📋 Theo bài giảng trên lớp & phân loại', html: `<p>Slide Động từ của cô nêu trật tự ba cụm: <b>Động Bổ</b> ({PT phủ/khẳng định … PT khả năng} – Đgt), <b>Động Tân</b> (Bổ ngữ – Đgt – Tân ngữ), <b>Giới Tân</b> ({Giới từ + Tân ngữ} – Đgt – Tân ngữ). Đầy đủ có sáu loại cụm:</p>
-<table class="ac-tbl"><tr><th>Loại cụm</th><th>Cấu tạo</th><th>Ví dụ</th></tr>
-<tr><td><b>Chủ – vị</b></td><td>chủ ngữ + vị ngữ (thường có 之 chen giữa khi làm thành phần câu)</td><td>汝心<b>之</b>固; 我之死</td></tr>
-<tr><td><b>Động – tân</b></td><td>động từ + tân ngữ</td><td>撫孤松; 觸株; 傳道</td></tr>
-<tr><td><b>Chính – phụ</b></td><td>(a) định ngữ + danh từ; (b) thành phần phụ + động từ / hình dung từ</td><td>(a) 孤松; 千里之行 (b) 不敢明言; 三省</td></tr>
-<tr><td><b>Động – bổ</b> (theo cách gọi của cô: phần phụ trước Đgt; sách khác: thành phần sau Đgt)</td><td>xem lưu ý bên dưới</td><td>不敢明言 (cô); 取之於藍 (sách khác)</td></tr>
-<tr><td><b>Liên hợp</b> (đẳng lập)</td><td>hai thành phần ngang nhau, có/không có liên từ</td><td>富與貴; 堅利; 傳道受業解惑</td></tr>
-<tr><td><b>Giới – tân</b></td><td>giới từ + tân ngữ</td><td>以米; 於藍; 與朋友</td></tr></table>
-<div class="ac-book">⚠️ <b>Thuật ngữ</b>: như bài trước — cô gọi phần phụ trước động từ là bổ ngữ (cụm Động Bổ). Sách ngữ pháp Trung Quốc gọi cụm “phó từ + động từ” là cụm chính – phụ (狀中), và gọi “động từ + thành phần sau” là động – bổ (動補). Khi làm bài cho lớp, theo cách gọi của cô.</div>` },
+    { h: '📋 Theo tập bài giảng HN1 (Bài 6: Cụm từ)', html: `<p><b>Cụm từ</b> là đơn vị lớn hơn từ, giữa các từ có quan hệ. Ba quan hệ chính:</p>
+<table class="ac-tbl"><tr><th>Quan hệ</th><th>Tạo ra</th><th>Ví dụ (của bài giảng)</th></tr>
+<tr><td><b>Đẳng lập</b></td><td>cụm <b>liên hợp</b></td><td>學而不思; 思而不學; 溫故而知新</td></tr>
+<tr><td><b>Chủ vị</b></td><td>cụm <b>chủ vị</b></td><td>人閑; 桂花落; 夜靜; 春山空 (Điểu minh giản)</td></tr>
+<tr><td><b>Chính phụ</b></td><td>cụm <b>danh từ</b>, cụm <b>động từ</b>, cụm <b>tính từ</b>, cụm <b>giới tân</b></td><td>xem dưới</td></tr></table>
+<p><b>1. Cụm danh từ</b>: danh từ trung tâm = <b>trung tâm ngữ</b>; thành phần bổ sung đứng <b>trước</b> = <b>định ngữ</b> (có hoặc không có 之). <b>Dịch từ trung tâm ngữ trước</b>, rồi đến định ngữ.</p>
+<ul><li>(a) trung tâm ngữ + số từ, lượng từ: 百花, 一枝梅, 萬里, 兩個黃鸝, 一行白鷺, 十二使君, 二世, 十道.</li>
+<li>(b) định ngữ là cụm từ, <b>không có 之</b>: 斷腸時, 南國山河, 葡萄美酒, 別村兒童, 清化藍山人.</li>
+<li>(c) định ngữ là cụm từ, <b>có 之</b>: 我國帝統之始, 我國之大英雄, 攻守之計.</li></ul>
+<p><b>2. Cụm động từ</b>: động từ trung tâm + thành phần bổ sung (đối tượng, thời gian, nơi chốn, phương tiện, mục đích, nguyên nhân):</p>
+<ul><li>(a) <b>Cụm động tân</b> (động từ + tân ngữ): 看明月, 看詩家, 登臺, 問政, 溫故, 知新, 濟大難, 立大功, 問攻守之計, 好讀書.</li>
+<li>(b) <b>Cụm động bổ</b> (động từ + thành phần <b>sau</b> động từ chỉ nơi chốn, mục đích…): 臥沙場, 鳴翠柳, 上青天, 都華閭, 鳴在澗中, 起兵於藍山.</li>
+<li>(c) <b>Cụm trạng trung</b> (trạng ngữ chỉ phương tiện, cách thức + động từ đứng sau): 與兒童戲, 與士卒同甘苦, 以蘆花前導, 以官職誘.</li></ul>
+<p><b>3. Cụm giới tân</b>: giới từ + thành phần kết hợp (thường là danh từ). Đứng <b>trước</b> động từ là <b>trạng ngữ</b> (以蘆花前導, 以官職誘); đứng <b>sau</b> động từ là <b>bổ ngữ</b> (卒於成城內, 起兵於藍山).</p>
+<p><b>Lưu ý</b>: (1) cụm động từ có <b>nhiều thành phần phụ</b>: 遂起兵於藍山, 大破明寇, 以官職誘之, 皆服之; (2) <b>cụm liên động</b> (nhiều động từ nối tiếp): 命阮廌作平吳大誥, 照香爐生紫煙.</p>` },
     { h: 'Cụm chủ – vị có 之', html: `<p>Khi một <b>câu</b> (chủ + vị) phải làm <b>thành phần</b> của câu lớn hơn (chủ ngữ, tân ngữ, mệnh đề phụ), văn ngôn thường chen <b>之</b> giữa chủ và vị — “thủ tiêu tính độc lập câu” (bài Trợ từ):</p>
 <ul><li><b>汝心之固</b>，固不可徹 — cụm C–V làm chủ ngữ (phần đề).</li><li>雖<b>我之死</b>，有子存焉 — cụm C–V làm thành phần sau 雖.</li><li>不患<b>人之不己知</b> (Luận ngữ 1.16) — cụm C–V làm tân ngữ của 患: không lo người ta không biết mình.</li></ul>` },
     { h: 'Cụm 者 và cụm 所 — hai cụm danh từ đặc biệt', html: `<ul><li><b>Cụm 者</b> = [động từ / hình dung từ / cụm] + 者 → cụm danh từ “người…, cái…”: 耕者, 仁者, 勞心者, 生而知之者.</li>
@@ -2151,11 +2159,15 @@ const HV_DOANNGU = {
       comment: '<p>Tân ngữ của 患 là cả cụm chủ – vị <b>人之不己知</b> (có 之 chen giữa). Bên trong cụm ấy lại có hiện tượng <b>đảo tân ngữ</b> (己 đứng trước 知 trong câu phủ định) — bài sau.</p>' }
   ],
   concepts: [
-    { id: 'doanngu', han: '短語', term: 'Đoản ngữ (cụm từ)', def: 'Đơn vị lớn hơn từ, nhỏ hơn câu. Sáu loại: chủ – vị, động – tân, chính – phụ, động – bổ, liên hợp, giới – tân; thêm cụm 者, cụm 所. Câu văn ngôn thường là cụm lồng trong cụm.', ex: '千里之行 (chính – phụ); 始於足下 (Đgt + giới tân); 汝心之固 (C–V có 之).', counter: 'Từ ghép (một từ).', rel: ['thanhphan', 'cumcv'] },
+    { id: 'doanngu', han: '短語', term: 'Đoản ngữ (cụm từ)', def: 'Đơn vị lớn hơn từ, giữa các từ có quan hệ. Theo bài giảng: đẳng lập → cụm liên hợp; chủ vị → cụm chủ vị; chính phụ → cụm danh từ (3 loại), cụm động từ (động tân, động bổ, trạng trung), cụm tính từ, cụm giới tân. Thêm: cụm liên động; cụm 者, 所.', ex: '我國之大英雄 (cụm DT có 之); 起兵於藍山 (động bổ); 以蘆花前導 (trạng trung); 桂花落 (chủ vị).', counter: 'Từ ghép (một từ).', rel: ['thanhphan', 'cumcv'] },
     { id: 'cumcv', han: '主謂短語 · 者 · 所', term: 'Cụm C–V có 之; cụm 者, cụm 所', def: 'Cụm C–V chen 之 để làm thành phần câu (汝心之固; 人之不己知). Cụm 者 (Đgt/Hdt + 者 = người, cái…) và cụm 所 (所 + Đgt = cái mà…) hoạt động như danh từ.', ex: '不患人之不己知; 耕者; 所欲.', counter: 'Câu độc lập (汝心固).', rel: ['doanngu', 'tt-zhi', 'tt-zhe'] }
   ],
   drills: [
-    { t: 'mcq', ch: '孤松', q: '孤松 là cụm:', o: ['Động – tân', 'Chính – phụ (định ngữ + danh từ)', 'Chủ – vị', 'Liên hợp'], a: 1, why: '孤 định ngữ, 松 trung tâm.' },
+    { t: 'mcq', ch: '我國之大英雄', q: '我國之大英雄 (Lê Thái Tổ) là:', o: ['Cụm động tân', 'Cụm danh từ có 之 (định ngữ 我國 + 之 + trung tâm ngữ 大英雄)', 'Cụm chủ vị', 'Cụm liên hợp'], a: 1, why: 'Dịch từ trung tâm ngữ: người anh hùng lớn của nước ta.' },
+    { t: 'mcq', ch: '都華閭', q: '都華閭 (Đinh Tiên Hoàng: đóng đô ở Hoa Lư) là:', o: ['Cụm trạng trung', 'Cụm động bổ (Đgt + nơi chốn sau Đgt)', 'Cụm danh từ', 'Cụm liên hợp'], a: 1, why: 'Bài giảng xếp 都華閭 vào cụm động bổ.' },
+    { t: 'mcq', ch: '與兒童戲', q: '與兒童戲 là:', o: ['Cụm động bổ', 'Cụm trạng trung (trạng ngữ 與兒童 + Đgt 戲)', 'Cụm động tân', 'Cụm chủ vị'], a: 1, why: 'Cụm giới tân đứng trước động từ = trạng ngữ.' },
+    { t: 'mcq', ch: '桂花落', q: '桂花落 (Điểu minh giản) là:', o: ['Cụm danh từ', 'Cụm chủ vị', 'Cụm động tân', 'Cụm liên hợp'], a: 1, why: 'Chủ 桂花 + vị 落.' },
+    { t: 'mcq', ch: '命阮廌作平吳大誥', q: '命阮廌作平吳大誥 là:', o: ['Cụm liên hợp', 'Cụm liên động / kiêm ngữ (nhiều động từ nối tiếp)', 'Cụm danh từ', 'Cụm giới tân'], a: 1, why: 'Bài giảng xếp vào cụm liên động; xét câu thì 阮廌 vừa là tân ngữ của 命 vừa là chủ thể của 作 (kiêm ngữ).' },
     { t: 'mcq', ch: '撫孤松', q: '撫孤松 là cụm:', o: ['Động – tân', 'Chính – phụ', 'Giới – tân', 'Liên hợp'], a: 0, why: 'Động từ 撫 + tân ngữ 孤松.' },
     { t: 'mcq', ch: '富與貴', q: '富與貴 là cụm:', o: ['Chính – phụ', 'Liên hợp', 'Giới – tân', 'Động – tân'], a: 1, why: 'Hai thành phần ngang nhau nối bằng 與.' },
     { t: 'mcq', ch: '以米', q: '以米 là cụm:', o: ['Động – tân', 'Giới – tân', 'Chủ – vị', 'Chính – phụ'], a: 1, why: 'Giới từ 以 + tân ngữ 米.' },
@@ -2169,10 +2181,10 @@ const HV_DOANNGU = {
   feynman: 'Giảng lại sáu loại cụm (theo thuật ngữ của lớp), cụm C–V có 之, cụm 者 và 所 — mỗi loại một ví dụ.',
   essay: 'Bóc cấu trúc ba vế 合抱之木，生於毫末；九層之臺，起於累土；千里之行，始於足下.',
   exam: {
-    points: ['Đoản ngữ: lớn hơn từ, nhỏ hơn câu; sáu loại: C–V, động – tân, chính – phụ, động – bổ, liên hợp, giới – tân', 'Trật tự (slide): Động Bổ, Động Tân, Giới Tân', 'Cụm C–V có 之 làm thành phần câu: 汝心之固; 人之不己知', 'Cụm 者 (耕者, 仁者), cụm 所 (所欲, 所學) = cụm danh từ', 'Bóc cụm từ ngoài vào trong: 千里之行 ‖ 始於足下'],
-    qs: ['Kể các loại đoản ngữ trong Hán văn cổ, cho ví dụ.', 'Phân tích cấu trúc: 千里之行，始於足下 / 不患人之不己知.']
+    points: ['Ba quan hệ: đẳng lập (cụm liên hợp), chủ vị (cụm chủ vị), chính phụ (cụm DT, cụm ĐT, cụm TT, cụm giới tân)', 'Cụm DT: + số/lượng từ; định ngữ không 之; định ngữ có 之 — dịch từ trung tâm ngữ', 'Cụm ĐT: động tân (看明月), động bổ (起兵於藍山), trạng trung (以蘆花前導); cụm liên động (命阮廌作平吳大誥)', 'Cụm giới tân: trước Đgt = trạng ngữ, sau Đgt = bổ ngữ', 'Cụm C–V có 之 làm thành phần câu: 汝心之固; 人之不己知', 'Cụm 者 (耕者, 仁者), cụm 所 (所欲, 所學) = cụm danh từ', 'Bóc cụm từ ngoài vào trong: 千里之行 ‖ 始於足下'],
+    qs: ['Trình bày các loại cụm từ trong Hán văn cổ, cho ví dụ từ văn bản thực hành.', 'Xác định loại cụm: 我國帝統之始 / 都華閭 / 與兒童戲 / 大破明寇 / 人閑.', 'Phân tích cấu trúc: 千里之行，始於足下 / 不患人之不己知.']
   },
-  readings: ['Giáo trình của lớp: Động từ — trật tự cụm Động Bổ, Động Tân, Giới Tân', '王力《古代漢語》— 詞組 (đối chiếu thuật ngữ)', 'Đạo đức kinh, chương 64']
+  readings: ['Tập bài giảng HN1, Bài 6: Cụm từ trong Hán văn cổ', '王力《古代漢語》— 詞組 (đối chiếu thuật ngữ)', 'Đạo đức kinh, chương 64']
 };
 
 const HV_DAOTRANG = {
@@ -2182,7 +2194,7 @@ const HV_DAOTRANG = {
   context: '<p>Đảo trang (倒裝) là chủ đề <b>rất hay ra thi</b> vì kiểm tra được cả từ loại, hư từ lẫn cú pháp. Tin vui: đảo trang trong văn ngôn có <b>quy luật</b>, không tuỳ tiện. Các bài Đại từ, Trợ từ, Giới từ đã gặp từng mảnh; bài này gom lại.</p>',
   lecture: [
     { h: '📋 Trật tự cơ bản (nhắc lại slide)', html: `<p>Trật tự bình thường của văn ngôn (giống tiếng Việt ở trục chính, khác ở định ngữ):</p>
-<p><b>Chủ ngữ – [thành phần phụ: PT phủ/khẳng định … PT khả năng / cụm giới tân] – Động từ – Tân ngữ – [cụm 於]</b>; <b>định ngữ đứng trước danh từ</b>.</p>
+<p><b>Chủ ngữ – [trạng ngữ: phó từ (PT phủ/khẳng định … PT khả năng), cụm giới tân] – Động từ – Tân ngữ – [bổ ngữ: cụm 於]</b>; <b>định ngữ đứng trước danh từ</b>.</p>
 <p>Ví dụ slide: 不敢明言 · 若以米作餅. <b>Đảo trang</b> là khi một thành phần rời khỏi vị trí thường ấy <b>theo quy luật</b>. Bốn loại: (1) tân ngữ đảo trước động từ; (2) định ngữ đảo sau danh từ; (3) cụm giới tân sau động từ; (4) vị ngữ đảo trước chủ ngữ.</p>` },
     { h: '1. Tân ngữ đảo trước động từ — ba điều kiện', html: `<table class="ac-tbl"><tr><th>Điều kiện</th><th>Ví dụ</th><th>Trật tự thường</th><th>Dịch</th></tr>
 <tr><td>(a) Câu nghi vấn, tân ngữ là <b>đại từ nghi vấn</b></td><td>吾<b>誰</b>欺；沛公<b>安</b>在；<b>何</b>以知之</td><td>吾欺誰；沛公在安；以何知之</td><td>ta lừa ai; Bái công ở đâu; lấy gì biết</td></tr>
