@@ -1704,6 +1704,266 @@ const HV_GIOITU = {
   readings: ['Giáo trình của lớp: Hư từ — Giới từ', '楊伯峻《古漢語虛詞》— mục 於, 以, 為, 與', 'Tuân Tử · Khuyến học (đọc trọn)']
 };
 
+const HV_LIENTU = {
+  id: 'hv-lientu', kind: 'lang', short: 'Liên từ', title: 'Liên từ', sub: '而 (thuận, nghịch, giả thiết, nối trạng thái); 與 và 及; 且; 則; 雖; 故, 是以; 若, 苟, 如; 然, 然則; 以 chỉ mục đích', who: 'Phần IV · Ngữ pháp hư từ',
+  goals: ['Phát biểu ý nghĩa, chức năng liên từ; phân biệt liên từ với giới từ', 'Nắm năm cách dùng của 而 và cách xác định quan hệ thuận / nghịch', 'Nhận diện liên từ điều kiện – kết quả (則), nhượng bộ (雖), nhân quả (故, 是以), giả thiết (若, 苟, 如)', 'Phân biệt 與 liên từ (và) và 與 giới từ (với)', 'Dịch đúng 然, 然而, 然則'],
+  q: 'Khổng Tử nói 學而時習之 và 人不知而不慍. Cùng một chữ 而, câu đầu nghĩa là “rồi”, câu sau lại là “mà (không)”. Một chữ nối mà nghĩa ngược nhau — dựa vào đâu để chọn?',
+  context: '<p>Liên từ nối từ, cụm từ hoặc vế câu, chỉ ra <b>quan hệ logic</b> giữa chúng. Đây là chìa khoá để đọc <b>câu phức</b> (bài 29). 而 là hư từ xuất hiện nhiều bậc nhất trong văn ngôn — gần như chắc chắn có trong đề.</p>',
+  lecture: [
+    { h: '📋 Khung bài (trình bày theo cách của lớp)', html: `<p class="muted sm">Chưa có slide riêng của cô cho bài này. Phần 以 liên từ lấy từ slide Động từ (為圓以象天).</p>
+<ul><li><b>Ý nghĩa</b>: liên từ 連詞 biểu thị quan hệ giữa các thành phần được nối: đẳng lập, tiếp nối, chuyển ngoặt, điều kiện, nhân quả, giả thiết, nhượng bộ, mục đích.</li>
+<li><b>Chức năng</b>: chỉ <b>nối</b>, không làm thành phần câu.</li></ul>
+<table class="ac-tbl"><tr><th>Quan hệ</th><th>Liên từ</th><th>Nghĩa</th></tr>
+<tr><td>Đẳng lập</td><td>與, 及, 而, 且</td><td>và, với; vừa… vừa</td></tr>
+<tr><td>Tiếp nối</td><td>而, 則, 乃, 遂</td><td>rồi, thì, bèn</td></tr>
+<tr><td>Chuyển ngoặt</td><td>而, 然, 然而</td><td>mà, nhưng</td></tr>
+<tr><td>Điều kiện – kết quả</td><td>則</td><td>thì</td></tr>
+<tr><td>Nhân quả</td><td>故, 是以, 以故</td><td>cho nên, vì thế</td></tr>
+<tr><td>Giả thiết</td><td>若, 如, 苟, 使</td><td>nếu</td></tr>
+<tr><td>Nhượng bộ</td><td>雖</td><td>tuy, dù</td></tr>
+<tr><td>Mục đích</td><td>以</td><td>để</td></tr></table>
+<p><b>Liên từ hay giới từ?</b> Giới từ dẫn một danh từ vào câu (與朋友交 — <i>với</i> bạn bè); liên từ nối hai thành phần ngang nhau (富與貴 — giàu <i>và</i> sang). Phép thử: đảo hai bên mà nghĩa không đổi → liên từ.</p>` },
+    { h: '而: năm cách dùng', html: `<table class="ac-tbl"><tr><th>Cách dùng</th><th>Dịch</th><th>Ví dụ</th></tr>
+<tr><td>Thuận, tiếp nối</td><td>rồi, và, mà</td><td>學<b>而</b>時習之 — học rồi thường luyện tập</td></tr>
+<tr><td>Nghịch, chuyển ngoặt</td><td>mà (lại), nhưng</td><td>人不知<b>而</b>不慍 — người không biết (mình) mà không giận</td></tr>
+<tr><td>Nối trạng ngữ với động từ</td><td>(không dịch, hoặc “mà”)</td><td>吾嘗終日<b>而</b>思矣 — ta từng suốt ngày mà nghĩ; 吾嘗跂<b>而</b>望矣 — kiễng chân mà trông</td></tr>
+<tr><td>Giả thiết</td><td>nếu (mà)</td><td>人<b>而</b>無信，不知其可也 (2.22) — người mà không có chữ tín thì không biết làm sao được</td></tr>
+<tr><td>Đại từ ngôi 2</td><td>mày, anh</td><td>(hiếm, xem bài Đại từ)</td></tr></table>
+<p><b>Cách xác định thuận hay nghịch</b>: so nghĩa hai vế. Hai vế cùng chiều (học → luyện) → thuận; trái chiều (người không biết mình ↔ mình không giận; theo lẽ thường thì phải giận) → nghịch.</p>` },
+    { h: '則, 雖, 故, 若/苟', html: `<ul><li><b>則</b> tắc — thì (điều kiện → kết quả): 學而不思<b>則</b>罔，思而不學<b>則</b>殆 (Luận ngữ 2.15) — học mà không nghĩ thì mờ mịt, nghĩ mà không học thì nguy.</li>
+<li><b>雖</b> tuy — tuy, dù: <b>雖</b>有嘉肴，弗食，不知其旨也 (Lễ ký); 亦余心之所善兮，<b>雖</b>九死其猶未悔 (Ly tao).</li>
+<li><b>故</b> cố — cho nên: <b>故</b>天將降大任於是人也 (Mạnh Tử); <b>是以</b> thị dĩ — vì thế (= 以是): 是以見放 (Ngư phủ).</li>
+<li><b>苟</b> cẩu, <b>若</b> nhược, <b>如</b> như — nếu: <b>苟</b>志於仁矣，無惡也 (4.4) — nếu để chí vào điều nhân thì không làm điều ác; <b>苟</b>富貴，無相忘 (Sử ký, Trần Thiệp) — nếu giàu sang, chớ quên nhau.</li>
+<li><b>且</b> thả — vả lại; đến… còn: 臣死<b>且</b>不避，卮酒安足辭 (Sử ký, Hồng Môn yến) — thần chết còn chẳng tránh, một chén rượu có đáng gì mà từ.</li></ul>` },
+    { h: '與, 然, 以', html: `<ul><li><b>與</b> dữ — và (nối danh từ): 富<b>與</b>貴，是人之所欲也 (Luận ngữ 4.5) — giàu và sang là điều người ta ham muốn. (Nhớ: 與 giới từ = với; 與 động từ = cho; 與/歟 ngữ khí từ cuối câu hỏi.)</li>
+<li><b>然</b> nhiên — nhưng: 然後 (sau đó); <b>然而</b> (nhưng mà); <b>然則</b> (vậy thì): 世有伯樂，<b>然後</b>有千里馬 (Hàn Dũ, Mã thuyết) — đời có Bá Nhạc, sau đó mới có ngựa thiên lý.<br>Phân biệt: 然 hậu tố hình dung từ (龐然, 填然); 然 = “như thế, đúng vậy”.</li>
+<li><b>以</b> dĩ — để (mục đích, sau nó là động từ): 為圓<b>以</b>象天 (slide của cô).</li></ul>` }
+  ],
+  texts: [
+    { title: 'Học rồi thường luyện tập', src: 'Luận ngữ · Học nhi 1.1', lang: 'zh-TW',
+      orig: '子曰：「學而時習之，不亦說乎？有朋自遠方來，不亦樂乎？人不知而不慍，不亦君子乎？」',
+      reading: 'Tử viết: “Học nhi thời tập chi, bất diệc duyệt hồ? Hữu bằng tự viễn phương lai, bất diệc lạc hồ? Nhân bất tri nhi bất uấn, bất diệc quân tử hồ?”',
+      vi: 'Khổng Tử nói: “Học rồi thường xuyên ôn luyện, chẳng cũng vui sao? Có bạn từ phương xa đến, chẳng cũng vui sao? Người không biết đến mình mà mình không giận, chẳng cũng là người quân tử sao?”',
+      notes: [['而 (學而時習之)', 'liên từ thuận: rồi'], ['時 thời', 'danh từ làm trạng ngữ: thường, đúng lúc'], ['之 chi', 'đại từ ngôi 3'], ['說 duyệt', '= 悅: vui'], ['自 tự', 'giới từ: từ'], ['而 (不知而不慍)', 'liên từ nghịch: mà (lại)'], ['慍 uấn', 'giận, bực'], ['不亦…乎', 'cấu trúc cố định: chẳng cũng… sao (bài 30)']],
+      guide: ['Hai chữ 而 trong đoạn: chữ nào thuận, chữ nào nghịch? Giải thích.', 'Đoạn này ôn được những hư từ nào khác?'],
+      comment: '<p>Câu mở đầu Luận ngữ chứa gần như đủ các bài đã học: <b>而</b> thuận (學而時習) và nghịch (不知而不慍), <b>時</b> danh từ làm trạng ngữ, <b>之</b> đại từ, <b>自</b> giới từ, <b>乎</b> ngữ khí từ, và cấu trúc cố định <b>不亦…乎</b>. Rất nên thuộc lòng để làm ví dụ khi thi.</p>' },
+    { title: 'Học mà không nghĩ', src: 'Luận ngữ · Vi chính 2.15', lang: 'zh-TW',
+      orig: '子曰：「學而不思則罔，思而不學則殆。」',
+      reading: 'Tử viết: “Học nhi bất tư tắc võng, tư nhi bất học tắc đãi.”',
+      vi: 'Khổng Tử nói: “Học mà không suy nghĩ thì mờ mịt, nghĩ mà không học thì nguy hiểm.”',
+      notes: [['而 nhi', 'liên từ nghịch: mà (không)'], ['則 tắc', 'liên từ: thì (điều kiện → kết quả)'], ['罔 võng', 'mờ mịt, không thu được gì'], ['殆 đãi', 'nguy (hình dung từ)']],
+      guide: ['Hai vế đối xứng thế nào? Vai trò của 而 và 則 trong mỗi vế?'],
+      comment: '<p>Mỗi vế là một câu phức điều kiện: [A <b>而</b> 不 B] <b>則</b> C. 而 nối hai hành động trái chiều (học ↔ không nghĩ), 則 dẫn kết quả. Mẫu “A而不B則C” rất hay gặp trong chư tử.</p>' },
+    { title: 'Ta từng suốt ngày suy nghĩ', src: 'Tuân Tử · Khuyến học (trích)', lang: 'zh-TW',
+      orig: '吾嘗終日而思矣，不如須臾之所學也；吾嘗跂而望矣，不如登高之博見也。',
+      reading: 'Ngô thường chung nhật nhi tư hĩ, bất như tu du chi sở học dã; ngô thường kỳ nhi vọng hĩ, bất như đăng cao chi bác kiến dã.',
+      vi: 'Ta từng suốt ngày mà suy nghĩ, không bằng những điều học được trong chốc lát; ta từng kiễng chân mà trông, không bằng lên cao mà thấy được rộng.',
+      notes: [['嘗 thường', 'phó từ thời thể: từng'], ['終日而思', '而 nối trạng ngữ (終日) với động từ (思)'], ['矣 hĩ', 'ngữ khí từ: rồi'], ['須臾 tu du', 'chốc lát'], ['之所學 chi sở học', '之 trợ từ; 所 + động từ: điều học được'], ['跂 kỳ', 'kiễng chân'], ['博見 bác kiến', 'thấy rộng']],
+      guide: ['而 trong 終日而思 và 跂而望 thuộc cách dùng nào?', 'Tìm phó từ thời thể và ngữ khí từ trong đoạn.'],
+      comment: '<p>而 ở đây nối <b>trạng thái/cách thức</b> với hành động (suốt ngày + nghĩ; kiễng chân + trông) — cách dùng thứ ba của 而. Đoạn văn còn ôn 嘗 (phó từ thời thể quá khứ — đúng slide của cô), 矣, 也 (ngữ khí), và 所 (trợ từ, bài sau).</p>' }
+  ],
+  concepts: [
+    { id: 'lientu', han: '連詞', term: 'Liên từ', def: 'Hư từ nối từ, cụm từ, vế câu và chỉ quan hệ giữa chúng (đẳng lập, tiếp nối, chuyển ngoặt, điều kiện, nhân quả, giả thiết, nhượng bộ, mục đích); không làm thành phần câu.', ex: '富與貴; 學而不思則罔; 雖九死其猶未悔.', counter: 'Giới từ: dẫn danh từ vào câu (與朋友交 — với).', rel: ['hu-tu', 'lt-er', 'lt-ze'] },
+    { id: 'lt-er', han: '而', term: 'Liên từ 而', def: 'Thuận (rồi, và): 學而時習之; nghịch (mà, nhưng): 人不知而不慍; nối trạng ngữ với động từ: 終日而思; giả thiết (nếu mà): 人而無信. Xác định theo quan hệ nghĩa giữa hai vế.', ex: '學而時習之 / 人不知而不慍.', counter: 'Đại từ ngôi 2 而 (hiếm).', rel: ['lientu'], write: '而' },
+    { id: 'lt-ze', han: '則 雖 故 苟', term: 'Liên từ 則, 雖, 故, 若/苟, 與, 然', def: '則: thì; 雖: tuy, dù; 故/是以: cho nên, vì thế; 若/如/苟: nếu; 且: vả lại, còn; 與: và; 然/然而: nhưng; 然則: vậy thì; 然後: sau đó; 以 + động từ: để.', ex: '學而不思則罔; 苟富貴，無相忘; 世有伯樂，然後有千里馬.', counter: '然 hậu tố hình dung từ (龐然).', rel: ['lientu'] }
+  ],
+  drills: [
+    { t: 'mcq', ch: '學而時習之', q: '而 trong 學而時習之 biểu thị quan hệ:', o: ['Nghịch', 'Thuận, tiếp nối', 'Giả thiết', 'Nhân quả'], a: 1, why: 'Học rồi luyện tập — hai hành động cùng chiều.' },
+    { t: 'mcq', ch: '不知而不慍', q: '而 trong 人不知而不慍 biểu thị quan hệ:', o: ['Thuận', 'Nghịch: mà (lại) không', 'Mục đích', 'Thời gian'], a: 1, why: 'Lẽ thường người không biết mình thì mình giận; ở đây lại không giận.' },
+    { t: 'mcq', ch: '人而無信', q: '人而無信，不知其可也 — 而 là:', o: ['Thuận', 'Giả thiết: (người) mà không có tín', 'Đại từ', 'Giới từ'], a: 1, why: '而 giữa chủ ngữ và vị ngữ mang nghĩa giả thiết.' },
+    { t: 'mcq', ch: '則', q: '學而不思則罔 — 則 nghĩa là:', o: ['Nhưng', 'Thì', 'Vì', 'Nếu'], a: 1, why: 'Điều kiện → kết quả.' },
+    { t: 'mcq', ch: '苟', q: '苟富貴，無相忘 — 苟 là:', o: ['Cẩu thả', 'Nếu (giả thiết)', 'Tuy', 'Cho nên'], a: 1, why: '苟 liên từ giả thiết.' },
+    { t: 'mcq', ch: '富與貴', q: '富與貴，是人之所欲也 — 與 là:', o: ['Giới từ: với', 'Liên từ: và', 'Động từ: cho', 'Ngữ khí từ'], a: 1, why: 'Nối hai từ ngang nhau, đảo được (貴與富).' },
+    { t: 'mcq', ch: '與朋友交', q: '與朋友交 — 與 là:', o: ['Liên từ: và', 'Giới từ: với', 'Động từ', 'Đại từ'], a: 1, why: 'Dẫn tân ngữ 朋友 vào câu, cụm đứng trước động từ 交.' },
+    { t: 'mcq', ch: '然後', q: '世有伯樂，然後有千里馬 — 然後 là:', o: ['Như thế', 'Sau đó (mới)', 'Nhưng', 'Vậy thì'], a: 1, why: '然後: rồi sau đó.' },
+    { t: 'mcq', ch: '終日而思', q: '吾嘗終日而思矣 — 而 nối:', o: ['Hai danh từ', 'Trạng ngữ (cách thức/thời gian) với động từ', 'Hai câu nghịch nhau', 'Chủ ngữ và tân ngữ'], a: 1, why: 'Suốt ngày (trạng thái) + nghĩ.' },
+    { t: 'tr', src: '學而不思則罔，思而不學則殆。', rd: 'Học nhi bất tư tắc võng, tư nhi bất học tắc đãi.', a: 'Học mà không nghĩ thì mờ mịt, nghĩ mà không học thì nguy.', why: '而 nghịch, 則 kết quả.' },
+    { t: 'tr', src: '人不知而不慍，不亦君子乎？', rd: 'Nhân bất tri nhi bất uấn, bất diệc quân tử hồ?', a: 'Người không biết đến mình mà mình không giận, chẳng cũng là người quân tử sao?', why: '而 nghịch; 不亦…乎.' }
+  ],
+  socra: ['Đưa mình một câu có 而, mình sẽ nói nó thuận hay nghịch và vì sao.', 'Phép thử nào phân biệt 與 liên từ và 與 giới từ?'],
+  feynman: 'Giảng lại năm cách dùng của 而 và các liên từ 則, 雖, 故, 苟 — mỗi chữ một ví dụ.',
+  essay: 'Dịch Luận ngữ 1.1 và 2.15, phân tích mọi liên từ và giải thích quan hệ logic giữa các vế.',
+  exam: {
+    points: ['Liên từ: nối từ/cụm từ/vế câu, chỉ quan hệ; không làm thành phần câu', 'Quan hệ: đẳng lập (與 及 且), tiếp nối (而 則 乃), chuyển ngoặt (而 然 然而), điều kiện (則), nhân quả (故 是以), giả thiết (若 如 苟), nhượng bộ (雖), mục đích (以)', '而: thuận (學而時習之), nghịch (人不知而不慍), nối trạng ngữ – động từ (終日而思), giả thiết (人而無信)', '則: thì (學而不思則罔); 雖: tuy (雖九死); 苟: nếu (苟富貴，無相忘)', '與 liên từ (富與貴 — và) ≠ 與 giới từ (與朋友交 — với)', '然後: sau đó; 然而: nhưng; 然則: vậy thì'],
+    qs: ['Trình bày các cách dùng của liên từ 而, cho ví dụ.', 'Phân tích quan hệ giữa các vế trong: 學而不思則罔，思而不學則殆.', 'Phân biệt 與 liên từ và 與 giới từ.']
+  },
+  readings: ['Giáo trình của lớp: Hư từ — Liên từ', '楊伯峻《古漢語虛詞》— mục 而, 則, 以', 'Luận ngữ · thiên Học nhi (đọc trọn)']
+};
+
+const HV_TROTU = {
+  id: 'hv-trotu', kind: 'lang', short: 'Trợ từ', title: 'Trợ từ', sub: '之 (của; thủ tiêu tính độc lập câu; đảo tân ngữ; đệm âm tiết); 者 (kẻ… / cái…; đánh dấu chủ đề; định ngữ hậu trí); 所 (cái mà…; 所以; 為…所); hậu tố 然', who: 'Phần IV · Ngữ pháp hư từ',
+  goals: ['Phát biểu ý nghĩa, chức năng trợ từ kết cấu', 'Nắm bốn cách dùng trợ từ 之 và phân biệt với 之 đại từ, 之 động từ', 'Nắm ba cách dùng 者: tạo cụm danh từ (仁者), đánh dấu chủ đề câu phán đoán (…者，…也), định ngữ hậu trí (馬之千里者)', 'Nắm cấu trúc 所 + động từ, 所以 (cách để, lý do), 為…所 (bị)', 'Nhận diện hậu tố 然, 如, 爾'],
+  q: 'Hàn Dũ viết 師者，所以傳道受業解惑也 — trong câu chỉ có 10 chữ mà có ba hư từ (者, 所以, 也). Bỏ chúng đi thì câu còn hiểu được không? Chúng làm gì?',
+  context: '<p>Trợ từ kết cấu (結構助詞) không có nghĩa từ vựng; chúng <b>dựng khung</b> cho câu: biến cụm chủ – vị thành một thành phần, biến động từ thành danh từ, đánh dấu chủ đề. <b>之, 者, 所</b> là ba chữ quan trọng bậc nhất của văn ngôn và rất hay ra đề “phân tích chữ 之 / 者 / 所 trong câu”.</p>',
+  lecture: [
+    { h: '📋 Khung bài (trình bày theo cách của lớp)', html: `<p class="muted sm">Chưa có slide riêng của cô cho bài này.</p>
+<ul><li><b>Ý nghĩa</b>: trợ từ 助詞 không có nghĩa từ vựng, chỉ biểu thị <b>quan hệ kết cấu</b> (định ngữ, danh từ hoá, đảo trật tự) hoặc làm <b>đệm âm tiết</b>.</li>
+<li><b>Chức năng</b>: không làm thành phần câu độc lập; gắn với từ/cụm từ khác.</li></ul>
+<table class="ac-tbl"><tr><th>Trợ từ</th><th>Cách dùng chính</th></tr>
+<tr><td>之 chi</td><td>(1) “của” — nối định ngữ với trung tâm; (2) đặt giữa chủ và vị, thủ tiêu tính độc lập câu; (3) đánh dấu tân ngữ đảo; (4) đệm âm tiết</td></tr>
+<tr><td>者 giả</td><td>(1) kẻ…, cái… (danh từ hoá); (2) đánh dấu chủ đề câu phán đoán …者，…也; (3) định ngữ hậu trí …之…者</td></tr>
+<tr><td>所 sở</td><td>(1) 所 + Đgt = cái mà, điều mà; (2) 所以 = cách để / lý do; (3) 為…所 = bị</td></tr>
+<tr><td>然 (如, 爾, 焉)</td><td>hậu tố tạo hình dung từ trạng thái: 龐然, 填然, 莞爾</td></tr></table>` },
+    { h: 'Trợ từ 之: bốn cách dùng', html: `<table class="ac-tbl"><tr><th>Cách dùng</th><th>Ví dụ</th><th>Dịch</th></tr>
+<tr><td>(1) Nối định ngữ – trung tâm: “của”</td><td>千里<b>之</b>行，始於足下 (Đạo đức kinh)</td><td>chuyến đi nghìn dặm bắt đầu từ dưới chân</td></tr>
+<tr><td>(2) Giữa chủ ngữ và vị ngữ: thủ tiêu tính độc lập câu</td><td>汝心<b>之</b>固，固不可徹; 雖我<b>之</b>死</td><td>(cái) lòng ông cố chấp…; dù ta có chết</td></tr>
+<tr><td>(3) Đánh dấu tân ngữ đảo lên trước động từ</td><td>何陋<b>之</b>有 (Lậu thất minh)</td><td>có gì là quê mùa? (= 有何陋)</td></tr>
+<tr><td>(4) Đệm âm tiết (không nghĩa)</td><td>填然鼓<b>之</b> (Mạnh Tử)</td><td>trống thúc thùng thùng</td></tr></table>
+<p><b>Thủ tiêu tính độc lập câu</b> nghĩa là: 汝心固 vốn là một câu (lòng ông cố chấp); chèn 之 vào thành 汝心之固, cả cụm biến thành <b>một thành phần</b> (chủ ngữ) của câu lớn hơn. Tiếng Việt hay dịch thêm “cái (sự)…”.</p>
+<p><b>Nhớ lại bài Đại từ</b>: 之 sau động từ thay cho người/vật = đại từ (學而時習<b>之</b>); 之 + nơi chốn = động từ “đi” (吾欲<b>之</b>南海).</p>` },
+    { h: 'Trợ từ 者', html: `<ul><li><b>(1) Danh từ hoá</b>: động từ / hình dung từ / cụm + 者 = “kẻ…, người…, cái…, điều…”: <b>仁者</b>愛人，<b>有禮者</b>敬人 (Mạnh Tử) — người có nhân thì yêu người, người có lễ thì kính người; 勞心<b>者</b>治人.</li>
+<li><b>(2) Đánh dấu chủ đề trong câu phán đoán</b> “… 者，… 也”: 陳勝<b>者</b>，陽城人也 (Sử ký) — Trần Thắng là người Dương Thành; 師<b>者</b>，所以傳道受業解惑也 — thầy là người để truyền đạo, dạy nghề, giải điều mê hoặc. (Không cần “là” — nhớ bài Động từ.)</li>
+<li><b>(3) Định ngữ hậu trí</b> “trung tâm + 之 + định ngữ + 者”: 馬<b>之</b>千里<b>者</b> (Hàn Dũ, Mã thuyết) — con ngựa (loại) đi nghìn dặm (= 千里之馬). Bài 24 (đảo trang) sẽ nhắc lại.</li></ul>` },
+    { h: 'Trợ từ 所 và 所以', html: `<ul><li><b>所 + động từ</b> = cụm danh từ “cái mà…, điều mà…, chỗ mà…”: 己<b>所</b>不欲，勿施於人 — điều mà mình không muốn…; 須臾之<b>所</b>學 — điều học được trong chốc lát; 無<b>所</b>依 — không có chỗ nào dựa.</li>
+<li><b>所以</b> (khác hiện đại “cho nên”!):<br>— cách để, cái dùng để: 師者，<b>所以</b>傳道受業解惑也 — thầy là người <b>dùng để</b> truyền đạo…<br>— lý do, nguyên nhân: 此<b>所以</b>學者 — đây là lý do (mà)… ; 所以動心忍性 (Mạnh Tử) — để làm rung động lòng, nhẫn nại tính.</li>
+<li><b>為…所 + động từ</b> = bị: 為天下所笑 — bị thiên hạ chê cười (bài câu bị động).</li></ul>
+<p><b>Bẫy dịch</b>: gặp 所以 trong văn ngôn, <b>đừng dịch “cho nên”</b> theo hiện đại; thử “cách để / lý do” trước.</p>` },
+    { h: 'Hậu tố 然 và phân biệt tổng hợp', html: `<p><b>然, 如, 爾, 焉</b> đặt sau hình dung từ/từ tượng thanh tạo hình dung từ trạng thái: 龐<b>然</b>大物 (to lớn sừng sững), 填<b>然</b>鼓之 (thùng thùng), 莞<b>爾</b>而笑 (mỉm cười), 突<b>如</b>其來 (đột nhiên kéo đến).</p>
+<table class="ac-tbl"><tr><th>Chữ</th><th>Có thể là</th><th>Phép thử nhanh</th></tr>
+<tr><td>之</td><td>đại từ / trợ từ (4 cách) / động từ “đi”</td><td>sau Đgt thay người vật → đại từ; giữa ĐN và TT → “của”; giữa C–V → thủ tiêu; trước 有/為 với tân ngữ đảo → đánh dấu đảo; + nơi chốn → “đi”</td></tr>
+<tr><td>者</td><td>danh từ hoá / chủ đề / định ngữ hậu trí</td><td>cuối vế, theo sau là 也 → chủ đề; đi với 之 phía trước (馬之千里者) → hậu trí</td></tr>
+<tr><td>所</td><td>所+Đgt / 所以 / 為…所 / danh từ “nơi”</td><td>sau 所 là động từ → “cái mà”; 所以 → cách để, lý do</td></tr>
+<tr><td>然</td><td>hậu tố / liên từ “nhưng” / “như thế”</td><td>sau hình dung từ, tượng thanh → hậu tố</td></tr></table>` }
+  ],
+  texts: [
+    { title: 'Thầy là người dùng để truyền đạo', src: 'Hàn Dũ · Sư thuyết (trích)', lang: 'zh-TW',
+      orig: '古之學者必有師。師者，所以傳道受業解惑也。人非生而知之者，孰能無惑？',
+      reading: 'Cổ chi học giả tất hữu sư. Sư giả, sở dĩ truyền đạo thụ nghiệp giải hoặc dã. Nhân phi sinh nhi tri chi giả, thục năng vô hoặc?',
+      vi: 'Người học thời xưa ắt có thầy. Thầy là người dùng để truyền đạo, dạy nghề, giải điều nghi hoặc. Người ta không phải sinh ra đã biết, ai có thể không có điều nghi hoặc?',
+      notes: [['古之學者', '之 trợ từ “của”; 學者 = người học (者 danh từ hoá)'], ['必 tất', 'phó từ tình thái: ắt'], ['師者…也', 'câu phán đoán: 者 đánh dấu chủ đề, 也 kết câu'], ['所以 sở dĩ', 'cái dùng để, người để'], ['受 thụ', '= 授: trao, dạy'], ['生而知之者', 'người sinh ra đã biết (者 danh từ hoá; 之 đại từ)'], ['孰 thục', 'đại từ nghi vấn: ai']],
+      guide: ['Tìm mọi chữ 之 và 者, nói rõ mỗi chữ thuộc cách dùng nào.', '所以 ở đây có nghĩa “cho nên” không?'],
+      comment: '<p>Đoạn mở đầu Sư thuyết là ví dụ mẫu của câu phán đoán <b>…者，…也</b> và của <b>所以</b> = “cái dùng để”. Hai chữ 之 khác loại: 古<b>之</b>學者 (trợ từ “của”) và 生而知<b>之</b>者 (đại từ làm tân ngữ). Ba chữ 者 cũng khác vai: 學<b>者</b>, 知之<b>者</b> (danh từ hoá), 師<b>者</b> (đánh dấu chủ đề).</p>' },
+    { title: 'Ngựa thiên lý và Bá Nhạc', src: 'Hàn Dũ · Mã thuyết (trích)', lang: 'zh-TW',
+      orig: '世有伯樂，然後有千里馬。千里馬常有，而伯樂不常有。……馬之千里者，一食或盡粟一石。',
+      reading: 'Thế hữu Bá Nhạc, nhiên hậu hữu thiên lý mã. Thiên lý mã thường hữu, nhi Bá Nhạc bất thường hữu. …… Mã chi thiên lý giả, nhất thực hoặc tận túc nhất thạch.',
+      vi: 'Đời có Bá Nhạc, rồi sau mới có ngựa thiên lý. Ngựa thiên lý thường có, mà Bá Nhạc thì không thường có. …… Con ngựa đi nghìn dặm, một bữa ăn có khi hết cả một thạch thóc.',
+      notes: [['伯樂 Bá Nhạc', 'người giỏi xem tướng ngựa'], ['然後 nhiên hậu', 'liên từ: rồi sau đó'], ['而 nhi', 'liên từ nghịch: mà'], ['馬之千里者', 'định ngữ hậu trí: con ngựa (thuộc loại) nghìn dặm'], ['或 hoặc', 'phó từ: có khi'], ['石 thạch', 'đơn vị đo lường (lượng từ)']],
+      guide: ['Viết lại 馬之千里者 theo trật tự định ngữ thông thường.', 'Đoạn này ôn được những bài nào?'],
+      comment: '<p><b>馬之千里者</b> = 千里之馬: định ngữ 千里 được đưa ra sau trung tâm 馬, đóng khung bằng 之…者 — kiểu “định ngữ hậu trí” rất hay ra đề. Đoạn văn còn có 然後, 而 (liên từ), 或 (phó từ), 石 (lượng từ đơn vị đo).</p>' },
+    { title: 'Có gì là quê mùa', src: 'Lưu Vũ Tích (tương truyền) · Lậu thất minh (trích)', lang: 'zh-TW',
+      orig: '山不在高，有仙則名。水不在深，有龍則靈。斯是陋室，惟吾德馨。……孔子云：何陋之有？',
+      reading: 'Sơn bất tại cao, hữu tiên tắc danh. Thuỷ bất tại thâm, hữu long tắc linh. Tư thị lậu thất, duy ngô đức hinh. …… Khổng Tử vân: Hà lậu chi hữu?',
+      vi: 'Núi không cốt ở cao, có tiên thì nổi tiếng. Nước không cốt ở sâu, có rồng thì linh thiêng. Đây là căn nhà quê mùa, chỉ có đức của ta là thơm. …… Khổng Tử nói: Có gì là quê mùa đâu?',
+      notes: [['則 tắc', 'liên từ: thì'], ['名 danh', 'danh từ dùng như động từ/hình dung từ: nổi danh'], ['斯 tư', 'đại từ chỉ thị: này'], ['是 thị', 'ở đây làm hệ từ “là” (văn đời Đường)'], ['惟 duy', 'phó từ phạm vi: chỉ'], ['馨 hinh', 'thơm'], ['何陋之有', '= 有何陋; 之 đánh dấu tân ngữ đảo']],
+      guide: ['Viết lại 何陋之有 theo trật tự thường. Vai trò của 之?', 'Chữ 是 ở đây khác 是 thời Tiên Tần thế nào?'],
+      comment: '<p><b>何陋之有</b>: tân ngữ 何陋 (cái gì quê mùa) đảo lên trước động từ 有, và <b>之</b> đánh dấu sự đảo ấy. Bài minh còn cho thấy sự thay đổi lịch sử: ở đây (đời Đường) <b>是</b> đã là hệ từ “là” (斯是陋室), khác 是 chỉ thị thời Tiên Tần.</p>' }
+  ],
+  concepts: [
+    { id: 'trotu', han: '結構助詞', term: 'Trợ từ kết cấu', def: 'Hư từ không có nghĩa từ vựng, biểu thị quan hệ kết cấu (định ngữ, danh từ hoá, đảo trật tự) hoặc đệm âm tiết; không làm thành phần câu độc lập. Chính: 之, 者, 所; hậu tố 然.', ex: '師者，所以傳道受業解惑也.', counter: 'Ngữ khí từ (也, 矣…): biểu thị ngữ khí cả câu.', rel: ['hu-tu', 'tt-zhi', 'tt-zhe'] },
+    { id: 'tt-zhi', han: '之', term: 'Trợ từ 之', def: '(1) “của” nối định ngữ – trung tâm; (2) giữa chủ và vị: thủ tiêu tính độc lập câu; (3) đánh dấu tân ngữ đảo (何陋之有); (4) đệm âm tiết (鼓之). Khác 之 đại từ và 之 động từ “đi”.', ex: '千里之行; 汝心之固; 何陋之有.', counter: '之 đại từ (學而時習之).', rel: ['trotu', 'chi-ki'], write: '之' },
+    { id: 'tt-zhe', han: '者 · 所', term: 'Trợ từ 者 và 所', def: '者: danh từ hoá (仁者 — người có nhân); đánh dấu chủ đề câu phán đoán (…者，…也); định ngữ hậu trí (馬之千里者). 所 + Đgt: cái mà; 所以: cách để / lý do (không phải “cho nên”); 為…所: bị.', ex: '師者，所以傳道受業解惑也; 己所不欲; 馬之千里者.', counter: '所以 hiện đại = cho nên.', rel: ['trotu'], write: '者所' }
+  ],
+  drills: [
+    { t: 'mcq', ch: '千里之行', q: '之 trong 千里之行 là:', o: ['Đại từ', 'Trợ từ “của” (định ngữ – trung tâm)', 'Động từ “đi”', 'Đánh dấu tân ngữ đảo'], a: 1, why: 'Nối định ngữ 千里 với trung tâm 行.' },
+    { t: 'mcq', ch: '汝心之固', q: '之 trong 汝心之固 là:', o: ['Của', 'Đặt giữa chủ và vị, thủ tiêu tính độc lập câu', 'Đại từ', 'Động từ'], a: 1, why: '汝心固 vốn là câu; chèn 之 thành một thành phần.' },
+    { t: 'mcq', ch: '何陋之有', q: '何陋之有 — 之 có tác dụng:', o: ['Của', 'Đánh dấu tân ngữ đảo lên trước động từ', 'Đại từ', 'Đệm âm tiết'], a: 1, why: '= 有何陋.' },
+    { t: 'mcq', ch: '仁者', q: '仁者愛人 — 者 là:', o: ['Đánh dấu chủ đề câu phán đoán', 'Danh từ hoá: người có nhân', 'Ngữ khí từ', 'Định ngữ hậu trí'], a: 1, why: '仁 + 者 = người có nhân.' },
+    { t: 'mcq', ch: '陳勝者', q: '陳勝者，陽城人也 — 者 là:', o: ['Danh từ hoá', 'Đánh dấu chủ đề câu phán đoán', 'Định ngữ hậu trí', 'Đại từ'], a: 1, why: 'Mẫu …者，…也.' },
+    { t: 'mcq', ch: '馬之千里者', q: '馬之千里者 tương đương:', o: ['馬千里之者', '千里之馬', '千里馬者之', '馬者千里'], a: 1, why: 'Định ngữ hậu trí: con ngựa nghìn dặm.' },
+    { t: 'mcq', ch: '所以', q: '師者，所以傳道受業解惑也 — 所以 nghĩa là:', o: ['Cho nên', 'Người/cái dùng để', 'Vì sao', 'Tất cả'], a: 1, why: 'Văn ngôn 所以 = cách để, cái dùng để.' },
+    { t: 'mcq', ch: '己所不欲', q: '己所不欲 — 所不欲 là:', o: ['Không muốn ở đâu', 'Điều (mà) không muốn', 'Vì không muốn', 'Nơi không muốn'], a: 1, why: '所 + động từ = điều mà.' },
+    { t: 'mcq', ch: '龐然', q: '龐然大物 — 然 là:', o: ['Liên từ: nhưng', 'Hậu tố tạo hình dung từ trạng thái', 'Đại từ: như thế', 'Động từ'], a: 1, why: '龐然 = to lớn sừng sững.' },
+    { t: 'tr', src: '師者，所以傳道受業解惑也。', rd: 'Sư giả, sở dĩ truyền đạo thụ nghiệp giải hoặc dã.', a: 'Thầy là người dùng để truyền đạo, dạy nghề, giải điều nghi hoặc.', why: '者…也: phán đoán; 所以: cái dùng để.' },
+    { t: 'tr', src: '馬之千里者，一食或盡粟一石。', rd: 'Mã chi thiên lý giả, nhất thực hoặc tận túc nhất thạch.', a: 'Con ngựa đi nghìn dặm, một bữa có khi ăn hết một thạch thóc.', why: 'Định ngữ hậu trí 之…者; 或: có khi.' }
+  ],
+  socra: ['Đưa mình một câu có 之, mình sẽ chạy “phép thử nhanh” để xác định loại.', 'Vì sao 所以 văn ngôn và hiện đại khác nghĩa? Thử tách 所 + 以.'],
+  feynman: 'Giảng lại: bốn cách dùng trợ từ 之, ba cách dùng 者, và 所 / 所以 — mỗi cách một ví dụ.',
+  essay: 'Dịch đoạn mở đầu Sư thuyết và đoạn Mã thuyết; lập bảng mọi chữ 之, 者, 所 với loại và nghĩa.',
+  exam: {
+    points: ['Trợ từ kết cấu: không có nghĩa từ vựng; biểu thị quan hệ kết cấu hoặc đệm âm tiết', '之: (1) của (千里之行); (2) giữa C–V thủ tiêu tính độc lập câu (汝心之固); (3) đánh dấu tân ngữ đảo (何陋之有); (4) đệm âm tiết (鼓之)', '者: danh từ hoá (仁者愛人); chủ đề câu phán đoán (陳勝者，陽城人也); định ngữ hậu trí (馬之千里者)', '所 + Đgt = cái mà (己所不欲); 所以 = cách để / lý do (師者，所以傳道…), KHÔNG phải “cho nên”; 為…所 = bị', 'Hậu tố 然 如 爾: 龐然, 填然, 莞爾', 'Phân biệt 之 trợ từ / đại từ / động từ'],
+    qs: ['Trình bày các cách dùng của trợ từ 之, phân biệt với 之 đại từ và động từ.', 'Phân tích 者, 所以, 也 trong câu 師者，所以傳道受業解惑也.', 'Giải thích hiện tượng định ngữ hậu trí trong 馬之千里者.']
+  },
+  readings: ['Giáo trình của lớp: Hư từ — Trợ từ', '楊伯峻《古漢語虛詞》— mục 之, 者, 所', 'Hàn Dũ · Sư thuyết; Mã thuyết (đọc trọn)']
+};
+
+const HV_NGUKHI = {
+  id: 'hv-ngukhi', kind: 'lang', short: 'Ngữ khí từ', title: 'Ngữ khí từ, thán từ, tượng thanh từ', sub: '也 (phán đoán, khẳng định), 矣 (đã rồi, sự thay đổi), 乎 歟 邪 (nghi vấn), 哉 (cảm thán, phản vấn), 焉 (kiêm từ = 於之), 耳 (mà thôi), 夫 (phát ngữ / cảm thán); 嗟乎, 嗚呼; 關關, 填然', who: 'Phần IV · Ngữ pháp hư từ',
+  goals: ['Phát biểu ý nghĩa, chức năng ngữ khí từ, thán từ, tượng thanh từ', 'Phân biệt 也 (tĩnh: phán đoán) và 矣 (động: thay đổi, đã rồi)', 'Nhận diện ngữ khí nghi vấn (乎, 歟, 邪), cảm thán – phản vấn (哉), hạn chế (耳)', 'Hiểu 焉 kiêm từ (= 於之, “ở đó”)', 'Nhận diện thán từ (嗟乎, 嗚呼, 噫) và tượng thanh từ'],
+  q: 'Trần Thiệp thở dài: 嗟乎！燕雀安知鴻鵠之志哉！ Hai chữ đầu là tiếng than, chữ cuối là tiếng kêu lên. Chúng không có nghĩa từ vựng — vậy chúng mang gì đến cho câu?',
+  context: '<p>Ngữ khí từ (語氣詞) đặt ở <b>đầu, giữa hoặc cuối câu</b> để biểu thị <b>ngữ khí</b>: khẳng định, nghi vấn, cảm thán, cầu khiến. Văn ngôn viết không có dấu câu; ngữ khí từ chính là <b>dấu câu bằng chữ</b> — nhờ chúng mà người xưa ngắt câu (cú đậu). Thán từ và tượng thanh từ đứng độc lập hoặc mô phỏng âm thanh.</p>',
+  lecture: [
+    { h: '📋 Khung bài (trình bày theo cách của lớp)', html: `<p class="muted sm">Chưa có slide riêng của cô cho bài này.</p>
+<ul><li><b>Ý nghĩa</b>: ngữ khí từ biểu thị <b>thái độ, ngữ khí</b> của người nói (khẳng định, nghi vấn, cảm thán, cầu khiến); thán từ biểu thị cảm xúc; tượng thanh từ mô phỏng âm thanh.</li>
+<li><b>Chức năng</b>: ngữ khí từ không làm thành phần câu, đứng <b>cuối câu</b> (chủ yếu), <b>giữa câu</b> (tạm ngừng) hoặc <b>đầu câu</b> (phát ngữ); thán từ thường đứng độc lập đầu câu.</li></ul>
+<table class="ac-tbl"><tr><th>Ngữ khí</th><th>Chữ</th></tr>
+<tr><td>Khẳng định, phán đoán</td><td>也 dã, 矣 hĩ, 焉 yên, 耳 nhĩ (爾, 已)</td></tr>
+<tr><td>Nghi vấn</td><td>乎 hồ, 歟(與) dư, 邪(耶) da</td></tr>
+<tr><td>Cảm thán, phản vấn</td><td>哉 tai, 夫 phù (cuối câu), 乎</td></tr>
+<tr><td>Phát ngữ đầu câu</td><td>夫 phù, 蓋 cái</td></tr>
+<tr><td>Thán từ</td><td>嗟乎 ta hồ, 嗚呼 ô hô, 噫 y, 唉 ai</td></tr>
+<tr><td>Tượng thanh</td><td>關關, 填然, 蕭蕭</td></tr></table>` },
+    { h: '也 và 矣: tĩnh và động', html: `<table class="ac-tbl"><tr><th></th><th>也 dã</th><th>矣 hĩ</th></tr>
+<tr><td>Ngữ khí</td><td><b>Tĩnh</b>: phán đoán, giải thích, khẳng định một sự thật</td><td><b>Động</b>: sự việc <b>đã</b> xảy ra / <b>sẽ</b> xảy ra, trạng thái <b>thay đổi</b> (như “rồi”)</td></tr>
+<tr><td>Ví dụ</td><td>陳勝者，陽城人<b>也</b> — Trần Thắng là người Dương Thành<br>師者，所以傳道受業解惑<b>也</b></td><td>朝聞道，夕死可<b>矣</b> (Luận ngữ 4.8) — sáng nghe được đạo, chiều chết cũng được <b>rồi</b><br>吾嘗終日而思<b>矣</b> — ta đã từng suốt ngày suy nghĩ rồi</td></tr>
+<tr><td>Vị trí khác</td><td>Giữa câu: tạm ngừng, nêu chủ đề (師者… 也)</td><td>Kết hợp: 也已矣 (mà thôi vậy)</td></tr></table>
+<p><b>也 trong câu hỏi</b>: khi có đại từ nghi vấn, 也 mang ngữ khí hỏi: 若為庸耕，何富貴<b>也</b> — mày làm thuê cày ruộng, giàu sang gì? (Sử ký).</p>` },
+    { h: 'Nghi vấn, cảm thán, hạn chế', html: `<ul><li><b>乎</b> hồ — hỏi (…không? …chăng?) và cảm thán: 不亦說<b>乎</b>; 為人謀而不忠<b>乎</b>. (Nhớ: 乎 còn là giới từ = 於.)</li>
+<li><b>歟 (與)</b> dư, <b>邪 (耶)</b> da — hỏi, thường hỏi ướm, phỏng đoán: 子非三閭大夫<b>歟</b>？ (Ngư phủ) — ông chẳng phải là quan Tam Lư đại phu ư?</li>
+<li><b>哉</b> tai — cảm thán mạnh, phản vấn: 燕雀安知鴻鵠之志<b>哉</b> — chim sẻ chim yến biết sao được chí của chim hồng chim hộc! ; 甚矣<b>哉</b>.</li>
+<li><b>夫</b> phù — cuối câu: cảm thán (逝者如斯<b>夫</b> — trôi đi như thế này ư!); đầu câu: phát ngữ, “phàm, ôi” (<b>夫</b>戰，勇氣也).</li>
+<li><b>耳 (爾, 已)</b> nhĩ — “mà thôi” (hạn chế): 直不百步<b>耳</b>，是亦走也 (Mạnh Tử) — chỉ là không đến trăm bước mà thôi, thế cũng là chạy vậy.</li></ul>` },
+    { h: '焉: kiêm từ', html: `<p><b>焉</b> yên là chữ “hai vai”:</p>
+<ul><li><b>Kiêm từ = 於之</b> (ở đó, trong đó, từ đó): 三人行，必有我師<b>焉</b> (7.22) — ba người cùng đi, ắt có thầy ta <b>ở trong đó</b>; 雖我之死，有子存<b>焉</b> (Ngu công) — dù ta chết, còn con <b>ở đó</b>.</li>
+<li><b>Ngữ khí từ</b> khẳng định cuối câu (gần 也, 矣).</li>
+<li><b>Đại từ nghi vấn</b> “sao, ở đâu” đứng trước động từ: 未知生，<b>焉</b>知死 (bài Phó từ).</li>
+<li><b>Hậu tố</b> hình dung từ (như 然): 忽<b>焉</b> (bỗng nhiên).</li></ul>
+<p><b>Phép thử</b>: 焉 cuối câu, sau động từ/hình dung từ, có thể dịch “ở đó” → kiêm từ; 焉 đầu vế, trước động từ, câu hỏi → nghi vấn.</p>` },
+    { h: 'Thán từ, tượng thanh từ, và ngữ khí từ để ngắt câu', html: `<ul><li><b>Thán từ</b> đứng độc lập, thường đầu câu: <b>嗟乎</b>！燕雀安知鴻鵠之志哉 (Sử ký); <b>嗚呼</b> (than ôi — rất hay gặp trong văn tế, văn bia: 嗚呼哀哉); <b>噫</b> (ôi).</li>
+<li><b>Tượng thanh từ</b> mô phỏng âm thanh, thường là điệp tự hoặc + 然: <b>關關</b>雎鳩 (Kinh Thi — tiếng chim kêu quan quan); <b>填然</b>鼓之 (thùng thùng); 風<b>蕭蕭</b>兮易水寒 (Sử ký, Kinh Kha — gió vi vu).</li></ul>
+<p><b>Ứng dụng khi thi đọc – dịch</b>: văn bản cổ không dấu câu. Ngữ khí từ 也, 矣, 乎, 哉, 焉, 耳 thường đánh dấu <b>chỗ hết câu</b>; 夫, 蓋 thường đánh dấu <b>chỗ bắt đầu câu</b>; 者 thường đánh dấu chỗ <b>ngừng sau chủ đề</b>. Đây là nền tảng của kỹ năng ngắt câu (cú đậu) ở bài 31.</p>` }
+  ],
+  texts: [
+    { title: 'Chim sẻ biết sao chí chim hồng', src: 'Tư Mã Thiên · Sử ký, Trần Thiệp thế gia (trích)', lang: 'zh-TW',
+      orig: '陳涉少時，嘗與人傭耕，輟耕之壟上，悵恨久之，曰：「苟富貴，無相忘。」庸者笑而應曰：「若為庸耕，何富貴也？」陳涉太息曰：「嗟乎！燕雀安知鴻鵠之志哉！」',
+      reading: 'Trần Thiệp thiếu thời, thường dữ nhân dung canh, xuyết canh chi lũng thượng, trướng hận cửu chi, viết: “Cẩu phú quý, vô tương vong.” Dung giả tiếu nhi ứng viết: “Nhược vi dung canh, hà phú quý dã?” Trần Thiệp thái tức viết: “Ta hồ! Yến tước an tri hồng hộc chi chí tai!”',
+      vi: 'Trần Thiệp lúc trẻ từng cày thuê cho người ta, (một hôm) dừng cày, đi lên bờ ruộng, buồn bực hồi lâu, nói: “Nếu (ai) giàu sang, chớ quên nhau.” Người cày thuê cười đáp: “Mày làm thuê cày ruộng, giàu sang gì?” Trần Thiệp thở dài nói: “Than ôi! Chim yến chim sẻ biết sao được chí của chim hồng chim hộc!”',
+      notes: [['嘗 thường', 'phó từ thời thể: từng'], ['與 dữ', 'giới từ: cho, với'], ['之 (之壟上)', 'động từ: đi đến'], ['久之 cửu chi', '之 đệm âm tiết: hồi lâu'], ['苟 cẩu', 'liên từ giả thiết: nếu'], ['無 vô', 'phó từ cấm chỉ: chớ'], ['若 nhược', 'đại từ ngôi 2: mày'], ['何富貴也', '也 trong câu có đại từ nghi vấn: ngữ khí hỏi'], ['嗟乎 ta hồ', 'thán từ: than ôi'], ['安 an', 'đại từ nghi vấn: sao, làm sao'], ['哉 tai', 'ngữ khí từ cảm thán']],
+      guide: ['Tìm thán từ và ba ngữ khí từ, nói rõ ngữ khí của mỗi chữ.', 'Đoạn này có bao nhiêu chữ 之? Mỗi chữ thuộc loại nào?'],
+      comment: '<p>Đoạn văn là “bài ôn tổng hợp” phần hư từ: thán từ <b>嗟乎</b>, ngữ khí từ <b>也</b> (hỏi, vì có 何), <b>哉</b> (cảm thán mạnh); liên từ <b>苟</b>; phó từ <b>嘗</b>, <b>無</b> (chớ); đại từ <b>若</b> (ngôi 2), <b>安</b> (nghi vấn); và ba chữ 之 khác loại: <b>之</b>壟上 (động từ “đi”), 久<b>之</b> (đệm âm tiết), 鴻鵠<b>之</b>志 (trợ từ “của”). Câu cuối thành thành ngữ “yến tước an tri hồng hộc chi chí”.</p>' },
+    { title: 'Sáng nghe đạo, chiều chết cũng được', src: 'Luận ngữ · Lý nhân 4.8; Thuật nhi 7.22', lang: 'zh-TW',
+      orig: '子曰：「朝聞道，夕死可矣。」\n子曰：「三人行，必有我師焉。擇其善者而從之，其不善者而改之。」',
+      reading: 'Tử viết: “Triêu văn đạo, tịch tử khả hĩ.”\nTử viết: “Tam nhân hành, tất hữu ngã sư yên. Trạch kì thiện giả nhi tòng chi, kì bất thiện giả nhi cải chi.”',
+      vi: 'Khổng Tử nói: “Sáng nghe được đạo, chiều chết cũng được rồi.”\nKhổng Tử nói: “Ba người cùng đi, ắt có thầy ta ở trong đó. Chọn điều tốt của họ mà theo, điều không tốt của họ thì (soi vào mình) mà sửa.”',
+      notes: [['朝 triêu, 夕 tịch', 'danh từ thời gian làm trạng ngữ: buổi sáng, buổi chiều'], ['矣 hĩ', 'ngữ khí từ: (cũng được) rồi'], ['焉 yên', 'kiêm từ = 於之: ở trong đó'], ['其善者', '其 đại từ; 善者 = điều tốt (者 danh từ hoá)'], ['而 nhi', 'liên từ thuận'], ['之 chi', 'đại từ ngôi 3']],
+      guide: ['焉 trong 必有我師焉 có thể dịch “ở đó” không? Vậy đó là cách dùng gì?', 'Vì sao câu đầu dùng 矣 mà không dùng 也?'],
+      comment: '<p><b>矣</b> mang ngữ khí “đã thoả, (thế là) được rồi” — một sự chuyển đổi trạng thái (từ chưa biết đạo đến biết đạo), nên dùng 矣 chứ không phải 也 (phán đoán tĩnh). <b>焉</b> = 於之: “ở trong (ba người) đó”.</p>' },
+    { title: 'Năm mươi bước cũng là chạy', src: 'Mạnh Tử · Lương Huệ vương thượng (trích)', lang: 'zh-TW',
+      orig: '曰：「不可，直不百步耳，是亦走也。」',
+      reading: 'Viết: “Bất khả, trực bất bách bộ nhĩ, thị diệc tẩu dã.”',
+      vi: '(Vua) nói: “Không được, chỉ là không đến trăm bước mà thôi, thế cũng là chạy vậy.”',
+      notes: [['直 trực', 'phó từ: chỉ'], ['耳 nhĩ', 'ngữ khí từ hạn chế: mà thôi'], ['是 thị', 'đại từ chỉ thị: điều ấy, thế'], ['亦 diệc', 'phó từ: cũng'], ['也 dã', 'ngữ khí từ khẳng định, phán đoán']],
+      guide: ['耳 và 也 khác nhau thế nào về ngữ khí?'],
+      comment: '<p><b>直…耳</b> (chỉ… mà thôi) là cặp phó từ + ngữ khí từ hạn chế đi cùng nhau; <b>也</b> cuối câu chốt lại một phán đoán. Đây cũng là đoạn kết của câu chuyện “ngũ thập bộ tiếu bách bộ” ở bài Giới từ.</p>' }
+  ],
+  concepts: [
+    { id: 'ngukhi', han: '語氣詞', term: 'Ngữ khí từ', def: 'Hư từ biểu thị ngữ khí (khẳng định, nghi vấn, cảm thán, cầu khiến), đứng cuối câu (chủ yếu), giữa câu (ngừng) hoặc đầu câu (phát ngữ); không làm thành phần câu; giúp ngắt câu.', ex: '也, 矣, 乎, 哉, 焉, 耳, 夫.', counter: 'Trợ từ kết cấu (之, 者, 所).', rel: ['hu-tu', 'nk-yeyi', 'nk-yan'] },
+    { id: 'nk-yeyi', han: '也 · 矣 · 乎 · 哉 · 耳', term: 'Phân biệt 也 矣 乎 哉 耳', def: '也: tĩnh — phán đoán, khẳng định (có đại từ nghi vấn thì hỏi); 矣: động — đã rồi, thay đổi; 乎/歟/邪: hỏi; 哉: cảm thán, phản vấn; 耳: mà thôi; 夫: cảm thán (cuối) / phát ngữ (đầu).', ex: '陳勝者，陽城人也; 朝聞道，夕死可矣; 燕雀安知鴻鵠之志哉; 直不百步耳.', counter: '乎 giới từ (= 於).', rel: ['ngukhi'], write: '也矣乎哉' },
+    { id: 'nk-yan', han: '焉 · 嗟乎', term: 'Kiêm từ 焉; thán từ, tượng thanh từ', def: '焉 = 於之 (ở đó) khi đứng cuối câu sau động từ; còn là ngữ khí từ, đại từ nghi vấn (焉知), hậu tố. Thán từ: 嗟乎, 嗚呼, 噫. Tượng thanh: 關關, 填然, 蕭蕭.', ex: '三人行，必有我師焉; 嗟乎！燕雀安知鴻鵠之志哉.', counter: '焉 nghi vấn (未知生，焉知死).', rel: ['ngukhi'] }
+  ],
+  drills: [
+    { t: 'mcq', ch: '也', q: '陳勝者，陽城人也 — 也 biểu thị:', o: ['Đã rồi', 'Phán đoán, khẳng định', 'Nghi vấn', 'Cảm thán'], a: 1, why: '也: ngữ khí tĩnh, phán đoán.' },
+    { t: 'mcq', ch: '矣', q: '朝聞道，夕死可矣 — 矣 biểu thị:', o: ['Phán đoán tĩnh', '(Thế là) được rồi — sự thay đổi, đã rồi', 'Nghi vấn', 'Mà thôi'], a: 1, why: '矣: ngữ khí động.' },
+    { t: 'mcq', ch: '哉', q: '燕雀安知鴻鵠之志哉 — 哉 biểu thị:', o: ['Khẳng định', 'Cảm thán, phản vấn', 'Mà thôi', 'Đã rồi'], a: 1, why: 'Kết hợp với 安 → phản vấn kèm cảm thán.' },
+    { t: 'mcq', ch: '焉', q: '三人行，必有我師焉 — 焉 là:', o: ['Đại từ nghi vấn', 'Kiêm từ = 於之: ở trong đó', 'Hậu tố', 'Liên từ'], a: 1, why: 'Cuối câu, dịch được “ở đó”.' },
+    { t: 'mcq', ch: '焉知', q: '未知生，焉知死 — 焉 là:', o: ['Kiêm từ', 'Đại từ nghi vấn: sao', 'Ngữ khí từ cuối câu', 'Giới từ'], a: 1, why: 'Đứng trước động từ trong câu hỏi.' },
+    { t: 'mcq', ch: '耳', q: '直不百步耳 — 耳 nghĩa là:', o: ['Cái tai', 'Mà thôi', 'Rồi', 'Ư'], a: 1, why: 'Ngữ khí từ hạn chế.' },
+    { t: 'mcq', ch: '歟', q: '子非三閭大夫歟 — 歟 biểu thị:', o: ['Cảm thán', 'Nghi vấn (hỏi ướm)', 'Khẳng định', 'Mà thôi'], a: 1, why: '歟 = 與: nghi vấn.' },
+    { t: 'mcq', ch: '嗟乎', q: '嗟乎 thuộc loại từ nào?', o: ['Ngữ khí từ cuối câu', 'Thán từ', 'Tượng thanh từ', 'Liên từ'], a: 1, why: 'Tiếng than, đứng độc lập đầu câu.' },
+    { t: 'mcq', ch: '何富貴也', q: '若為庸耕，何富貴也 — 也 ở đây mang ngữ khí:', o: ['Phán đoán', 'Nghi vấn (vì có 何)', 'Đã rồi', 'Mà thôi'], a: 1, why: '也 trong câu có đại từ nghi vấn → hỏi.' },
+    { t: 'mcq', ch: '關關', q: '關關雎鳩 — 關關 là:', o: ['Hình dung từ', 'Tượng thanh từ: tiếng chim kêu', 'Động từ: đóng', 'Danh từ: cửa ải'], a: 1, why: 'Mô phỏng tiếng chim.' },
+    { t: 'tr', src: '嗟乎！燕雀安知鴻鵠之志哉！', rd: 'Ta hồ! Yến tước an tri hồng hộc chi chí tai!', a: 'Than ôi! Chim yến chim sẻ biết sao được chí của chim hồng chim hộc!', why: '嗟乎 thán từ; 安 nghi vấn; 之 trợ từ; 哉 cảm thán.' },
+    { t: 'tr', src: '三人行，必有我師焉。', rd: 'Tam nhân hành, tất hữu ngã sư yên.', a: 'Ba người cùng đi, ắt có thầy ta ở trong đó.', why: '焉 = 於之.' }
+  ],
+  socra: ['Đưa mình một đoạn không dấu câu, mình sẽ ngắt câu dựa vào ngữ khí từ.', 'Vì sao 朝聞道，夕死可矣 dùng 矣 mà không dùng 也?'],
+  feynman: 'Giảng lại: 也 và 矣 khác nhau thế nào, 焉 kiêm từ, và các ngữ khí từ nghi vấn, cảm thán — mỗi chữ một ví dụ.',
+  essay: 'Dịch đoạn Trần Thiệp và chỉ ra mọi hư từ (phó từ, liên từ, trợ từ, ngữ khí từ, thán từ) cùng đại từ trong đoạn — bài ôn tổng hợp phần hư từ.',
+  exam: {
+    points: ['Ngữ khí từ: biểu thị ngữ khí; cuối / giữa / đầu câu; không làm thành phần câu; giúp ngắt câu', '也: tĩnh — phán đoán, khẳng định (陳勝者，陽城人也); có đại từ nghi vấn thì hỏi (何富貴也)', '矣: động — đã rồi, thay đổi (朝聞道，夕死可矣)', '乎 歟 邪: nghi vấn; 哉: cảm thán, phản vấn (燕雀安知鴻鵠之志哉); 耳: mà thôi (直不百步耳); 夫: cảm thán cuối câu / phát ngữ đầu câu', '焉: kiêm từ = 於之 (必有我師焉); nghi vấn (焉知死); hậu tố', 'Thán từ: 嗟乎, 嗚呼, 噫; tượng thanh: 關關, 填然, 蕭蕭'],
+    qs: ['Trình bày các ngữ khí từ thường gặp trong Hán văn cổ, cho ví dụ.', 'Phân biệt 也 và 矣.', 'Phân tích các hư từ trong: 嗟乎！燕雀安知鴻鵠之志哉！']
+  },
+  readings: ['Giáo trình của lớp: Hư từ — Ngữ khí từ, thán từ', '楊伯峻《古漢語虛詞》— mục 也, 矣, 焉, 哉', 'Sử ký · Trần Thiệp thế gia (đoạn đầu)']
+};
+
 const ACAD_HANVAN = {
   format: 'chutchi-course@1', id: 'han-van', field: 'Hán Nôm', icon: '📜', color: '#ffe680',
   title: 'Cơ sở Hán văn cổ',
@@ -1731,9 +1991,9 @@ const ACAD_HANVAN = {
     { title: 'Phần IV · Ngữ pháp hư từ', lessons: [
       HV_PHOTU,
       HV_GIOITU,
-      { id: 'hv-lientu', title: 'Liên từ', sub: '而, 與, 且, 則, 雖, 故, 若, 苟' },
-      { id: 'hv-trotu', title: 'Trợ từ', sub: '之, 者, 所, 所以, hậu tố 然' },
-      { id: 'hv-ngukhi', title: 'Ngữ khí từ, thán từ, tượng thanh từ', sub: '也, 矣, 乎, 哉, 焉, 耳' },
+      HV_LIENTU,
+      HV_TROTU,
+      HV_NGUKHI,
       { id: 'hv-bangtra', title: 'Bảng tổng hợp hư từ trọng điểm', sub: '18 hư từ hay gặp nhất, đủ cách dùng và ví dụ' }] },
     { title: 'Phần V · Ngữ pháp câu (cú pháp)', lessons: [
       { id: 'hv-thanhphan', title: 'Thành phần câu', sub: 'Chủ, vị, tân, định, trạng, bổ ngữ; phần đề – phần thuyết' },
