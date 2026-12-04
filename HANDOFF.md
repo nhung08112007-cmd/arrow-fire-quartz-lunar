@@ -140,7 +140,9 @@ Mỗi bài ngữ pháp mở đầu bằng mục **“📋 Theo bài giảng trê
 
 **Cập nhật 4/12 — tài liệu gốc HN1** (người dùng tải lên, KHÔNG commit vào repo công khai): tập bài giảng "Cơ sở ngôn ngữ văn tự Hán Nôm" của cô (8 bài: 1 lược sử & hình thể chữ Hán, 2 cách thể hiện (nét, bút thuận, bố cục), 3 bộ thủ, 4 lục thư, 5 từ, 6 cụm từ, 7 câu, 8 lý thuyết chữ Nôm; + 14 văn bản thực hành + bài tập Nôm), tệp "Văn bản thực hành" (14 bài: Thủ chu đãi thố, Khắc chu cầu kiếm, Hà chính mãnh ư hổ, Khổng Tử, Tây Hồ chi sự tích, Mai An Tiêm, Sơn Tinh–Thủy Tinh, Đinh Tiên Hoàng, Trần Thủ Độ, Lê Thái Tổ, Điểu minh giản, Đề đô thành nam trang, Vọng nguyệt, Nguyên tiêu) và "Bài tập dịch HN1" (câu đoạn về 羊/人; Tương giang; Bánh chưng). **Thuật ngữ chuẩn theo tập bài giảng: trước Đgt = trạng ngữ (cụm trạng trung), sau Đgt = bổ ngữ (cụm động bổ: 臥沙場, 起兵於藍山)** — đã sửa hv-dongtu/thanhphan/doanngu/daotrang. Phân loại câu của cô: cấu tạo (đơn/phức hợp), tính chất vị ngữ (phán đoán/tồn tại/miêu tả/tự thuật + liên động, kiêm ngữ), mục đích (trần thuật/cầu khiến/nghi vấn/cảm thán), dạng đặc biệt (tỉnh lược, đảo trang, bị động, so sánh), kết cấu cố định (不亦…乎, 何以…為, 以…為, 如何/奈何, 與其…孰若, 豈…哉). Các bài còn lại phải lấy ví dụ từ 14 văn bản thực hành.
 
-## VIỆC TIẾP THEO: mở rộng khoá Cơ sở Hán văn cổ để ôn thi (yêu cầu ngày 3/12)
+**4/12: khoá Hán văn ĐỦ 32/32 bài** (phần Câu theo Bài 7 của cô; hv-thuchanh có bản đồ 14 văn bản → bài phân tích). Người dùng CHƯA học Nôm — không soạn phần Nôm khi chưa được yêu cầu.
+
+## (ĐÃ XONG) mở rộng khoá Cơ sở Hán văn cổ để ôn thi (yêu cầu ngày 3/12)
 
 **Mục tiêu:** người dùng học môn Cơ sở Hán Nôm, phần Hán văn cổ, và cần chắc kiến thức để **đi thi**. Slide của cô chỉ là bộ khung; phải triển khai thêm cho đầy đủ và chắc chắn, có đối chiếu nhiều nguồn.
 
