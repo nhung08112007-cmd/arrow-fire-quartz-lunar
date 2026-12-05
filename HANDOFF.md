@@ -190,5 +190,5 @@ Người dùng yếu nhất Writing và Speaking, đã quên ngữ pháp → là
 ## IELTS Writing (khoá `ielts-writing`) — engine `js/ielts.js` (IW), dữ liệu `js/data/ielts-writing.js`
 - Route: `#/ngoai-ngu/ielts/<id>`, `/<n>`, `/so-loi`. Thẻ trên kệ: `Lang.SHELF_PACKS` mục `{ielts:'ielts-writing'}`; `IW.COURSES[id].ready` = số bài đã soạn (cập nhật khi soạn thêm; thẻ kệ có `/26` cứng).
 - Bước/bài: Mục tiêu · Bài giảng · Bài mẫu · Bài tập (mcq + rew tự đối chiếu) · Phòng viết (đồng hồ, đếm chữ, AI chấm JSON 4 tiêu chí, sửa & nộp lại, lỗi vào sổ) · Tổng kết (checklist). Sổ lỗi: acad `IW:errors`, ôn 1/3/7/21/60 ngày.
-- Đã soạn bài 1–6 (thang chấm, chẩn đoán, dàn ý, Task Response, triển khai ý, mở bài). Còn 7–26 (khung tiêu đề đã có trong data; thêm lec/sample/drills/task/check vào từng bài, tăng `ready`). Nội dung tự soạn, không dùng đề Cambridge/IELTS.
+- Đã soạn bài 1–10 (…+ thân bài, kết bài, coherence, từ vựng/collocation; bài 7–10 nhúng trực tiếp ở cuối file data, bài 1–6 có thêm `IELTS_WRITING.extra`). Còn 11–26 (khung tiêu đề đã có trong data; thêm lec/sample/drills/task/check vào từng bài, tăng `ready`). Nội dung tự soạn, không dùng đề Cambridge/IELTS.
 - Engine GC (`js/gcourse.js`, route `/ngoai-ngu/khoa/<pack>`) trình bày khoá ngữ pháp theo bài.

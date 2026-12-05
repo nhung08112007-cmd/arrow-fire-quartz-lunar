@@ -5,7 +5,7 @@
    Tiến độ: Store 'acad' (IW:<course>:<n>); sổ lỗi: IW:errors. Điểm AI chỉ là ước lượng.
    ===================================================================== */
 const IW = {
-  COURSES: { 'ielts-writing': { src: 'js/data/ielts-writing.js', name: 'IELTS_WRITING', ready: 6 } },
+  COURSES: { 'ielts-writing': { src: 'js/data/ielts-writing.js', name: 'IELTS_WRITING', ready: 10 } },
   _c: {},
   async load(id) { const m = this.COURSES[id]; if (!m) return null; if (this._c[id]) return this._c[id];
     const C = await Packs.loadBuiltin(m.src, m.name);
