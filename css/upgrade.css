@@ -812,3 +812,5 @@ body.reduce-fx .view.pg-in { animation: none; }
 .tb-rv td:nth-child(2), .tb-rv td:nth-child(3), .tb-rv th:nth-child(2), .tb-rv th:nth-child(3) { text-align: center; width: 64px; } .tb-rv input { width: 20px; height: 20px; }
 .tb-gd { width: 100%; max-width: 520px; height: 76px; border: 2px solid var(--ink); border-radius: 12px; background: #111; }
 .ac-drill .dopts .btn { white-space: normal; text-align: left; max-width: 100%; height: auto; }
+
+.tb-shelf-card.soon { opacity: .55; background: #e9e4f2; cursor: default; box-shadow: none; } .tb-shelf-card .tb-bar { display: block; height: 6px; border-radius: 6px; background: rgba(42,35,70,.15); overflow: hidden; margin-top: 4px; } .tb-shelf-card .tb-bar i { display: block; height: 100%; background: #2a2346; }

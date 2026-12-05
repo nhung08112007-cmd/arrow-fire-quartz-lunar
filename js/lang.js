@@ -194,6 +194,42 @@ function clozeOf(x) {
 
 const Lang = {
   scope: {},  // {courseId: {bookId, unitId, part}}
+  /* ---------- kệ khoá học (giáo trình riêng + khoá ngữ pháp dựng sẵn) ---------- */
+  SHELF_PACKS: [
+    { pack: 'eng-foundation', src: 'js/data/eng-foundation.js', name: 'ENG_FOUNDATION_PACK', flag: '🇬🇧', title: 'Ngữ pháp · Tầng 0 — Hồi phục nền', sub: 'A2 → B1' },
+    { pack: 'eng-b2c1', src: 'js/data/eng-b2c1.js', name: 'ENG_B2C1_PACK', flag: '🇬🇧', title: 'Ngữ pháp · Tầng 1 — B2 → C1', sub: 'B2 → C1' },
+    { soon: true, flag: '✍️', title: 'IELTS Writing 6.5 → 7.5', sub: 'sắp có' },
+    { soon: true, flag: '🗣', title: 'IELTS Speaking 6.5 → 7.5', sub: 'sắp có' }
+  ],
+  shelfHtml() {
+    const tbs = Store.list('tbdata').map(b => { const B = b.data, done = B.lessons.filter(l => Store.find('acad', `G:${B.id}:${l.n}`)?.done).length, next = B.lessons.find(l => l.texts?.length && !Store.find('acad', `G:${B.id}:${l.n}`)?.done); return `<a class="tb-shelf-card" href="#/ngoai-ngu/giao-trinh/${esc(B.id)}${next ? '/' + next.n : ''}"><b>${esc(B.flag || '📘')} ${esc(B.title)}</b><small>${done}/${B.lessons.length} bài${next ? ` · tiếp: 第${next.n}课 ${esc(next.zh)}` : ''}</small></a>`; });
+    const packs = this.SHELF_PACKS.map(x => {
+      if (x.soon) return `<span class="tb-shelf-card soon"><b>${x.flag} ${esc(x.title)}</b><small>${esc(x.sub)}</small></span>`;
+      const meta = Packs.builtin.find(m => m.id === x.pack), total = meta?.grammarN || 0;
+      const book = Store.list('tbooks').find(b => b.src === 'pack:' + x.pack);
+      if (!book) return `<a href="#" class="tb-shelf-card" data-pack="${x.pack}"><b>${x.flag} ${esc(x.title)}</b><small>${total} chủ điểm · bấm để nạp và bắt đầu học</small></a>`;
+      const gs = Store.list('grammar').filter(g => g.bookId === book.id), seen = gs.filter(g => g.srs?.seen).length, due = gs.filter(g => this.gramState(g) === 'due').length;
+      const next = gs.find(g => !g.srs?.seen);
+      const more = total > gs.length ? ' · có bài mới, bấm để nạp thêm' : '';
+      return `<a href="#" class="tb-shelf-card" data-pack="${x.pack}"><b>${x.flag} ${esc(x.title)}</b><small>${seen}/${Math.max(total, gs.length)} chủ điểm${due ? ` · ⏰ ${due} đến hạn` : ''}${next ? ` · tiếp: ${esc(next.title.split(/ [–—-] /)[0])}` : ''}${more}</small><span class="tb-bar"><i style="width:${Math.round(seen / Math.max(total, gs.length, 1) * 100)}%"></i></span></a>`;
+    });
+    return `<section class="tb-shelf"><h2>📘 Khoá học &amp; giáo trình</h2><div class="tb-shelf-row">${[...tbs, ...packs].join('')}</div></section>`;
+  },
+  async openPackCourse(id) {
+    const x = this.SHELF_PACKS.find(y => y.pack === id), meta = Packs.builtin.find(m => m.id === id); if (!x || !meta) return;
+    let c = Store.list('courses').find(k => /^en/i.test(k.lang || ''));
+    if (!c) { c = { id: uid(), name: 'Tiếng Anh', lang: 'en-GB', flag: '🇬🇧', color: '#bfe3ff' }; Store.upsert('courses', c); }
+    let book = Store.list('tbooks').find(b => b.courseId === c.id && b.src === 'pack:' + id);
+    if (!book || (book.units || []).length < (meta.units || 0)) {
+      try {
+        const pk = await Packs.loadBuiltin(x.src, x.name);
+        const r = Packs.importPack(pk, c.id, pk.units.map((_, i) => i)); book = r.book;
+        if (r.gAdded) toast(`📐 Đã nạp ${r.gAdded} chủ điểm ngữ pháp vào lớp “${c.name}”`);
+      } catch (e) { return toast('Không tải được khoá học', 'err'); }
+    }
+    this.scope[c.id] = { bookId: book.id };
+    Router.go(`/ngoai-ngu/${c.id}/ngu-phap`);
+  },
   /* ---------- danh sách ngôn ngữ ---------- */
   home(view) {
     const courses = Store.list('courses');
@@ -217,8 +253,9 @@ const Lang = {
     </div>`;
     $('#addCourse').onclick = () => this.courseForm();
     $('#addPack').onclick = () => Packs.open();
-    const tbs = Store.list('tbdata');
-    if (tbs.length) $('.course-grid', view).insertAdjacentHTML('beforebegin', `<section class="tb-shelf"><h2>📘 Đang học theo giáo trình</h2><div class="tb-shelf-row">${tbs.map(b => { const B = b.data, done = B.lessons.filter(l => Store.find('acad', `G:${B.id}:${l.n}`)?.done).length, next = B.lessons.find(l => l.texts?.length && !Store.find('acad', `G:${B.id}:${l.n}`)?.done); return `<a class="tb-shelf-card" href="#/ngoai-ngu/giao-trinh/${esc(B.id)}${next ? '/' + next.n : ''}"><b>${esc(B.flag || '📘')} ${esc(B.title)}</b><small>${done}/${B.lessons.length} bài${next ? ` · tiếp: 第${next.n}课 ${esc(next.zh)}` : ''}</small></a>`; }).join('')}</div></section>`);
+    const shelf = this.shelfHtml();
+    if (shelf) $('.course-grid', view).insertAdjacentHTML('beforebegin', shelf);
+    $$('[data-pack]', view).forEach(el => el.onclick = e => { e.preventDefault(); this.openPackCourse(el.dataset.pack); });
   },
   courseForm(c) {
     const isNew = !c; c = c || { id: uid(), name: '', lang: 'en-US', flag: '🇬🇧', color: '#b8f0a0', native: 'vi' };

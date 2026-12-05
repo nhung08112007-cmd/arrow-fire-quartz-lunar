@@ -184,3 +184,5 @@ Người dùng yếu nhất Writing và Speaking, đã quên ngữ pháp → là
 - **Khoá Writing** (~26 bài, 4 phần A–D; engine riêng js/ielts.js: phòng viết có đồng hồ, AI chấm 4 tiêu chí, sổ lỗi ôn 1/3/7/21 ngày, nhật ký điểm) và **khoá Speaking**: dàn bài đã đưa người dùng, chờ "ok"; sẽ làm sau ngữ pháp.
 - Bản quyền: không đưa đề/audio Cambridge vào repo; ví dụ band, đề Writing/Speaking do mình tự soạn.
 - Cần xác minh trước khi dùng: bảng quy đổi số câu → band riêng cho Listening và Academic Reading; ngày phát hành Cambridge IELTS 20/21; lịch thi trên máy tại Việt Nam.
+
+- **Kệ khoá học ở trang Ngoại ngữ** (Lang.shelfHtml / Lang.openPackCourse trong js/lang.js, cấu hình ở Lang.SHELF_PACKS): thẻ Tầng 0, Tầng 1, và 2 thẻ "sắp có" (IELTS Writing/Speaking). Bấm thẻ → tự nạp gói vào lớp tiếng Anh đầu tiên (tạo lớp nếu chưa có), mở tab Ngữ pháp. Thêm bài vào gói rồi tăng units/grammarN ở packs.js: người dùng bấm lại thẻ để nạp bài mới, tiến độ giữ nguyên. Muốn thêm khoá mới: thêm 1 dòng vào SHELF_PACKS.
