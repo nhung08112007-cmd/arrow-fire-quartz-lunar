@@ -178,3 +178,176 @@ const IELTS_WRITING = {
     { n: 26, part: 'D', title: 'Thi thử cuối + so với bài chẩn đoán', sub: 'Đo tiến bộ' }
   ]
 };
+
+/* ---- BỔ SUNG: thêm ví dụ trong bài giảng (lecEx), thêm bài mẫu (more), thêm bài tập (drills), đề dự phòng (alt) ---- */
+IELTS_WRITING.extra = {
+  1: {
+    lecEx: {
+      0: [
+        { m: '❌', s: 'Technology is good. It helps people a lot.', n: 'TR: ý đúng nhưng không giải thích, không ví dụ.' },
+        { m: '✅', s: 'Technology benefits remote workers because video calls replace costly business trips.', n: 'TR: có cơ chế (thay chuyến công tác) và đối tượng cụ thể.' },
+        { m: '❌', s: 'Firstly, cars pollute. Secondly, buses are cheap. Thirdly, trains are fast.', n: 'CC: ba câu rời nhau, chỉ có số thứ tự.' },
+        { m: '✅', s: 'Cars pollute heavily; by contrast, a bus carrying forty passengers cuts emissions per person, which also keeps fares low.', n: 'CC: đối chiếu (by contrast) + “which” nối ý trước với ý sau.' },
+        { m: '❌', s: 'Students should make a research before they do a conclusion.', n: 'LR: sai collocation (make a research, do a conclusion).' },
+        { m: '✅', s: 'Students should carry out research before they draw a conclusion.', n: 'LR: collocation đúng.' },
+        { m: '❌', s: 'Although it is expensive, but many people buy it.', n: 'GRA: Although và but không đi cùng nhau.' },
+        { m: '✅', s: 'Although it is expensive, many people buy it.', n: 'GRA: câu phức chính xác.' }
+      ],
+      2: [
+        { m: '6.5', s: 'A lot of people think it is very important.', n: 'Vốn từ an toàn, lặp, mơ hồ.' },
+        { m: '7.5', s: 'A significant proportion of the population regards it as crucial.', n: 'Cụm danh từ học thuật + từ chính xác.' },
+        { m: '6.5', s: 'This has a bad effect on young people.', n: 'Chung chung.' },
+        { m: '7.5', s: 'This has a detrimental effect on adolescents, who are more susceptible to peer pressure.', n: 'Từ chính xác + mệnh đề quan hệ giải thích.' }
+      ]
+    },
+    more: [
+      { label: 'Ví dụ 2 — chủ đề giáo dục', text: ['Band ≈ 6: Education is very important. Students should study hard. If they study hard they will get a good job.', 'Band ≈ 7.5: Education matters chiefly because it widens career options: a graduate who has acquired specialised skills can apply for roles that are closed to school-leavers, which in turn raises lifetime earnings.'], note: 'Bản 7.5 có cơ chế (kỹ năng → vị trí → thu nhập) thay vì ba câu khẳng định.' },
+      { label: 'Ví dụ 3 — chủ đề môi trường', text: ['Band ≈ 6: Pollution is a big problem. The government must do something. People should use bicycle more.', 'Band ≈ 7.5: Although individuals can reduce emissions by cycling, meaningful change depends on policy, such as taxes on fuel that make cleaner alternatives financially attractive.'], note: 'Bản 7.5 dùng nhượng bộ (Although…) và nêu giải pháp cụ thể.' },
+      { label: 'Ví dụ 4 — chủ đề sức khoẻ', text: ['Band ≈ 6: Many people are fat now. This is because fast food. Fast food is not healthy for body.', 'Band ≈ 7.5: Rising obesity rates are largely attributable to the widespread availability of cheap, calorie-dense food, which makes unhealthy choices the path of least resistance for busy families.'], note: 'Bản 7.5: cụm “attributable to”, tính từ ghép, mệnh đề quan hệ; không lỗi mạo từ/số nhiều.' }
+    ],
+    drills: [
+      { t: 'mcq', q: 'Nhận xét: “Bạn viết Technology are useful và many informations.” Thuộc tiêu chí nào?', o: ['Task Response', 'Coherence & Cohesion', 'Lexical Resource', 'Grammatical Range & Accuracy'], a: 3, why: 'Hoà hợp chủ–vị và danh từ không đếm được (information) là độ chính xác ngữ pháp.' },
+      { t: 'mcq', q: 'Nhận xét: “Bạn mở bài đồng ý nhưng kết bài lại phản đối.” Thuộc tiêu chí nào?', o: ['Task Response', 'Coherence & Cohesion', 'Lexical Resource', 'Grammatical Range & Accuracy'], a: 0, why: 'Lập trường không nhất quán là lỗi TR.' },
+      { t: 'mcq', q: 'Câu nào thể hiện dấu hiệu band 7+ rõ nhất về LR?', o: ['The thing is very good for everyone.', 'The policy has alleviated congestion in the city centre.', 'The policy makes a lot of good things.', 'The policy is so so useful.'], a: 1, why: 'Alleviate congestion là collocation học thuật, chính xác.' },
+      { t: 'mcq', q: 'Bạn viết 230 chữ cho Task 2. Hậu quả chính?', o: ['Không ảnh hưởng', 'Bị trừ ở Task Response vì thiếu chữ', 'Bị trừ ở GRA', 'Bị trượt tự động'], a: 1, why: 'Dưới 250 chữ bị trừ điểm TR; càng thiếu càng bị trừ nhiều.' },
+      { t: 'mcq', q: 'Muốn nâng CC từ 6 lên 7, việc nào đáng làm nhất?', o: ['Thêm thật nhiều Moreover/Furthermore', 'Làm cho câu sau tiếp ý câu trước (tham chiếu this/such, which…)', 'Chia thật nhiều đoạn ngắn', 'Dùng từ nối dài'], a: 1, why: 'Mạch ý tự nhiên quan trọng hơn số lượng từ nối.' }
+    ],
+    alt: ['Write about the following topic: Some people say that learning a foreign language is a waste of time because technology can translate for us. To what extent do you agree or disagree?']
+  },
+  2: {
+    lecEx: {
+      0: [
+        { m: '📋', s: 'Bản đồ lỗi mẫu (người band ≈ 6.5): ① thiếu mạo từ a/the (6 chỗ) ② lặp “important” (5 lần) ③ ví dụ chung chung ở thân bài 2 ④ kết bài đổi lập trường.', n: 'Sau chẩn đoán, bạn nên có một danh sách tương tự.' },
+        { m: '💡', s: 'Đọc lại bài sau 24 giờ, gạch chân câu nào bạn không chắc đúng — đó thường là lỗi thật.', n: 'Mắt “mới” bắt lỗi tốt hơn ngay sau khi viết.' },
+        { m: '⏱', s: 'Chia giờ gợi ý: 0–5’ đọc đề + dàn ý · 5–35’ viết · 35–40’ soát (mạo từ, thì, số nhiều, chính tả).', n: 'Nếu quá 35 phút mà chưa viết kết bài, viết kết bài 1 câu rồi soát.' }
+      ]
+    },
+    more: [
+      { label: 'Ví dụ — một bài mở bài band ≈ 6', text: ['Nowadays, public transport and roads are very important for countries. Some people think government should spend money for public transport than roads. I agree with this opinion.'], note: 'Lỗi: chép đề, thiếu the, “for…than”, lập trường chung chung. Đây là dạng “đầu bài” thường gặp ở người band 6.' },
+      { label: 'Ví dụ — mở bài tốt hơn cho cùng đề', text: ['There is an ongoing debate about whether public funds should be channelled into bus and rail services or into the road network. I largely agree with prioritising public transport, as it serves more people at a lower environmental cost.'], note: 'Paraphrase tốt + lập trường có lý do.' }
+    ],
+    drills: [
+      { t: 'mcq', q: 'Trong bài chẩn đoán, điều nào KHÔNG nên làm?', o: ['Bấm giờ 40 phút', 'Tra từ điển khi bí từ', 'Viết ít nhất 250 chữ', 'Soát lỗi 3–5 phút cuối'], a: 1, why: 'Chẩn đoán phải mô phỏng thi thật; tra từ điển làm sai điểm xuất phát.' },
+      { t: 'mcq', q: 'Điểm AI chấm bài chẩn đoán nên được dùng thế nào?', o: ['Con số chính xác như điểm thi', 'Ước lượng + danh sách lỗi để chọn bài học', 'Bỏ qua điểm, chỉ đọc lỗi', 'So với người khác'], a: 1, why: 'Dùng làm điểm xuất phát và định hướng, nhìn xu hướng qua nhiều bài.' },
+      { t: 'mcq', q: 'Sau chẩn đoán, bạn có 3 lỗi mạo từ và 1 lỗi lạc ý. Ưu tiên sửa gì trước?', o: ['Lạc ý (TR) vì ảnh hưởng lớn nhất', 'Mạo từ vì dễ nhất', 'Cả hai không quan trọng', 'Từ vựng'], a: 0, why: 'Lạc ý/thiếu đáp ứng đề kéo giới hạn điểm TR; sửa trước rồi mới mài ngữ pháp nhỏ.' }
+    ],
+    alt: ['Some people think that children should start learning a foreign language at primary school. Others believe it is better to wait until secondary school. Discuss both views and give your own opinion.', 'Many cities are becoming more crowded. What problems does this cause, and what can be done to solve them?']
+  },
+  3: {
+    lecEx: {
+      0: [
+        { m: '1', s: 'Opinion: “To what extent do you agree?” → mở bài: I largely agree…', n: 'Phải có lập trường rõ.' },
+        { m: '2', s: 'Discussion: “Discuss both views and give your opinion.” → thân 1 quan điểm A, thân 2 quan điểm B, ý kiến riêng ở mở/kết.', n: 'Đừng bỏ ý kiến riêng.' },
+        { m: '3', s: 'Problem–Solution: “What problems…? What can be done?” → thân 1 vấn đề, thân 2 giải pháp.', n: 'Giải pháp bám vào vấn đề.' },
+        { m: '4', s: 'Advantages–Disadvantages: “Do the advantages outweigh the disadvantages?” → kết luận bên nào nặng hơn.', n: 'Outweigh = phải so sánh.' },
+        { m: '5', s: 'Two-part: “Why is this happening? Is it a positive or negative development?” → thân 1 trả lời câu 1, thân 2 trả lời câu 2.', n: 'Đếm số dấu hỏi.' }
+      ],
+      1: [
+        { m: '🖍', s: 'Đề: “Some people think that museums should be free…” → topic words: museums, free · limiting: for everyone · instruction: to what extent agree.', n: 'Gạch ba loại từ khoá.' },
+        { m: '🖍', s: 'Đề: “Teenagers who spend a lot of time online…” → limiting: teenagers (không viết về mọi lứa tuổi).', n: 'Từ giới hạn là bẫy lạc đề.' }
+      ]
+    },
+    more: [
+      { label: 'Dàn ý mẫu 2 — Problem–Solution', text: ['Đề: Many cities suffer from heavy traffic. What problems does this cause and what can be done?', 'Dạng: Problem–Solution.', 'Thân 1 (vấn đề): mất thời gian → công nhân đi làm muộn, giảm năng suất; ô nhiễm không khí → bệnh hô hấp ở trẻ em quanh trường học.', 'Thân 2 (giải pháp): phí vào trung tâm (congestion charge) → giảm xe; tàu điện/buýt nhanh → thay thế xe cá nhân; ví dụ: thành phố có làn buýt riêng.', 'Kết: vấn đề lớn nhưng có thể giảm nếu kết hợp chính sách giá và đầu tư giao thông công cộng.'], note: 'Giải pháp ứng với từng vấn đề (xe nhiều → phí; thời gian → tàu nhanh).' },
+      { label: 'Dàn ý mẫu 3 — Advantages–Disadvantages', text: ['Đề: Working from home is becoming common. Do the advantages outweigh the disadvantages?', 'Lập trường: advantages outweigh (nhẹ).', 'Thân 1 (lợi): bỏ thời gian đi lại → thêm giờ nghỉ/làm; linh hoạt cho cha mẹ có con nhỏ.', 'Thân 2 (hại): cô lập, khó tách công việc – nghỉ ngơi → nhưng có thể khắc phục bằng lịch họp và ngày làm tại văn phòng.', 'Kết: lợi ích lớn hơn nếu công ty có chính sách hỗ trợ.'], note: 'Có kết luận so sánh; hại không bị bỏ qua.' },
+      { label: 'Dàn ý mẫu 4 — Two-part question', text: ['Đề: More people are choosing to live alone. Why is this happening? Is it a positive or negative development?', 'Thân 1 (why): thu nhập tăng, hôn nhân muộn, đô thị hoá → ví dụ: người trẻ chuyển lên thành phố làm việc.', 'Thân 2 (đánh giá): chọn “mixed leaning negative”: độc lập nhưng cô đơn, chi phí nhà ở cao hơn; ví dụ: người cao tuổi sống một mình thiếu hỗ trợ.', 'Kết: nhắc lại đánh giá.'], note: 'Mỗi dấu hỏi một thân bài.' }
+    ],
+    drills: [
+      { t: 'mcq', q: 'Đề: “Why do some people prefer to live in the countryside? Is this a positive or negative trend?” Cần mấy phần trả lời?', o: ['1', '2', '3', '4'], a: 1, why: 'Hai câu hỏi → hai phần (lí do + đánh giá).' },
+      { t: 'mcq', q: 'Đề: “Some think that homework should be banned. To what extent do you agree?” Dàn ý nào phù hợp?', o: ['Chỉ nói lợi ích bài tập', 'Lập trường rõ + 2 thân bài ủng hộ/giải thích + kết nhất quán', 'Chỉ mô tả bài tập là gì', 'Liệt kê 5 ý ngắn'], a: 1, why: 'Dạng Opinion cần lập trường và ý triển khai.' },
+      { t: 'mcq', q: 'Từ nào trong đề “Governments should spend more on public libraries in small towns” là từ giới hạn?', o: ['spend', 'public libraries in small towns', 'governments', 'more'], a: 1, why: 'Bàn về thư viện công ở thị trấn nhỏ — bàn thành phố lớn là lạc đề.' },
+      { t: 'mcq', q: 'Bạn có 40 phút. Phân bổ nào hợp lý?', o: ['0’ lập ý – 40’ viết', '5’ lập dàn ý – 30’ viết – 5’ soát', '15’ lập ý – 20’ viết – 5’ soát', 'Viết 20’, soát 20’'], a: 1, why: 'Dàn ý 5’ giúp không cạn ý; soát 5’ bắt lỗi mạo từ/thì.' },
+      { t: 'mcq', q: 'Dàn ý tốt cho mỗi thân bài gồm gì?', o: ['Chỉ ý chính', 'Ý chính + giải thích + ví dụ cụ thể', 'Chỉ ví dụ', 'Chỉ từ nối'], a: 1, why: 'Mỗi thân bài cần đủ ba phần để khi viết không bị cạn.' }
+    ],
+    alt: ['Some people think that the government should provide free healthcare to everyone, while others think individuals should pay for their own treatment. Discuss both views and give your own opinion.\n\nChỉ lập DÀN Ý (≤ 120 chữ).', 'In many countries, more young people are choosing to start their own businesses rather than work for others. What are the reasons and is this a positive development?\n\nChỉ lập DÀN Ý (≤ 120 chữ).']
+  },
+  4: {
+    lecEx: {
+      0: [
+        { m: '❌', s: 'Intro: “I agree…” → Body: “but the opposite is also correct” → Conclusion: “So it depends.”', n: 'Lập trường trôi: người chấm không biết bạn nghĩ gì.' },
+        { m: '✅', s: 'Intro: “I largely agree…” → Body 2 nhượng bộ ngắn → Conclusion: “Overall, I remain convinced that…”', n: 'Nhất quán.' },
+        { m: '❌', s: 'Đề hỏi “causes and solutions” nhưng bài chỉ có 2 đoạn về nguyên nhân.', n: 'Bỏ sót một phần của đề.' },
+        { m: '✅', s: 'Thân 1: nguyên nhân (a, b). Thân 2: giải pháp tương ứng (a→ giải pháp 1, b→ giải pháp 2).', n: 'Đủ phần và khớp nhau.' }
+      ],
+      1: [
+        { m: '✅', s: 'Although some argue that X, I believe Y matters more because…', n: 'Nhượng bộ trong một câu.' },
+        { m: '✅', s: 'It is true that X can sometimes help; nevertheless, the long-term costs outweigh these benefits.', n: 'Thừa nhận → phản bác.' },
+        { m: '✅', s: 'While X has certain merits, I contend that…', n: 'Cấu trúc While… tương phản.' }
+      ]
+    },
+    more: [
+      { label: 'Ví dụ: kết bài lệch vs kết bài chuẩn', text: ['Đề: “Tourism does more harm than good to local communities. Do you agree?” Mở: I strongly agree.', '❌ Kết: In conclusion, tourism has both benefits and harms, so it is difficult to say.', '✅ Kết: In conclusion, despite the revenue it brings, tourism damages local culture and the environment, so I remain convinced that its harms outweigh its benefits.'], note: 'Kết bài lặp lại lập trường bằng lời khác.' },
+      { label: 'Ví dụ: ý chung chung vs ý có cơ chế', text: ['❌ Social media is bad because it wastes time.', '✅ Social media is harmful because endless feeds are designed to keep users scrolling, which cuts into the hours teenagers would otherwise spend on homework or sleep.'], note: 'Có cơ chế (thiết kế cuộn vô hạn) và hệ quả cụ thể.' },
+      { label: 'Ví dụ: đủ phần cho đề hai câu hỏi', text: ['Đề: “Why do people migrate to cities? Is it a positive development?”', '✅ Thân 1: lý do (việc làm, giáo dục) + ví dụ. Thân 2: đánh giá (cơ hội nhưng gây quá tải nhà ở) + ví dụ. Kết: đánh giá rõ.'], note: 'Mỗi câu hỏi có đoạn riêng.' }
+    ],
+    drills: [
+      { t: 'mcq', q: 'Câu nhượng bộ nào đúng cách?', o: ['Although some say X, I agree with them.', 'Although some say X, I believe Y because …', 'Some say X. I say X too.', 'X is good and bad.'], a: 1, why: 'Nhượng bộ rồi dẫn tới lập trường của bạn.' },
+      { t: 'mcq', q: 'Đề Opinion nhưng bạn chọn “partly agree”. Điều kiện để vẫn đạt TR cao?', o: ['Không cần nói rõ phần nào', 'Nói rõ đồng ý phần nào, không đồng ý phần nào, và giữ nhất quán', 'Chỉ nói cả hai đều đúng', 'Đổi ý ở kết bài'], a: 1, why: 'Partly agree cần xác định rõ ranh giới.' },
+      { t: 'mcq', q: 'Đoạn thân bài nào đáp ứng TR tốt hơn?', o: ['Many people like tourism. It is popular.', 'Tourism creates seasonal jobs, yet these are often low-paid, which means locals gain little long-term security.', 'Tourism is very very important.', 'There are many tourists.'], a: 1, why: 'Có cơ chế và hệ quả.' },
+      { t: 'mcq', q: 'Kiểm tra cuối bài để chắc lập trường nhất quán?', o: ['Đếm từ nối', 'Đọc câu đầu và câu cuối bài', 'Kiểm tra chính tả', 'Đếm đoạn'], a: 1, why: 'So sánh lập trường mở và kết.' },
+      { t: 'mcq', q: 'Đề: “Discuss both views and give your opinion.” Bạn quên ý kiến riêng. Lỗi này thuộc?', o: ['CC', 'TR', 'LR', 'GRA'], a: 1, why: 'Bỏ sót một phần của đề = TR.' }
+    ],
+    alt: ['Some people believe that university education should be free for all students. Others think students should pay. Discuss both views and give your own opinion.\n\nChỉ viết MỞ BÀI + MỘT THÂN BÀI (≈150 chữ).', 'Governments should ban all advertising aimed at children. To what extent do you agree?\n\nChỉ viết MỞ BÀI + MỘT THÂN BÀI (≈150 chữ).']
+  },
+  5: {
+    lecEx: {
+      0: [
+        { m: 'Claim', s: 'Remote work benefits parents of young children.', n: 'Hẹp, một ý.' },
+        { m: 'Reason', s: 'Because it removes the daily commute, parents can be home when children return from school.', n: 'Cơ chế vì sao.' },
+        { m: 'Example', s: 'A mother who once spent two hours travelling can now cook dinner and help with homework before evening.', n: 'Tình huống cụ thể.' },
+        { m: 'Link', s: 'Consequently, flexible working supports both family life and productivity.', n: 'Nối về lập trường.' }
+      ],
+      1: [
+        { m: 'Cấp 1', s: 'Exercise is good.', n: '' },
+        { m: 'Cấp 2', s: 'Exercise is good because it keeps people healthy.', n: '' },
+        { m: 'Cấp 3', s: 'Exercise is beneficial because regular activity strengthens the heart, which lowers the risk of illnesses that would otherwise cost workers months of lost income.', n: 'Có chuỗi nhân quả.' }
+      ],
+      2: [
+        { m: '❌', s: 'For example, in many countries, many people have this problem.', n: 'Quá rộng.' },
+        { m: '✅', s: 'For instance, a delivery driver working twelve-hour shifts is far more likely to make mistakes.', n: 'Có đối tượng và hậu quả.' }
+      ]
+    },
+    more: [
+      { label: 'Đoạn mẫu 2 — chủ đề giáo dục', text: ['One advantage of studying abroad is exposure to different teaching styles. Students who attend lectures in a new country often find that classes emphasise discussion rather than memorisation, which trains them to defend their views with evidence. A graduate returning from such a programme is therefore better prepared for roles that require independent thinking. For this reason, overseas study can be a worthwhile investment.'], note: 'Claim → Reason → Example (graduate) → Link.' },
+      { label: 'Đoạn mẫu 3 — chủ đề công nghệ', text: ['Automation poses a real risk to routine jobs. Machines can perform repetitive tasks faster and without wages, so employers have a financial incentive to replace staff. In a factory that installs robotic assembly lines, dozens of workers may lose their positions within months. Unless retraining is offered, these workers face prolonged unemployment.'], note: 'Có cơ chế (không lương) + ví dụ nhà máy + hệ quả.' },
+      { label: 'Đoạn mẫu 4 — chủ đề môi trường', text: ['Taxes on plastic bags change shopper behaviour quickly. Because a small charge makes each bag visible as a cost, customers start bringing their own. After a supermarket chain introduces a five-pence fee, bag use usually falls sharply. Hence, modest financial incentives can achieve what appeals to conscience often cannot.'], note: 'Giải thích tâm lý (chi phí hữu hình) + ví dụ siêu thị.' }
+    ],
+    drills: [
+      { t: 'mcq', q: 'Câu nào là Claim tốt (hẹp, một ý)?', o: ['Technology is everything.', 'Online learning benefits adults with full-time jobs.', 'Many things are good.', 'People like it.'], a: 1, why: 'Claim hẹp, có đối tượng.' },
+      { t: 'mcq', q: 'Chọn câu Reason phù hợp cho claim “Cycling reduces traffic.”', o: ['Because cycling is a thing.', 'Because one bicycle takes up far less road space than a car.', 'Because many people cycle.', 'Because it is popular.'], a: 1, why: 'Cơ chế: chiếm ít diện tích đường.' },
+      { t: 'mcq', q: 'Ví dụ nào không nên dùng?', o: ['A nurse working night shifts…', 'According to a 2023 survey, 87.3% of people…', 'A student who commutes two hours…', 'A small café owner who…'], a: 1, why: 'Số liệu cụ thể bịa ra nghe giả; dùng tình huống thay vì số liệu giả.' },
+      { t: 'mcq', q: 'Câu Link nào hợp lý?', o: ['In addition, many other things exist.', 'This is why investment in training is essential.', 'Moreover, money is money.', 'For example, X.'], a: 1, why: 'Link nối về lập trường.' },
+      { t: 'mcq', q: 'Một đoạn thân bài band 7 thường dài khoảng?', o: ['20–40 chữ', '100–150 chữ', '300 chữ', '1 câu'], a: 1, why: 'Đủ để giải thích và có ví dụ, nhưng không dài lê thê.' }
+    ],
+    alt: ['Some people say that cities should build more parks and green spaces instead of more shopping centres. To what extent do you agree?\n\nViết MỘT thân bài (120–150 chữ) đủ Claim–Reason–Example–Link.', 'The use of smartphones has made people less sociable. Do you agree or disagree?\n\nViết MỘT thân bài (120–150 chữ) đủ Claim–Reason–Example–Link.']
+  },
+  6: {
+    lecEx: {
+      0: [
+        { m: '✅', s: 'It is often argued that remote work offers more benefits than drawbacks. I largely agree, since it saves time and widens job opportunities.', n: 'Paraphrase + lập trường.' },
+        { m: '✅', s: 'This essay will examine why plastic waste has grown so rapidly and which measures could curb it.', n: 'Dự báo cho đề Problem–Solution.' },
+        { m: '❌', s: 'Since the beginning of time, human beings have always…', n: 'Mở rộng vô nghĩa.' }
+      ],
+      1: [
+        { m: 'Đồng nghĩa', s: 'rapidly increasing → soaring, growing swiftly', n: 'Cẩn thận sắc thái.' },
+        { m: 'Đổi cấu trúc', s: 'Some people think that A should B → There is a view that A ought to B', n: '' },
+        { m: 'Đổi từ loại', s: 'The government should invest more → Greater government investment is needed', n: 'Động từ → danh từ.' },
+        { m: 'Đổi chủ ngữ', s: 'Children spend too much time online → Too much of children’s time is spent online', n: 'Chủ động → bị động.' }
+      ]
+    },
+    more: [
+      { label: 'Mở bài mẫu 2 — Opinion', text: ['Đề: Governments should ban single-use plastics. To what extent do you agree?', 'Mẫu: A growing number of people call for an outright prohibition on disposable plastic items. I am largely in favour of such a ban, provided that affordable alternatives are available.'], note: 'Paraphrase: “ban” → “prohibition”; lập trường có điều kiện.' },
+      { label: 'Mở bài mẫu 3 — Discussion', text: ['Đề: Some think prison is the best punishment, others favour community service. Discuss both views and give your opinion.', 'Mẫu: Opinions differ on whether offenders should be imprisoned or required to serve their communities. This essay will consider both approaches before arguing that community service is often more constructive.'], note: 'Có dự báo + ý kiến riêng.' },
+      { label: 'Mở bài mẫu 4 — Problem–Solution', text: ['Đề: Many people struggle to find affordable housing. What problems does this cause and what can be done?', 'Mẫu: The rising cost of housing has put home ownership out of reach for many families. This essay will outline the consequences of this trend and suggest practical measures to address it.'], note: 'Dự báo hai phần.' },
+      { label: 'Mở bài mẫu 5 — Advantages–Disadvantages', text: ['Đề: More people work from home. Do the advantages outweigh the disadvantages?', 'Mẫu: Working remotely has become increasingly common in recent years. Although it brings notable drawbacks, I believe its advantages are more significant.'], note: 'Nêu kết luận ngay (advantages outweigh).' }
+    ],
+    drills: [
+      { t: 'mcq', q: 'Paraphrase đúng cho “People spend too much money on entertainment”?', o: ['People spend too much money on entertainment.', 'A disproportionate share of income is devoted to leisure activities.', 'Money spent entertainment too many.', 'Entertainment spends people money.'], a: 1, why: 'Đổi cấu trúc + đồng nghĩa, đúng ngữ pháp.' },
+      { t: 'mcq', q: 'Câu nào là mở bài tốt cho đề Discussion?', o: ['Everyone has an opinion.', 'Opinions differ on X; this essay will discuss both views before giving my own.', 'I will talk about X.', 'X is very important.'], a: 1, why: 'Có paraphrase và dự báo.' },
+      { t: 'mcq', q: 'Từ “nowadays” mở bài thường được xem là?', o: ['Rất hay', 'Quá phổ biến, nên tránh lặp', 'Sai ngữ pháp', 'Bắt buộc'], a: 1, why: 'Nowadays không sai nhưng mòn; chọn cách mở trực tiếp hơn.' },
+      { t: 'mcq', q: 'Mở bài nên dài khoảng?', o: ['1 từ', '2–3 câu', '10 câu', '1 đoạn dài 150 chữ'], a: 1, why: '2–3 câu: paraphrase + lập trường/dự báo.' },
+      { t: 'mcq', q: 'Đổi “young people” thành nào hợp lý?', o: ['youngsters hoặc the younger generation', 'peoples young', 'young peoples', 'young person group'], a: 0, why: 'Hai cụm đồng nghĩa tự nhiên; các cụm còn lại sai ngữ pháp.' }
+    ],
+    alt: ['Viết MỞ BÀI (2 câu) cho từng đề:\n1) “Many people believe that the best way to learn is through practical experience rather than classroom study. Do you agree?”\n2) “In many countries, the number of older people is rising. What problems will this cause and how can they be solved?”\n3) “Some argue that celebrities have too much influence on young people. Is this a positive or negative development?”']
+  }
+};

@@ -824,3 +824,5 @@ body.reduce-fx .view.pg-in { animation: none; }
 .iw-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; } .iw-clock { font: 800 22px/1 monospace; padding: 4px 10px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; color: #2a2346; } .iw-clock.over { background: #ffb3b3; }
 .iw-wc { margin-left: auto; font-weight: 700; opacity: .8; } .iw-wc.ok { color: green; opacity: 1; } .iw-ta { min-height: 260px; line-height: 1.6; }
 .iw-ck { display: block; margin: 6px 0; } .gc-md2 { line-height: 1.7; margin: 6px 0; }
+
+.iw-ex { margin-top: 10px; padding: 8px 12px; border: 2px dashed var(--ink); border-radius: 12px; background: #f6f1ff; color: #2a2346; } .iw-exr { display: flex; gap: 8px; margin: 6px 0; align-items: flex-start; } .iw-exr .tag { flex: none; } .iw-more { margin: 10px 0; padding-top: 8px; border-top: 1px dashed var(--ink); }

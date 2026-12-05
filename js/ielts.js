@@ -7,7 +7,14 @@
 const IW = {
   COURSES: { 'ielts-writing': { src: 'js/data/ielts-writing.js', name: 'IELTS_WRITING', ready: 6 } },
   _c: {},
-  async load(id) { const m = this.COURSES[id]; if (!m) return null; return this._c[id] || (this._c[id] = await Packs.loadBuiltin(m.src, m.name)); },
+  async load(id) { const m = this.COURSES[id]; if (!m) return null; if (this._c[id]) return this._c[id];
+    const C = await Packs.loadBuiltin(m.src, m.name);
+    C.lessons.forEach(L => { const X = C.extra?.[L.n]; if (!X || L._m) return; L._m = 1;
+      Object.entries(X.lecEx || {}).forEach(([i, ex]) => { if (L.lec?.[i]) L.lec[i].ex = ex; });
+      if (X.more) { L.sample = L.sample || { versions: [], notes: [] }; L.more = X.more; }
+      if (X.drills) L.drills = [...(L.drills || []), ...X.drills];
+      if (X.alt && L.task) L.task.alt = X.alt; });
+    return (this._c[id] = C); },
   rec(id, n) { return Academy.rec(`IW:${id}:${n}`, { kind: 'iwlesson', course: id, lesson: +n, step: 0, ans: {}, n: {}, tries: [] }); },
   peek(id, n) { return Store.find('acad', `IW:${id}:${n}`); },
   save() { Academy.save(); },
@@ -86,11 +93,12 @@ const IW = {
   },
   kindName(k) { return { t2: 'viết trọn bài Task 2', t2part: 'viết một phần bài Task 2', t1: 'viết trọn bài Task 1', free: 'bài viết ngắn theo yêu cầu' }[k] || 'bài viết'; },
   step_lec(body, id, L) {
-    body.innerHTML = L.lec.map(s => `<article class="ac-card gc-pt"><h2>${esc(s.h)}</h2><div class="rich">${s.p.map(x => `<p>${this.inl(x)}</p>`).join('')}</div></article>`).join('');
+    body.innerHTML = L.lec.map(s => `<article class="ac-card gc-pt"><h2>${esc(s.h)}</h2><div class="rich">${s.p.map(x => `<p>${this.inl(x)}</p>`).join('')}</div>${s.ex?.length ? `<div class="iw-ex"><b>📚 Ví dụ</b>${s.ex.map(e => `<div class="iw-exr"><span class="tag">${esc(e.m)}</span> <span>${this.inl(e.s)}${e.n ? `<br><small class="muted">${this.inl(e.n)}</small>` : ''}</span></div>`).join('')}</div>` : ''}</article>`).join('');
   },
   step_sample(body, id, L) {
     const S = L.sample;
     body.innerHTML = `${S.prompt ? `<div class="ac-card"><b>Đề:</b> <i>${esc(S.prompt)}</i></div>` : ''}${S.versions.map(v => `<article class="ac-card"><h3>${esc(v.label)} ${v.band ? `<span class="tag">${esc(v.band)}</span>` : ''}</h3>${v.text.map(t => `<p class="gc-md2">${this.inl(t)}</p>`).join('')}</article>`).join('')}
+      ${(L.more || []).length ? `<details class="ac-card" open><summary><b>📚 Thêm ví dụ (${L.more.length})</b></summary>${L.more.map(v => `<div class="iw-more"><h4>${esc(v.label)}</h4>${v.text.map(t => `<p class="gc-md2">${this.inl(t)}</p>`).join('')}${v.note ? `<p class="muted">💬 ${this.inl(v.note)}</p>` : ''}</div>`).join('')}</details>` : ''}
       ${S.notes?.length ? `<article class="ac-card"><h3>🔎 Mổ xẻ</h3><ul>${S.notes.map(n => `<li><mark class="gc-hl">${esc(n.q)}</mark><br>${this.inl(n.n)}</li>`).join('')}</ul></article>` : ''}`;
   },
 
@@ -119,12 +127,15 @@ const IW = {
   step_room(body, id, L, r, C) {
     const T = L.task, tries = r.tries, last = tries[tries.length - 1];
     body.innerHTML = `<div class="ac-card"><h2>✍️ Phòng viết — ${esc(this.kindName(T.kind))}</h2>
-        <div class="iw-prompt">${esc(T.prompt).replace(/\n/g, '<br>')}</div>
+        <div class="iw-prompt" id="iwPr"></div>${T.alt?.length ? '<button class="btn sm" id="iwAlt">🔀 Đề khác</button>' : ''}
         ${T.tips?.length ? `<ul class="muted">${T.tips.map(t => `<li>${this.inl(t)}</li>`).join('')}</ul>` : ''}
         <div class="iw-bar"><span class="iw-clock" id="iwClk">${String(T.min).padStart(2, '0')}:00</span><button class="btn sm" id="iwGo">▶ Bấm giờ</button><button class="btn sm" id="iwRs">⟲</button><span class="iw-wc" id="iwWc">0${T.words ? '/' + T.words : ''} chữ</span></div>
         <textarea id="iwTa" class="gc-ta iw-ta" rows="14" placeholder="Viết bài bằng tiếng Anh tại đây… (đồng hồ chỉ nhắc, không khoá bài)">${esc(r.n.draft || '')}</textarea>
         <div class="row"><button class="btn pri" id="iwSend">📤 Nộp để AI chấm</button>${last ? '<button class="btn" id="iwRev">✏️ Sửa từ bài trước</button>' : ''}</div></div>
       <div id="iwOut"></div>`;
+    const prompts = [T.prompt, ...(T.alt || [])]; let pi = r.n.alt || 0; if (pi >= prompts.length) pi = 0;
+    const showP = () => { $('#iwPr', body).innerHTML = esc(prompts[pi]).replace(/\n/g, '<br>'); }; showP();
+    $('#iwAlt') && ($('#iwAlt').onclick = () => { pi = (pi + 1) % prompts.length; r.n.alt = pi; this.save(); showP(); });
     const ta = $('#iwTa', body), wc = $('#iwWc', body), clk = $('#iwClk', body);
     const upW = () => { const w = this.words(ta.value); wc.textContent = `${w}${T.words ? '/' + T.words : ''} chữ`; wc.classList.toggle('ok', !T.words || w >= T.words); };
     ta.oninput = () => { r.n.draft = ta.value; this.save(); upW(); }; upW();
@@ -139,16 +150,16 @@ const IW = {
     $('#iwRev') && ($('#iwRev').onclick = () => { ta.value = last.text; r.n.draft = last.text; this.save(); upW(); toast('Đã nạp bài trước — sửa theo nhận xét rồi nộp lại', 'ok'); ta.focus(); });
     $('#iwSend', body).onclick = e => AI.withSpinner(e.target, async () => {
       const text = ta.value.trim(), w = this.words(text); if (w < 15) { toast('Viết thêm chút nữa rồi hãy nộp nhé', 'err'); return; }
-      const fb = await this.grade(L, text, w, el);
+      const fb = await this.grade(L, text, w, el, prompts[pi]);
       const t = { ts: Date.now(), text, words: w, secs: el, fb }; tries.push(t);
       const added = this.logErrors(fb, L.n); this.save(); out(); Activity.add('lang');
       toast(`Đã chấm${added ? ` · ${added} lỗi mới vào Sổ lỗi` : ''}`, 'ok');
     });
   },
-  async grade(L, text, w, secs) {
+  async grade(L, text, w, secs, promptText) {
     const T = L.task, full = T.kind === 't2' || T.kind === 't1', part = T.kind === 't2part';
     const system = `Bạn là giám khảo IELTS Writing kỳ cựu, chấm cho người Việt đang ở khoảng band 6.5 muốn lên 7.5. Chấm nghiêm, KHÔNG nâng điểm để lấy lòng; nhưng công bằng và cụ thể. Tiêu chí: Task Response/Achievement (trả lời đủ, lập trường nhất quán, ý được triển khai có ví dụ), Coherence & Cohesion (mạch, chia đoạn, tham chiếu — từ nối dùng cơ học thì trừ), Lexical Resource (độ chính xác, collocation, lặp từ, chính tả), Grammatical Range & Accuracy (đa dạng VÀ chính xác). Điểm từng tiêu chí bước 0.5. ${full ? 'Đây là bài hoàn chỉnh: cho cả điểm tổng (trung bình, làm tròn 0.5).' : 'Đây chỉ là bài viết một phần/ngắn: chỉ cho điểm tiêu chí liên quan, tiêu chí không đánh giá được thì để null, và đừng trừ điểm vì thiếu độ dài.'} ${full && T.words && w < T.words ? `Bài thiếu chữ (${w}/${T.words}): nêu rõ và trừ TR/TA.` : ''} Trả về JSON đúng dạng: {"tr":number|null,"cc":number|null,"lr":number|null,"gra":number|null,"overall":number|null,"summary":"2-3 câu tiếng Việt","strengths":["…"],"fixes":[{"wrong":"cụm/câu sai nguyên văn từ bài","better":"bản sửa","type":"TR|CC|LR|GRA","why":"giải thích ngắn bằng tiếng Việt"}],"next":["2-3 việc cụ thể để làm ở lần viết sau"]}. Tối đa 8 mục fixes, chọn lỗi quan trọng/lặp lại nhất; "wrong" phải trích đúng từ bài học viên.`;
-    const prompt = `Đề/yêu cầu:\n${T.prompt}\n\nBài của học viên (${w} chữ, ${Math.round(secs / 60)} phút):\n${text}`;
+    const prompt = `Đề/yêu cầu:\n${promptText || T.prompt}\n\nBài của học viên (${w} chữ, ${Math.round(secs / 60)} phút):\n${text}`;
     const o = await AI.json({ system, prompt, maxTokens: 2500 });
     return o;
   },
