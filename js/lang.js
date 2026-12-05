@@ -198,12 +198,16 @@ const Lang = {
   SHELF_PACKS: [
     { pack: 'eng-foundation', src: 'js/data/eng-foundation.js', name: 'ENG_FOUNDATION_PACK', flag: '🇬🇧', title: 'Ngữ pháp · Tầng 0 — Hồi phục nền', sub: 'A2 → B1' },
     { pack: 'eng-b2c1', src: 'js/data/eng-b2c1.js', name: 'ENG_B2C1_PACK', flag: '🇬🇧', title: 'Ngữ pháp · Tầng 1 — B2 → C1', sub: 'B2 → C1' },
-    { soon: true, flag: '✍️', title: 'IELTS Writing 6.5 → 7.5', sub: 'sắp có' },
+    { ielts: 'ielts-writing', flag: '✍️', title: 'IELTS Writing 6.5 → 7.5', sub: 'Task 2 + Task 1' },
     { soon: true, flag: '🗣', title: 'IELTS Speaking 6.5 → 7.5', sub: 'sắp có' }
   ],
   shelfHtml() {
     const tbs = Store.list('tbdata').map(b => { const B = b.data, done = B.lessons.filter(l => Store.find('acad', `G:${B.id}:${l.n}`)?.done).length, next = B.lessons.find(l => l.texts?.length && !Store.find('acad', `G:${B.id}:${l.n}`)?.done); return `<a class="tb-shelf-card" href="#/ngoai-ngu/giao-trinh/${esc(B.id)}${next ? '/' + next.n : ''}"><b>${esc(B.flag || '📘')} ${esc(B.title)}</b><small>${done}/${B.lessons.length} bài${next ? ` · tiếp: 第${next.n}课 ${esc(next.zh)}` : ''}</small></a>`; });
     const packs = this.SHELF_PACKS.map(x => {
+      if (x.ielts) {
+        const mm = IW.COURSES[x.ielts], dn = IW.doneCount(x.ielts), nx = IW.nextReady(x.ielts);
+        return `<a class="tb-shelf-card" href="#/ngoai-ngu/ielts/${x.ielts}"><b>${x.flag} ${esc(x.title)}</b><small>${dn}/26 bài${nx ? ` · tiếp: Bài ${nx}` : ' · hết bài đã soạn'}</small><span class="tb-bar"><i style="width:${Math.round(dn / 26 * 100)}%"></i></span></a>`;
+      }
       if (x.soon) return `<span class="tb-shelf-card soon"><b>${x.flag} ${esc(x.title)}</b><small>${esc(x.sub)}</small></span>`;
       const meta = Packs.builtin.find(m => m.id === x.pack), total = meta?.units || 0;
       const done = GC.doneCount(x.pack), n = Math.max(total, 1), nx = done < total ? done + 1 : 0;
