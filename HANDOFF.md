@@ -174,3 +174,13 @@ Mỗi bài ngữ pháp mở đầu bằng mục **“📋 Theo bài giảng trê
    - Dữ liệu ở `js/data/acad-hanvan.js` (các hằng `HV_*`, `kind:'lang'`). Mục bài giảng: `lecture[{h, html}]`; bài tập: `drills[{t:'mcq'|'tr'}]`; tổng kết: `exam{points, qs}`.
    - Bài mới: tạo hằng `HV_…` rồi thay mục "sắp có" trong `ACAD_HANVAN`.
    - Kiểm tra: dùng node (id khái niệm không trùng), rồi Playwright ở khổ 390. Đổi `?v=` trong `index.html`, commit, push.
+
+
+## Dự án IELTS 6.5→7.5/8.0 (bắt đầu 5/12)
+Người dùng yếu nhất Writing và Speaking, đã quên ngữ pháp → làm NGỮ PHÁP trước, rồi khoá Writing, rồi Speaking (từng cái một).
+- **Tầng 0 Hồi phục nền** (js/data/eng-foundation.js, gói chutchi-pack@1, đăng ký trong Packs.builtin): đã xong Bài 1–4 (20 điểm). **Còn Bài 5–8** (tính từ–trạng từ–so sánh–trật tự từ; giới từ–đại từ; mệnh đề: liên từ, quan hệ cơ bản, điều kiện 0–2, bị động cơ bản; V-ing/to V, câu gián tiếp, dấu câu & lỗi câu). Khi thêm: nối thêm unit vào pack, đổi units/grammarN ở packs.js (người dùng cần nạp lại các bài mới).
+- **Bài chẩn đoán ngữ pháp** (~60 câu MCQ quét mọi chủ điểm → bản đồ nhớ/quên): làm sau khi đủ 8 bài, vì cần ánh xạ vào chủ điểm.
+- **Tầng 2 ngữ pháp band 7.5** (~14 điểm: 12 lỗi người Việt, nâng câu 6.5→7.5, hedging…): chưa làm.
+- **Khoá Writing** (~26 bài, 4 phần A–D; engine riêng js/ielts.js: phòng viết có đồng hồ, AI chấm 4 tiêu chí, sổ lỗi ôn 1/3/7/21 ngày, nhật ký điểm) và **khoá Speaking**: dàn bài đã đưa người dùng, chờ "ok"; sẽ làm sau ngữ pháp.
+- Bản quyền: không đưa đề/audio Cambridge vào repo; ví dụ band, đề Writing/Speaking do mình tự soạn.
+- Cần xác minh trước khi dùng: bảng quy đổi số câu → band riêng cho Listening và Academic Reading; ngày phát hành Cambridge IELTS 20/21; lịch thi trên máy tại Việt Nam.
