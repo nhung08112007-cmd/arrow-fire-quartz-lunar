@@ -814,3 +814,8 @@ body.reduce-fx .view.pg-in { animation: none; }
 .ac-drill .dopts .btn { white-space: normal; text-align: left; max-width: 100%; height: auto; }
 
 .tb-shelf-card.soon { opacity: .55; background: #e9e4f2; cursor: default; box-shadow: none; } .tb-shelf-card .tb-bar { display: block; height: 6px; border-radius: 6px; background: rgba(42,35,70,.15); overflow: hidden; margin-top: 4px; } .tb-shelf-card .tb-bar i { display: block; height: 100%; background: #2a2346; }
+
+.gc-form { font-weight: 700; background: #fff6b0; color: #2a2346; border: 2px solid var(--ink); border-radius: 10px; padding: 8px 12px; margin: 8px 0; white-space: pre-wrap; } .gc-form.sm { font-size: 14px; }
+.gc-opts { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .gc-opts .btn.wrong { background: #ffb3b3; } .gc-gap { display: inline-block; min-width: 56px; border-bottom: 3px solid var(--ink); text-align: center; }
+.gc-in, .gc-ta { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 10px; font: inherit; } .gc-in { flex: 1; } .gc-ta { margin: 6px 0; }
+.gc-hl { background: #ffe680; color: #2a2346; padding: 0 3px; border-radius: 4px; } .gc-ex { margin: 8px 0; } .gc-tr { margin: 4px 0 0; opacity: .85; } .gc-md { margin: 6px 0; padding: 6px 10px; background: #eaf7ea; color: #1d3a1d; border-radius: 8px; } .ac-fb.bad { background: #ffe9e9; }
