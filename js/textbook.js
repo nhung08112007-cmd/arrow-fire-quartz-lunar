@@ -25,11 +25,54 @@ const TB = {
   au(a) { return /^https?:/.test(a) ? a : ''; },
   audio(a, label = '🎧 Audio gốc') {
     if (!a) return '';
+    if (/^loc:/.test(a)) return `<div class="tb-audio"><span>${label}</span><button class="btn sm" data-loc="${esc(a.slice(4))}">▶ Phát</button></div>`;
     if (/^https?:/.test(a)) return `<div class="tb-audio"><span>${label}</span><audio controls preload="none" src="${esc(a)}"></audio></div>`;
     const id = encodeURIComponent(a);
     return `<div class="tb-audio"><span>${label}</span><button class="btn sm" data-gd="${id}">▶ Phát</button><a class="sm" href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener">mở trên Drive ↗</a></div>`;
   },
+  /* ---------- Audio nhập từ tệp zip, lưu trong máy (IndexedDB riêng 'chutchi-audio') ---------- */
+  adb() {
+    return this._adb || (this._adb = new Promise((ok, no) => {
+      const r = indexedDB.open('chutchi-audio', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('a');
+      r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+    }));
+  },
+  async aget(k) { const d = await this.adb(); return new Promise((ok, no) => { const q = d.transaction('a').objectStore('a').get(k); q.onsuccess = () => ok(q.result || null); q.onerror = () => no(q.error); }); },
+  async aput(items) {
+    const d = await this.adb();
+    return new Promise((ok, no) => { const t = d.transaction('a', 'readwrite'), o = t.objectStore('a'); items.forEach(([k, b]) => o.put(b, k)); t.oncomplete = ok; t.onerror = () => no(t.error); });
+  },
+  async acount() { const d = await this.adb(); return new Promise(ok => { const q = d.transaction('a').objectStore('a').count(); q.onsuccess = () => ok(q.result); q.onerror = () => ok(0); }); },
+  loadZipLib() {
+    if (window.fflate) return Promise.resolve();
+    return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/fflate.min.js'; s.onload = ok; s.onerror = () => no(new Error('không tải được thư viện giải nén')); document.head.appendChild(s); });
+  },
+  importAudio(after) {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.zip,.mp3,audio/mpeg'; inp.multiple = true;
+    inp.onchange = async () => {
+      const fs = [...inp.files]; if (!fs.length) return;
+      try {
+        let n = 0; toast('⏳ Đang nhập audio…', 'ok', 2500);
+        for (const f of fs) {
+          const buf = new Uint8Array(await f.arrayBuffer());
+          if (/\.mp3$/i.test(f.name)) { await this.aput([[f.name.replace(/\.mp3$/i, ''), new Blob([buf], { type: 'audio/mpeg' })]]); n++; continue; }
+          await this.loadZipLib();
+          const files = fflate.unzipSync(buf, { filter: e => /\.mp3$/i.test(e.name) });
+          const items = Object.entries(files).map(([name, u8]) => [name.split('/').pop().replace(/\.mp3$/i, ''), new Blob([u8], { type: 'audio/mpeg' })]);
+          await this.aput(items); n += items.length;
+        }
+        toast(`🎧 Đã nhập ${n} track audio vào máy này`, 'ok', 4000); after && after();
+      } catch (e) { toast('Nhập audio lỗi: ' + e.message, 'err', 6000); }
+    };
+    inp.click();
+  },
   bindAudio(el) {
+    $$('[data-loc]', el).forEach(b => b.onclick = async () => {
+      let blob = null; try { blob = await this.aget(b.dataset.loc); } catch (e) { }
+      if (!blob) { toast('Chưa có audio này trong máy — chọn tệp zip audio để nhập (Giáo trình → 🎧 Nhập audio)', 'err', 5000); this.importAudio(() => b.click()); return; }
+      const a = document.createElement('audio'); a.controls = true; a.autoplay = true; a.src = URL.createObjectURL(blob); b.replaceWith(a);
+    });
     $$('[data-gd]', el).forEach(b => b.onclick = () => {
       const f = document.createElement('iframe');
       f.className = 'tb-gd'; f.src = `https://drive.google.com/file/d/${b.dataset.gd}/preview`; f.allow = 'autoplay'; f.loading = 'lazy';
@@ -80,7 +123,7 @@ const TB = {
     view.innerHTML = `<div class="page acad tb">
       <div class="ac-crumb"><a href="#/ngoai-ngu">🌍 Ngoại ngữ</a> › <a href="#/ngoai-ngu/giao-trinh">Giáo trình</a> › ${esc(B.title)}</div>
       <header class="ac-chead" style="--cc:${esc(B.color || '#ffe680')}"><div class="kicker">${esc(B.level || '')}</div><h1>${esc(B.flag || '📘')} ${esc(B.title)}</h1><p class="muted">${esc(B.sub || '')}</p>
-        <div class="row"><button class="btn pri" id="tbVoc">➕ Đưa từ mới vào lớp ngoại ngữ</button><span class="muted sm">${B.lessons.length} bài · ${nWords} từ mới đã soạn</span></div></header>
+        <div class="row"><button class="btn pri" id="tbVoc">➕ Đưa từ mới vào lớp ngoại ngữ</button>${B.audioLocal ? `<button class="btn" id="tbAud">🎧 Nhập audio (zip)</button>` : ''}<span class="muted sm">${B.lessons.length} bài · ${nWords} từ mới đã soạn</span></div></header>
       ${B.intro ? `<details class="ac-intro"><summary>📌 Giới thiệu giáo trình & cách học</summary><div class="rich">${B.intro}</div></details>` : ''}
       ${groups.map((g, gi) => `<section class="ac-part"><h2>Bài ${g[0].n}–${g[g.length - 1].n}</h2><div class="ac-lessons">${g.map(l => {
         const r = this.peek(B.id, l.n), ready = !!l.texts?.length;
@@ -88,6 +131,7 @@ const TB = {
       }).join('')}</div>${B.reviews?.[gi] ? `<div class="ac-book">🔁 <b>学习小结 · Tổng kết bài ${g[0].n}–${g[g.length - 1].n}</b> — có ở bước cuối của bài ${g[g.length - 1].n}.</div>` : ''}</section>`).join('')}
     </div>`;
     $('#tbVoc', view).onclick = () => this.vocabDialog(B);
+    $('#tbAud', view) && ($('#tbAud', view).onclick = () => this.importAudio());
   },
 
   /* ---------- các bước của một bài, theo đúng mục sách ---------- */
