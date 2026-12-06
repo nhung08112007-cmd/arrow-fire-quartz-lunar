@@ -5,3 +5,6 @@ tools/hsk/ocr/
 tools/hsk/wocr/
 tools/hsk/audio.json
 tools/hsk/__pycache__/
+tools/minna/data/
+tools/minna/out/
+tools/minna/__pycache__/
