@@ -2871,3 +2871,187 @@ const ACAD_HANVAN = {
       HV_THUCHANH] }
   ]
 };
+
+
+/* =====================================================================
+   BỔ SUNG theo bài giảng trên lớp (8/12): HƯ TỪ THƯỜNG DÙNG — thứ tự cô dạy:
+   1) Phó từ  2) Trợ từ  3) Liên từ  4) Giới từ
+   Ví dụ lấy theo slide của cô (trích văn cổ ngắn); phần giải thích tự soạn.
+   ===================================================================== */
+HV_PHOTU.lecture.push(
+  { h: '🏫 Theo bài cô: phó từ mức độ — thêm ví dụ', html: `<p>Phó từ mức độ biểu thị tính chất/hành động ở mức nào. Các câu cô chiếu (đều đứng <b>trước</b> động từ/hình dung từ, làm trạng ngữ):</p>
+<table class="ac-tbl"><tr><th>Câu</th><th>Phó từ</th><th>Dịch</th></tr>
+<tr><td>朕<b>甚</b>痛之，不得不改 (Thiên đô chiếu)</td><td>甚 thậm: rất</td><td>Trẫm rất đau xót, không thể không dời đổi</td></tr>
+<tr><td>萬物<b>極</b>繁阜之風 (Thiên đô chiếu)</td><td>極 cực: rất mực</td><td>muôn vật sinh trưởng rất mực tốt tươi</td></tr>
+<tr><td>士氣以之<b>益</b>增 (Bình Ngô đại cáo)</td><td>益 ích: càng</td><td>khí dũng của quân sĩ lại càng tăng</td></tr>
+<tr><td>播告遐邇，<b>咸</b>使聞之 (Bình Ngô đại cáo)</td><td>咸 hàm: đều</td><td>xa gần bá cáo, ai nấy đều nghe</td></tr>
+<tr><td>風雨<b>驟</b>至 (Âu Dương Tu, Thu thanh phú)</td><td>驟 sậu: đột nhiên</td><td>mưa gió đột nhiên kéo đến</td></tr>
+<tr><td>余聞而<b>愈</b>悲 (Liễu Tông Nguyên, Bộ xà giả thuyết)</td><td>愈 dũ: càng</td><td>ta nghe mà càng buồn</td></tr></table>
+<p><b>Lưu ý khi xếp nhóm</b>: trên slide cô gom cả 咸 và 驟 vào “ví dụ” của bài mức độ; về nghĩa, 咸 = <b>đều</b> (nhóm phạm vi toàn thể), 驟 = <b>đột nhiên</b> (nhóm tình thái – thời gian). Khi thi nên ghi rõ nghĩa trong câu chứ đừng chỉ dựa vào tên nhóm. Cặp <b>益 / 愈</b> đều là “càng”, hay đi sau chữ chỉ sự việc đã nêu (以之益… / 聞而愈…).</p>` },
+  { h: '🏫 Theo bài cô: phó từ thời gian — quá khứ và tương lai', html: `<p><b>Quá khứ</b> — biểu thị động tác <b>đã xảy ra</b>: 曾 tằng (đã từng), 嘗 thường (từng, đã từng), 已 dĩ, 以 dĩ, 既 kí (đã).</p>
+<ul><li>西京<b>既</b>為我有 (Bình Ngô đại cáo) — Tây Kinh <b>đã</b> thuộc về ta.</li>
+<li>士氣<b>以</b>之益增，軍聲<b>以</b>之大振 — cô xếp 以 vào nhóm “đã” (= 已): sĩ khí đã hăng, thanh thế của quân lại mạnh. <i>Lưu ý: nhiều bản dịch hiểu 以之 là “nhờ đó, vì thế”; theo cách cô giảng ở lớp thì 以 ở đây là phó từ chỉ quá khứ — nên ghi cả hai cách hiểu trong ghi chú.</i></li>
+<li>山川之封域<b>既</b>殊 — núi sông bờ cõi <b>đã</b> chia.</li></ul>
+<p><b>Tương lai / sắp tới</b> — biểu thị động tác sắp xảy ra hoặc nối tiếp ngay: 將 tương (sẽ), 且 thả (sắp), 垂 thuỳ (sắp sửa, gần), 遽 cự (vội vàng), 乃 nãi (bèn), 輒 triếp (rồi, bèn).</p>
+<ul><li>苟有便<b>輒</b>改 (Thiên đô chiếu) — nếu thấy thuận lợi thì <b>bèn</b> dời đổi.</li>
+<li>功敗<b>垂</b>成 (thành ngữ) — việc thất bại <b>khi sắp</b> thành công.</li></ul>
+<table class="ac-tbl"><tr><th>Nhóm</th><th>Phó từ</th><th>Nghĩa</th></tr>
+<tr><td>Quá khứ</td><td>曾 嘗 已 以 既</td><td>đã (từng)</td></tr>
+<tr><td>Tương lai gần</td><td>將 且 垂</td><td>sẽ, sắp, sắp sửa</td></tr>
+<tr><td>Tiếp nối ngay</td><td>遽 乃 輒</td><td>vội, bèn, liền</td></tr></table>
+<p><b>Mẹo nhớ</b>: 已/既 = “xong rồi”; 將/且/垂 = “sắp”; 乃/輒 = “thế rồi (bèn)”. Đừng nhầm <b>且</b> phó từ (sắp) với <b>且</b> liên từ (vừa… vừa; vả lại) — xem bài Liên từ.</p>` },
+  { h: '🏫 Theo bài cô: phó từ phạm vi — toàn thể, lặp lại, hạn chế', html: `<p><b>Phạm vi toàn thể</b> (đều, tất cả):</p>
+<table class="ac-tbl"><tr><th>Chữ</th><th>Nghĩa</th><th>Chữ</th><th>Nghĩa</th></tr>
+<tr><td>皆 giai</td><td>đều</td><td>畢 tất</td><td>đều, tất thảy</td></tr>
+<tr><td>盡 tận</td><td>tận cùng, hết cả</td><td>各 các</td><td>đều (mỗi bên)</td></tr>
+<tr><td>悉 tất</td><td>tất cả, đều</td><td>共 cộng</td><td>tổng cộng</td></tr>
+<tr><td>俱 câu</td><td>đều</td><td>齊 tề</td><td>tất thảy</td></tr>
+<tr><td>凡 phàm</td><td>toàn bộ, phàm là</td><td>備 bị</td><td>đều, tất thảy</td></tr></table>
+<ul><li>諸將交首虜，休，<b>畢</b>賀 (Sử ký, Hoài Âm Hầu liệt truyện) — các tướng dâng thủ cấp và tù binh, xong rồi, <b>đều</b> chúc mừng.</li>
+<li>陳勝王，<b>凡</b>六月 (Sử ký, Trần Thiệp thế gia) — Trần Thắng xưng vương, <b>tất thảy</b> được sáu tháng.</li></ul>
+<p><b>Phạm vi lặp lại</b> (nhiều lần, liên tiếp): 屢 lũ (thường, luôn), 連 liên (liên tiếp), 數 sổ (vài lần, nhiều lần), 亟 cức (luôn luôn), 頻 tần (tần tần: luôn luôn), 仍 nhưng (luôn), 薦 tiến (luôn luôn), 洊 tiến (lần nữa).</p>
+<ul><li>亟請于武公 (Tả truyện) — <b>nhiều lần</b> xin với Vũ công.</li></ul>
+<p><b>Phạm vi hạn chế</b> (đại khái, gộp cả): 約 ước, 率 suất (đại khái), 慮 lự (gộp cả, gồm cả)… — đối với nhóm “chỉ” (唯 獨 但 徒 特) đã học ở phần trước.</p>
+<p><b>Cách phân biệt nhanh</b>: toàn thể → hỏi “<i>ai/cái gì đều…</i>”; lặp lại → hỏi “<i>bao nhiêu lần</i>”; hạn chế → hỏi “<i>chỉ/đại khái bao nhiêu</i>”. Phó từ nào cũng đứng <b>trước</b> động từ.</p>` }
+);
+HV_PHOTU.concepts.push(
+  { id: 'pt-thoigian', han: '時間副詞', term: 'Phó từ thời gian', def: 'Phó từ biểu thị thời điểm của động tác: quá khứ (曾 嘗 已 以 既 — đã), tương lai/sắp (將 且 垂 — sẽ, sắp), tiếp nối ngay (遽 乃 輒 — vội, bèn, liền).', ex: '西京既為我有; 功敗垂成; 苟有便輒改.', counter: '且 phó từ (sắp) khác 且 liên từ (vừa… vừa).', rel: ['photu', 'pt-phamvi'] },
+  { id: 'pt-lap', han: '重複副詞', term: 'Phó từ chỉ sự lặp lại', def: 'Biểu thị động tác lặp lại nhiều lần hay liên tiếp: 屢 連 數 亟 頻 仍 薦 洊.', ex: '亟請于武公 — nhiều lần xin với Vũ công.', counter: 'Khác phạm vi toàn thể (皆 盡…) trả lời “bao nhiêu lần”, không phải “ai đều”.', rel: ['photu', 'pt-phamvi'] }
+);
+HV_PHOTU.drills.push(
+  { t: 'mcq', ch: '驟', q: '風雨驟至 — 驟 nghĩa là:', o: ['đột nhiên', 'dần dần', 'càng', 'đều'], a: 0, why: '驟 sậu: bất chợt, đột nhiên.' },
+  { t: 'mcq', ch: '垂', q: '功敗垂成 — 垂 nghĩa là:', o: ['sắp, gần', 'đã', 'mỗi lần', 'chỉ'], a: 0, why: '垂 thuỳ: sắp sửa; “thất bại khi sắp thành công”.' },
+  { t: 'mcq', ch: '既', q: '西京既為我有 — 既 là:', o: ['đã (quá khứ)', 'sẽ (tương lai)', 'chỉ', 'không'], a: 0, why: '既 kí: đã.' },
+  { t: 'mcq', ch: '凡', q: '陳勝王，凡六月 — 凡 nghĩa là:', o: ['tất thảy, tổng cộng', 'ít nhất', 'mỗi lần', 'vừa mới'], a: 0, why: '凡 phàm (trong ví dụ): tất thảy, tổng cộng.' },
+  { t: 'mcq', q: '屢, 連, 數, 亟, 頻 thuộc nhóm phó từ nào?', o: ['Lặp lại (nhiều lần)', 'Phạm vi toàn thể', 'Phủ định', 'Khiêm kính'], a: 0, why: 'Biểu thị động tác lặp lại/liên tiếp.' },
+  { t: 'mcq', ch: '愈', q: '余聞而愈悲 — 愈 nghĩa là:', o: ['càng', 'đã', 'chỉ', 'sắp'], a: 0, why: '愈 dũ: càng (mức độ tăng dần).' },
+  { t: 'mcq', ch: '輒', q: '苟有便輒改 — 輒 nghĩa là:', o: ['bèn, liền', 'chẳng bao giờ', 'rất', 'chỉ'], a: 0, why: '輒 triếp: rồi, bèn — hành động nối tiếp ngay.' },
+  { t: 'mcq', q: 'Trong nhóm “phạm vi toàn thể”, chữ nào KHÔNG thuộc?', o: ['皆', '悉', '俱', '嘗'], a: 3, why: '嘗 thường: từng (thời gian quá khứ).' }
+);
+
+/* ---------- Giới từ (cô dạy cuối cùng, sau Liên từ) ---------- */
+HV_GIOITU.lecture.push(
+  { h: '🏫 Theo bài cô: khái niệm và phân nhóm giới từ', html: `<p><b>Khái niệm</b>: giới từ <b>nối giữa động từ và đối tượng mà động tác hướng vào nhắm</b>, biểu thị các quan hệ về <b>thời gian, địa điểm, phương tiện, nguyên nhân, mục đích</b> và quan hệ giữa động từ với đối tượng.</p>
+<table class="ac-tbl"><tr><th>Nhóm quan hệ</th><th>Giới từ</th></tr>
+<tr><td>Thời gian (của hành động)</td><td>以 dĩ, 於 ư, 于 vu, 乎 hồ</td></tr>
+<tr><td>Địa điểm, hướng của hành động</td><td>於 ư, 于 vu, 乎 hồ</td></tr>
+<tr><td>Công cụ, phương tiện (dùng, lấy, bằng)</td><td>於, 以 dĩ, 將 tương, 用 dụng</td></tr>
+<tr><td>Nguyên nhân (vì, lấy, bằng)</td><td>以 dĩ, 為 vi</td></tr>
+<tr><td>Quan hệ (cho, đối với, cùng với)</td><td>於, 于, 乎, 與 dữ (slide còn ghi thêm 都 đô, 那 na — dùng hiếm, thiên về văn bạch thoại)</td></tr>
+<tr><td>So sánh</td><td>於/于 (美於徐公), 以 dĩ, 之 chi (theo slide)</td></tr></table>
+<p><b>Cách dùng bảng</b>: một giới từ có thể xuất hiện ở <b>nhiều nhóm</b> (於 vừa chỉ nơi chốn, vừa chỉ đối tượng, vừa so sánh, vừa bị động…). Muốn biết nó mang nghĩa nào thì nhìn <b>từ đi sau</b> (danh từ nơi chốn? người? tính từ?) và <b>từ đi trước</b> (động từ hay hình dung từ).</p>` },
+  { h: '🏫 Theo bài cô: 以 và 與 — ví dụ và cái bẫy liên từ/giới từ', html: `<p><b>以</b> biểu thị cái dùng để dựa vào mà hành động: <i>dùng, lấy, đem, nhờ vào, căn cứ vào, cho là, theo, nói về, với tư cách là…</i></p>
+<ul><li><b>以</b>身翼蔽沛公 (Sử ký) — <b>dùng</b> thân mình che chắn cho Bái Công.</li>
+<li>朕欲因此地利<b>以</b>定厥居，卿等<b>以</b>為何如？ (Thiên đô chiếu) — trẫm muốn nhân nơi đất tốt <b>dựa vào đó</b> mà định chỗ ở; các khanh <b>cho là</b> thế nào? (以為 = cho là)</li></ul>
+<p><b>與</b> biểu thị đối tượng liên quan đến hành động: <i>với, cùng với, thay, vì, cho…</i> Trong Hán văn cổ rất dễ nhầm giữa liên từ và giới từ:</p>
+<table class="ac-tbl"><tr><th>Câu</th><th>Dịch</th><th>與 là</th></tr>
+<tr><td>余<b>與</b>汝等…</td><td>ta <b>cùng</b> các ngươi…</td><td><b>liên từ</b> (nối hai danh từ ngang hàng: ta – các ngươi)</td></tr>
+<tr><td>漢王<b>與</b>義帝發喪</td><td>Hán vương báo và làm tang <b>cho</b> Nghĩa đế</td><td><b>giới từ</b> (đối tượng của hành động 發喪)</td></tr></table>
+<p><b>Mẹo</b>: thử bỏ 與 cùng danh từ sau nó — nếu câu vẫn còn chủ ngữ + vị ngữ trọn vẹn, và danh từ đó chỉ là đối tượng phụ → giới từ; nếu hai danh từ cùng làm chủ ngữ ngang hàng → liên từ.</p>` },
+  { h: '🏫 Theo bài cô: 于 / 於 / 乎 — sáu cách dùng', html: `<table class="ac-tbl"><tr><th>#</th><th>Cách dùng (dịch)</th><th>Ví dụ</th></tr>
+<tr><td>1</td><td>Chỉ nơi chốn / thời gian: <i>ở, tại, vào lúc</i></td><td>常安厥邑<b>于</b>茲 — hằng định cư ở đây<br>況余與汝等生<b>於</b>擾攘之秋，長<b>於</b>艱難之際 — huống chi ta cùng các ngươi sinh ra giữa buổi nhiễu nhương, lớn lên trong lúc gian nan</td></tr>
+<tr><td>2</td><td>Chỉ đối tượng của động tác: <i>với, đối với</i></td><td>亟請<b>于</b>武公 — nhiều lần xin với Vũ công</td></tr>
+<tr><td>3</td><td>Chỉ xu hướng của động tác: <i>cho…</i></td><td>或戀妻子以私<b>于</b>己 — hoặc quyến luyến vợ con, lấy điều riêng cho mình</td></tr>
+<tr><td>4</td><td>Chỉ đối tượng được trần thuật: <i>về, mà…</i></td><td>今寇眾我寡，難<b>於</b>持久 — nay quân giặc đông, ta ít, khó giữ được về lâu dài</td></tr>
+<tr><td>5</td><td>Chỉ đối tượng so sánh: <i>so với, hơn</i></td><td>美<b>於</b>徐公 — đẹp hơn Từ Công</td></tr>
+<tr><td>6</td><td>Trong câu bị động, chỉ kẻ chủ động: <i>bị, bởi</i></td><td>兵破<b>於</b>陳涉，地奪<b>於</b>劉氏 — quân binh bị Trần Thiệp đánh tan, đất đai bị họ Lưu đoạt mất</td></tr></table>
+<p><b>Nhớ nhanh</b>: động từ chỉ di chuyển/tồn tại + <b>於</b> → nơi chốn; hình dung từ + <b>於</b> → so sánh; động từ chịu tác động + <b>於</b> + người → bị động. Ba chữ 于/於/乎 trong các cách dùng này <b>có thể thay nhau</b> (乎 hay gặp ở văn cổ trước Hán).</p>` },
+  { h: '🏫 Theo bài cô: 為 làm giới từ — ba cách dùng', html: `<ol><li><b>Chỉ nguyên nhân hoặc đối tượng được thay thế</b> — dịch <i>cho, vì</i>:<br>于是<b>為</b>長安君約車百乘至于齊 — bèn chuẩn bị một trăm cỗ xe <b>cho</b> Trường An Quân sang làm con tin ở nước Tề (為 = đối tượng được thay thế: “cho”).<br>天行有常，不<b>為</b>堯存，不<b>為</b>桀亡 (Tuân Tử) — đạo trời có quy luật, <b>không vì</b> vua Nghiêu mà còn, <b>không vì</b> vua Kiệt mà mất (為 = nguyên nhân: “vì”).</li>
+<li><b>Đứng trước động từ trong câu bị động</b>, biểu thị ý bị động — <i>bị</i>:<br>厚者<b>為</b>戮，薄者見疑 — kẻ tội nặng thì <b>bị</b> giết, kẻ tội nhẹ thì bị nghi ngờ.</li>
+<li><b>Kết hợp với 所</b> tạo kết cấu <b>為 + kẻ chủ động + 所 + động từ</b> (bị bởi…):<br>今不速往，恐<b>為</b>操<b>所</b>先 (Tam quốc chí) — nay không đi gấp, e <b>bị</b> Tào Tháo <b>chiếm trước</b>. (先 vốn là hình dung từ, ở đây chuyển loại thành động từ.)</li></ol>
+<p><b>Mẹo</b>: gặp 為 trước một danh từ rồi mới tới động từ, đừng vội dịch “làm”; thử hai nghĩa <b>vì/cho</b> (giới từ) và <b>bị</b> (nếu có 所 hoặc chủ thể chịu tác động).</p>` }
+);
+HV_GIOITU.concepts.push(
+  { id: 'gt-nhom', han: '介詞分類', term: 'Phân nhóm giới từ theo quan hệ', def: 'Giới từ nối động từ với đối tượng và biểu thị quan hệ: thời gian, địa điểm/hướng, công cụ/phương tiện, nguyên nhân, đối tượng liên quan, so sánh. Một giới từ có thể thuộc nhiều nhóm.', ex: '以身翼蔽沛公 (công cụ); 美於徐公 (so sánh); 為長安君約車 (đối tượng thay thế).', counter: 'Liên từ nối ngang hàng (與 liên từ: 余與汝等) khác giới từ.', rel: ['gioitu', 'gt-yu', 'gt-yi'] },
+  { id: 'gt-wei', han: '為', term: 'Giới từ 為', def: 'Ba cách dùng: (1) “cho, vì” — đối tượng thay thế hoặc nguyên nhân; (2) đứng trước động từ biểu thị bị động “bị”; (3) kết cấu 為 + kẻ chủ động + 所 + động từ.', ex: '不為堯存; 厚者為戮; 恐為操所先.', counter: '為 còn là động từ “làm/là” và có thể là trợ từ nghi vấn.', rel: ['gioitu', 'gt-nhom'] }
+);
+HV_GIOITU.drills.push(
+  { t: 'mcq', ch: '於', q: '美於徐公 — 於 biểu thị:', o: ['So sánh: hơn', 'Bị động', 'Nơi chốn', 'Thời gian'], a: 0, why: 'Hình dung từ + 於 → so sánh.' },
+  { t: 'mcq', ch: '於', q: '兵破於陳涉 — 於 biểu thị:', o: ['Bị động: bởi', 'So sánh', 'Nơi chốn', 'Phương tiện'], a: 0, why: 'Động từ chịu tác động + 於 + kẻ chủ động → bị động.' },
+  { t: 'mcq', ch: '與', q: '漢王與義帝發喪 — 與 là:', o: ['Giới từ: cho', 'Liên từ: và', 'Trợ từ', 'Phó từ'], a: 0, why: 'Nghĩa: làm tang cho Nghĩa đế — 與 chỉ đối tượng hành động.' },
+  { t: 'mcq', ch: '與', q: '余與汝等 — 與 là:', o: ['Liên từ: cùng, và', 'Giới từ: cho', 'Phó từ', 'Đại từ'], a: 0, why: 'Nối hai đại từ ngang hàng: ta – các ngươi.' },
+  { t: 'mcq', ch: '為', q: '天行有常，不為堯存 — 為 nghĩa là:', o: ['vì', 'làm', 'bị', 'là'], a: 0, why: '為 chỉ nguyên nhân: không vì vua Nghiêu mà còn.' },
+  { t: 'mcq', ch: '為', q: '恐為操所先 — kết cấu này diễn đạt:', o: ['Bị động: bị Tào Tháo chiếm trước', 'Chủ động: Tào Tháo làm trước', 'Phủ định', 'Nghi vấn'], a: 0, why: '為 + kẻ chủ động + 所 + Đgt = bị…' },
+  { t: 'mcq', ch: '以', q: '以身翼蔽沛公 — 以 nghĩa là:', o: ['dùng, lấy', 'vì', 'để', 'và'], a: 0, why: '以 + danh từ + động từ: dùng cái đó để làm.' },
+  { t: 'mcq', ch: '於', q: '今寇眾我寡，難於持久 — 於 nghĩa là:', o: ['về, mà (đối tượng trần thuật)', 'bị', 'hơn', 'ở'], a: 0, why: '難於持久: khó về việc giữ lâu.' }
+);
+
+/* ---------- Liên từ ---------- */
+HV_LIENTU.lecture.push(
+  { h: '🏫 Theo bài cô: bảng liên từ và quan hệ biểu thị', html: `<p><b>Khái niệm</b>: liên từ là những từ có nhiệm vụ <b>nối liền</b> từ với từ, nhóm từ với nhóm từ, phân câu với phân câu. Chức năng nối của liên từ <b>hoàn toàn khác giới từ</b> (giới từ nối động từ với đối tượng của nó).</p>
+<table class="ac-tbl"><tr><th>Liên từ</th><th>Dịch là</th><th>Quan hệ biểu thị</th></tr>
+<tr><td>而 nhi</td><td>và, mà, nhưng, rồi thì, thì, liền</td><td>ngang hàng, chuyển triết, kéo theo, chính phụ</td></tr>
+<tr><td>且 thả</td><td>và, vả lại, hơn nữa, hay là, vừa… vừa</td><td>ngang hàng, tiến triển, lựa chọn</td></tr>
+<tr><td>以 dĩ</td><td>để, và, mà, vì</td><td>nguyên nhân, mục đích, kết quả</td></tr>
+<tr><td>則 tắc</td><td>thì, bèn, nếu… thì, nhưng rồi</td><td>kéo theo, chuyển triết, điều kiện</td></tr>
+<tr><td>即 tức</td><td>thì, nếu, đã</td><td>kéo theo, giả thiết, nhượng bộ</td></tr>
+<tr><td>因 nhân</td><td>rồi thì, thế rồi, vì</td><td>nguyên nhân</td></tr>
+<tr><td>抑 ức</td><td>hay là, nhưng, chẳng qua</td><td>chuyển triết</td></tr>
+<tr><td>況 huống</td><td>huống chi là, huống chi</td><td>chuyển triết (tăng tiến)</td></tr>
+<tr><td>若 nhược</td><td>nếu (ghép thành 若夫)</td><td>chuyển hướng, giả thiết</td></tr>
+<tr><td>如 như</td><td>nếu (ghép thành 如令, 如使)</td><td>giả thiết</td></tr>
+<tr><td>微 vi</td><td>nếu không có, nếu không là</td><td>giả thiết phủ định</td></tr>
+<tr><td>縱 túng</td><td>dù, cho dù, dù rằng (ghép thành 即令, 縱令)</td><td>nhượng bộ</td></tr></table>` },
+  { h: '🏫 Theo bài cô: mười ví dụ về liên từ', html: `<table class="ac-tbl"><tr><th>Câu</th><th>Liên từ</th><th>Dịch</th></tr>
+<tr><td>敬<b>而</b>遠之</td><td>而: và (ngang hàng)</td><td>(với quỷ thần thì phải) kính cẩn <b>và</b> xa nó</td></tr>
+<tr><td>行<b>且</b>歌曰</td><td>且: vừa… vừa</td><td><b>vừa</b> đi <b>vừa</b> hát rằng</td></tr>
+<tr><td>人見其靈異，立祠<b>以</b>奉事之</td><td>以: để (mục đích)</td><td>người ta thấy (hòn đá ấy) linh thiêng, lập đền <b>để</b> thờ nó</td></tr>
+<tr><td>身有所恐懼<b>則</b>不得其正</td><td>則: nếu… thì</td><td>(nếu) có chỗ sợ hãi <b>thì</b> sẽ không ngay thẳng</td></tr>
+<tr><td>見頭上有大痕，<b>因</b>問之</td><td>因: vì thế, rồi</td><td>(anh) nhìn thấy trên đầu (em) có vết sẹo lớn, <b>vì thế</b> mới hỏi em</td></tr>
+<tr><td><b>況</b>余與汝等</td><td>況: huống chi</td><td><b>huống chi</b> ta cùng các ngươi</td></tr>
+<tr><td>公子<b>若</b>返晉國，則何以報不穀？</td><td>若: nếu</td><td><b>nếu như</b> công tử trở về Tấn thì lấy gì báo đền ta?</td></tr>
+<tr><td><b>如令</b>子當高帝時</td><td>如令: nếu như</td><td><b>nếu như</b> ông sống ở thời Cao Đế</td></tr>
+<tr><td><b>微</b>禹，吾其魚乎！</td><td>微: nếu không có</td><td><b>nếu không có</b> vua Vũ thì ta biến thành cá chắc?</td></tr>
+<tr><td>吾<b>縱</b>生無益於人</td><td>縱: dù</td><td>ta <b>dù</b> có sống cũng chẳng ích gì cho người</td></tr></table>
+<p><b>Nhóm theo quan hệ để nhớ</b>: <b>giả thiết</b> (若 如 即 微 — nếu), <b>nhượng bộ</b> (縱 即 — dù), <b>chuyển triết</b> (而 抑 況), <b>nguyên nhân – kết quả</b> (因 以 則), <b>ngang hàng/tiến triển</b> (而 且).</p>
+<p><b>Cặp dễ nhầm</b>: 微 trong 微禹 là liên từ “nếu không có”, còn 微 làm hình dung từ nghĩa “nhỏ bé”. 即 có thể là liên từ (giả thiết/nhượng bộ) hoặc động từ “chính là”. Cứ xem <b>vị trí đầu phân câu</b> và <b>có một phân câu sau</b> trả lời nó.</p>` }
+);
+HV_LIENTU.concepts.push(
+  { id: 'lt-giathiet', han: '假設連詞', term: 'Liên từ giả thiết – nhượng bộ', def: 'Giả thiết (nếu): 若 如 即 微 (微 = nếu không có). Nhượng bộ (dù): 縱 即. Đứng đầu phân câu phụ; phân câu sau nêu kết quả/điều kiện.', ex: '公子若返晉國，則何以報不穀; 微禹，吾其魚乎; 吾縱生無益於人.', counter: '即 vừa liên từ vừa động từ “chính là”.', rel: ['lientu', 'lt-ze'] },
+  { id: 'lt-nhom', han: '連詞分類', term: 'Bảng quan hệ của liên từ', def: 'Ngang hàng/tiến triển (而 且), chuyển triết (而 抑 況), nguyên nhân – mục đích – kết quả (因 以 則), giả thiết (若 如 即 微), nhượng bộ (縱 即).', ex: '敬而遠之; 行且歌曰; 立祠以奉事之.', counter: 'Liên từ nối từ/cụm/phân câu; giới từ nối động từ với đối tượng.', rel: ['lientu', 'lt-er'] }
+);
+HV_LIENTU.drills.push(
+  { t: 'mcq', ch: '而', q: '敬而遠之 — 而 là:', o: ['Liên từ: và (ngang hàng)', 'Giới từ', 'Đại từ', 'Phó từ'], a: 0, why: 'Nối hai động từ ngang hàng: kính và xa.' },
+  { t: 'mcq', ch: '且', q: '行且歌曰 — 且 nghĩa là:', o: ['vừa… vừa', 'sắp', 'chỉ', 'nếu'], a: 0, why: '且 liên từ: vừa… vừa (ngang hàng).' },
+  { t: 'mcq', ch: '微', q: '微禹，吾其魚乎 — 微 nghĩa là:', o: ['nếu không có', 'nhỏ bé', 'hơi', 'chưa'], a: 0, why: '微 liên từ giả thiết phủ định.' },
+  { t: 'mcq', ch: '縱', q: '吾縱生無益於人 — 縱 nghĩa là:', o: ['dù', 'nếu', 'vì', 'rồi'], a: 0, why: '縱: nhượng bộ — dù, cho dù.' },
+  { t: 'mcq', ch: '因', q: '見頭上有大痕，因問之 — 因 nghĩa là:', o: ['vì thế, rồi', 'nếu', 'dù', 'và'], a: 0, why: '因 liên từ: nguyên nhân/nối tiếp.' },
+  { t: 'mcq', ch: '況', q: '況余與汝等 — 況 nghĩa là:', o: ['huống chi', 'nếu', 'nhưng', 'vì'], a: 0, why: '況: chuyển triết tăng tiến.' }
+);
+
+/* ---------- Trợ từ (cô dạy thứ hai) ---------- */
+HV_TROTU.lecture.push(
+  { h: '🏫 Theo bài cô: trợ từ kết cấu 之 — các cách dùng', html: `<ol><li><b>Định ngữ 之 trung tâm ngữ</b> → cụm danh từ: 西湖<b>之</b>事跡 — Sự tích Hồ Tây.</li>
+<li><b>之 giữa tân ngữ và động từ</b> → kết cấu động tân <b>đảo ngược</b> để nhấn mạnh tân ngữ (tân ngữ đứng trước động từ):<br>父母唯其疾<b>之</b>憂 — bố mẹ chỉ lo âu về bệnh tật của con. Câu vốn là 父母唯憂其疾 (憂 là động từ, 其疾 là tân ngữ); muốn nhấn mạnh tân ngữ thì đảo 其疾 lên trước 憂 và đặt 之 ở giữa.</li>
+<li><b>之 … 也</b> biểu thị thời gian: <i>khi, lúc, thời gian…</i><br>黃巢<b>之</b>入長安<b>也</b>… — lúc Hoàng Sào tiến vào Trường An…</li>
+<li><b>之 đệm sau từ chỉ thời gian</b> (theo slide: “giới từ thời gian”): kéo dài câu, <b>không cần dịch</b>.<br>悵恨久<b>之</b> — buồn bã hồi lâu. 頃<b>之</b>，烟火張天… — trong khoảnh khắc, khói lửa ngút trời…</li></ol>
+<table class="ac-tbl"><tr><th>Dấu hiệu</th><th>Cách đọc</th></tr>
+<tr><td>danh từ + 之 + danh từ</td><td>“của” — cụm danh từ</td></tr>
+<tr><td>tân ngữ + 之 + động từ (thường có 唯/惟/何…)</td><td>đảo tân ngữ, nhấn mạnh</td></tr>
+<tr><td>chủ ngữ + 之 + vị ngữ + 也</td><td>“khi, lúc”</td></tr>
+<tr><td>từ chỉ thời gian + 之</td><td>đệm, không dịch</td></tr></table>` },
+  { h: '🏫 Theo bài cô: trợ từ 者 và 所 — năm và hai cách dùng', html: `<p><b>者</b> (đọc: giả):</p>
+<ol><li><b>者 + hình dung từ/động từ = danh từ</b> chỉ người/vật/sự việc: <b>仁者</b>樂山，<b>智者</b>樂水 — người nhân thì vui với núi, người trí thì vui với nước.</li>
+<li><b>者 không có nghĩa cụ thể, không dịch</b>: 北山愚公<b>者</b>，年且九十 — ông Ngu Công ở Bắc Sơn tuổi gần chín chục. (者 đứng sau chủ ngữ trong câu phán đoán/trần thuật/miêu tả, nêu đề suất → <b>ngắt nghỉ</b>.)</li>
+<li><b>者 trong câu nhân quả</b> biểu thị nguyên do: 不以木為之<b>者</b>，木理有疏密 — (nguyên nhân) không dùng gỗ để làm là vì vân gỗ có chỗ dày, chỗ thưa.</li>
+<li><b>者 phối hợp với đại từ nghi vấn</b>, biểu thị nghi vấn: 誰為大王為此計<b>者</b>？ — ai bày kế ấy cho đại vương?</li>
+<li><b>者 … 若</b> biểu thị dáng vẻ: <i>có vẻ như, dáng chừng</i>: 言之，貌若甚戚<b>者</b> — nói chuyện tới đó, vẻ mặt chừng đau khổ lắm.</li></ol>
+<p><b>所</b> (đọc: sở):</p>
+<ol><li><b>所 đứng trước động từ (và giới từ) → cụm danh từ</b> (cái được/nơi được…): 府軍不忘<b>所自</b> — quan tuần phủ chẳng quên nguồn gốc từ đâu tới. 問女何<b>所思</b>？問女何<b>所憶</b>？女亦無<b>所思</b>，女亦無<b>所憶</b> — hỏi cô gái nghĩ ngợi gì? nhớ mong gì? Cô gái chẳng nghĩ ngợi gì, chẳng nhớ mong gì.</li>
+<li><b>所 … 以 (sở dĩ)</b> biểu thị công cụ (<i>đem, dùng</i>) hoặc nguyên nhân: 孝者，<b>所以</b>事君也；悌者，<b>所以</b>事長也；慈者，<b>所以</b>使眾也 — hiếu là dùng để phụng sự vua, đễ là dùng để thờ người trên, từ là để sai khiến dân chúng. 吾<b>所以</b>為此者… — ta sở dĩ làm như vậy…</li></ol>
+<p><b>Nhớ nhanh</b>: <b>者</b> nằm <b>sau</b> (gom thành danh từ / ngắt nghỉ); <b>所</b> nằm <b>trước</b> động từ (gom thành danh từ). Cả hai đều “biến” cụm thành danh từ nhưng <b>者 chỉ người/sự việc</b>, <b>所 chỉ cái bị tác động/nơi chốn</b>.</p>` }
+);
+HV_TROTU.concepts.push(
+  { id: 'tt-suoyi', han: '所以', term: 'Cấu trúc 所以', def: 'Cấu trúc 所 + 以 + động từ: “cái dùng để…”, hoặc “lý do mà…”; 所以 … 也 hay đứng cuối câu phán đoán.', ex: '孝者，所以事君也.', counter: '所 đứng trước động từ tạo cụm danh từ (所思, 所自), khác 所以.', rel: ['trotu', 'tt-zhi', 'tt-zhe'] },
+  { id: 'tt-zhi-shi', han: '之…也', term: '之 … 也 (thời gian) & 之 đệm', def: '之…也 đặt giữa chủ ngữ và vị ngữ để biến câu thành cụm thời gian “khi, lúc”; 之 sau từ chỉ thời gian là âm tiết đệm, không dịch (久之, 頃之).', ex: '黃巢之入長安也; 悵恨久之.', counter: '之 đại từ (學而時習之) và 之 định ngữ là hai cách dùng khác.', rel: ['trotu', 'tt-zhi'] }
+);
+HV_TROTU.drills.push(
+  { t: 'mcq', ch: '之', q: '西湖之事跡 — 之 là:', o: ['Trợ từ nối định ngữ – trung tâm ngữ (của)', 'Đại từ', 'Động từ', 'Giới từ'], a: 0, why: 'Danh từ + 之 + danh từ: “của”.' },
+  { t: 'mcq', ch: '之', q: '父母唯其疾之憂 — 之 dùng để:', o: ['Đảo tân ngữ lên trước động từ, nhấn mạnh', 'Thay đại từ', 'Chỉ thời gian', 'Phủ định'], a: 0, why: 'Tân ngữ 其疾 đảo trước động từ 憂.' },
+  { t: 'mcq', ch: '之', q: '黃巢之入長安也 — cấu trúc 之…也 biểu thị:', o: ['Khi, lúc', 'Nghi vấn', 'Phủ định', 'Nhượng bộ'], a: 0, why: '之…也: biểu thị thời gian.' },
+  { t: 'mcq', ch: '之', q: '悵恨久之 — 之 ở đây:', o: ['Đệm, không cần dịch', 'Đại từ “nó”', 'Động từ “đi”', 'Giới từ “ở”'], a: 0, why: '久之/頃之: 之 đệm sau từ chỉ thời gian.' },
+  { t: 'mcq', ch: '者', q: '北山愚公者，年且九十 — 者 ở đây:', o: ['Ngắt nghỉ, không dịch', 'Người', 'Nghi vấn', 'Chỉ dáng vẻ'], a: 0, why: '者 sau chủ ngữ nêu đề suất.' },
+  { t: 'mcq', ch: '者', q: '仁者樂山 — 者 tạo thành:', o: ['Danh từ: người nhân', 'Động từ', 'Phó từ', 'Liên từ'], a: 0, why: 'Hình dung từ + 者 = danh từ chỉ người.' },
+  { t: 'mcq', ch: '所', q: '孝者，所以事君也 — 所以 nghĩa là:', o: ['dùng để', 'cho nên', 'nhưng', 'nơi mà'], a: 0, why: '所以 + động từ: cái dùng để…' },
+  { t: 'mcq', ch: '所', q: '問女何所思 — 所思 là:', o: ['Cụm danh từ: điều nghĩ', 'Động từ', 'Phó từ', 'Đại từ'], a: 0, why: '所 + động từ → cụm danh từ.' }
+);
