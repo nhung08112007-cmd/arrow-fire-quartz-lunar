@@ -556,3 +556,216 @@ IELTS_WRITING.extra = {
     check: ['Tôi dùng collocation thay vì từ chung chung', 'Tôi không lặp important/good/bad quá 1 lần', 'Tôi đã ghi các cặp từ dễ nhầm vào Sổ lỗi/ghi chú']
   }
 ].forEach(X => { const L = IELTS_WRITING.lessons.find(l => l.n === X.n); if (L) Object.assign(L, X); });
+
+/* ---- BÀI 11–14 ---- */
+[
+  { n: 11, part: 'B', title: 'Ngữ pháp band 7: câu phức chính xác', sub: 'Mệnh đề quan hệ, nhượng bộ, bị động',
+    goal: ['Viết câu phức có mệnh đề quan hệ, nhượng bộ, điều kiện mà vẫn đúng', 'Dùng bị động và cụm phân từ để câu gọn và học thuật', 'Giữ ít nhất 50% câu không lỗi (điều kiện của GRA band 7)'],
+    lec: [
+      { h: 'Band 7 = câu phức đúng, không phải câu phức dài', p: ['GRA band 7 cần “**a variety of complex structures**” và “**majority of sentences error-free**”. Một bài toàn câu đơn bị chặn ở 5.5–6; một bài toàn câu dài mà sai bị chặn ở 6. Mục tiêu: **mỗi đoạn có 2–3 cấu trúc phức khác nhau, và viết chắc tay**.', 'Bộ công cụ nên thuần thục: (1) mệnh đề quan hệ, (2) nhượng bộ (although/while/despite), (3) điều kiện, (4) bị động, (5) cụm phân từ, (6) danh hoá. Không cần dùng hết trong một bài.'],
+        ex: [
+          { m: 'câu đơn', s: 'Cars cause pollution. The government should limit cars.', n: 'Đúng nhưng đơn điệu.' },
+          { m: 'câu phức', s: 'Because cars cause pollution, the government should limit their use in city centres.', n: 'Có quan hệ nguyên nhân – kết quả.' },
+          { m: 'band 7', s: 'Given that private cars, which account for much of urban air pollution, are rarely essential, governments should restrict their use in city centres.', n: 'Mệnh đề quan hệ không xác định + Given that.' }
+        ] },
+      { h: 'Mệnh đề quan hệ: xác định và không xác định', p: ['**Xác định** (không dấu phẩy) cho biết *cái nào*: *People who work from home save time.* **Không xác định** (có dấu phẩy) chỉ thêm thông tin: *Remote work, which has grown rapidly, saves commuting time.* Không dùng *that* sau dấu phẩy.', 'Dùng **which** cho cả mệnh đề trước để nối ý gọn: *Many cities have banned cars, which has improved air quality.* Lỗi hay gặp: thiếu động từ trong mệnh đề (*people who very busy*) hoặc lặp đại từ (*the book which I read it*).'],
+        ex: [
+          { m: '✅', s: 'Students who rely on notes alone often struggle with critical thinking.', n: 'Xác định, không dấu phẩy.' },
+          { m: '✅', s: 'Online learning, which became widespread after 2020, offers flexibility.', n: 'Không xác định, có dấu phẩy.' },
+          { m: '❌', s: 'The policy that, it was introduced last year, reduced traffic.', n: 'Đại từ lặp “it”.' },
+          { m: '✅', s: 'The policy, which was introduced last year, reduced traffic.', n: '' }
+        ] },
+      { h: 'Nhượng bộ: Although, While, Despite', p: ['**Although / Even though + mệnh đề**, **Despite / In spite of + danh từ/V-ing**. Không dùng *although … but* trong cùng một câu. *While/Whereas* dùng để đối lập hai vế ngang hàng.', 'Nhượng bộ là cách tốt nhất để viết ý phản biện ngắn mà không lạc đề: *Although some argue X, Y is more convincing because…*'],
+        ex: [
+          { m: '❌', s: 'Although it is expensive, but many people buy it.', n: 'Thừa “but”.' },
+          { m: '✅', s: 'Although it is expensive, many people buy it.', n: '' },
+          { m: '✅', s: 'Despite the high cost, many people buy it.', n: 'Despite + danh từ.' },
+          { m: '✅', s: 'Urban residents value convenience, whereas rural residents value space.', n: 'Đối lập hai vế.' }
+        ] },
+      { h: 'Bị động và cụm phân từ', p: ['Bị động hợp khi **tác nhân không quan trọng**: *Plastic is dumped into oceans.* Và khi muốn đưa chủ đề lên đầu câu. Đừng lạm dụng: quá nhiều bị động làm bài khó đọc.', 'Cụm phân từ nén hai mệnh đề thành một: *Faced with rising costs, many families cut spending.* / *Governments investing in transport reduce congestion.* Chủ ngữ ngầm phải trùng chủ ngữ mệnh đề chính — nếu không là lỗi “dangling participle”.'],
+        ex: [
+          { m: '✅', s: 'Large amounts of waste are exported to developing countries.', n: 'Bị động, không cần nói ai xuất khẩu.' },
+          { m: '✅', s: 'Having lost their jobs, many workers retrain in new fields.', n: 'Cụm phân từ hoàn thành.' },
+          { m: '❌', s: 'Walking down the street, the buildings looked old.', n: 'Chủ ngữ ngầm sai: tòa nhà không đi bộ.' },
+          { m: '✅', s: 'Walking down the street, she noticed how old the buildings looked.', n: '' }
+        ] },
+      { h: 'Điều kiện và danh hoá', p: ['**Điều kiện loại 1** cho dự đoán thật: *If governments invest in rail, congestion will fall.* **Loại 2** cho giả định trái thực tế: *If cars were banned, cities would be quieter.* **Unless** = if … not. Trong văn học thuật có thể đảo: *Should governments fail to act, …*', '**Danh hoá** biến động từ/tính từ thành danh từ để câu trang trọng: *Many people have lost jobs → The loss of jobs has affected many people.* Dùng vừa phải để tránh nặng nề.'],
+        ex: [
+          { m: 'loại 1', s: 'If tuition fees rise, fewer students will apply.', n: 'Dự đoán có thể xảy ra.' },
+          { m: 'loại 2', s: 'If tuition were free, more students would apply.', n: 'Giả định (were, không phải was).' },
+          { m: 'danh hoá', s: 'The rapid growth of cities has increased pressure on housing.', n: 'Thay “Cities have grown rapidly, so…”.' }
+        ] }
+    ],
+    sample: { prompt: 'Viết lại cùng một ý: “Remote work is popular. It saves time. It also makes people lonely.”',
+      versions: [
+        { label: 'Câu đơn rời', band: 'GRA ≈ 5.5', text: ['Remote work is popular. It saves time. It also makes people lonely. Some people do not like it.'] },
+        { label: 'Câu phức đa dạng', band: 'GRA ≈ 7.5', text: ['Although remote work, which has become increasingly popular, saves commuters considerable time, it can leave employees feeling isolated. If companies fail to provide regular social contact, productivity may suffer.'] }
+      ],
+      notes: [{ q: 'Although … , it can …', n: 'Nhượng bộ mà không dùng “but”.' }, { q: 'which has become increasingly popular', n: 'Mệnh đề quan hệ không xác định.' }, { q: 'If companies fail to …, productivity may suffer', n: 'Điều kiện loại 1 cho hệ quả.' }] },
+    more: [
+      { label: 'Một đoạn dùng 5 cấu trúc phức', text: ['Governments should invest in public transport, which reduces both congestion and emissions. Although building new roads may appear to relieve traffic in the short term, the extra capacity is quickly filled by additional cars. Cities that have expanded their rail networks, such as those in northern Europe, have seen car use fall. If this approach were adopted more widely, urban air quality would improve markedly.'], note: 'Có: quan hệ không xác định, nhượng bộ, quan hệ xác định, điều kiện loại 2.' },
+      { label: 'Ba cách nối cùng một quan hệ nhượng bộ', text: ['Although fast food is convenient, it is unhealthy.', 'Despite being convenient, fast food is unhealthy.', 'Fast food is convenient; however, it is unhealthy.'], note: 'Chọn cách khác nhau trong các câu, đừng lặp mãi một kiểu.' }
+    ],
+    drills: [
+      { t: 'mcq', q: 'Câu nào đúng?', o: ['Although it rained, but we went out.', 'Although it rained, we went out.', 'Despite it rained, we went out.', 'Although of the rain, we went out.'], a: 1, why: 'Although + mệnh đề, không có “but”; despite + danh từ.' },
+      { t: 'mcq', q: 'Chọn: “___ the high price, many people buy it.”', o: ['Although', 'Despite', 'However', 'Because'], a: 1, why: 'Despite + cụm danh từ.' },
+      { t: 'mcq', q: 'Câu nào dấu phẩy ĐÚNG?', o: ['The city which I live in, is large.', 'The city, which I live in is large.', 'The city in which I live is large.', 'The city that, I live in is large.'], a: 2, why: 'Mệnh đề xác định không dấu phẩy; “in which” chính xác.' },
+      { t: 'mcq', q: 'Câu nào có “dangling participle”?', o: ['Walking home, she saw an accident.', 'Walking home, the accident was seen.', 'Having finished, he left.', 'Seeing the rain, they stayed in.'], a: 1, why: 'Tai nạn không “walking home”.' },
+      { t: 'mcq', q: 'Điều kiện loại 2 đúng:', o: ['If I will have time, I help.', 'If I had time, I would help.', 'If I would have time, I helped.', 'If I have had time, I would help.'], a: 1, why: 'If + quá khứ đơn, would + V.' },
+      { t: 'mcq', q: 'Khi nào dùng bị động là hợp lý?', o: ['Tác nhân không quan trọng hoặc không rõ', 'Luôn luôn để nghe học thuật', 'Khi muốn câu ngắn nhất', 'Khi sợ sai thì'], a: 0, why: 'Bị động hợp lý khi tác nhân không phải trọng tâm.' },
+      { t: 'mcq', q: '“Unless the government acts, pollution will worsen” tương đương:', o: ['If the government acts, pollution will worsen', 'If the government does not act, pollution will worsen', 'If the government acted, pollution would worsen', 'Because the government acts'], a: 1, why: 'Unless = if … not.' },
+      { t: 'mcq', q: 'Band 7 GRA đòi hỏi gì?', o: ['Mọi câu đều dài', 'Đa dạng cấu trúc và phần lớn câu không lỗi', 'Chỉ dùng câu đơn cho an toàn', 'Dùng càng nhiều từ nối càng tốt'], a: 1, why: 'Variety + majority error-free.' },
+      { t: 'rew', bad: 'Although the cost is high, but many people still choose to study abroad.', ans: ['Although the cost is high, many people still choose to study abroad.', 'Despite the high cost, many people still choose to study abroad.'], why: 'Bỏ “but”, hoặc dùng despite + danh từ.' },
+      { t: 'rew', bad: 'Technology is useful. It makes life easier. It also makes people lazy.', ans: ['Although technology, which makes life easier, is useful, it can also make people lazy.'], why: 'Gộp bằng nhượng bộ và quan hệ không xác định (đáp án tham khảo, có nhiều cách).' }
+    ],
+    task: { kind: 'free', prompt: 'Viết MỘT đoạn 90–120 chữ về “remote work” (hoặc chủ đề bạn thích) dùng ĐỦ: 1 mệnh đề quan hệ không xác định, 1 nhượng bộ (Although/While/Despite), 1 câu điều kiện, 1 bị động hợp lý. Gạch chân từng cấu trúc.', min: 15, words: 90, tips: ['Mỗi câu một cấu trúc, đừng nhồi hết vào một câu', 'Đọc lại soát dấu phẩy và chủ ngữ ngầm'],
+      alt: ['Viết đoạn 90–120 chữ về “online education” dùng đủ: quan hệ, nhượng bộ, điều kiện, bị động.', 'Viết đoạn 90–120 chữ về “social media” dùng đủ: quan hệ, nhượng bộ, điều kiện, một cụm phân từ.'] },
+    check: ['Mỗi đoạn có ≥ 2 cấu trúc phức khác nhau', 'Không có “although … but”', 'Dấu phẩy ở mệnh đề quan hệ đúng loại', 'Không có cụm phân từ chủ ngữ ngầm sai']
+  },
+
+  { n: 12, part: 'B', title: 'Dạng Opinion: agree/disagree', sub: 'Bài hoàn chỉnh + chấm',
+    goal: ['Nhận diện đề Opinion và chọn lập trường rõ, nhất quán', 'Lập dàn ý 2 thân bài trong 5 phút', 'Viết trọn một bài 250+ chữ và tự chấm theo 4 tiêu chí'],
+    lec: [
+      { h: 'Đề Opinion hỏi gì', p: ['Câu hỏi thường là: *To what extent do you agree or disagree?* / *Do you agree or disagree?* Bạn **phải nêu lập trường** và giữ nó **xuyên suốt**. Task Response chấm trực tiếp việc này.', 'Ba kiểu lập trường được chấp nhận: (1) đồng ý hoàn toàn, (2) không đồng ý hoàn toàn, (3) **đồng ý một phần** (partly agree) — an toàn khi đề có hai mặt, nhưng phải nói rõ phần nào đồng ý, phần nào không, không bập bênh.'],
+        ex: [
+          { m: 'hoàn toàn', s: 'I strongly agree that…', n: 'Cả hai thân bài ủng hộ.' },
+          { m: 'phản đối', s: 'I disagree with this view because…', n: 'Cả hai thân bài phản bác.' },
+          { m: 'một phần', s: 'I agree to some extent, but I believe… is more significant.', n: 'Thân bài 1 đồng ý phần nào, thân bài 2 nói phần quan trọng hơn.' }
+        ] },
+      { h: 'Khung 4 đoạn', p: ['**Mở bài** (2–3 câu): paraphrase đề + lập trường. **Thân bài 1**: lý do mạnh nhất (Claim → Reason → Example → Link). **Thân bài 2**: lý do thứ hai, hoặc phản biện nhẹ rồi bác lại. **Kết bài** (2 câu): nhắc lại lập trường bằng lời khác, không thêm ý mới.', 'Độ dài: ~250–290 chữ. Mỗi thân bài ~100–120 chữ. Đừng viết thân bài 3 — thà phát triển hai ý sâu còn hơn ba ý nông.'],
+        ex: [
+          { m: 'mở bài', s: 'It is sometimes argued that A. I partly agree with this view, although I believe B is more important.', n: 'Paraphrase + lập trường.' },
+          { m: 'thân 1', s: 'To begin with, … This is because … For instance, … Therefore, …', n: 'Dùng đủ 4 mắt xích.' },
+          { m: 'kết', s: 'In conclusion, while A has some merit, I maintain that B should be the priority.', n: 'Nhắc lập trường.' }
+        ] },
+      { h: 'Lỗi hay gặp ở bài Opinion', p: ['(1) **Không nêu lập trường** hoặc đổi ý giữa chừng. (2) **Trả lời sai câu hỏi**: đề hỏi “to what extent” mà chỉ liệt kê lợi hại. (3) **Ý chung chung, không ví dụ**. (4) **Lặp lại đề** ở mở bài. (5) Viết dưới 250 chữ bị trừ ở Task Response.', 'Mẹo: viết lập trường thành **một câu 15–20 chữ** trước khi viết, rồi mỗi thân bài phải chứng minh câu đó.'],
+        ex: [
+          { m: '❌', s: 'There are advantages and disadvantages of cars.', n: 'Không trả lời “to what extent”.' },
+          { m: '✅', s: 'Although cars offer convenience, I believe their social costs outweigh the benefits.', n: 'Có lập trường.' }
+        ] }
+    ],
+    sample: { prompt: 'Some people believe that governments should spend money on improving public transport rather than building more roads. To what extent do you agree or disagree?',
+      versions: [
+        { label: 'Lập trường mờ, ý chung chung', band: 'TR ≈ 5.5', text: ['Nowadays transport is a big problem in many countries. Some people think public transport is better, other people think roads are better. In my opinion both are good.', 'Public transport is good because it is cheap. Roads are also good because cars are convenient. Many people use cars every day.', 'In conclusion, both public transport and roads are important and the government should do both.'] },
+        { label: 'Lập trường rõ, ý được phát triển', band: 'TR ≈ 7.5', text: [
+          'Traffic congestion is a growing problem in cities worldwide, and some argue that governments should prioritise public transport over new roads. I largely agree with this view, as it offers better long-term value for society and the environment.',
+          'To begin with, public transport serves far more people per unit of space than private cars. A single metro line can carry tens of thousands of passengers an hour, whereas a motorway lane carries only a fraction of that. Building more roads, by contrast, tends to attract extra traffic, so the congestion returns within a few years. Cities such as London, which expanded rail and introduced congestion charging, have shown that investing in public transport reduces car use more effectively than road building.',
+          'In addition, public transport benefits lower-income residents, who often cannot afford a car. If fares are affordable, workers can reach better jobs and students can attend distant schools, which promotes social mobility. Cleaner buses and trains also cut emissions, helping cities meet climate targets. Admittedly, roads remain essential for freight and rural areas, but this does not justify prioritising them in dense urban centres.',
+          'In conclusion, although some road investment is unavoidable, governments should give priority to public transport because it is more efficient, fairer and better for the environment.'] }
+      ],
+      notes: [{ q: 'I largely agree with this view', n: 'Lập trường rõ, có mức độ (largely).' }, { q: 'whereas a motorway lane carries only a fraction', n: 'Đối lập có số liệu định tính, không bịa số cụ thể.' }, { q: 'Admittedly, roads remain essential…', n: 'Nhượng bộ ngắn rồi quay lại lập trường.' }, { q: 'although some road investment is unavoidable', n: 'Kết bài nhắc lập trường, không thêm ý mới.' }] },
+    more: [
+      { label: 'Mở bài mẫu — đồng ý một phần', text: ['It is often claimed that children should start learning a foreign language at primary school. While I accept that early exposure has clear advantages, I believe the quality of teaching matters more than the starting age.'], note: 'Đồng ý một phần: nói rõ hai vế và chọn vế quan trọng hơn.' },
+      { label: 'Thân bài mẫu — ý phản biện nhẹ', text: ['Some may argue that free university education places too heavy a burden on taxpayers. However, this cost is offset by the long-term benefits: graduates earn higher incomes, pay more tax and fill skilled positions that sustain the economy. For example, countries such as Germany, which charge minimal tuition, continue to attract skilled workers. Therefore, the initial public expense is a sound investment.'], note: 'Phản biện rồi bác lại — vẫn ủng hộ lập trường.' }
+    ],
+    drills: [
+      { t: 'mcq', q: 'Đề “To what extent do you agree?” cần gì?', o: ['Liệt kê lợi và hại', 'Lập trường rõ có mức độ và giữ nhất quán', 'Chỉ kể ví dụ cá nhân', 'Viết dưới 200 chữ'], a: 1, why: 'Task Response chấm lập trường nhất quán.' },
+      { t: 'mcq', q: 'Lập trường “đồng ý một phần” ổn khi nào?', o: ['Khi bạn không biết chọn', 'Khi nói rõ phần nào đồng ý, phần nào không', 'Luôn luôn nên dùng', 'Không bao giờ được dùng'], a: 1, why: 'Phải cụ thể, không bập bênh.' },
+      { t: 'mcq', q: 'Mở bài Opinion tốt nhất gồm:', o: ['Chép nguyên đề', 'Paraphrase đề + lập trường', 'Một ví dụ dài', 'Dàn ý các thân bài chi tiết'], a: 1, why: 'Paraphrase + lập trường.' },
+      { t: 'mcq', q: 'Kết bài Opinion cần tránh:', o: ['Nhắc lại lập trường', 'Thêm ý mới chưa phát triển', 'Ngắn gọn 2 câu', 'Dùng In conclusion'], a: 1, why: 'Không thêm ý mới ở kết bài.' },
+      { t: 'mcq', q: 'Độ dài mục tiêu bài Task 2:', o: ['150–180 chữ', '250–290 chữ', '400–450 chữ', 'Không giới hạn'], a: 1, why: 'Tối thiểu 250.' },
+      { t: 'mcq', q: 'Lỗi nào làm hỏng TR nặng nhất?', o: ['Dùng 2 thân bài', 'Đổi lập trường giữa bài', 'Dùng nhượng bộ', 'Dùng ví dụ cá nhân'], a: 1, why: 'Mâu thuẫn lập trường.' },
+      { t: 'rew', bad: 'In my opinion, both public transport and roads are good.', ans: ['I believe that governments should prioritise public transport over new roads, as it is more efficient and sustainable.'], why: 'Chọn một lập trường rõ ràng (đáp án tham khảo).' },
+      { t: 'rew', bad: 'Nowadays, transport is a big problem. Some people say public transport should get more money.', ans: ['Traffic congestion is a growing problem worldwide, and some argue that governments should invest more in public transport than in roads.'], why: 'Paraphrase đề, tránh chép; bỏ “Nowadays” sáo mòn.' }
+    ],
+    task: { kind: 't2', prompt: 'Some people think that school children should learn practical life skills such as cooking and managing money at school. To what extent do you agree or disagree?', min: 40, words: 250, tips: ['Chốt lập trường thành MỘT câu trước khi viết', '2 thân bài, mỗi bài đủ Claim → Reason → Example → Link', 'Kết bài không thêm ý mới'],
+      alt: ['Some people believe that universities should accept equal numbers of male and female students in every subject. To what extent do you agree or disagree?', 'Many people think that learning history is a waste of time for students. To what extent do you agree or disagree?'] },
+    check: ['Lập trường rõ ở mở bài và giữ đến cuối', 'Hai thân bài đủ 4 mắt xích', 'Có một nhượng bộ ngắn hợp lý', 'Kết bài không thêm ý mới', 'Đủ 250 chữ']
+  },
+
+  { n: 13, part: 'B', title: 'Dạng Discussion: hai quan điểm + ý kiến', sub: 'Bài hoàn chỉnh + chấm',
+    goal: ['Nhận diện đề Discuss both views và trả lời ĐỦ cả hai phần', 'Chia thân bài công bằng cho hai quan điểm', 'Viết trọn bài và tự soát “đã nêu ý kiến riêng chưa”'],
+    lec: [
+      { h: 'Đề Discussion đòi hai thứ', p: ['Dạng đề: *Some people think A. Others think B. Discuss both views and give your own opinion.* Bạn **phải** (1) thảo luận **cả hai** quan điểm và (2) **nêu ý kiến riêng**. Thiếu một trong hai, TR tụt ngay.', 'Có đề chỉ yêu cầu *Discuss both views* (không có “give your opinion”) — khi đó vẫn nên có một nhận định nhẹ ở kết bài nhưng không phải trọng tâm.'],
+        ex: [
+          { m: 'đề', s: 'Some people think children should start school early. Others think they should start later. Discuss both views and give your opinion.', n: 'Cần: view 1, view 2, opinion.' },
+          { m: 'sai', s: 'Chỉ viết view A, rồi nói “I agree with A”.', n: 'Thiếu view B → trả lời một nửa đề.' }
+        ] },
+      { h: 'Khung 4 đoạn và vị trí ý kiến riêng', p: ['**Mở bài**: paraphrase hai quan điểm + (tuỳ chọn) lập trường: *This essay will discuss both views before explaining why I favour…* **Thân 1**: view A (1 ý chính, có ví dụ). **Thân 2**: view B (1 ý chính, có ví dụ) — **cân đối độ dài**. **Kết**: ý kiến riêng + lý do ngắn.', 'Ý kiến riêng có thể đặt ở **mở bài và kết bài** (an toàn nhất), hoặc cuối thân bài 2. Quan trọng là nhất quán: nếu bạn ủng hộ B, thân bài 2 nên mạnh hơn thân bài 1, nhưng thân bài 1 vẫn phải được trình bày công bằng.'],
+        ex: [
+          { m: 'mở bài', s: 'While some people believe… others argue… This essay will examine both views before giving my own opinion.', n: 'Hai quan điểm + định hướng.' },
+          { m: 'thân 1', s: 'Those who support A argue that… For example, …', n: 'Dùng “Those who” để giữ khách quan.' },
+          { m: 'kết', s: 'In conclusion, although A has merits, I personally believe B is more convincing because…', n: 'Ý kiến riêng + lý do.' }
+        ] },
+      { h: 'Ngôn ngữ trình bày quan điểm của người khác', p: ['Vì thân bài trình bày ý của “người khác”, hãy dùng cụm: *Proponents of … argue that…, Those who favour … claim that…, It is often argued that…, Supporters point out that…*. Tránh “I think” trong thân bài 1–2 (để dành cho ý kiến riêng).', 'Khi bác lại một quan điểm: *However, this view overlooks…, Critics counter that…, This argument is weakened by…*'],
+        ex: [
+          { m: '✅', s: 'Proponents of homework argue that it reinforces learning.', n: 'Khách quan.' },
+          { m: '❌', s: 'I think homework is useful because it reinforces learning (ở thân 1).', n: 'Lẫn ý kiến riêng vào phần thảo luận.' }
+        ] }
+    ],
+    sample: { prompt: 'Some people believe that team sports are the best way to develop children’s personality, while others think individual sports are better. Discuss both views and give your opinion.',
+      versions: [
+        { label: 'Thiếu cân đối, thiếu ý kiến', band: 'TR ≈ 5.5', text: ['Team sports are very good. They teach teamwork. Children play together and make friends. They also learn to win and lose.', 'Individual sports are also good. Children can practise alone. Some children prefer them.', 'Both are good and children should play sport.'] },
+        { label: 'Cân đối, có ý kiến riêng', band: 'TR ≈ 7.5', text: [
+          'Opinions differ on whether team or individual sports contribute more to a child’s character. While team sports are often credited with building social skills, others argue that individual disciplines foster self-reliance. This essay will discuss both views before explaining why I lean towards the former.',
+          'Those who favour individual sports contend that they teach children to take full responsibility for their own results. A young swimmer or tennis player cannot blame teammates for a defeat, so success depends on personal discipline and perseverance. Moreover, individual training can be tailored to a child’s pace, which may build confidence in shy children who feel overwhelmed in groups.',
+          'On the other hand, supporters of team sports argue that these activities teach cooperation, communication and leadership. Football or basketball require players to share roles, resolve disagreements and support weaker members. These skills transfer directly to the workplace, where most tasks are collaborative. Team losses are also shared, which helps children handle failure without losing self-esteem.',
+          'In conclusion, both types of sport offer genuine benefits, but I believe team sports are more valuable for personality development because the social skills they teach are rarely learnt elsewhere and are essential throughout adult life.'] }
+      ],
+      notes: [{ q: 'Those who favour … contend that', n: 'Trình bày khách quan.' }, { q: 'On the other hand, supporters of…', n: 'Chuyển sang view B.' }, { q: 'I lean towards the former', n: 'Ý kiến riêng báo trước ở mở bài.' }, { q: 'I believe team sports are more valuable… because…', n: 'Ý kiến riêng + lý do ở kết bài.' }] },
+    more: [
+      { label: 'Mở bài mẫu', text: ['Some people feel that parents should choose their children’s university courses, whereas others believe young people should decide for themselves. This essay will look at both sides before arguing that the final choice should rest with the student.'], note: 'Hai quan điểm + ý kiến cuối.' },
+      { label: 'Thân bài mẫu — view đối lập', text: ['Opponents of this view, however, point out that young adults are best placed to know their own strengths. A student who is forced into a subject she dislikes is more likely to drop out or perform poorly, wasting both time and tuition fees. In contrast, learners who choose freely tend to remain motivated through difficult periods. For these reasons, personal choice, guided by parental advice, usually leads to better outcomes.'], note: 'Một ý chính, có hệ quả cụ thể.' }
+    ],
+    drills: [
+      { t: 'mcq', q: 'Đề “Discuss both views and give your opinion” cần:', o: ['Chỉ một view', 'Hai view + ý kiến riêng', 'Hai view, không ý kiến', 'Chỉ ý kiến riêng'], a: 1, why: 'Đủ cả ba phần.' },
+      { t: 'mcq', q: 'Hai thân bài Discussion nên:', o: ['Dài ngắn tuỳ ý', 'Cân đối về độ dài và độ sâu', 'Thân 2 để trống', 'Thân 1 chiếm hết 250 chữ'], a: 1, why: 'Cân đối để TR không bị chỉ trích “một chiều”.' },
+      { t: 'mcq', q: 'Cụm nào dùng để trình bày view của người khác?', o: ['I strongly believe', 'Proponents of … argue that', 'In my experience', 'I am sure that'], a: 1, why: 'Giữ khách quan ở thân bài.' },
+      { t: 'mcq', q: 'Ý kiến riêng NÊN xuất hiện ở:', o: ['Chỉ ở thân bài 1', 'Mở bài (báo trước) và kết bài', 'Không cần xuất hiện', 'Chỉ ở tiêu đề'], a: 1, why: 'An toàn và nhất quán.' },
+      { t: 'mcq', q: 'Điều nào KHÔNG nên làm?', o: ['Dùng “Those who…” cho view', 'Trộn ý kiến riêng vào thân bài trình bày view khác', 'Báo trước dàn ý ở mở bài', 'Dùng ví dụ'], a: 1, why: 'Dễ làm TR mờ.' },
+      { t: 'rew', bad: 'I think team sports are good because they teach teamwork.', ans: ['Those who favour team sports argue that they teach teamwork and cooperation.'], why: 'Chuyển thành cách trình bày view của người khác.' },
+      { t: 'rew', bad: 'Some people like A and some people like B. Both are good.', ans: ['Opinions are divided on whether A or B is preferable. This essay will discuss both views before giving my own opinion.'], why: 'Mở bài Discussion chuẩn.' }
+    ],
+    task: { kind: 't2', prompt: 'Some people believe that children should spend most of their free time on organised activities, while others think they should be free to play on their own. Discuss both views and give your opinion.', min: 40, words: 250, tips: ['Lập kế hoạch: view A (1 ý + ví dụ), view B (1 ý + ví dụ), ý kiến riêng', 'Thân bài cân đối ~110 chữ mỗi cái', 'Ý kiến riêng ở mở bài và kết bài'],
+      alt: ['Some people think that museums should be free for everyone, while others believe visitors should pay. Discuss both views and give your opinion.', 'Some people prefer to live in a big city, while others prefer a small town. Discuss both views and give your opinion.'] },
+    check: ['Đã thảo luận CẢ hai quan điểm', 'Đã nêu ý kiến riêng rõ ràng', 'Hai thân bài cân đối', 'Không trộn ý kiến riêng vào phần trình bày view', 'Đủ 250 chữ']
+  },
+
+  { n: 14, part: 'B', title: 'Dạng Problem–Solution', sub: 'Vấn đề và giải pháp khớp nhau',
+    goal: ['Nhận diện đề Problem–Solution và các biến thể (causes/effects/solutions)', 'Ghép giải pháp khớp đúng nguyên nhân/vấn đề', 'Viết trọn bài và kiểm tra “mỗi vấn đề một giải pháp”'],
+    lec: [
+      { h: 'Các biến thể của đề', p: ['Dạng đề: *What problems does this cause? What can be done?* / *What are the causes? What measures can be taken?* / *What are the effects? How can they be reduced?* Đếm số câu hỏi: **mỗi câu hỏi phải có phần trả lời riêng**.', 'Điểm mấu chốt: **giải pháp phải đánh trúng vấn đề đã nêu**. Nêu vấn đề “thiếu hụt việc làm” mà đề xuất “trồng cây” là lệch.'],
+        ex: [
+          { m: '2 câu hỏi', s: 'What are the causes of this? How can it be solved?', n: 'Thân 1 = nguyên nhân, thân 2 = giải pháp.' },
+          { m: '2 câu hỏi', s: 'What problems does it cause? What can governments do?', n: 'Thân 1 = vấn đề, thân 2 = chính phủ làm gì.' }
+        ] },
+      { h: 'Khung và cách ghép', p: ['**Mở bài**: paraphrase + nói bài sẽ bàn gì. **Thân 1**: 2 vấn đề/nguyên nhân (mỗi cái 1–2 câu giải thích + ví dụ). **Thân 2**: 2 giải pháp, **mỗi giải pháp trả lời đúng một vấn đề ở thân 1** + giải thích cơ chế “vì sao nó hiệu quả”. **Kết**: tóm tắt.', 'Công thức giải pháp: *One effective measure would be to + V, which would + hệ quả tốt. / Another solution is for governments to + V, thereby + V-ing.*'],
+        ex: [
+          { m: 'vấn đề', s: 'Obesity is rising because people eat more processed food and exercise less.', n: 'Hai nguyên nhân.' },
+          { m: 'giải pháp 1', s: 'Governments could tax sugary drinks, which would discourage consumption of processed food.', n: 'Khớp nguyên nhân 1.' },
+          { m: 'giải pháp 2', s: 'Schools could also offer daily physical education, thereby encouraging active lifestyles.', n: 'Khớp nguyên nhân 2.' }
+        ] },
+      { h: 'Giải pháp phải thực tế và có người thực hiện', p: ['Giải pháp tốt nêu **ai làm** (government, schools, companies, individuals), **làm gì**, và **vì sao hiệu quả**. Tránh giải pháp mơ hồ (“people should be more aware”) hoặc phi thực tế (“ban all cars”).', 'Có thể nêu một hạn chế ngắn của giải pháp để bài có chiều sâu: *Although this may be costly in the short term, it would save money over time.*'],
+        ex: [
+          { m: '❌', s: 'People should think more about the environment.', n: 'Mơ hồ, không rõ ai làm gì.' },
+          { m: '✅', s: 'Local councils could introduce deposit schemes for plastic bottles, which would raise recycling rates.', n: 'Ai, làm gì, vì sao hiệu quả.' }
+        ] }
+    ],
+    sample: { prompt: 'In many cities, traffic congestion is a serious problem. What are the main causes, and what measures could be taken to reduce it?',
+      versions: [
+        { label: 'Giải pháp không khớp, mơ hồ', band: 'TR ≈ 5.5', text: ['Traffic is a big problem in many cities. There are many causes. Cars are one cause. Also many people live in the city.', 'To solve it, people should be more careful. The government should do something. Everyone should think about the problem.', 'In conclusion, traffic is a problem and we must solve it.'] },
+        { label: 'Nguyên nhân – giải pháp khớp', band: 'TR ≈ 7.5', text: [
+          'Traffic congestion has become a daily frustration in many cities, wasting time and damaging air quality. This essay will identify the main causes and suggest practical measures to reduce it.',
+          'Two factors contribute significantly to the problem. First, the number of private cars has risen sharply as incomes grow and public transport remains unreliable in many places. Commuters who find buses overcrowded or infrequent therefore choose to drive. Second, poor urban planning concentrates jobs and shops in city centres, forcing residents from distant suburbs to travel long distances at the same peak hours.',
+          'Each cause can be addressed by a targeted measure. To tackle car dependence, governments should invest in frequent, affordable public transport, which would give commuters a realistic alternative; introducing congestion charges in central areas would reinforce this shift by making driving more expensive. To address concentrated demand, city planners could encourage employers to set up offices in suburban hubs, and companies could offer flexible hours or remote work, spreading journeys across the day. Although these policies require upfront investment, they would pay for themselves through reduced delays and healthier cities.',
+          'In conclusion, congestion stems largely from reliance on cars and badly planned cities, and it can be reduced by better public transport, charging schemes and more flexible work patterns.'] }
+      ],
+      notes: [{ q: 'Two factors contribute significantly', n: 'Báo trước hai nguyên nhân.' }, { q: 'Each cause can be addressed by a targeted measure', n: 'Câu cầu nối: giải pháp khớp nguyên nhân.' }, { q: 'which would give commuters a realistic alternative', n: 'Giải thích cơ chế hiệu quả.' }, { q: 'Although these policies require upfront investment, …', n: 'Nhượng bộ ngắn về chi phí.' }] },
+    more: [
+      { label: 'Mẫu câu giải pháp', text: ['One effective measure would be for governments to + V, which would + V.', 'Another solution is to + V, thereby + V-ing.', 'Schools could play a role by + V-ing, which would help…', 'If companies were required to + V, … would follow.'], note: 'Giữ các khung để mỗi giải pháp có lý do.' },
+      { label: 'Bộ ghép nguyên nhân – giải pháp (môi trường)', text: ['Nguyên nhân: factories release untreated waste → Giải pháp: impose strict fines and mandatory filters.', 'Nguyên nhân: consumers rely on single-use plastics → Giải pháp: ban or tax them, and subsidise reusable alternatives.'], note: 'Luôn ghép 1–1.' }
+    ],
+    drills: [
+      { t: 'mcq', q: 'Đề “What are the causes? What can be done?” — thân bài thế nào?', o: ['Chỉ nguyên nhân', 'Thân 1 nguyên nhân, thân 2 giải pháp', 'Chỉ giải pháp', 'Cả hai trong một đoạn ngắn'], a: 1, why: 'Mỗi câu hỏi một phần.' },
+      { t: 'mcq', q: 'Giải pháp nào tốt nhất?', o: ['People should be more aware.', 'Local councils could introduce deposit schemes for bottles, which would raise recycling rates.', 'Something must be done.', 'The problem is serious.'], a: 1, why: 'Ai, làm gì, vì sao hiệu quả.' },
+      { t: 'mcq', q: 'Nếu nguyên nhân là “public transport kém”, giải pháp khớp là:', o: ['Tăng thuế rượu', 'Đầu tư xe buýt/tàu thường xuyên, giá phải chăng', 'Mở thêm sân golf', 'Cấm trẻ em dùng điện thoại'], a: 1, why: 'Khớp trực tiếp nguyên nhân.' },
+      { t: 'mcq', q: 'Cụm nào nối giải pháp với hệ quả tích cực?', o: ['..., which would reduce…', '..., so what', '..., maybe', '..., I think'], a: 0, why: 'Which would + V diễn tả cơ chế.' },
+      { t: 'mcq', q: 'Điều nào làm bài “lạc hướng”?', o: ['Giải pháp không liên quan vấn đề nêu ra', 'Dùng ví dụ', 'Dùng nhượng bộ', 'Báo trước ở mở bài'], a: 0, why: 'Giải pháp phải đánh trúng vấn đề.' },
+      { t: 'rew', bad: 'The government should do something about pollution.', ans: ['The government should impose stricter emission standards on factories, which would significantly reduce air pollution.'], why: 'Nêu ai, làm gì, hiệu quả (đáp án tham khảo).' },
+      { t: 'rew', bad: 'People should be more careful about plastic.', ans: ['Local councils could ban single-use plastic bags, which would reduce the amount of waste entering the ocean.'], why: 'Thay mơ hồ bằng biện pháp cụ thể.' }
+    ],
+    task: { kind: 't2', prompt: 'In many countries, people are spending more time on screens and less time being physically active. What are the causes of this, and what can be done to encourage a more active lifestyle?', min: 40, words: 250, tips: ['Liệt kê 2 nguyên nhân và 2 giải pháp khớp 1–1 trước khi viết', 'Mỗi giải pháp nêu ai làm, làm gì, vì sao hiệu quả', 'Không thêm ý mới ở kết bài'],
+      alt: ['Many young people struggle to find jobs after graduating. What are the causes, and what can be done to help?', 'Food waste is becoming a serious global problem. What problems does it cause, and what measures could reduce it?'] },
+    check: ['Trả lời đủ MỌI câu hỏi của đề', 'Mỗi giải pháp khớp một vấn đề/nguyên nhân', 'Giải pháp cụ thể (ai – làm gì – vì sao)', 'Có một nhượng bộ ngắn', 'Đủ 250 chữ']
+  }
+].forEach(X => { const L = IELTS_WRITING.lessons.find(l => l.n === X.n); if (L) Object.assign(L, X); });
