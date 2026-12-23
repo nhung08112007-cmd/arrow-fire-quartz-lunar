@@ -11,6 +11,7 @@ const Academy = {
     { id: 'cn-phil', src: 'js/data/acad-cnphil.js', name: 'ACAD_CNPHIL', title: 'Triết học Trung Quốc cổ đại', field: 'Triết học phương Đông', icon: '☯️', color: '#b8f0a0', n: 24 },
     { id: 'konrad', src: 'js/data/acad-konrad.js', name: 'ACAD_KONRAD', title: 'Konrad: Phương Tây và Phương Đông', field: 'Văn học phương Đông', icon: '🌏', color: '#ffc0b0', n: 6 },
     { id: 'philo-west', src: 'js/data/acad-philo.js', name: 'ACAD_PHILO', title: 'Nhập môn Triết học phương Tây', field: 'Triết học', icon: '🏛', color: '#c9b6ff', n: 6 },
+    { id: 'west-phil', src: 'js/data/acad-westphil.js', name: 'ACAD_WESTPHIL', title: 'Triết học phương Tây: Toàn trình Xoắn ốc', field: 'Triết học', icon: '🦉', color: '#c4b5fd', n: 28 },
     { id: 'postmodern', src: 'js/data/acad-pomo.js', name: 'ACAD_POMO', title: 'Hiểu Hậu hiện đại', field: 'Lý luận văn hoá', icon: '🌀', color: '#9fdcff', n: 8 },
     { id: 'tho-tru-tinh', src: 'js/data/acad-thott.js', name: 'ACAD_THOTT', title: 'Thơ trữ tình phương Đông', field: 'Văn học phương Đông', icon: '🌸', color: '#ffb8d8', n: 22 },
     { id: 'art-looking', src: 'js/data/acad-art.js', name: 'ACAD_ART', title: 'Cách xem một bức tranh', field: 'Nghệ thuật', icon: '🎨', color: '#ffd9b0', n: 3 },
@@ -23,6 +24,7 @@ const Academy = {
   stepsOf(l) {
     if (this.isL(l)) return [['q', '🎯', 'Mục tiêu'], ...(l.lecture?.length ? [['lecture', '🎓', 'Bài giảng']] : []), ...(l.kind === 'thi' && !l.texts?.length && !l.text ? [] : [['read', '📜', 'Văn bản']]), ['concepts', l.kind === 'thi' ? '💡' : '🔤', l.kind === 'thi' ? 'Khái niệm' : 'Chữ & từ'], ['practice', '✏️', l.kind === 'thi' ? 'Luyện đề' : 'Luyện tập'], ['socra', '🧑‍🏫', 'Hỏi gia sư'], ['feyn', '✍️', l.kind === 'thi' ? 'Tự giảng & tự luận' : 'Tự dịch & tự giảng']];
     const st = this.STEPS.map((x, i) => i === 1 && l.kind === 'art' ? ['look', '👁', 'Nhìn chậm'] : x);
+    if (l.dilemma || l.drills?.length) st.splice(st.findIndex(x => x[0] === 'arg') + 1, 0, ['lab', '🧪', 'Thí nghiệm & kiểm định']);
     if (l.lecture?.length) st.splice(1, 0, ['lecture', '🎓', 'Bài giảng']);
     return st;
   },
@@ -107,16 +109,25 @@ const Academy = {
         ${due ? `<button class="btn pri sm" id="acRv">💡 Ôn ${due} khái niệm</button>` : ''}
         ${ls.some(l => l.exam) ? '<button class="btn pri sm" id="acOutline">📌 Tóm tắt khoá</button>' : ''}<button class="btn sm" id="acExp">⤓ Xuất JSON</button>${custom ? '<button class="btn sm" id="acDel">🗑 Xoá khoá</button>' : ''}</div></div></header>
       ${c.intro ? `<details class="ac-intro" ${this.recs().some(r => r.kind === 'lesson' && r.course === cid) ? '' : 'open'}><summary>📋 Giới thiệu môn học</summary><div class="rich">${c.intro}</div></details>` : ''}
+      ${c.branches ? `<div class="ac-filter"><button class="btn sm pri" data-f="">Tất cả</button><button class="btn sm" data-f="core">⚡ Vòng 1 · Xương sống</button>${c.branches.map(b => `<button class="btn sm" data-f="${b.id}" title="${esc(b.desc || '')}">${b.icon} ${esc(b.name)}</button>`).join('')}</div>` : ''}
       ${c.parts.map((p, pi) => `<section class="ac-part"><h2>${esc(p.title)}</h2><div class="ac-lessons">${p.lessons.map((l, li) => {
         const r = Store.find('acad', `L:${cid}:${l.id}`), st = r?.done ? 'done' : r ? 'go' : '';
         const sts = this.stepsOf(l), soon = !l.concepts && this.isBuiltin(cid);
-        return `<a class="ac-lesson ${st} ${soon ? 'soon' : ''}" href="#/hoc-vien/${cid}/${l.id}"><span class="ac-no">${st === 'done' ? '✓' : ls.findIndex(x => x.id === l.id) + 1}</span><div><b>${esc(l.title)}</b><small>${esc(l.sub || '')}</small>
-          ${st === 'go' ? `<small class="ac-st">Đang ở bước ${Math.min(r.step || 0, sts.length - 1) + 1}/${sts.length} · ${sts[Math.min(r.step || 0, sts.length - 1)][2]}</small>` : ''}${soon ? '<small class="ac-st">🕓 đang soạn</small>' : !l.concepts ? '<small class="ac-st">chưa soạn nội dung</small>' : ''}</div>${l.kind === 'art' ? '<span class="tag">🎨 nhìn chậm</span>' : ''}${l.lecture ? `<span class="tag">🎓 ~${this.mins(l)} phút</span>` : ''}</a>`;
+        return `<a class="ac-lesson ${st} ${soon && !l.preview ? 'soon' : ''}" data-br="${(l.branches || []).join(' ')}" data-core="${l.core ? 1 : ''}" href="#/hoc-vien/${cid}/${l.id}"><span class="ac-no">${st === 'done' ? '✓' : ls.findIndex(x => x.id === l.id) + 1}</span><div><b>${esc(l.title)}</b><small>${esc(l.sub || '')}</small>
+          ${st === 'go' ? `<small class="ac-st">Đang ở bước ${Math.min(r.step || 0, sts.length - 1) + 1}/${sts.length} · ${sts[Math.min(r.step || 0, sts.length - 1)][2]}</small>` : ''}${soon && l.preview ? '<small class="ac-st">🔭 xem trước · sẽ soạn sâu</small>' : soon ? '<small class="ac-st">🕓 đang soạn</small>' : !l.concepts ? '<small class="ac-st">chưa soạn nội dung</small>' : ''}</div>${l.core ? '<span class="tag">⚡ V1</span>' : ''}${l.kind === 'art' ? '<span class="tag">🎨 nhìn chậm</span>' : ''}${l.lecture ? `<span class="tag">🎓 ~${this.mins(l)} phút</span>` : ''}</a>`;
       }).join('')}</div></section>`).join('')}
+      ${c.shelf?.length ? `<section class="ac-part"><h2>📚 Giá sách đồng hành</h2><div class="ac-shelf">${c.shelf.map(b => `<div class="ac-deb"><b>${esc(b.title)}</b> <span class="muted sm">— ${esc(b.author || '')}</span><p>${esc(b.role || '')}</p></div>`).join('')}</div></section>` : ''}
       <section class="ac-part"><h2>🕸 Bản đồ khái niệm</h2><p class="muted sm">Các khái niệm của cả khoá và mối liên hệ giữa chúng. Đậm = đã đưa vào lịch ôn. Bấm vào một khái niệm để xem lại.</p><div class="ac-map" id="acMap">${this.mapSVG(c, cid)}</div></section>
     </div>`;
     $('#acRv') && ($('#acRv').onclick = () => this.review(view, cid));
     $('#acOutline') && ($('#acOutline').onclick = () => this.outline(c));
+    const flt = $$('.ac-filter [data-f]', view);
+    flt.forEach(b => b.onclick = () => {
+      flt.forEach(x => x.classList.toggle('pri', x === b));
+      const f = b.dataset.f;
+      $$('.ac-lesson', view).forEach(a => { a.hidden = !!f && !(f === 'core' ? a.dataset.core : (a.dataset.br || '').split(' ').includes(f)); });
+      $$('.ac-part', view).forEach(sec => { const A = $$('.ac-lesson', sec); if (A.length) sec.hidden = A.every(a => a.hidden); });
+    });
     $('#acExp').onclick = () => download(`${cid}.chutchi-course.json`, JSON.stringify(c, null, 1), 'application/json');
     $('#acDel') && ($('#acDel').onclick = async () => {
       if (!(await confirmBox(`Xoá khoá “${esc(c.title)}” cùng tiến độ và khái niệm của nó?`))) return;
@@ -159,6 +170,7 @@ const Academy = {
     let c; try { c = await this.load(cid); } catch (e) { }
     const l = c && this.lessons(c).find(x => x.id === lid);
     if (!l) { view.innerHTML = '<div class="page"><div class="empty">Không tìm thấy bài. <a href="#/hoc-vien">← Học viện</a></div></div>'; return; }
+    if (!l.concepts && l.preview) return this.previewLesson(view, c, l, cid);
     if (!l.concepts && this.isBuiltin(cid)) { view.innerHTML = `<div class="page acad"><div class="ac-crumb"><a href="#/hoc-vien">🏛 Học viện</a> › <a href="#/hoc-vien/${cid}">${esc(c.title)}</a></div><div class="empty big">${Art.creature('prof', { size: 100, mood: 'joy' })}<h2>${esc(l.title)}</h2><p class="muted">${esc(l.sub || '')}</p><p>Bài này đang được soạn. Hãy học các bài trước theo thứ tự nhé.</p><a class="btn pri" href="#/hoc-vien/${cid}">← Về đề cương</a></div></div>`; return; }
     if (!l.concepts) return this.draftLesson(view, c, l);
     const r = this.lrec(cid, lid); r.n = r.n || {};
@@ -203,11 +215,45 @@ const Academy = {
       <h3>Ghi chép bài giảng</h3><p class="muted sm">Tóm ý chính bằng lời của bạn, ghi lại chỗ còn thắc mắc — bước Socrates sẽ dùng tới.</p>${this.ta(r, 'lec', 'Ý chính… / Mình chưa hiểu…', 5)}`;
     $$('.ac-toc a', el).forEach(a => a.onclick = e => { e.preventDefault(); $('#acLec' + a.dataset.j, el).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   },
+  lineageHTML(l, c) {
+    const g = l.lineage; if (!g) return '';
+    const link = x => `<a class="chip" href="#/hoc-vien/${c.id}/${x.id}" title="${esc(x.why || '')}">${esc(x.who)}</a>`;
+    return `<div class="ac-goals ac-lin"><b>🧭 Mạch đối thoại xuyên thế kỷ</b>${g.from?.length ? `<p><small>Đáp lại:</small> ${g.from.map(link).join(' ')}</p>` : ''}<p><small>Bước ngoặt của bài:</small> ${esc(g.turn || '')}</p>${g.to?.length ? `<p><small>Mở đường cho:</small> ${g.to.map(link).join(' ')}</p>` : ''}</div>`;
+  },
+  previewLesson(view, c, l, cid) {
+    view.innerHTML = `<div class="page acad"><div class="ac-crumb"><a href="#/hoc-vien">🏛 Học viện</a> › <a href="#/hoc-vien/${cid}">${esc(c.title)}</a></div>
+      <header class="ac-lhead"><div class="kicker">${esc(l.who || '')}</div><h1>${esc(l.title)}</h1>${l.sub ? `<p class="muted">${esc(l.sub)}</p>` : ''}</header>
+      <div class="ac-bigq">${esc(l.q || '')}</div>${this.lineageHTML(l, c)}
+      ${l.preview?.length ? `<div class="ac-goals"><b>🔭 Xem trước — bài này sẽ đi qua:</b><ul>${l.preview.map(p => `<li>${typeof p === 'string' ? esc(p) : esc(p.h || p.title || '') + (p.t || p.html ? ': ' + esc(p.t || stripHtml(p.html)) : '')}</li>`).join('')}</ul></div>` : ''}
+      ${l.books?.length ? `<div class="ac-book">📕 <b>Đọc trước trong sách của bạn:</b><ul>${l.books.map(b => `<li>${esc(b.book)} — <i>${esc(b.loc || '')}</i></li>`).join('')}</ul></div>` : ''}
+      <p class="muted">Bài này mới ở mức xem trước (chưa có bài giảng, khái niệm, bài tập). Đọc phần sách gợi ý để đi trước một bước, hoặc nhờ mình soạn sâu bài này.</p>
+      <a class="btn pri" href="#/hoc-vien/${cid}">← Về đề cương</a></div>`;
+  },
+  step_lab(el, c, l, r) {
+    const d = l.dilemma;
+    const pick = this.getN(r, 'dil');
+    el.innerHTML = (d ? `<h3>🧪 Thí nghiệm tư tưởng: ${esc(d.title)}</h3><div class="rich">${d.setup || ''}</div><div class="ac-bigq">${esc(d.q || '')}</div>
+      <div class="ac-dil">${(d.options || []).map((o, i) => `<button class="btn" data-o="${i}"><b>${esc(o.label)}</b><br><small>${esc(o.sub || '')}</small></button>`).join('')}</div>
+      <div id="acDilOut"></div>
+      <h3>Lập trường của bạn</h3>${this.ta(r, 'dilN', 'Mình chọn… vì… (và phản ví dụ khó nhất với lựa chọn của mình là…)', 3)}` : '')
+      + ((l.drills || []).length ? `<h3>✅ Kiểm định logic</h3><div id="acLabDrills"></div>` : '');
+    const show = i => {
+      const o = d.options[i];
+      $$('.ac-dil [data-o]', el).forEach(b => b.classList.toggle('pri', +b.dataset.o === i));
+      $('#acDilOut', el).innerHTML = `<div class="ac-deb"><b>${esc(o.camp || '')}</b><div class="rich"><p>${o.verdict || ''}</p><p><b>⚔ Phản ví dụ:</b> ${o.counter || ''}</p><p><b>❓ Đào sâu:</b> ${esc(o.follow || '')}</p></div></div>`;
+    };
+    $$('.ac-dil [data-o]', el).forEach(b => b.onclick = () => { this.setN(r, 'dil', b.dataset.o); this.save(); show(+b.dataset.o); });
+    if (d && pick !== '') show(+pick);
+    const box = $('#acLabDrills', el);
+    if (box) { this.step_practice(box, c, l, r); $$('[data-n]', box).forEach(t => t.addEventListener('input', () => this.setN(r, t.dataset.n, t.value))); }
+  },
   step_q(el, c, l, r) {
     const art = l.kind === 'art';
     el.innerHTML = `<div class="ac-bigq">${esc(l.q)}</div>
       ${art ? `<p class="muted">Bối cảnh của tác phẩm sẽ mở ra <b>sau</b> khi bạn tự nhìn — để mắt mình đi trước kiến thức.</p>` : `<div class="rich ac-ctx">${l.context || ''}</div>`}
       ${l.book ? `<div class="ac-book">📕 <b>Đọc kèm sách:</b> ${esc(l.book)}</div>` : ''}
+      ${this.lineageHTML(l, c)}
+      ${l.books?.length ? `<div class="ac-book">📕 <b>Đọc kèm:</b><ul>${l.books.map(b => `<li>${esc(b.book)} — <i>${esc(b.loc || '')}</i></li>`).join('')}</ul></div>` : ''}
       ${l.goals?.length ? `<div class="ac-goals"><b>🎯 Học xong bài này, bạn có thể:</b><ul>${l.goals.map(g => `<li>${esc(g)}</li>`).join('')}</ul></div>` : ''}
       <h3>${this.isL(l) ? 'Bạn đang vướng ở đâu?' : 'Câu trả lời đầu tiên của bạn'}</h3><p class="muted sm">${this.isL(l) ? 'Ghi lại chỗ bạn thấy khó hoặc chưa hiểu ở chủ đề này (trên lớp, khi đọc sách). Gia sư ở bước sau sẽ dựa vào đây.' : 'Viết nhanh 2–3 câu, đúng sai không quan trọng. Cuối bài bạn sẽ đọc lại để thấy mình đã nghĩ khác đi thế nào.'}</p>
       ${this.ta(r, 'q0', this.isL(l) ? 'Mình chưa phân biệt được…' : art ? 'Ấn tượng đầu tiên khi nhìn tác phẩm…' : 'Theo mình thì…', 4)}`;
