@@ -248,12 +248,21 @@ const Academy = {
     const R = this.readingsFor(cid, l.id) || [];
     r.hl = r.hl || [];
     const COL = [['y', '#fff176'], ['g', '#b9f6ca'], ['p', '#ffb3d1'], ['b', '#a8d8ff']];
-    el.innerHTML = `<p class="muted">Đoạn cắt từ sách của bạn — <b>chỉ lưu trên máy này</b>.</p>
-      <div class="ac-hlbar" id="acHlBar"><span class="hint">🖍 Bôi đen chữ rồi bấm màu:</span>${COL.map(([k, col]) => `<button data-c="${k}" style="background:${col}" aria-label="Tô màu"></button>`).join('')}<button data-c="note">📝 + ghi chú</button></div>
+    const colOf = k => (COL.find(x => x[0] === k) || COL[0])[1];
+    el.innerHTML = `<p class="muted">Đoạn cắt từ sách của bạn — <b>chỉ lưu trên máy này</b>. Bôi đen chữ → chọn màu hoặc 📝. Bấm vào chữ đã tô để đổi màu, ghi chú hay xoá.</p>
       ${R.map((x, i) => `<article class="ac-passage"><h3>${i + 1}. ${esc(x.title)}</h3><div class="ac-src">📕 ${esc(x.book)} · ~${x.words} chữ</div><div class="ac-hltext" data-p="${i}"></div></article>`).join('')}
       <h3>📝 Highlight & ghi chú của bạn</h3><div id="acHlList"></div>
       <h3>Ghi chép chung</h3>${this.ta(r, 'bk', 'Ý nào làm bạn đổi suy nghĩ? Chỗ nào chưa hiểu?', 4)}`;
-    const bar = $('#acHlBar', el), colOf = k => (COL.find(x => x[0] === k) || COL[0])[1];
+    $$('.ac-hlbar').forEach(x => x.remove());
+    const bar = document.createElement('div'); bar.className = 'ac-hlbar'; bar.hidden = true; document.body.appendChild(bar);
+    let mode = null; // {type:'sel', x} | {type:'mark', h}
+    const place = rect => {
+      bar.hidden = false;
+      const bw = bar.offsetWidth, bh = bar.offsetHeight, vw = innerWidth, vh = innerHeight;
+      let top = rect.bottom + 12; if (top + bh > vh - 8) top = rect.top - bh - 12; if (top < 8) top = 8;
+      bar.style.top = top + 'px'; bar.style.left = Math.max(8, Math.min(vw - bw - 8, rect.left + rect.width / 2 - bw / 2)) + 'px';
+    };
+    const hide = () => { bar.hidden = true; mode = null; };
     const paint = () => {
       $$('.ac-hltext', el).forEach(d => {
         const pi = +d.dataset.p, txt = R[pi].text, hs = r.hl.filter(h => h.p === pi).sort((a, b) => a.s - b.s);
@@ -263,11 +272,35 @@ const Academy = {
       });
       const L = $('#acHlList', el);
       L.innerHTML = r.hl.length ? r.hl.slice().sort((a, b) => a.p - b.p || a.s - b.s).map(h => `<div class="ac-hli" data-h="${h.id}"><blockquote style="border-left:6px solid ${colOf(h.c)}">${esc(R[h.p].text.slice(h.s, h.e))}</blockquote>
-        <textarea class="inp" rows="2" placeholder="Ghi chú của bạn…" data-hn="${h.id}">${esc(h.note || '')}</textarea><button class="btn sm" data-del="${h.id}">🗑 Xoá highlight</button></div>`).join('') : '<p class="muted sm">Chưa có highlight nào.</p>';
+        <textarea class="inp" rows="2" placeholder="Ghi chú của bạn…" data-hn="${h.id}">${esc(h.note || '')}</textarea><button class="btn sm" data-del="${h.id}">🗑 Xoá</button></div>`).join('') : '<p class="muted sm">Chưa có highlight nào.</p>';
       $$('[data-hn]', L).forEach(t => t.addEventListener('input', () => { const h = r.hl.find(x => x.id === t.dataset.hn); if (h) { h.note = t.value; r.at = Date.now(); this.save(); } }));
       $$('[data-del]', L).forEach(b => b.onclick = () => { r.hl = r.hl.filter(x => x.id !== b.dataset.del); this.save(); paint(); });
-      $$('mark[data-h]', el).forEach(m => m.onclick = () => { const it = $(`.ac-hli[data-h="${m.dataset.h}"]`, el); it?.scrollIntoView({ behavior: 'smooth', block: 'center' }); it?.classList.add('flash'); setTimeout(() => it?.classList.remove('flash'), 1200); $('textarea', it)?.focus(); });
+      $$('mark[data-h]', el).forEach(m => m.onclick = e => { e.stopPropagation(); const h = r.hl.find(x => x.id === m.dataset.h); if (!h) return; mode = { type: 'mark', h }; draw(); place(m.getBoundingClientRect()); });
     };
+    const noteFocus = id => { const it = $(`.ac-hli[data-h="${id}"]`, el); it?.scrollIntoView({ behavior: 'smooth', block: 'center' }); $('textarea', it)?.focus(); };
+    const draw = () => {
+      const cur = mode?.h?.c;
+      bar.innerHTML = COL.map(([k, col]) => `<button data-c="${k}" class="${cur === k ? 'cur' : ''}" style="background:${col}" aria-label="Màu"></button>`).join('')
+        + `<button data-c="note" class="wide">📝</button>` + (mode?.type === 'mark' ? `<button data-c="del" class="wide">🗑</button>` : '');
+    };
+    bar.addEventListener('mousedown', e => e.preventDefault());
+    bar.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || !mode) return; e.preventDefault();
+      const k = b.dataset.c;
+      if (mode.type === 'sel') {
+        const x = mode.x;
+        if (r.hl.some(h => h.p === x.p && h.s < x.e && x.s < h.e)) { toast('Đoạn này đã có highlight — bấm vào chữ tô để sửa', 'err'); return; }
+        if (k === 'del') return;
+        const h = { id: 'h' + uid().slice(-6), p: x.p, s: x.s, e: x.e, c: k === 'note' ? 'y' : k, note: '' };
+        r.hl.push(h); r.at = Date.now(); this.save(); getSelection().removeAllRanges(); hide(); paint(); if (k === 'note') noteFocus(h.id);
+      } else {
+        const h = mode.h;
+        if (k === 'del') { r.hl = r.hl.filter(x => x.id !== h.id); }
+        else if (k === 'note') { hide(); noteFocus(h.id); return; }
+        else h.c = k;
+        r.at = Date.now(); this.save(); hide(); paint();
+      }
+    });
     const sel = () => {
       const s = getSelection(); if (!s || s.isCollapsed || !s.rangeCount) return null;
       const rg = s.getRangeAt(0), box = (rg.commonAncestorContainer.nodeType === 1 ? rg.commonAncestorContainer : rg.commonAncestorContainer.parentElement)?.closest('.ac-hltext');
@@ -275,20 +308,16 @@ const Academy = {
       const pre = document.createRange(); pre.selectNodeContents(box); pre.setEnd(rg.startContainer, rg.startOffset);
       let a = pre.toString().length, b = a + rg.toString().length;
       const t = R[+box.dataset.p].text; while (a < b && /\s/.test(t[a])) a++; while (b > a && /\s/.test(t[b - 1])) b--;
-      return b > a ? { p: +box.dataset.p, s: a, e: b, sel: s } : null;
+      return b > a ? { p: +box.dataset.p, s: a, e: b, rect: rg.getBoundingClientRect() } : null;
     };
-    if (this._hlSel) document.removeEventListener('selectionchange', this._hlSel);
-    document.addEventListener('selectionchange', this._hlSel = () => { if (!el.isConnected) { document.removeEventListener('selectionchange', this._hlSel); return; } bar.classList.toggle('on', !!sel()); });
-    $$('button', bar).forEach(b => {
-      b.addEventListener('mousedown', e => e.preventDefault());
-      b.addEventListener('click', e => {
-        e.preventDefault(); const x = sel(); if (!x) { toast('Bôi đen một đoạn chữ trước đã', 'err'); return; }
-        if (r.hl.some(h => h.p === x.p && h.s < x.e && x.s < h.e)) { toast('Đoạn này đã được highlight — xoá cái cũ trước', 'err'); return; }
-        const h = { id: 'h' + uid().slice(-6), p: x.p, s: x.s, e: x.e, c: b.dataset.c === 'note' ? 'y' : b.dataset.c, note: '' };
-        r.hl.push(h); r.at = Date.now(); this.save(); x.sel.removeAllRanges(); bar.classList.remove('on'); paint();
-        if (b.dataset.c === 'note') { const it = $(`.ac-hli[data-h="${h.id}"]`, el); it?.scrollIntoView({ behavior: 'smooth', block: 'center' }); $('textarea', it)?.focus(); }
-      });
-    });
+    if (this._hlSel) { document.removeEventListener('selectionchange', this._hlSel); document.removeEventListener('pointerdown', this._hlOut); document.removeEventListener('scroll', this._hlScr, true); }
+    this._hlSel = debounce(() => {
+      if (!el.isConnected) { bar.remove(); document.removeEventListener('selectionchange', this._hlSel); return; }
+      const x = sel(); if (x) { mode = { type: 'sel', x }; draw(); place(x.rect); } else if (mode?.type === 'sel') hide();
+    }, 150);
+    this._hlOut = e => { if (!bar.contains(e.target) && !e.target.closest?.('mark[data-h]') && mode?.type === 'mark') hide(); };
+    this._hlScr = () => { if (mode?.type === 'mark') hide(); else if (mode?.type === 'sel') { const x = sel(); if (x) { mode.x = x; place(x.rect); } } };
+    document.addEventListener('selectionchange', this._hlSel); document.addEventListener('pointerdown', this._hlOut); document.addEventListener('scroll', this._hlScr, true);
     paint();
   },
   step_lab(el, c, l, r) {
