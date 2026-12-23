@@ -128,42 +128,42 @@ for (const k in S) { const w = S[k][0].length; S[k].forEach((r, i) => { if (r.le
 const W = [
   // Konbini
   { id: 'onigiri', kana: 'おにぎり', kj: 'お握り', hv: '握 = ác (nắm)', rm: 'onigiri', vi: 'cơm nắm', p: 'konbini', L: 0, ex: ['おにぎりを たべます。', 'Tôi ăn cơm nắm.'], mn: 'にぎる = nắm. Cơm được "nắm" lại → おにぎり.' },
-  { id: 'pan', kana: 'パン', rm: 'pan', vi: 'bánh mì', p: 'konbini', L: 6, ex: ['あさ、パンを たべます。', 'Buổi sáng tôi ăn bánh mì.'], mn: 'Từ tiếng Bồ Đào Nha "pão" → "pan". Nghe như "băng" → ổ bánh mì dài.' },
+  { id: 'pan', kana: 'パン', rm: 'pan', vi: 'bánh mì', p: 'konbini', L: 6, ex: ['あさ、パンを たべます。', 'Buổi sáng tôi ăn bánh mì.'], mn: 'Mượn từ tiếng Bồ Đào Nha “pão”, cùng nghĩa bánh mì.' },
   { id: 'tamago', kana: 'たまご', kj: '卵', hv: '卵 = noãn', rm: 'tamago', vi: 'trứng', p: 'konbini', L: 6, ex: ['これは たまごです。', 'Đây là quả trứng.'], mn: 'Tamagotchi = たまご (trứng) + watch! Con thú nở ra từ quả trứng.' },
   { id: 'sakana', kana: 'さかな', kj: '魚', hv: '魚 = ngư', rm: 'sakana', vi: 'cá', p: 'konbini', L: 6, ex: ['さかなを たべます。', 'Tôi ăn cá.'], mn: 'さか(酒 = rượu) + な (món) = món nhắm rượu = cá. Ngư (ngư dân) = cá.' },
-  { id: 'niku', kana: 'にく', kj: '肉', hv: '肉 = nhục', rm: 'niku', vi: 'thịt', p: 'konbini', L: 6, ex: ['にくは おいしいです。', 'Thịt thì ngon.'], mn: 'Nhục (nhục đậu khấu, nhục thể) → thịt. "Ních" bụng đầy thịt: に-く.' },
-  { id: 'yasai', kana: 'やさい', kj: '野菜', hv: '野菜 = dã thái', rm: 'yasai', vi: 'rau', p: 'konbini', L: 6, ex: ['やさいを かいます。', 'Tôi mua rau.'], mn: 'Dã thái = rau dại. "Ya-sai" ~ "dã-thái" → rau.' },
+  { id: 'niku', kana: 'にく', kj: '肉', hv: '肉 = nhục', rm: 'niku', vi: 'thịt', p: 'konbini', L: 6, ex: ['にくは おいしいです。', 'Thịt thì ngon.'], mn: 'Nhục (nhục đậu khấu, nhục thể) → thịt. Ních bụng đầy thịt: に・く.' },
+  { id: 'yasai', kana: 'やさい', kj: '野菜', hv: '野菜 = dã thái', rm: 'yasai', vi: 'rau', p: 'konbini', L: 6, ex: ['やさいを かいます。', 'Tôi mua rau.'], mn: 'Dã thái = rau dại. 野 = đồng nội, 菜 = rau.' },
   { id: 'mizu', kana: 'みず', kj: '水', hv: '水 = thủy', rm: 'mizu', vi: 'nước', p: 'konbini', L: 6, ex: ['みずを のみます。', 'Tôi uống nước.'], mn: 'Thủy (thủy triều, thủy điện) → nước. Chữ 水 nhìn như dòng nước chảy.' },
-  { id: 'ocha', kana: 'おちゃ', kj: 'お茶', hv: '茶 = trà', rm: 'ocha', vi: 'trà', p: 'konbini', L: 6, ex: ['おちゃを のみます。', 'Tôi uống trà.'], mn: '"Ô-cha" ~ "trà" (茶 = trà, cùng gốc Hán). お = tiền tố lịch sự.' },
-  { id: 'coffee', kana: 'コーヒー', rm: 'koohii', vi: 'cà phê', p: 'konbini', L: 2, ex: ['コーヒーは あついです。', 'Cà phê thì nóng.'], mn: 'Coffee → "cô-hi" → nghe gần giống "cà phê". Nhớ kéo dài ー: koo-hii.' },
-  { id: 'kudamono', kana: 'くだもの', kj: '果物', hv: '果物 = quả vật', rm: 'kudamono', vi: 'trái cây', p: 'konbini', L: 6, ex: ['くだものは たかいです。', 'Trái cây thì đắt.'], mn: 'Quả vật = vật là quả. "Ku-da" ~ "củ dá"? → nhớ: 物 (mono) = đồ vật.' },
+  { id: 'ocha', kana: 'おちゃ', kj: 'お茶', hv: '茶 = trà', rm: 'ocha', vi: 'trà', p: 'konbini', L: 6, ex: ['おちゃを のみます。', 'Tôi uống trà.'], mn: '茶 = trà, cùng gốc Hán với “trà” tiếng Việt. お = tiền tố lịch sự.' },
+  { id: 'coffee', kana: 'コーヒー', rm: 'koohii', vi: 'cà phê', p: 'konbini', L: 2, ex: ['コーヒーは あついです。', 'Cà phê thì nóng.'], mn: 'Mượn từ coffee. Có hai dấu ー nên kéo dài cả hai lần.' },
+  { id: 'kudamono', kana: 'くだもの', kj: '果物', hv: '果物 = quả vật', rm: 'kudamono', vi: 'trái cây', p: 'konbini', L: 6, ex: ['くだものは たかいです。', 'Trái cây thì đắt.'], mn: 'Quả vật = vật là quả. 物 (もの) = đồ vật.' },
   // Trạm xe buýt
-  { id: 'basu', kana: 'バス', rm: 'basu', vi: 'xe buýt', p: 'bus', L: 5, ex: ['バスで いきます。', 'Tôi đi bằng xe buýt.'], mn: 'Bus + u = バス. Mẫu L5: [phương tiện] + で いきます.' },
+  { id: 'basu', kana: 'バス', rm: 'basu', vi: 'xe buýt', p: 'bus', L: 5, ex: ['バスで いきます。', 'Tôi đi bằng xe buýt.'], mn: 'Mượn từ bus. Mẫu L5: [phương tiện] + で いきます.' },
   { id: 'kasa', kana: 'かさ', kj: '傘', hv: '傘 = tản', rm: 'kasa', vi: 'cái ô', p: 'bus', L: 2, ex: ['これは わたしの かさです。', 'Đây là ô của tôi.'], mn: 'Chữ 傘 trông như cái ô có 4 người chui dưới. Tản (tản ra che).' },
-  { id: 'tokei', kana: 'とけい', kj: '時計', hv: '時計 = thời kế', rm: 'tokei', vi: 'đồng hồ', p: 'bus', L: 2, ex: ['あれは とけいです。', 'Kia là cái đồng hồ.'], mn: 'Thời kế = đo thời gian. "Tô-kê" → tick-tock.' },
+  { id: 'tokei', kana: 'とけい', kj: '時計', hv: '時計 = thời kế', rm: 'tokei', vi: 'đồng hồ', p: 'bus', L: 2, ex: ['あれは とけいです。', 'Kia là cái đồng hồ.'], mn: 'Thời kế = đo thời gian. 時 = thời gian, 計 = đo.' },
   { id: 'jitensha', kana: 'じてんしゃ', kj: '自転車', hv: '自転車 = tự chuyển xa', rm: 'jitensha', vi: 'xe đạp', p: 'bus', L: 5, ex: ['じてんしゃで いきます。', 'Tôi đi bằng xe đạp.'], mn: 'Tự chuyển xa = xe tự chuyển bánh (bằng sức mình). Như "xe đạp" tự đạp.' },
-  { id: 'taxi', kana: 'タクシー', rm: 'takushii', vi: 'taxi', p: 'bus', L: 5, ex: ['タクシーは たかいです。', 'Taxi thì đắt.'], mn: 'Taxi → ta-ku-shii. Nhớ kéo dài シー.' },
+  { id: 'taxi', kana: 'タクシー', rm: 'takushii', vi: 'taxi', p: 'bus', L: 5, ex: ['タクシーは たかいです。', 'Taxi thì đắt.'], mn: 'Mượn từ taxi. Nhớ kéo dài シー.' },
   { id: 'densha', kana: 'でんしゃ', kj: '電車', hv: '電車 = điện xa', rm: 'densha', vi: 'tàu điện', p: 'bus', L: 5, ex: ['でんしゃで かいしゃへ いきます。', 'Tôi đi làm bằng tàu điện.'], mn: 'Điện xa = xe chạy điện. Ghép với じてんしゃ (tự chuyển xa) → cả hai có 車 = xe.' },
-  { id: 'sakura', kana: 'さくら', kj: '桜', hv: '桜 = anh', rm: 'sakura', vi: 'hoa anh đào', p: 'bus', L: 8, ex: ['さくらは きれいです。', 'Hoa anh đào thì đẹp.'], mn: 'Anh đào = sakura. "Xa-cu-ra" → hoa rơi xa-xa.' },
+  { id: 'sakura', kana: 'さくら', kj: '桜', hv: '桜 = anh', rm: 'sakura', vi: 'hoa anh đào', p: 'bus', L: 8, ex: ['さくらは きれいです。', 'Hoa anh đào thì đẹp.'], mn: '桜 = anh, có bộ mộc 木 bên trái: hoa nở trên cây.' },
   // Lớp học
-  { id: 'hon', kana: 'ほん', kj: '本', hv: '本 = bản', rm: 'hon', vi: 'sách', p: 'school', L: 2, ex: ['これは ほんです。', 'Đây là quyển sách.'], mn: '"Bản" (nguyên bản, bản in) → sách. "Hon" ~ "bản".' },
+  { id: 'hon', kana: 'ほん', kj: '本', hv: '本 = bản', rm: 'hon', vi: 'sách', p: 'school', L: 2, ex: ['これは ほんです。', 'Đây là quyển sách.'], mn: '"Bản" (nguyên bản, bản in) → sách. 本 là cây 木 thêm gạch ở gốc.' },
   { id: 'noto', kana: 'ノート', rm: 'nooto', vi: 'vở / sổ ghi', p: 'school', L: 2, ex: ['それは わたしの ノートです。', 'Đó là vở của tôi.'], mn: 'Note → ノート (ghi chú). Kéo dài ノー.' },
-  { id: 'enpitsu', kana: 'えんぴつ', kj: '鉛筆', hv: '鉛筆 = duyên bút', rm: 'enpitsu', vi: 'bút chì', p: 'school', L: 2, ex: ['これは えんぴつです。', 'Đây là bút chì.'], mn: 'Duyên (chì) + bút → bút chì. Nghe như "em-pít" → pencil.' },
-  { id: 'kaban', kana: 'かばん', kj: '鞄', rm: 'kaban', vi: 'cặp / túi', p: 'school', L: 2, ex: ['かばんは あそこです。', 'Cái cặp ở đằng kia.'], mn: '"Ka-ban" → "cái bao nặng" → cặp đeo. Chữ 鞄 có bộ da 革.' },
-  { id: 'tsukue', kana: 'つくえ', kj: '机', hv: '机 = kỉ', rm: 'tsukue', vi: 'bàn học', p: 'school', L: 2, ex: ['つくえは あたらしいです。', 'Cái bàn thì mới.'], mn: 'Kỉ (几 = cái bàn nhỏ). "Tsu-ku-e": ngồi "tụ" học ở bàn.' },
-  { id: 'isu', kana: 'いす', kj: '椅子', hv: '椅子 = ỷ tử', rm: 'isu', vi: 'cái ghế', p: 'school', L: 2, ex: ['いすは ここです。', 'Cái ghế ở đây.'], mn: 'Ỷ (dựa) → ghế để dựa. "I-su" ~ "ì xuống" ngồi ghế.' },
+  { id: 'enpitsu', kana: 'えんぴつ', kj: '鉛筆', hv: '鉛筆 = duyên bút', rm: 'enpitsu', vi: 'bút chì', p: 'school', L: 2, ex: ['これは えんぴつです。', 'Đây là bút chì.'], mn: 'Duyên (chì) + bút → bút chì. 筆 có bộ trúc 竹: cán bút bằng tre.' },
+  { id: 'kaban', kana: 'かばん', kj: '鞄', rm: 'kaban', vi: 'cặp / túi', p: 'school', L: 2, ex: ['かばんは あそこです。', 'Cái cặp ở đằng kia.'], mn: 'Chữ 鞄 có bộ da 革.' },
+  { id: 'tsukue', kana: 'つくえ', kj: '机', hv: '机 = kỉ', rm: 'tsukue', vi: 'bàn học', p: 'school', L: 2, ex: ['つくえは あたらしいです。', 'Cái bàn thì mới.'], mn: 'Kỉ (几 = cái bàn nhỏ). Bên trái là bộ mộc 木: bàn gỗ.' },
+  { id: 'isu', kana: 'いす', kj: '椅子', hv: '椅子 = ỷ tử', rm: 'isu', vi: 'cái ghế', p: 'school', L: 2, ex: ['いすは ここです。', 'Cái ghế ở đây.'], mn: 'Ỷ (dựa) → ghế để dựa. Có bộ mộc 木: ghế gỗ.' },
   { id: 'hasami', kana: 'はさみ', rm: 'hasami', vi: 'cái kéo', p: 'school', L: 7, ex: ['はさみで かみを きります。', 'Tôi cắt giấy bằng kéo.'], mn: 'はさむ = kẹp. Kéo = hai lưỡi kẹp lại. Mẫu L7: [dụng cụ] + で.' },
   { id: 'jisho', kana: 'じしょ', kj: '辞書', hv: '辞書 = từ thư', rm: 'jisho', vi: 'từ điển', p: 'school', L: 2, ex: ['じしょは たかいです。', 'Từ điển thì đắt.'], mn: 'Từ thư = sách từ → từ điển. Cùng gốc với "từ điển" tiếng Việt.' },
   { id: 'keshigomu', kana: 'けしゴム', kj: '消しゴム', hv: '消 = tiêu (xóa)', rm: 'keshigomu', vi: 'cục tẩy', p: 'school', L: 7, ex: ['けしゴムは ちいさいです。', 'Cục tẩy thì nhỏ.'], mn: 'けす (tiêu = xóa) + ゴム (gomme = cao su) = cục tẩy.' },
   // Phòng
-  { id: 'terebi', kana: 'テレビ', rm: 'terebi', vi: 'ti vi', p: 'home', L: 2, ex: ['テレビは おおきいです。', 'Cái ti vi thì to.'], mn: 'Television → テレ+ビ (rút gọn). "Tê-lê-bi".' },
+  { id: 'terebi', kana: 'テレビ', rm: 'terebi', vi: 'ti vi', p: 'home', L: 2, ex: ['テレビは おおきいです。', 'Cái ti vi thì to.'], mn: 'Television → テレ+ビ (rút gọn).' },
   { id: 'pasokon', kana: 'パソコン', rm: 'pasokon', vi: 'máy tính cá nhân', p: 'home', L: 7, ex: ['パソコンは べんりです。', 'Máy tính thì tiện.'], mn: 'パーソナル・コンピューター rút gọn = パソコン. Personal Computer = PC.' },
   { id: 'denwa', kana: 'でんわ', kj: '電話', hv: '電話 = điện thoại', rm: 'denwa', vi: 'điện thoại', p: 'home', L: 3, ex: ['でんわは どこですか。', 'Điện thoại ở đâu?'], mn: 'Hán Việt y hệt tiếng Việt: điện thoại!' },
-  { id: 'kamera', kana: 'カメラ', rm: 'kamera', vi: 'máy ảnh', p: 'home', L: 2, ex: ['カメラは あたらしいです。', 'Máy ảnh thì mới.'], mn: 'Camera → ka-me-ra.' },
-  { id: 'kutsu', kana: 'くつ', kj: '靴', rm: 'kutsu', vi: 'giày', p: 'home', L: 3, ex: ['くつは しろいです。', 'Đôi giày màu trắng.'], mn: '"Cú-tsu" → đá cú vào bằng giày! Chữ 靴 có bộ da 革.' },
-  { id: 'kagi', kana: 'かぎ', kj: '鍵', hv: '鍵 = kiện', rm: 'kagi', vi: 'chìa khóa', p: 'home', L: 2, ex: ['これは わたしの かぎです。', 'Đây là chìa khóa của tôi.'], mn: 'Kiện (như phím/bàn phím "鍵盤") → chìa. "Ka-gi" ~ "cái gì mở cửa?" → chìa.' },
+  { id: 'kamera', kana: 'カメラ', rm: 'kamera', vi: 'máy ảnh', p: 'home', L: 2, ex: ['カメラは あたらしいです。', 'Máy ảnh thì mới.'], mn: 'Mượn từ camera.' },
+  { id: 'kutsu', kana: 'くつ', kj: '靴', rm: 'kutsu', vi: 'giày', p: 'home', L: 3, ex: ['くつは しろいです。', 'Đôi giày màu trắng.'], mn: 'Chữ 靴 có bộ da 革.' },
+  { id: 'kagi', kana: 'かぎ', kj: '鍵', hv: '鍵 = kiện', rm: 'kagi', vi: 'chìa khóa', p: 'home', L: 2, ex: ['これは わたしの かぎです。', 'Đây là chìa khóa của tôi.'], mn: 'Kiện (như phím/bàn phím "鍵盤") → chìa. Có bộ kim 金: chìa bằng kim loại.' },
   { id: 'tegami', kana: 'てがみ', kj: '手紙', hv: '手紙 = thủ chỉ', rm: 'tegami', vi: 'lá thư', p: 'home', L: 6, ex: ['てがみを かきます。', 'Tôi viết thư.'], mn: 'Thủ (tay) + chỉ (giấy) = giấy viết bằng tay = thư. 手 = tay (て).' },
-  { id: 'purezento', kana: 'プレゼント', rm: 'purezento', vi: 'món quà', p: 'home', L: 7, ex: ['はなに プレゼントを あげます。', 'Tôi tặng Hana món quà.'], mn: 'Present → pu-re-zen-to. Mẫu L7: [người] に [quà] を あげます.' },
+  { id: 'purezento', kana: 'プレゼント', rm: 'purezento', vi: 'món quà', p: 'home', L: 7, ex: ['ハナに プレゼントを あげます。', 'Tôi tặng Hana món quà.'], mn: 'Mượn từ present. Mẫu L7: [người] に [quà] を あげます.' },
 ];
 const WORD = Object.fromEntries(W.map(w => [w.id, w]));
 
@@ -219,7 +219,7 @@ const STORY = {
   bus: [
     { t: 'narr', vi: 'Đêm mưa. Bạn đứng một mình ở trạm xe buýt, tay ôm quyển sổ trắng tinh. Koto – tinh linh của ngôn từ – thì thầm: “Tên của mọi thứ ở thị trấn này bị cơn mưa cuốn mất rồi… giúp tớ nhặt lại nhé!”' },
     { t: 'say', who: 'hana', jp: 'こんばんは。', rm: 'konbanwa.', vi: 'Chào buổi tối.' },
-    { t: 'say', who: 'hana', jp: 'わたしは はなです。あなたは？', rm: 'watashi wa Hana desu. anata wa?', vi: 'Tôi là Hana. Còn bạn?' },
+    { t: 'say', who: 'hana', jp: 'わたしは ハナです。あなたは？', rm: 'watashi wa Hana desu. anata wa?', vi: 'Tôi là Hana. Còn bạn?' },
     {
       t: 'choice', q: 'Tự giới thiệu với Hana:', opts: [
         { jp: 'はじめまして。わたしは がくせいです。', rm: 'hajimemashite. watashi wa gakusei desu.', vi: 'Rất vui được gặp. Tôi là học sinh.', ok: true },
@@ -276,7 +276,7 @@ const STORY = {
     { t: 'build', vi: 'Bạn nhận quà: “Tôi nhận quà.” (dùng もらいます = nhận)', tokens: ['わたし', 'は', 'プレゼント', 'を', 'もらいます'], extra: ['あげます', 'に'], rm: 'watashi wa purezento o moraimasu.' },
     { t: 'find', pool: 'home', who: 'hana', rounds: 3, tmpl: id => ({ jp: `${L(id)}は どこですか。`, rm: `${WORD[id].rm} wa doko desu ka.`, vi: `${WORD[id].vi} ở đâu? (bấm vào đúng đồ vật)`, reply: 'あそこです。', replyRm: 'asoko desu.', replyVi: 'Ở đằng kia.' }) },
     { t: 'say', who: 'hana', jp: 'あなたも なにか あげますか。', rm: 'anata mo nanika agemasu ka.', vi: 'Bạn cũng tặng gì đó chứ?' },
-    { t: 'build', vi: 'Bạn tặng lại: “Tôi tặng Hana lá thư.”', tokens: ['わたし', 'は', 'はな', 'に', 'てがみ', 'を', 'あげます'], extra: ['もらいます', 'で'], rm: 'watashi wa hana ni tegami o agemasu.' },
+    { t: 'build', vi: 'Bạn tặng lại: “Tôi tặng Hana lá thư.”', tokens: ['わたし', 'は', 'ハナ', 'に', 'てがみ', 'を', 'あげます'], extra: ['もらいます', 'で'], rm: 'watashi wa hana ni tegami o agemasu.' },
     { t: 'say', who: 'hana', jp: 'ありがとう！うれしいです。', rm: 'arigatou! ureshii desu.', vi: 'Cảm ơn! Tôi vui lắm.' },
     { t: 'finale' }
   ]

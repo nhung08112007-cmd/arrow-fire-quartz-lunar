@@ -4,16 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>言葉の町 – Kotoba no Machi</title>
+<meta name="claude:search" content="言葉の町 (Kotoba no Machi) là game pixel học tiếng Nhật N5 bằng tiếng Việt. Người chơi nhặt lại tên đồ vật trong tám khu phố, nói chuyện với nhân vật, và đi tuyến tàu 25 ga với từ vựng, từ tham khảo, ngữ pháp, hội thoại, bài tập, thi thử và ôn tập ngắt quãng. Japanese vocabulary and grammar game for Vietnamese learners.">
+<meta name="color-scheme" content="only light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Klee+One:wght@400;600&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
-:root{--k:#1b1464;--d:#25217a;--b:#3b3bdc;--m:#6a7dff;--l:#9ecbff;--w:#fff0f5;--q:#ffb3f0;--p:#ff3fa4;--y:#ffd86b;--g:#2f9e6b;--r:#ff5a6e}
+:root{color-scheme:only light;--pd:#c9106a;--k:#1b1464;--d:#25217a;--b:#3b3bdc;--m:#6a7dff;--l:#9ecbff;--w:#fff0f5;--q:#ffb3f0;--p:#ff3fa4;--y:#ffd86b;--g:#2f9e6b;--r:#ff5a6e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;background:var(--d);color:var(--k);font-family:'Nunito','Segoe UI',system-ui,sans-serif;font-weight:600}
 body{background:
   radial-gradient(circle at 20% 10%,#3b3bdc55,transparent 40%),radial-gradient(circle at 85% 90%,#ff3fa433,transparent 45%),var(--d)}
-.jp{font-family:'DotGothic16','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Noto Sans CJK JP',sans-serif;font-weight:400}
+/* chữ Nhật để học: Klee One, dáng chữ sách giáo khoa, nét rõ. Font pixel chỉ dùng cho tên game */
+.jp{font-family:'Klee One','Hiragino Maru Gothic ProN','Yu Gothic','Noto Sans JP','Noto Sans CJK JP',sans-serif;font-weight:600}
+#title h1.jp{font-family:'DotGothic16','Klee One',sans-serif;font-weight:400}
 button{font:inherit;color:inherit;cursor:pointer}
 #app{max-width:1000px;margin:0 auto;padding:10px;display:flex;flex-direction:column;gap:10px}
 
@@ -39,12 +43,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* dock (hộp thoại kiểu Game Boy) */
 #dock{margin:4px 8px;border:4px solid var(--p);background:var(--w);box-shadow:0 0 0 4px var(--k),inset 0 0 0 3px var(--w),inset 0 0 0 6px var(--q);padding:16px 20px;min-height:176px;display:flex;flex-direction:column;gap:8px;position:relative}
 #dk-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:28px}
-.tag{background:var(--p);color:#fff;padding:2px 10px;border:2px solid var(--k);font-size:14px;font-weight:800}
+.tag{background:var(--pd);color:#fff;padding:2px 10px;border:2px solid var(--k);font-size:14px;font-weight:800}
 .chip{border:2px solid var(--k);background:var(--w);padding:1px 9px;font-size:12px;box-shadow:0 2px 0 var(--k)}
 .chip.on{background:var(--y)}
 #dk-body{flex:1;display:flex;flex-direction:column;gap:6px;justify-content:center}
 .line{font-size:clamp(20px,3.4vw,28px);line-height:1.35}
-.rm{font-size:14px;color:var(--b)}
 .vi{font-size:15px;opacity:.8}
 .narr{font-size:16px;line-height:1.5;font-style:italic}
 .tip{background:#fff7c2;border:2px dashed var(--k);padding:6px 10px;font-size:14px}
@@ -54,15 +57,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 .btn{background:var(--q);border:3px solid var(--k);box-shadow:0 4px 0 var(--k);padding:7px 14px;font-weight:800;font-size:15px;transition:transform .05s}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--k)}
-.btn.pri{background:var(--p);color:#fff}
+.btn.pri{background:var(--pd);color:#fff}
 .btn.good{background:#8be0a8}.btn.bad{background:#ff9aa8;animation:shake .3s}
-.btn[disabled]{opacity:.45;pointer-events:none}
+.btn[disabled]{background:#ddd6ea;color:#4a4478;pointer-events:none}.btn.good[disabled]{background:#8be0a8;color:var(--k)}.btn.bad[disabled]{background:#ff9aa8;color:var(--k)}
 .btn.sm{padding:3px 10px;font-size:13px}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .opts{display:flex;flex-direction:column;gap:7px}
 .opt{text-align:left;display:flex;flex-direction:column;gap:1px;background:var(--w);border:3px solid var(--k);box-shadow:0 3px 0 var(--k);padding:7px 12px}
 .opt:hover{background:var(--q)}
-.opt.dead{opacity:.35;text-decoration:line-through;pointer-events:none}
+.opt.dead{opacity:.55;text-decoration:line-through;pointer-events:none}
 .opt .jp{font-size:19px}.opt small{opacity:.75;font-size:12px}
 
 #nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:2px 8px 14px}
@@ -74,6 +77,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ans{border-bottom:3px dashed var(--k);padding:4px;min-height:48px}
 .tile{background:var(--y);border:2px solid var(--k);box-shadow:0 3px 0 var(--k);padding:4px 10px;font-size:20px}
 .tile.used{opacity:.25;pointer-events:none}
+input,textarea{color:var(--k);-webkit-text-fill-color:var(--k);background:#fff;caret-color:var(--pd)}input::placeholder,textarea::placeholder{color:#6a648f;-webkit-text-fill-color:#6a648f;opacity:1}
 input.kin{font-size:24px;padding:6px 10px;border:3px solid var(--k);background:#fff;width:100%;max-width:340px;outline:none}
 input.kin:focus{box-shadow:0 0 0 3px var(--p)}
 
@@ -84,7 +88,7 @@ input.kin:focus{box-shadow:0 0 0 3px var(--p)}
 .pix{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
 .cardtop{display:flex;gap:16px;align-items:center}
 .cardtop img{width:120px;height:120px;object-fit:contain;background:var(--l);border:3px solid var(--k);padding:6px;flex:none}
-.kana{font-size:38px;line-height:1.1}.kanji{font-size:22px;color:var(--b)}
+.kana{font-size:44px;line-height:1.35;margin-top:10px}.kanji{font-size:22px;color:var(--b)}
 .hv{display:inline-block;background:var(--y);border:2px solid var(--k);padding:0 8px;font-size:13px;margin-top:4px}
 .exbox{margin:12px 0 6px;background:#fff;border:3px solid var(--k);padding:8px 12px}
 .mn{margin-top:8px;font-size:14px;background:#fff7c2;border:2px dashed var(--k);padding:6px 10px}
@@ -113,7 +117,7 @@ textarea{width:100%;height:70px;font-size:11px;border:3px solid var(--k)}
 #mapbox{position:relative;border:4px solid var(--k);background:#8fe3b0}
 #mapbox canvas{width:100%;display:block;image-rendering:pixelated}
 .node{position:absolute;transform:translate(-50%,-50%);background:var(--w);border:3px solid var(--k);box-shadow:0 3px 0 var(--k);padding:3px 10px;font-size:13px;font-weight:800;text-align:center;line-height:1.2}
-.node.lock{opacity:.6;background:#cfcfe8}
+.node.lock{background:#d8d6ec;color:#4a4478}
 .node.here{background:var(--y)}
 
 /* mưa từ */
@@ -122,15 +126,35 @@ textarea{width:100%;height:70px;font-size:11px;border:3px solid var(--k)}
 .drop img{width:44px;height:44px;image-rendering:pixelated;background:#9ecbff88;border:2px solid #fff;padding:3px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%}
 .drop.pop{animation:pop .25s forwards}@keyframes pop{to{transform:translateX(-50%) scale(1.8);opacity:0}}
 
+ruby{ruby-align:center}rt{font-size:max(.42em,11px);line-height:1.1;color:var(--b);user-select:none}body.nofuri :not(.keep)>ruby>rt{display:none}#h-place rt{font-size:9px}.tag rt,.btn.pri rt{color:inherit}.line{line-height:1.7}
+/* tuyến N5 */
+#modal .box.wide{max-width:860px}
+.lead{margin:0 0 10px;font-size:15px;line-height:1.5}h3{margin:16px 0 6px;font-size:18px}
+input.kin.find{max-width:none;font-size:16px;margin-bottom:12px}
+.line25{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px}.line25[hidden]{display:none}
+.ga{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:3px solid var(--k);box-shadow:0 3px 0 var(--k);padding:7px 9px}
+.ga>b{flex:none;width:36px;height:36px;border:3px solid var(--k);border-radius:50%;background:var(--w);display:grid;place-items:center;font-size:16px}.ga.pass>b{background:var(--y)}
+.ga>span{flex:1;min-width:0;font-size:15px;font-weight:800;line-height:1.25}.ga small{display:block;font-weight:600;font-size:12px;margin:2px 0 4px}.ga .bar{display:block;height:8px}.ga:hover,.wr:hover{background:#ffe3f8}
+.emo{display:inline-grid;place-items:center;flex:none;line-height:1}.cardtop .emo{background:var(--l);border:3px solid var(--k)}.drop .emo{background:#9ecbff88;border:2px solid #fff;border-radius:50%}
+.wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px}
+.wr{display:flex;gap:9px;align-items:center;text-align:left;background:#fff;border:2px solid var(--k);padding:5px 8px;min-height:50px}.wr.got{background:#d6f7e2}
+.wr span{min-width:0}.wr b{font-size:17px}.wr .kj{color:var(--b);font-size:14px}.wr small{display:block;font-size:13px;line-height:1.3}
+.gp{border-top:3px solid var(--k);padding:10px 0 12px}.gp h3{margin:0 0 4px;font-size:21px;color:var(--pd)}.gp p{margin:0 0 8px;font-size:15px;line-height:1.55}
+.ex{display:flex;gap:10px;align-items:flex-start;background:#fff;padding:7px 9px;margin-top:6px}.ex .jp{font-size:19px;line-height:1.4}.ex small{font-size:14px}
+.dlg{display:flex;flex-direction:column;gap:9px;margin-top:10px}.say{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:3px solid var(--k);padding:7px 12px;max-width:88%}.say.me{align-self:flex-end;flex-direction:row-reverse;background:#e4f0ff}
+.say img{width:42px;flex:none}.say span>*{display:block;font-style:normal}.say b{font-size:19px}.dlg.hid em{visibility:hidden}
+.qlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;margin-top:14px}.qlist .opt.good{background:#8be0a8}.qlist .opt.bad{background:#ff9aa8}.opt:disabled{color:var(--k)}
+.hole{display:inline-block;min-width:64px;border-bottom:3px solid var(--k);height:1em}.cnt{font-size:14px;opacity:.75}
+.cj{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;background:#fff;padding:8px 12px;align-items:baseline}.cj i{font-style:normal;font-weight:800;color:var(--pd)}.cj small{margin-right:5px}
+@media (max-width:560px){#modal .box{padding:16px 12px}.cardtop .emo{width:84px!important;height:84px!important}.node small{display:none}.node{padding:2px 6px;font-size:11px}.node br{display:none}.node .jp{white-space:nowrap}}
 #title{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#3b3bdc,#1b1464 70%);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center}
 #title[hidden]{display:none}
 #title .inner{max-width:520px;display:flex;flex-direction:column;gap:14px;align-items:center;color:#fff}
 #title h1{font-size:clamp(34px,8vw,60px);margin:0;letter-spacing:4px;text-shadow:4px 4px 0 var(--p)}
 #title p{margin:0;line-height:1.5;font-size:16px;color:#e8e8ff}
 #title canvas{image-rendering:pixelated;width:min(80vw,420px)}
-#dock.nr .rm{display:none}#dock.nv .vi{display:none}
+#dock.nv .vi{display:none}
 #dock.nv .vi[style*="opacity:1"]{display:block}
-.opt small.rm{color:var(--b)}
 input.kin.bad{animation:shake .3s;border-color:var(--r)}
 body.locked #nav .btn:not(#b-set){opacity:.4;pointer-events:none}
 #cv{transition:opacity .16s}
@@ -154,6 +178,7 @@ body.locked #nav .btn:not(#b-set){opacity:.4;pointer-events:none}
   <nav id="nav">
     <button class="btn" id="b-map">🗺 Bản đồ</button>
     <button class="btn" id="b-talk">💬 Nói chuyện</button>
+    <button class="btn pri" id="b-n5">🚃 Tuyến N5</button>
     <button class="btn" id="b-review">🌫 Ôn tập<span class="badge" id="b-due" hidden></span></button>
     <button class="btn" id="b-rain">☔ Mưa từ</button>
     <button class="btn" id="b-book">📖 Sổ tay</button>
@@ -165,7 +190,7 @@ body.locked #nav .btn:not(#b-set){opacity:.4;pointer-events:none}
   <div class="inner">
     <canvas id="tcv" width="160" height="80"></canvas>
     <h1 class="jp">言葉の町</h1>
-    <div style="font-weight:800;letter-spacing:3px">KOTOBA NO MACHI · THỊ TRẤN NGÔN TỪ</div>
+    <div style="font-weight:800;letter-spacing:3px">THỊ TRẤN NGÔN TỪ</div>
     <p>Một đêm mưa, tên của mọi thứ trong thị trấn bị cuốn mất. Bạn và tinh linh <b>Koto</b> sẽ nhặt lại từng từ bằng cách bấm vào những <b>cái bóng xám</b>, nói chuyện với người trong phố và làm nhiệm vụ. Càng học, thế giới càng lên màu.</p>
     <button class="btn pri" id="t-go" style="font-size:20px;padding:10px 26px">▶ Bắt đầu</button>
     <small id="t-sub" style="opacity:.7"></small>
@@ -173,6 +198,12 @@ body.locked #nav .btn:not(#b-set){opacity:.4;pointer-events:none}
 </div>
 <script src="data.js"></script>
 <script src="scene.js"></script>
+<script src="furigana.js"></script>
 <script src="engine.js"></script>
+<script src="n5-hanviet.js"></script>
+<script src="n5-words.js"></script>
+<script src="n5-grammar.js"></script>
+<script src="town2.js"></script>
+<script src="n5.js"></script>
 </body>
 </html>

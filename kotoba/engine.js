@@ -35,7 +35,7 @@ function speak(text) {
 /* ---------- Gõ romaji → kana ---------- */
 const RM = {};
 ('a あ i い u う e え o お ka か ki き ku く ke け ko こ sa さ shi し si し su す se せ so そ ta た chi ち ti ち tsu つ tu つ te て to と na な ni に nu ぬ ne ね no の ha は hi ひ fu ふ hu ふ he へ ho ほ ma ま mi み mu む me め mo も ya や yu ゆ yo よ ra ら ri り ru る re れ ro ろ wa わ wo を ga が gi ぎ gu ぐ ge げ go ご za ざ ji じ zi じ zu ず ze ぜ zo ぞ da だ di ぢ du づ de で do ど ba ば bi び bu ぶ be べ bo ぼ pa ぱ pi ぴ pu ぷ pe ぺ po ぽ ' +
-  'kya きゃ kyu きゅ kyo きょ sha しゃ shu しゅ sho しょ sya しゃ syu しゅ syo しょ cha ちゃ chu ちゅ cho ちょ tya ちゃ tyu ちゅ tyo ちょ nya にゃ nyu にゅ nyo にょ hya ひゃ hyu ひゅ hyo ひょ mya みゃ myu みゅ myo みょ rya りゃ ryu りゅ ryo りょ gya ぎゃ gyu ぎゅ gyo ぎょ ja じゃ ju じゅ jo じょ jya じゃ jyu じゅ jyo じょ zya じゃ zyu じゅ zyo じょ bya びゃ byu びゅ byo びょ pya ぴゃ pyu ぴゅ pyo ぴょ xtu っ ltu っ xtsu っ').split(' ')
+  'kya きゃ kyu きゅ kyo きょ sha しゃ shu しゅ sho しょ sya しゃ syu しゅ syo しょ cha ちゃ chu ちゅ cho ちょ tya ちゃ tyu ちゅ tyo ちょ nya にゃ nyu にゅ nyo にょ hya ひゃ hyu ひゅ hyo ひょ mya みゃ myu みゅ myo みょ rya りゃ ryu りゅ ryo りょ gya ぎゃ gyu ぎゅ gyo ぎょ ja じゃ ju じゅ jo じょ jya じゃ jyu じゅ jyo じょ zya じゃ zyu じゅ zyo じょ fa ふぁ fi ふぃ fe ふぇ fo ふぉ che ちぇ she しぇ je じぇ we うぇ wi うぃ thi てぃ dhi でぃ bya びゃ byu びゅ byo びょ pya ぴゃ pyu ぴゅ pyo ぴょ xtu っ ltu っ xtsu っ').split(' ')
   .forEach((v, i, a) => { if (i % 2 === 0) RM[v] = a[i + 1]; });
 function toKana(s, final) {
   let out = '', i = 0;
@@ -59,13 +59,39 @@ function toKana(s, final) {
   return out;
 }
 const kata2hira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
-const ROWV = { 'あ': 'あかさたなはまやらわがざだばぱぁゃ', 'い': 'いきしちにひみりぎじぢびぴ', 'う': 'うくすつぬふむゆるぐずづぶぷゅ', 'え': 'えけせてねへめれげぜでべぺ', 'お': 'おこそとのほもよろをごぞどぼぽょ' };
+const ROWV = { 'あ': 'あかさたなはまやらわがざだばぱぁゃ', 'い': 'いきしちにひみりぎじぢびぴぃ', 'う': 'うくすつぬふむゆるぐずづぶぷゅ', 'え': 'えけせてねへめれげぜでべぺぇ', 'お': 'おこそとのほもよろをごぞどぼぽょぉ' };
 function canon(s) {
-  s = kata2hira(s).replace(/[\s　]/g, ''); let o = '';
+  s = kata2hira(s).replace(/[\s　〜、。・]/g, '').replace(/てぃ/g, 'ち').replace(/でぃ/g, 'ぢ'); let o = '';
   for (const ch of s) {
     if (ch === 'ー') { let v = ''; const last = o.slice(-1); for (const k in ROWV) if (ROWV[k].includes(last)) v = k; o += v || 'ー'; } else o += ch;
   }
   return o.replace(/([おこそとのほもよろをごぞどぼぽょ])う/g, '$1お').replace(/([えけせてねへめれげぜでべぺ])い/g, '$1え');
+}
+/* Kana → romaji, tách trợ từ は を へ để đọc đúng wa, o, e */
+const KR = {}; for (const k in RM) if (!KR[RM[k]]) KR[RM[k]] = k; Object.assign(KR, { 'ぢ': 'ji', 'づ': 'zu', 'を': 'o', 'てぃ': 'ti', 'でぃ': 'di' });
+function kr(s) {
+  s = kata2hira(s); let o = '', dbl = false;
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === 'っ') { dbl = true; continue; } if (s[i] === 'ー') { o += o.slice(-1); continue; }
+    let m = KR[s.substr(i, 2)]; if (m && s[i + 1]) i++; else m = s[i] === 'ん' ? (/[あいうえおやゆよ]/.test(s[i + 1] || '') ? "n'" : 'n') : KR[s[i]] || s[i];
+    if (dbl) { m = (m.startsWith('ch') ? 't' : m[0]) + m; dbl = false; } o += m;
+  }
+  return o;
+}
+let KNOWN = null;
+function toRomaji(jp) {
+  if (!KNOWN) { KNOWN = new Set(W.map(w => w.kana)); if (typeof N5V !== 'undefined') for (const n in N5V) (N5V[n].v + '\n' + N5V[n].r).split('\n').forEach(l => l.split('|')[0].split(' ').forEach(k => KNOWN.add(k))); ['ハナさん', 'コトさん', 'せんせい', 'コト', 'ハナ', 'なに', 'の'].forEach(k => KNOWN.add(k)); }
+  const word = t => {
+    let m; if (KNOWN.has(t)) return kr(t);
+    if ((m = t.match(/^(.+?)(です|でした|でしょう)(か|ね|よ|から|が)?$/))) return word(m[1]) + ' ' + kr(m[2]) + (m[3] ? ' ' + (kr(m[3])) : '');
+    if ((m = t.match(/^(.+(?:ます|ました|ません))(か|ね|よ|から|が)$/))) return kr(m[1]) + ' ' + kr(m[2]);
+    if (t.length > 1 && t.endsWith('は')) return word(t.slice(0, -1)) + ' wa'; if (t.length > 1 && t.endsWith('を')) return word(t.slice(0, -1)) + ' o'; if (t.length > 1 && t.endsWith('へ')) return word(t.slice(0, -1)) + ' e';
+    if ((m = t.match(/^(.+)じゃ$/)) && KNOWN.has(m[1])) return kr(m[1]) + ' ja';
+    if ((m = t.match(/^(.+[てで])も$/))) return kr(m[1]) + ' mo';
+    if ((m = t.match(/^(.+?)(から|まで|より|だけ|[がにでともやのな])$/)) && KNOWN.has(m[1])) return kr(m[1]) + ' ' + kr(m[2]);
+    return kr(t);
+  };
+  return jp.replace(/[ぁ-ゖァ-ヶー]+/g, word).replace(/。/g, '. ').replace(/、/g, ', ').replace(/？/g, '? ').replace(/！/g, '! ').replace(/[「」]/g, '"').replace(/〜/g, '~').replace(/ +/g, ' ').trim();
 }
 function bindKana(inp, onEnter) {
   inp.addEventListener('input', e => { if (e.isComposing) return; const v = toKana(inp.value); if (v !== inp.value) inp.value = v; });
@@ -78,12 +104,12 @@ const joinJP = t => t.map(x => PARTS.includes(x) ? x + ' ' : x).join('').trim();
 const lvl = () => Math.floor(SAVE.xp / 100) + 1;
 function updateHUD() {
   const P = PLACES[CUR], n = Object.keys(SAVE.words).length;
-  $('#h-place').textContent = P.icon + ' ' + P.jp; $('#h-vi').textContent = P.vi;
+  $('#h-place').innerHTML = P.icon + ' ' + furi(P.jp); $('#h-vi').textContent = P.vi;
   $('#h-words').textContent = n + '/' + W.length; $('#h-wbar').style.width = (n / W.length * 100) + '%';
   $('#h-lv').textContent = lvl(); $('#h-xp').textContent = SAVE.xp; $('#h-xbar').style.width = (SAVE.xp % 100) + '%';
   $('#kotoimg').src = sprURL(KOTO_SPR[stageIdx()], 4);
   const d = dueList().length, b = $('#b-due'); b.hidden = !d; b.textContent = d;
-  $('#dock').classList.toggle('nr', !SAVE.set.romaji); $('#dock').classList.toggle('nv', !SAVE.set.vi);
+  document.body.classList.toggle('nofuri', SAVE.set.furi === false); $('#dock').classList.toggle('nv', !SAVE.set.vi);
 }
 function toast(t) { const e = el('div', 'tst', t); $('#toast').appendChild(e); setTimeout(() => e.remove(), 3100); }
 function award(xp, msg) { const b = lvl(); SAVE.xp += xp; save(); updateHUD(); if (lvl() > b) { toast('🎉 Lên cấp ' + lvl() + '!'); sfx('up'); } else if (msg) toast(msg); }
@@ -101,40 +127,42 @@ const xbtn = '<button class="x" aria-label="Đóng">✕</button>';
 
 /* ---------- Thẻ từ ---------- */
 function cardHTML(w, label) {
+  if (w.p === 'n5') return n5CardHTML(w, label);
   const lv = w.L ? `<span class="chip">Bài ${w.L}</span> ` : '<span class="chip">Từ thêm</span> ';
   return `${xbtn}<div class="cardtop"><img class="pix" src="${sprURL(w.id, 8)}" alt=""><div>
-    <div>${lv}<span class="chip">${PLACES[w.p].jp}</span></div>
-    <div class="kana jp">${w.kana}</div>${w.kj ? `<div class="kanji jp">${w.kj}</div>` : ''}
-    <div class="rm">${w.rm}</div><div style="font-size:22px;font-weight:800">${w.vi}</div>
+    <div>${lv}<span class="chip">${furi(PLACES[w.p].jp)}</span></div>
+    <div class="kana jp keep">${wordRuby(w)}</div>
+    <div style="font-size:22px;font-weight:800">${w.vi}</div>
     ${w.hv ? `<span class="hv">Hán Việt: ${w.hv}</span>` : ''}</div></div>
-    <div class="exbox"><div class="jp" style="font-size:20px">${w.ex[0]}</div><div class="vi">${w.ex[1]}</div></div>
+    <div class="exbox"><div class="jp" style="font-size:20px">${furi(w.ex[0])}</div><div class="vi">${w.ex[1]}</div></div>
     <div class="mn">💡 <b>Mẹo nhớ:</b> ${w.mn}</div>
     <div class="row"><button class="btn" id="c-hear">🔊 Nghe từ</button><button class="btn" id="c-ex">🔊 Nghe câu</button>${label ? `<button class="btn pri" id="c-go">${label}</button>` : ''}</div>`;
 }
 function cardPromise(w, label) {
   return new Promise(res => {
     const box = openModal(cardHTML(w, label), { lock: true, onClose: () => res(false) });
-    box.querySelector('#c-hear').onclick = () => speak(w.kana); box.querySelector('#c-ex').onclick = () => speak(w.ex[0]);
+    box.querySelector('#c-hear').onclick = () => speak(w.kana); box.querySelector('#c-ex').onclick = () => speak((exampleOf(w) || [w.kana])[0]);
     const go = box.querySelector('#c-go'); if (go) go.onclick = () => { modalClose = null; res(true); };
     setTimeout(() => speak(w.kana), 300);
   });
 }
-function showInfo(w) { const box = openModal(cardHTML(w)); box.querySelector('#c-hear').onclick = () => speak(w.kana); box.querySelector('#c-ex').onclick = () => speak(w.ex[0]); }
+function showInfo(w) { const box = openModal(cardHTML(w)); box.querySelector('#c-hear').onclick = () => speak(w.kana); box.querySelector('#c-ex').onclick = () => speak((exampleOf(w) || [w.kana])[0]); }
 
 /* ---------- Quiz một từ → Promise<true|false|null(đóng)> ---------- */
 function distract(w, n, sameScript) {
   const isK = x => /[ァ-ヶ]/.test(x.kana);
-  let pool = shuffle(W.filter(x => x.id !== w.id && (!sameScript || isK(x) === isK(w))));
+  let pool = shuffle(W.filter(x => x.p !== 'n5' && x.id !== w.id && (!sameScript || isK(x) === isK(w))));
   pool = pool.sort((a, b) => (b.p === w.p) - (a.p === w.p) + (Math.random() - .5) * .8);
   return pool.slice(0, n);
 }
 function quizWord(w, kind, hint) {
+  if (w.p === 'n5') return n5Quiz(w, kind);
   return new Promise(res => {
     let html, tries = 0, done = false;
     const head = { pickSprite: 'Chọn hình đúng', listen: 'Nghe và chọn hình', pickKana: 'Đây là từ nào?', type: 'Gõ lại từ này' }[kind];
     if (kind === 'pickSprite' || kind === 'listen') {
       const opts = shuffle([w, ...distract(w, 2)]);
-      html = `${xbtn}<h2>${head}</h2><div class="qbig">${kind === 'listen' ? '<button class="btn" id="q-hear">🔊 Nghe lại</button>' : `<div class="kana jp">${w.kana}</div><div class="rm">${w.rm}</div>${hint ? `<div class="vi" style="opacity:1">${w.vi}</div>` : ''}<button class="btn sm" id="q-hear">🔊</button>`}</div>
+      html = `${xbtn}<h2>${head}</h2><div class="qbig">${kind === 'listen' ? '<button class="btn" id="q-hear">🔊 Nghe lại</button>' : `<div class="kana jp">${wordRuby(w)}</div>${hint ? `<div class="vi" style="opacity:1">${w.vi}</div>` : ''}<button class="btn sm" id="q-hear">🔊</button>`}</div>
         <div class="qopts">${opts.map(o => `<button class="btn" data-id="${o.id}"><img src="${sprURL(o.id, 6)}" alt=""></button>`).join('')}</div><div id="q-res"></div>`;
     } else if (kind === 'pickKana') {
       const opts = shuffle([w, ...distract(w, 3, true)]);
@@ -143,7 +171,7 @@ function quizWord(w, kind, hint) {
     } else {
       const k = /[ァ-ヶ]/.test(w.kana);
       html = `${xbtn}<h2>${head}</h2><div class="qbig"><img class="pix" src="${sprURL(w.id, 8)}" style="width:110px;height:110px;object-fit:contain;background:#9ecbff;border:3px solid #1b1464;padding:6px" alt=""><div style="font-weight:800;font-size:18px">${w.vi}</div>
-        <div class="vi">${k ? 'Từ này viết bằng <b>katakana</b>. ' : ''}Gõ romaji, game tự đổi thành kana. Từ có ー thì gõ “-” hoặc lặp nguyên âm.</div>
+        <div class="vi">${k ? 'Từ này viết bằng <b>katakana</b>. ' : ''}Gõ bằng bàn phím thường, chữ tự thành kana. Từ có ー thì gõ dấu “-”.</div>
         <input class="kin jp" id="q-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gõ ở đây…"><button class="btn pri" id="q-ok">Kiểm tra</button></div><div id="q-res"></div>`;
     }
     const box = openModal(html, { lock: true, onClose: () => { if (!done) res(null); } });
@@ -152,7 +180,7 @@ function quizWord(w, kind, hint) {
     const finish = ok => {
       if (done) return; done = true; sfx(ok ? 'ok' : 'no');
       const r = box.querySelector('#q-res');
-      r.innerHTML = `<div class="res ${ok ? 'ok' : 'no'}">${ok ? '✅ Đúng rồi!' : '❌ Chưa đúng.'} <b class="jp">${w.kana}</b> = ${w.vi}${w.kj ? ` · <span class="jp">${w.kj}</span>` : ''}${w.hv ? ` <small>(${w.hv})</small>` : ''}</div><div class="row"><button class="btn" id="q-ex">🔊</button><button class="btn pri" id="q-next">Tiếp tục ▶</button></div>`;
+      r.innerHTML = `<div class="res ${ok ? 'ok' : 'no'}">${ok ? '✅ Đúng rồi!' : '❌ Chưa đúng.'} <b class="jp keep">${wordRuby(w)}</b> = ${w.vi}${w.hv ? ` <small>(${w.hv})</small>` : ''}</div><div class="row"><button class="btn" id="q-ex">🔊</button><button class="btn pri" id="q-next">Tiếp tục ▶</button></div>`;
       r.querySelector('#q-ex').onclick = () => speak(w.kana);
       r.querySelector('#q-next').onclick = () => { modalClose = null; res(ok); };
       speak(w.kana);
@@ -223,11 +251,11 @@ const dk = { head: $('#dk-head'), body: $('#dk-body'), foot: $('#dk-foot') };
 let NEXT = null;
 function setHead(who, extra) {
   dk.head.innerHTML = '';
-  if (who) { const w = WHO[who]; dk.head.appendChild(el('span', 'tag jp', `${w.n} <small style="font-weight:600">· ${w.vi}</small>`)); }
+  if (who) { const w = WHO[who]; dk.head.appendChild(el('span', 'tag jp', `${furi(w.n)} <small style="font-weight:600">· ${w.vi}</small>`)); }
   if (extra) dk.head.appendChild(el('span', 'vi', extra));
   const sp = el('span'); sp.style.flex = '1'; dk.head.appendChild(sp);
-  const cr = el('button', 'chip' + (SAVE.set.romaji ? ' on' : ''), 'Romaji'), cv2 = el('button', 'chip' + (SAVE.set.vi ? ' on' : ''), 'Dịch');
-  cr.onclick = () => { SAVE.set.romaji = !SAVE.set.romaji; cr.classList.toggle('on'); save(); updateHUD(); };
+  const cr = el('button', 'chip' + (SAVE.set.furi !== false ? ' on' : ''), 'Furigana'), cv2 = el('button', 'chip' + (SAVE.set.vi ? ' on' : ''), 'Dịch');
+  cr.onclick = () => { SAVE.set.furi = SAVE.set.furi === false; cr.classList.toggle('on'); save(); updateHUD(); };
   cv2.onclick = () => { SAVE.set.vi = !SAVE.set.vi; cv2.classList.toggle('on'); save(); updateHUD(); };
   dk.head.append(cr, cv2);
 }
@@ -239,11 +267,11 @@ document.addEventListener('keydown', e => {
 function sayStep(st) {
   return new Promise(res => {
     SPEAKER = st.who; setHead(st.who); sfx('tap');
-    dk.body.innerHTML = `<div class="jp line" id="tx"></div><div class="rm">${st.rm || ''}</div><div class="vi">${st.vi || ''}</div>`;
+    dk.body.innerHTML = `<div class="jp line" id="tx"></div><div class="vi">${st.vi || ''}</div>`;
     dk.foot.innerHTML = '<button class="btn sm" id="d-hear">🔊 Nghe</button><button class="btn pri" id="d-next">▶ Tiếp</button>';
-    const tx = $('#tx'), full = st.jp || ''; let i = 0, typing = true;
-    const timer = setInterval(() => { i++; tx.textContent = full.slice(0, i); if (i >= full.length) { typing = false; clearInterval(timer); } }, 24);
-    const fin = () => { if (typing) { clearInterval(timer); tx.textContent = full; typing = false; } else { NEXT = null; res(); } };
+    const tx = $('#tx'), full = st.jp || '', atoms = furi(full).match(/<ruby>.*?<\/ruby>|[^]/g) || []; let i = 0, typing = true;
+    const timer = setInterval(() => { i++; tx.innerHTML = atoms.slice(0, i).join(''); if (i >= atoms.length) { typing = false; clearInterval(timer); } }, 24);
+    const fin = () => { if (typing) { clearInterval(timer); tx.innerHTML = atoms.join(''); typing = false; } else { NEXT = null; res(); } };
     NEXT = fin; $('#d-next').onclick = fin; $('#d-hear').onclick = () => speak(full); speak(full);
   });
 }
@@ -264,7 +292,7 @@ async function choiceStep(st) {
   for (; ;) {
     const pick = await new Promise(res => {
       SPEAKER = 'me'; setHead('me'); dk.foot.innerHTML = '';
-      dk.body.innerHTML = `<div style="font-size:15px;font-weight:800">${st.q}</div><div class="opts">${opts.map((o, i) => `<button class="opt ${o.dead ? 'dead' : ''}" data-i="${i}"><span class="jp">${o.jp}</span><small class="rm">${o.rm}</small><small class="vi">${o.vi}</small></button>`).join('')}</div>`;
+      dk.body.innerHTML = `<div style="font-size:15px;font-weight:800">${st.q}</div><div class="opts">${opts.map((o, i) => `<button class="opt ${o.dead ? 'dead' : ''}" data-i="${i}"><span class="jp">${furi(o.jp)}</span><small class="vi">${o.vi}</small></button>`).join('')}</div>`;
       dk.body.querySelectorAll('.opt').forEach(b => b.onclick = () => res(opts[+b.dataset.i]));
     });
     if (pick.ok) { sfx('ok'); await sayStep({ who: 'me', jp: pick.jp, rm: pick.rm, vi: pick.vi }); return; }
@@ -275,7 +303,7 @@ function buildStep(st) {
   return new Promise(res => {
     SPEAKER = 'me'; setHead('me', 'Ghép câu'); let bank = shuffle(st.tokens.concat(st.extra || [])).map((t, i) => ({ t, i, used: false })), ans = [];
     const render = msg => {
-      dk.body.innerHTML = `<div style="font-weight:800">${st.vi}</div><div class="tiles ans jp">${ans.map((a, k) => `<button class="tile" data-k="${k}">${a.t}</button>`).join('')}</div><div class="tiles jp">${bank.map((b, i) => `<button class="tile ${b.used ? 'used' : ''}" data-i="${i}">${b.t}</button>`).join('')}</div><div id="b-msg" class="vi" style="opacity:1">${msg || '&nbsp;'}</div>`;
+      dk.body.innerHTML = `<div style="font-weight:800">${st.vi}</div><div class="tiles ans jp">${ans.map((a, k) => `<button class="tile" data-k="${k}">${furi(a.t)}</button>`).join('')}</div><div class="tiles jp">${bank.map((b, i) => `<button class="tile ${b.used ? 'used' : ''}" data-i="${i}">${furi(b.t)}</button>`).join('')}</div><div id="b-msg" class="vi" style="opacity:1">${msg || '&nbsp;'}</div>`;
       dk.body.querySelectorAll('.ans .tile').forEach(b => b.onclick = () => { const a = ans.splice(+b.dataset.k, 1)[0]; bank[a.i0].used = false; sfx('tap'); render(); });
       dk.body.querySelectorAll('.tiles:not(.ans) .tile').forEach(b => b.onclick = () => { const i = +b.dataset.i; bank[i].used = true; ans.push({ t: bank[i].t, i0: i }); sfx('tap'); speak(bank[i].t); render(); });
     };
@@ -283,7 +311,7 @@ function buildStep(st) {
     $('#b-ok').onclick = async () => {
       const got = ans.map(a => a.t).join(''), want = st.tokens.join('');
       if (got === want) { sfx('ok'); const sentence = joinJP(st.tokens) + '。'; await sayStep({ who: 'me', jp: sentence, rm: st.rm, vi: st.vi }); res(); }
-      else { sfx('no'); render(ans.length < st.tokens.length ? 'Chưa đủ từ. Còn thiếu vài mảnh nữa nhé.' : `Chưa đúng thứ tự. Gợi ý: câu bắt đầu bằng 「${st.tokens[0]}」. Nhớ trợ từ đi sau danh từ.`); }
+      else { sfx('no'); render(ans.length < st.tokens.length ? 'Chưa đủ từ. Còn thiếu vài mảnh nữa nhé.' : `Chưa đúng thứ tự. Gợi ý: câu bắt đầu bằng 「${furi(st.tokens[0])}」. Nhớ trợ từ đi sau danh từ.`); }
     };
   });
 }
@@ -292,14 +320,14 @@ function askRound(w, st) {
     SPEAKER = null; setHead(st.who, 'Gõ từ vào chỗ trống'); let tries = 0;
     const tmpl = st.tmpl.replace('＿＿', '<span style="border-bottom:3px solid #1b1464;padding:0 24px">&nbsp;</span>');
     dk.body.innerHTML = `<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><img class="pix" src="${sprURL(w.id, 5)}" style="width:72px;height:72px;object-fit:contain;background:#9ecbff;border:3px solid #1b1464;padding:4px" alt="">
-      <div><div class="jp line">${tmpl}</div><div class="vi" style="opacity:1">Gõ romaji, game tự đổi sang kana.</div></div></div>
+      <div><div class="jp line">${tmpl}</div><div class="vi" style="opacity:1">Gõ bằng bàn phím thường, chữ tự thành kana.</div></div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="kin jp" id="a-in" autocomplete="off" autocapitalize="off" placeholder="gõ ở đây…"><span id="a-msg" class="vi" style="opacity:1"></span></div>`;
     dk.foot.innerHTML = '<button class="btn sm" id="a-hint">💡 Gợi ý</button><button class="btn pri" id="a-ok">Kiểm tra</button>';
     const inp = $('#a-in'), msg = $('#a-msg');
     const chk = async () => {
       const v = canon(toKana(inp.value, true)); if (!v) return;
-      if (v === canon(w.kana)) { sfx('ok'); inp.disabled = true; speak(w.kana); if (!isLearned(w.id)) { learnWord(w.id); award(10, `🌈 Nhặt được: ${w.kana}`); } else award(3); msg.innerHTML = `✅ <b class="jp">${w.kana}</b> = ${w.vi}`; await sleep(900); res(); }
-      else { tries++; sfx('no'); inp.value = ''; if (tries >= 2) { msg.innerHTML = `Đáp án: <b class="jp">${w.kana}</b> (${w.vi})`; inp.disabled = true; await sleep(1600); res(); } else msg.textContent = `Chưa đúng, thử lại! Gợi ý: bắt đầu bằng ${w.kana[0]}`; }
+      if (v === canon(w.kana)) { sfx('ok'); inp.disabled = true; speak(w.kana); if (!isLearned(w.id)) { learnWord(w.id); award(10, `🌈 Nhặt được: ${w.kana}`); } else award(3); msg.innerHTML = `✅ <b class="jp">${wordRuby(w)}</b> = ${w.vi}`; await sleep(900); res(); }
+      else { tries++; sfx('no'); inp.value = ''; if (tries >= 2) { msg.innerHTML = `Đáp án: <b class="jp">${wordRuby(w)}</b> (${w.vi})`; inp.disabled = true; await sleep(1600); res(); } else msg.textContent = `Chưa đúng, thử lại! Gợi ý: bắt đầu bằng ${w.kana[0]}`; }
     };
     bindKana(inp, chk); $('#a-ok').onclick = chk; $('#a-hint').onclick = () => { msg.innerHTML = `${w.vi} · bắt đầu bằng <b class="jp">${w.kana[0]}</b>`; };
     NEXT = null; setTimeout(() => inp.focus(), 50);
@@ -314,7 +342,7 @@ async function askStep(st) {
 function findRound(id, q, who) {
   return new Promise(res => {
     MODE.reveal = true; MODE.hint = null; SPEAKER = who; setHead(who, '🎯 Nhiệm vụ: tìm đồ vật'); let wrong = 0;
-    dk.body.innerHTML = `<div class="jp line">${q.jp}</div><div class="rm">${q.rm}</div><div class="vi" id="f-vi" style="display:none;opacity:1">${q.vi}</div><div id="f-msg" style="font-weight:800"></div>`;
+    dk.body.innerHTML = `<div class="jp line">${furi(q.jp)}</div><div class="vi" id="f-vi" style="display:none;opacity:1">${q.vi}</div><div id="f-msg" style="font-weight:800"></div>`;
     dk.foot.innerHTML = '<button class="btn sm" id="f-hear">🔊 Nghe lại</button><button class="btn sm" id="f-hint">💡 Gợi ý</button>';
     $('#f-hear').onclick = () => speak(q.jp); $('#f-hint').onclick = () => { $('#f-vi').style.display = 'block'; MODE.hint = id; };
     speak(q.jp); NEXT = null;
@@ -322,7 +350,7 @@ function findRound(id, q, who) {
       if (oid === id) {
         MODE.pick = null; MODE.hint = null; sfx('ok'); burstObj(id); award(wrong ? 2 : 4);
         await sayStep({ who, jp: q.reply, rm: q.replyRm, vi: q.replyVi }); res();
-      } else { wrong++; sfx('no'); const o = WORD[oid]; $('#f-msg').innerHTML = `Đó là <b class="jp">${o.kana}</b> (${o.vi}). Thử lại nhé!`; }
+      } else { wrong++; sfx('no'); const o = WORD[oid]; $('#f-msg').innerHTML = `Đó là <b class="jp">${wordRuby(o)}</b> (${o.vi}). Thử lại nhé!`; }
     };
   });
 }
@@ -341,7 +369,7 @@ async function shopStep() {
   await new Promise(res => {
     const got = new Set(); let wrong = 0;
     const draw = () => {
-      dk.body.innerHTML = `<div class="vi" style="opacity:1">Nghe câu khách gọi món rồi bấm đúng 2 món trên kệ:</div><div class="jp line">${jp}</div><div class="rm">${rm}</div><div class="vi" id="f-vi" style="display:none;opacity:1">${vi}</div>
+      dk.body.innerHTML = `<div class="vi" style="opacity:1">Nghe câu khách gọi món rồi bấm đúng 2 món trên kệ:</div><div class="jp line">${furi(jp)}</div><div class="vi" id="f-vi" style="display:none;opacity:1">${vi}</div>
         <div style="display:flex;gap:8px;align-items:center;min-height:56px">🛒 ${[...got].map(i => `<img class="pix" src="${sprURL(i, 3)}" style="width:44px;height:44px;object-fit:contain;background:#9ecbff;border:2px solid #1b1464;padding:2px" alt="">`).join('')}<span id="f-msg" style="font-weight:800"></span></div>`;
     };
     draw(); dk.foot.innerHTML = '<button class="btn sm" id="f-hear">🔊 Nghe lại</button><button class="btn sm" id="f-hint">💡 Gợi ý</button>';
@@ -350,7 +378,7 @@ async function shopStep() {
     MODE.pick = oid => {
       if (need.has(oid) && !got.has(oid)) { got.add(oid); sfx('ok'); burstObj(oid); MODE.hint = null; draw(); if (got.size === 2) { MODE.pick = null; res(); } }
       else if (got.has(oid)) { }
-      else { wrong++; sfx('no'); $('#f-msg').innerHTML = `Đó là <b class="jp">${WORD[oid].kana}</b> (${WORD[oid].vi}) – không phải món khách gọi.`; }
+      else { wrong++; sfx('no'); $('#f-msg').innerHTML = `Đó là <b class="jp">${wordRuby(WORD[oid])}</b> (${WORD[oid].vi}) – không phải món khách gọi.`; }
     };
   });
   MODE.reveal = false; MODE.hint = null;
@@ -368,7 +396,7 @@ async function unlockStep(st) {
   SAVE.opened[st.place] = 1; save(); sfx('up'); burst(160, 90, 40);
   const P = PLACES[st.place];
   await new Promise(res => {
-    const box = openModal(`<h2>🔓 Mở khóa địa điểm mới!</h2><div style="text-align:center;font-size:56px">${P.icon}</div><div class="kana jp" style="text-align:center">${P.jp}</div><div style="text-align:center;font-size:18px">${P.vi}</div><div class="row" style="justify-content:center"><button class="btn" id="u-stay">Ở lại đây</button><button class="btn pri" id="u-go">Đến đó ▶</button></div>`, { lock: true });
+    const box = openModal(`<h2>🔓 Mở khóa địa điểm mới!</h2><div style="text-align:center;font-size:56px">${P.icon}</div><div class="kana jp" style="text-align:center">${furi(P.jp)}</div><div style="text-align:center;font-size:18px">${P.vi}</div><div class="row" style="justify-content:center"><button class="btn" id="u-stay">Ở lại đây</button><button class="btn pri" id="u-go">Đến đó ▶</button></div>`, { lock: true });
     box.querySelector('#u-stay').onclick = () => { modalClose = null; closeModal(); res(); };
     box.querySelector('#u-go').onclick = () => { modalClose = null; closeModal(); res(); STORY_GO = st.place; };
   });
@@ -381,7 +409,7 @@ async function finaleStep() {
     const box = openModal(`<h2>🌸 Chương 1 hoàn thành!</h2><div style="text-align:center"><img class="pix" src="${sprURL(KOTO_SPR[stageIdx()], 8)}" style="width:100px" alt=""></div>
       <p style="font-size:17px;line-height:1.5">Mưa tạnh rồi. Cánh hoa anh đào bay khắp thị trấn. Koto cười rạng rỡ: “Cảm ơn bạn đã nhặt lại tên cho mọi thứ!”</p>
       <p>Bạn đã nhặt <b>${n}/${W.length}</b> từ. Những <b>bóng xám còn lại</b> vẫn đang chờ trong từng khu phố. Mỗi ngày hãy bấm <b>🌫 Ôn tập</b> để sương không phủ lại những từ đã học.</p>
-      <p style="opacity:.7;font-size:14px">Chương 2 (đi mua sắm ở khu phố mới, đi tàu điện, đi hỏi đường…) sẽ đến ở bản sau.</p>
+      <p>Bên kia đường ray còn bốn khu phố nữa, và <b>🚃 Tuyến N5</b> đã mở với đủ 25 ga.</p>
       <div class="row"><button class="btn pri" id="f-ok">Tuyệt!</button></div>`, { lock: true });
     box.querySelector('#f-ok').onclick = () => { modalClose = null; closeModal(); res(); };
   });
@@ -411,7 +439,7 @@ async function talk() {
 }
 function renderIdle() {
   lock(false); const P = PLACES[CUR], unk = P.objs.filter(o => !isLearned(o.id)).length, due = P.objs.filter(o => isDue(o.id)).length;
-  setHead(null); dk.head.insertBefore(el('span', 'tag jp', `${P.icon} ${P.jp}`), dk.head.firstChild);
+  setHead(null); dk.head.insertBefore(el('span', 'tag jp', `${P.icon} ${furi(P.jp)}`), dk.head.firstChild);
   const who = WHO[P.npc.who].vi;
   let t = !SAVE.done[CUR]
     ? `💬 Bấm vào <b>${who}</b> (hoặc nút “Nói chuyện”) để bắt đầu câu chuyện ở đây.`
@@ -453,21 +481,21 @@ HOOK.hit = h => {
 
 /* ---------- Bản đồ, sổ tay, cài đặt, mưa từ ---------- */
 function openMap() {
-  const html = `${xbtn}<h2>🗺 Thị trấn Kotoba</h2><div id="mapbox"><canvas id="mapcv" width="320" height="192"></canvas>${ORDER.map(id => { const P = PLACES[id], pos = MAPPOS[id], open = SAVE.opened[id]; return `<button class="node ${open ? '' : 'lock'} ${id === CUR ? 'here' : ''}" data-id="${id}" style="left:${pos[0] / 3.2}%;top:${(pos[1] + 26) / 1.92}%"><span class="jp">${open ? P.icon : '🔒'} ${P.jp}</span><br><small>${P.vi}</small></button>`; }).join('')}</div><p class="vi" style="opacity:1">Hoàn thành câu chuyện ở mỗi nơi để mở khu tiếp theo.</p>`;
-  const box = openModal(html); drawMap(box.querySelector('#mapcv'));
+  const html = `${xbtn}<h2>🗺 Bản đồ thị trấn</h2><div id="mapbox"><canvas id="mapcv" width="320" height="310"></canvas>${ORDER.map(id => { const P = PLACES[id], pos = MAPPOS[id], open = SAVE.opened[id]; return `<button class="node ${open ? '' : 'lock'} ${id === CUR ? 'here' : ''}" data-id="${id}" style="left:${pos[0] / 3.2}%;top:${(pos[1] + 26) / 3.1}%"><span class="jp">${open ? P.icon : '🔒'} ${furi(P.jp)}</span><br><small>${P.vi}</small></button>`; }).join('')}</div><p class="vi" style="opacity:1">Hoàn thành câu chuyện ở mỗi nơi để mở khu tiếp theo.</p>`;
+  const box = openModal(html); drawMap(box.querySelector('#mapcv')); drawMapSouth(box.querySelector('#mapcv'));
   box.querySelectorAll('.node').forEach(n => n.onclick = () => { const id = n.dataset.id; if (!SAVE.opened[id]) { toast('🔒 Chưa mở. Hoàn thành câu chuyện ở nơi trước đó nhé.'); return; } closeModal(); if (id !== CUR) enterPlace(id); });
 }
 function openBook(tab = 'all') {
-  const tabs = [['all', 'Tất cả'], ['due', '🌫 Cần ôn'], ...ORDER.map(p => [p, PLACES[p].icon + ' ' + PLACES[p].jp])];
-  const list = W.filter(w => tab === 'all' || (tab === 'due' ? isDue(w.id) : w.p === tab)), n = Object.keys(SAVE.words).length;
+  const tabs = [['all', 'Tất cả'], ['due', '🌫 Cần ôn'], ['n5', '🚃 Tuyến N5'], ...ORDER.map(p => [p, PLACES[p].icon + ' ' + furi(PLACES[p].jp)])];
+  const list = W.filter(w => (tab === 'all' && (w.p !== 'n5' || isLearned(w.id))) || (tab === 'n5' && w.ga && isLearned(w.id)) || (tab === 'due' ? isDue(w.id) : w.p === tab && tab !== 'n5')), n = Object.keys(SAVE.words).length;
   const box = openModal(`${xbtn}<h2>📖 Sổ tay · ${n}/${W.length} từ</h2><div class="tabs">${tabs.map(([k, l]) => `<button class="chip ${k === tab ? 'on' : ''}" data-t="${k}">${l}</button>`).join('')}</div>
-    <div class="grid">${list.map(w => { const l = isLearned(w.id), d = isDue(w.id); return `<button class="slot ${l ? (d ? 'due' : '') : 'new'}" data-id="${w.id}"><img src="${sprURL(w.id, 5, l ? null : '#8c8cc8')}" alt=""><span class="k jp">${l ? w.kana : '？？？'}</span><span>${l ? w.vi : 'chưa nhặt'}</span>${w.L ? `<span class="chip">Bài ${w.L}</span>` : ''}</button>`; }).join('') || '<p>Chưa có từ nào ở mục này.</p>'}</div>`);
+    <div class="grid">${list.map(w => { const l = isLearned(w.id), d = isDue(w.id); return `<button class="slot ${l ? (d ? 'due' : '') : 'new'}" data-id="${w.id}">${w.p === 'n5' ? vis(w, 48) : `<img src="${sprURL(w.id, 5, l ? null : '#8c8cc8')}" alt="">`}<span class="k jp">${l ? wordRuby(w) : '？？？'}</span><span>${l ? w.vi : 'chưa nhặt'}</span>${w.L ? `<span class="chip">Bài ${w.L}</span>` : ''}</button>`; }).join('') || '<p>Chưa có từ nào ở mục này.</p>'}</div>`);
   box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => openBook(b.dataset.t));
   box.querySelectorAll('.slot').forEach(b => b.onclick = () => { const w = WORD[b.dataset.id]; if (isLearned(w.id)) showInfo(w); else { toast(`Đi đến ${PLACES[w.p].jp} để nhặt từ này.`); } });
 }
 function openSettings() {
   const sw = (k, l) => `<div class="sw"><span>${l}</span><button class="chip ${SAVE.set[k] ? 'on' : ''}" data-k="${k}">${SAVE.set[k] ? 'BẬT' : 'TẮT'}</button></div>`;
-  const box = openModal(`${xbtn}<h2>⚙ Cài đặt</h2>${sw('voice', '🔊 Giọng đọc tiếng Nhật')}${sw('sfx', '🎵 Hiệu ứng âm thanh')}${sw('music', '🎶 Nhạc nền nhẹ')}${sw('labels', '🏷 Hiện tên kana dưới đồ vật đã học')}${sw('romaji', 'Hiện romaji trong hội thoại')}${sw('vi', 'Hiện tiếng Việt trong hội thoại')}
+  const box = openModal(`${xbtn}<h2>⚙ Cài đặt</h2>${sw('voice', '🔊 Giọng đọc tiếng Nhật')}${sw('sfx', '🎵 Hiệu ứng âm thanh')}${sw('music', '🎶 Nhạc nền nhẹ')}${sw('labels', '🏷 Hiện tên kana dưới đồ vật đã học')}${sw('furi', 'Hiện furigana trên chữ Hán')}${sw('vi', 'Hiện tiếng Việt trong hội thoại')}
     <h3 style="margin:14px 0 4px">💾 Sao lưu tiến độ</h3><p class="vi" style="opacity:1;margin:0 0 6px">Tiến độ lưu trong trình duyệt này. Hãy copy mã dưới đây để giữ lại / chuyển sang máy khác.</p>
     <textarea id="s-code" readonly>${btoa(unescape(encodeURIComponent(JSON.stringify(SAVE))))}</textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn sm" id="s-copy">Copy mã</button><button class="btn sm" id="s-imp">Nhập mã…</button><button class="btn sm" id="s-all">🔓 Mở khóa mọi khu</button><button class="btn sm" id="s-reset" style="background:#ff9aa8">Xóa & chơi lại</button></div><div id="s-msg" class="vi"></div>`);
@@ -479,10 +507,10 @@ function openSettings() {
 }
 function rainGame() {
   if (BUSY || MODE.lock) return;
-  const pool = W.filter(w => isLearned(w.id)); if (pool.length < 3) { toast('Cần nhặt ít nhất 3 từ trước khi chơi Mưa từ.'); return; }
+  const pool = W.filter(w => isLearned(w.id) && !/[〜\s、]/.test(w.kana) && w.kana.length < 9); if (pool.length < 3) { toast('Cần nhặt ít nhất 3 từ trước khi chơi Mưa từ.'); return; }
   const box = openModal(`${xbtn}<h2>☔ Mưa từ</h2><p class="vi" style="opacity:1;margin:0 0 6px">Giọt mưa mang theo đồ vật. Gõ <b>tên kana</b> của nó trước khi chạm đất!</p>
     <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:6px"><span id="rg-s">Điểm: 0</span><span id="rg-l">❤❤❤</span><span id="rg-t">60s</span></div><div id="rainarea"></div>
-    <div class="row" style="justify-content:center"><input class="kin jp" id="rg-in" autocomplete="off" autocapitalize="off" placeholder="gõ romaji…"><button class="btn pri" id="rg-go">▶ Bắt đầu</button></div><div id="rg-res"></div>`, { lock: true });
+    <div class="row" style="justify-content:center"><input class="kin jp" id="rg-in" autocomplete="off" autocapitalize="off" placeholder="gõ ở đây…"><button class="btn pri" id="rg-go">▶ Bắt đầu</button></div><div id="rg-res"></div>`, { lock: true });
   const area = box.querySelector('#rainarea'), inp = box.querySelector('#rg-in'); let run = false, raf = 0, drops = [], score = 0, lives = 3, tleft = 60, last = 0, spawn = 0;
   const stop = () => { run = false; cancelAnimationFrame(raf); }; modalClose = stop;
   const end = () => {
@@ -492,7 +520,7 @@ function rainGame() {
   const hud = () => { box.querySelector('#rg-s').textContent = 'Điểm: ' + score; box.querySelector('#rg-l').textContent = '❤'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives)); box.querySelector('#rg-t').textContent = Math.ceil(tleft) + 's'; };
   const tick = ts => {
     if (!run) return; const dt = Math.min(50, ts - last || 16); last = ts; tleft -= dt / 1000; spawn -= dt;
-    if (spawn <= 0) { const w = pool[rnd(pool.length)], d = el('div', 'drop', `<img src="${sprURL(w.id, 4)}" alt=""><div>${w.vi}</div>`); d.style.left = (40 + rnd(Math.max(1, area.clientWidth - 80))) + 'px'; d.style.top = '-60px'; area.appendChild(d); drops.push({ el: d, w, y: -60 }); spawn = Math.max(900, 2300 - score * 40); }
+    if (spawn <= 0) { const w = pool[rnd(pool.length)], d = el('div', 'drop', `${w.p === 'n5' ? vis(w, 48) : `<img src="${sprURL(w.id, 4)}" alt="">`}<div>${w.vi}</div>`); d.style.left = (40 + rnd(Math.max(1, area.clientWidth - 80))) + 'px'; d.style.top = '-60px'; area.appendChild(d); drops.push({ el: d, w, y: -60 }); spawn = Math.max(900, 2300 - score * 40); }
     const H = area.clientHeight, v = (H + 60) / (9000 / (1 + score * .03));
     drops.forEach(d => { d.y += v * dt; d.el.style.top = d.y + 'px'; });
     drops = drops.filter(d => { if (d.y > H - 62) { d.el.remove(); lives--; sfx('no'); return false; } return true; });
@@ -526,4 +554,4 @@ function start() {
   setInterval(updateHUD, 30000);
   requestAnimationFrame(frame);
 }
-start();
+/* start() được gọi ở cuối n5.js, sau khi mọi dữ liệu đã nạp */

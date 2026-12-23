@@ -72,6 +72,7 @@ ${Blocks.divider('eggs')}
   Router.on(/^\/ngoai-ngu\/ielts\/([\w-]+)\/(\d+)$/, (v, b, n) => IW.lessonPage(v, b, +n));
   Router.on(/^\/ngoai-ngu\/khoa\/([\w-]+)$/, (v, b) => GC.outline(v, b));
   Router.on(/^\/ngoai-ngu\/khoa\/([\w-]+)\/(\d+)$/, (v, b, n) => GC.lessonPage(v, b, +n));
+  Router.on(/^\/ngoai-ngu\/kotoba$/, v => Kotoba.page(v));
   Router.on(/^\/ngoai-ngu\/(\w+)$/, (v, id) => Lang.course(v, id));
   Router.on(/^\/ngoai-ngu\/(\w+)\/([\w-]+)$/, (v, id, t) => Lang.course(v, id, t));
   Router.on(/^\/hoc-vien$/, v => Academy.home(v));
@@ -81,8 +82,7 @@ ${Blocks.divider('eggs')}
   Router.on(/^\/thu$/, v => Mail.page(v));
   Router.on(/^\/so-tem$/, v => Stamps.page(v));
   Router.on(/^\/thu-cung$/, v => Pet.page(v));
-  Router.on(/^\/the-gioi$/, v => World.page(v));
-  Router.on(/^\/the-gioi\/(\d+)$/, (v, n) => World.lesson(v, n));
+  Router.on(/^\/the-gioi(\/\d+)?$/, () => Router.go('/ngoai-ngu/kotoba'));   // khu cũ, nay là game Kotoba trong Ngoại ngữ
   Router.on(/^\/cai-dat$/, v => Settings.page(v));
   Planner.remind();
   window.addEventListener('hashchange', () => Router.resolve());

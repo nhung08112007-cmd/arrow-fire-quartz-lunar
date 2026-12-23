@@ -244,7 +244,7 @@ const Lang = {
           <p>Mỗi ngôn ngữ là một lớp học. Bên trong chia theo <b>Sách › Bài › Phần</b>. Có flashcard đầy đủ, ôn lặp lại ngắt quãng, nghe chép, trò chơi, ngữ pháp và gia sư AI.</p>
           <div class="lh-acts"><button class="btn pri big" id="addCourse">＋ Mở lớp ngôn ngữ mới</button><button class="btn big" id="addPack">📚 Thư viện giáo trình</button><a class="btn big" href="#/ngoai-ngu/giao-trinh">📘 Học theo giáo trình</a></div></div>
       </header>
-      <div class="course-grid">${courses.map(c => {
+      <div class="course-grid">${Kotoba.card()}${courses.map(c => {
         const cs = Store.list('cards').filter(x => x.courseId === c.id); const due = cs.filter(x => x.seen && (x.due || 0) <= Date.now()).length;
         return `<a class="course-card" href="#/ngoai-ngu/${c.id}" style="--cc:${c.color}">
           <span class="cc-flag">${c.flag}</span><h3>${esc(c.name)}</h3>
