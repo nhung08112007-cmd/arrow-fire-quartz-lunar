@@ -242,7 +242,7 @@ const Lang = {
         <div class="ph-art scene">${Art.scene('lang')}</div>
         <div class="ph-txt"><div class="kicker">Tầng 3 · Lớp Ngoại Ngữ</div><h1>Lớp học của thầy Ếch Kính</h1>
           <p>Mỗi ngôn ngữ là một lớp học. Bên trong chia theo <b>Sách › Bài › Phần</b>. Có flashcard đầy đủ, ôn lặp lại ngắt quãng, nghe chép, trò chơi, ngữ pháp và gia sư AI.</p>
-          <div class="lh-acts"><button class="btn pri big" id="addCourse">＋ Mở lớp ngôn ngữ mới</button><button class="btn big" id="addPack">📚 Thư viện giáo trình</button><a class="btn big" href="#/ngoai-ngu/giao-trinh">📘 Học theo giáo trình</a></div></div>
+          <div class="lh-acts"><button class="btn pri big" id="addCourse">＋ Mở lớp ngôn ngữ mới</button><button class="btn big" id="addPack">📚 Thư viện giáo trình</button><a class="btn big" href="dao/index.html">🏝 Đảo Gọi Tên</a><a class="btn big" href="#/ngoai-ngu/giao-trinh">📘 Học theo giáo trình</a></div></div>
       </header>
       <div class="course-grid">${courses.map(c => {
         const cs = Store.list('cards').filter(x => x.courseId === c.id); const due = cs.filter(x => x.seen && (x.due || 0) <= Date.now()).length;

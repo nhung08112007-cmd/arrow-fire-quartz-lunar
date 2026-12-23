@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đảo Gọi Tên</title>
+<meta name="claude:search" content="Game pixel học từ vựng tiếng Trung HSK 3.0. Người chơi nuôi thú Mầm trên hòn đảo mất tên gọi: gõ pinyin rồi chọn chữ Hán để bóng xám hiện màu, sửa cầu bằng từ nối, bắt hồn chữ trừu tượng, ban đêm giữ đèn chống sương mù. Virtual pet and vocabulary survival game.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Nunito:wght@700;900&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--k:#3a1f4d;--w:#fffaf0;--v:#a98be8;--vd:#6b4aa8;--vl:#e6dbff;--t:#49b6a6;--p:#ff9ebb;--r:#d93d62;--y:#ffd34d;--g:#58c48a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;color:var(--k);font:700 16px/1.45 Nunito,system-ui,sans-serif;background:var(--t) repeating-linear-gradient(135deg,#49b6a6 0 14px,#57c2b1 14px 28px);overflow-x:clip}
+#app{max-width:520px;margin:auto;padding:8px;display:flex;flex-direction:column;gap:8px;min-height:100dvh}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+.px,h1{font-family:VT323,monospace;font-weight:400}
+.zh{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+.box{background:var(--w);border:3px solid var(--k);box-shadow:0 4px 0 var(--k)}
+#hud{display:flex;align-items:center;gap:4px 9px;padding:4px 5px 4px 9px;flex-wrap:wrap}
+#hud .s{display:flex;align-items:center;gap:3px;font:22px/1 VT323,monospace;white-space:nowrap}
+#hud img{width:22px;height:22px;image-rendering:pixelated}
+#hud .day{font:26px/1 VT323,monospace}
+#hud nav{margin-left:auto;display:flex;gap:4px}
+#hud nav button{border:2px solid var(--k);background:var(--vl);min-height:40px;padding:0 9px;font:20px/1 VT323,monospace}
+#stage{position:relative;width:min(100%,max(250px,calc((100dvh - 476px)*1.36)));margin:0 auto;border:3px solid var(--k);box-shadow:0 4px 0 var(--k);background:var(--k);line-height:0}
+#cv{width:100%;aspect-ratio:240/176;display:block;touch-action:manipulation}
+#title{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:var(--w);border:2px solid var(--k);font:22px/1 VT323,monospace;padding:4px 12px;white-space:nowrap}
+#title:empty{display:none}
+#dock{background:var(--w);border:12px solid transparent;border-image-slice:12 fill;border-image-repeat:round;padding:2px 4px 4px;display:flex;flex-direction:column;gap:7px}
+#dock p{margin:0}
+.q{font-size:17px}.big{font-size:44px;line-height:1.15;text-align:center;font-weight:700}
+.sent{font-size:21px;line-height:1.5;font-weight:500}
+.gap{display:inline-block;min-width:2.4em;border-bottom:3px dashed var(--r);text-align:center;color:var(--r);font-weight:700}
+.py{color:var(--vd);font-size:20px;text-align:center}
+.sm{font-size:14px;line-height:1.4}.c{text-align:center}
+.tip{background:var(--vl);padding:8px 10px;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 0}
+.btn{border:3px solid var(--k);background:var(--w);box-shadow:0 3px 0 var(--k);min-height:46px;padding:6px 10px;font-weight:900}
+.btn:active,.keys button:active{transform:translateY(3px);box-shadow:none}
+.btn.pri{background:var(--v)}.btn.y{background:var(--y)}.btn.night{background:var(--k);color:var(--w)}
+.btn[disabled]{opacity:.45;cursor:default}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.g2 .zh{font-size:23px;font-weight:700}
+.site{text-align:left;display:grid;gap:3px;align-content:center}.site small{font-size:13px}
+.bar{height:8px;border:2px solid var(--k);background:#fff}.bar i{display:block;height:100%;background:var(--g)}
+.ok{background:var(--g)!important}.no{background:#ffb0bd!important}
+#ime{display:flex;align-items:center;gap:6px;min-height:42px;border:3px solid var(--k);background:#fff;padding:2px 10px;font:27px/1 VT323,monospace;letter-spacing:1px}
+#ime b{font-weight:400}#ime:after{content:"";width:3px;height:24px;background:var(--r);animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+#cand{display:flex;gap:6px;min-height:46px;align-items:center}
+#cand button{flex:1;border:3px solid var(--k);background:var(--y);min-height:46px;font-size:22px;font-weight:700;padding:0 2px;white-space:nowrap}
+.keys{display:grid;gap:5px}.keys div{display:flex;gap:4px;justify-content:center}
+.keys button{flex:1 1 0;max-width:46px;height:44px;padding:0;border:2px solid var(--k);background:var(--vl);box-shadow:0 2px 0 var(--k);font:26px/1 VT323,monospace}
+.keys .w{max-width:70px;flex:1.5 1 0;background:var(--p)}
+.list{display:grid;gap:6px;max-height:52vh;overflow:auto}
+.list button{display:grid;grid-template-columns:5.2em 1fr auto;gap:8px;align-items:center;text-align:left;border:2px solid var(--k);background:#fff;padding:5px 8px;min-height:46px}
+.list .zh{font-size:19px;font-weight:700}
+.pips{display:flex;gap:2px}.pips i{width:8px;height:14px;border:2px solid var(--k);background:#fff}.pips i.on{background:var(--g)}
+textarea{width:100%;font:16px monospace;border:3px solid var(--k);padding:6px;height:80px}
+#toast{position:fixed;left:50%;top:104px;transform:translateX(-50%);z-index:9;pointer-events:none;width:max-content;max-width:90%}
+#toast div{background:var(--y);border:3px solid var(--k);padding:6px 14px;margin-bottom:6px;font-weight:900;animation:up .2s}
+@keyframes up{from{transform:translateY(10px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud" class="box"></header>
+  <div id="stage"><canvas id="cv" width="960" height="704" role="img" aria-label="Cảnh trên đảo"></canvas><div id="title"></div></div>
+  <main id="dock" aria-live="polite"></main>
+</div>
+<div id="toast" role="status"></div>
+<script src="words.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

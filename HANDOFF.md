@@ -59,6 +59,14 @@ App cá nhân tiếng Việt, viết bằng JS thuần, lưu dữ liệu bằng 
   - `js/lang*.js` — lớp học, sách › bài › phần, thẻ ôn lặp lại ngắt quãng (SRS).
   - `js/packs.js` — gói từ dựng sẵn, gồm Minna N5 và HSK 3.0 cấp 1–4 (`js/data/hsk3.js`).
 
+## Game "Đảo Gọi Tên" (thư mục `dao/`, bản chơi thử)
+
+Game nuôi thú + sinh tồn học từ HSK 3.0; vào từ khu Ngoại ngữ. Nhân vật, tên, hình đều là bản gốc (Mầm, cô Bông, chú Cộc).
+- `tools/dao/build-words.js` — chọn từ, mẹo nhớ, tình huống; sinh ra `dao/words.js` (không sửa tay tệp này).
+- `dao/art.js` — hình pixel vẽ bằng lệnh. `dao/game.js` — bậc nhớ 1–4, 5 địa điểm, đêm sương, nhà, sao lưu. Lưu ở localStorage `dao-goi-ten-v1`.
+- `tools/dao/test.js` — tự chơi thử hết một vòng ở khổ 390px.
+- Bản thử có 42 từ. Người dùng thấy vui thì mới mở rộng ra 2.000 từ.
+
 ## Dự án đang làm: giáo trình 《新HSK教程3》 (FLTRP, 12/2025)
 
 **Nguồn trên Drive** (người dùng đã chia sẻ; tải được bằng `curl` từ `https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t`):
