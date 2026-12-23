@@ -15,6 +15,27 @@ const PWA = {
     window.addEventListener('appinstalled', () => { this.prompt = null; toast('📲 Đã cài Chữ-tchi vào máy!', 'ok'); this.persist(); this.status(); });
     // xin giữ dữ liệu: trình duyệt sẽ không tự xoá khi máy thiếu bộ nhớ / lâu không mở
     setTimeout(() => this.persist(), 3000);
+    // báo khi có bản mới (trang đang mở vẫn chạy code cũ cho tới khi tải lại)
+    if (location.protocol !== 'file:') {
+      setTimeout(() => this.checkUpdate(), 5000);
+      window.addEventListener('hashchange', () => this.checkUpdate());
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) this.checkUpdate(); });
+    }
+  },
+  _chk: 0,
+  async checkUpdate() {
+    if (Date.now() - this._chk < 30000 || document.getElementById('updBar')) return;
+    this._chk = Date.now();
+    try {
+      const ver = s => (s.match(/js\/academy\.js\?v=(\d+)/) || [])[1];
+      const res = await fetch('index.html?t=' + Date.now(), { cache: 'no-store' }); if (!res.ok) return;
+      const now = ver(await res.text()), mine = ver(document.querySelector('script[src*="js/academy.js"]')?.getAttribute('src') || '');
+      if (!now || !mine || now <= mine || document.getElementById('updBar')) return;
+      const b = document.createElement('button'); b.id = 'updBar'; b.className = 'btn pri'; b.textContent = '✨ Có bản mới — bấm để tải lại';
+      b.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999';
+      b.onclick = () => { Store.flush(); setTimeout(() => location.reload(), 300); };
+      document.body.appendChild(b);
+    } catch (_) { }
   },
   section() {
     return `<section class="set-sec" id="pwaSec"><h2>📲 Cài vào điện thoại / máy tính</h2>

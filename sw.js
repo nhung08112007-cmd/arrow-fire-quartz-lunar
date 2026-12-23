@@ -30,7 +30,8 @@ self.addEventListener('fetch', e => {
   const u = new URL(req.url);
   if (u.origin === self.location.origin) {
     e.respondWith((async () => {
-      const net = fetch(req).then(r => { put(req, r.clone()); return r; });
+      // trang chính: luôn hỏi lại máy chủ, không dùng bộ nhớ đệm HTTP (nếu không, bản mới bị trễ tới 10 phút)
+      const net = (req.mode === 'navigate' ? fetch(req, { cache: 'no-cache' }) : fetch(req)).then(r => { put(req, r.clone()); return r; });
       try { return await Promise.race([net, timeout(4000)]); }
       catch (_) {
         const hit = await caches.match(req) || (req.mode === 'navigate' ? await caches.match('./index.html') || await caches.match('./') : null);
