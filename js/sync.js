@@ -7,7 +7,7 @@
    ========================================================= */
 const Sync = {
   FILE: 'chutchi-sync.json',
-  LOCAL_ONLY: ['tbdata'],   // nội dung giáo trình có bản quyền: chỉ ở máy này
+  LOCAL_ONLY: ['tbdata', 'acadread'],   // nội dung giáo trình có bản quyền: chỉ ở máy này
   LS_TOKEN: 'ct_gh_token', LS_META: 'ct_sync_meta', LS_BASE: 'ct_sync_base',
   busy: false, _t: null,
 

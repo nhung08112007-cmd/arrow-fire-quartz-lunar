@@ -21,9 +21,12 @@ const Academy = {
   LOOK: [['describe', 'Mô tả', 'Chỉ kể những gì mắt thấy: hình, màu, người, vật, vị trí. Chưa đánh giá, chưa đoán ý.'], ['analyze', 'Phân tích', 'Các yếu tố được sắp xếp thế nào: bố cục, đường dẫn mắt, ánh sáng, màu, nét, tỉ lệ.'], ['interpret', 'Diễn giải', 'Theo bạn tác phẩm nói về điều gì? Chỉ ra chi tiết nào làm bằng chứng.'], ['judge', 'Đánh giá', 'Tác phẩm có thành công không — theo tiêu chí nào? Bạn có đổi ý so với ấn tượng đầu không?']],
 
   isL(l) { return l.kind === 'lang' || l.kind === 'thi'; },
-  stepsOf(l) {
+  /* bài đọc trích từ sách (nhập từ tệp riêng, chỉ lưu trên máy này) */
+  readingsFor(cid, lid) { return Store.find('acadread', cid)?.data?.readings?.[lid] || null; },
+  stepsOf(l, cid) {
     if (this.isL(l)) return [['q', '🎯', 'Mục tiêu'], ...(l.lecture?.length ? [['lecture', '🎓', 'Bài giảng']] : []), ...(l.kind === 'thi' && !l.texts?.length && !l.text ? [] : [['read', '📜', 'Văn bản']]), ['concepts', l.kind === 'thi' ? '💡' : '🔤', l.kind === 'thi' ? 'Khái niệm' : 'Chữ & từ'], ['practice', '✏️', l.kind === 'thi' ? 'Luyện đề' : 'Luyện tập'], ['socra', '🧑‍🏫', 'Hỏi gia sư'], ['feyn', '✍️', l.kind === 'thi' ? 'Tự giảng & tự luận' : 'Tự dịch & tự giảng']];
     const st = this.STEPS.map((x, i) => i === 1 && l.kind === 'art' ? ['look', '👁', 'Nhìn chậm'] : x);
+    if (cid && this.readingsFor(cid, l.id)) st.splice(1, 0, ['book', '📖', 'Đọc kèm sách']);
     if (l.dilemma || l.drills?.length) st.splice(st.findIndex(x => x[0] === 'arg') + 1, 0, ['lab', '🧪', 'Thí nghiệm & kiểm định']);
     if (l.lecture?.length) st.splice(1, 0, ['lecture', '🎓', 'Bài giảng']);
     return st;
@@ -107,12 +110,12 @@ const Academy = {
       <header class="ac-head" style="--cc:${c.color || '#e3d4ff'}"><span class="ac-ic big">${c.icon || '📘'}</span><div><h1>${esc(c.title)}</h1><p>${esc(c.desc || '')}</p>
         <div class="row"><span class="tag">${done}/${ls.length} bài</span><span class="tag">${this.concepts(cid).length} khái niệm đang ôn</span>
         ${due ? `<button class="btn pri sm" id="acRv">💡 Ôn ${due} khái niệm</button>` : ''}
-        ${ls.some(l => l.exam) ? '<button class="btn pri sm" id="acOutline">📌 Tóm tắt khoá</button>' : ''}<button class="btn sm" id="acExp">⤓ Xuất JSON</button>${custom ? '<button class="btn sm" id="acDel">🗑 Xoá khoá</button>' : ''}</div></div></header>
+        ${ls.some(l => l.exam) ? '<button class="btn pri sm" id="acOutline">📌 Tóm tắt khoá</button>' : ''}${c.id === 'west-phil' ? `<button class="btn sm" id="acRead">${Store.find('acadread', cid) ? '📖 Bài đọc đã nhập · nhập lại' : '📖 Nhập bài đọc từ sách'}</button>` : ''}<button class="btn sm" id="acExp">⤓ Xuất JSON</button>${custom ? '<button class="btn sm" id="acDel">🗑 Xoá khoá</button>' : ''}</div></div></header>
       ${c.intro ? `<details class="ac-intro" ${this.recs().some(r => r.kind === 'lesson' && r.course === cid) ? '' : 'open'}><summary>📋 Giới thiệu môn học</summary><div class="rich">${c.intro}</div></details>` : ''}
       ${c.branches ? `<div class="ac-filter"><button class="btn sm pri" data-f="">Tất cả</button><button class="btn sm" data-f="core">⚡ Vòng 1 · Xương sống</button>${c.branches.map(b => `<button class="btn sm" data-f="${b.id}" title="${esc(b.desc || '')}">${b.icon} ${esc(b.name)}</button>`).join('')}</div>` : ''}
       ${c.parts.map((p, pi) => `<section class="ac-part"><h2>${esc(p.title)}</h2><div class="ac-lessons">${p.lessons.map((l, li) => {
         const r = Store.find('acad', `L:${cid}:${l.id}`), st = r?.done ? 'done' : r ? 'go' : '';
-        const sts = this.stepsOf(l), soon = !l.concepts && this.isBuiltin(cid);
+        const sts = this.stepsOf(l, cid), soon = !l.concepts && this.isBuiltin(cid);
         return `<a class="ac-lesson ${st} ${soon && !l.preview ? 'soon' : ''}" data-br="${(l.branches || []).join(' ')}" data-core="${l.core ? 1 : ''}" href="#/hoc-vien/${cid}/${l.id}"><span class="ac-no">${st === 'done' ? '✓' : ls.findIndex(x => x.id === l.id) + 1}</span><div><b>${esc(l.title)}</b><small>${esc(l.sub || '')}</small>
           ${st === 'go' ? `<small class="ac-st">Đang ở bước ${Math.min(r.step || 0, sts.length - 1) + 1}/${sts.length} · ${sts[Math.min(r.step || 0, sts.length - 1)][2]}</small>` : ''}${soon && l.preview ? '<small class="ac-st">🔭 xem trước · sẽ soạn sâu</small>' : soon ? '<small class="ac-st">🕓 đang soạn</small>' : !l.concepts ? '<small class="ac-st">chưa soạn nội dung</small>' : ''}</div>${l.core ? '<span class="tag">⚡ V1</span>' : ''}${l.kind === 'art' ? '<span class="tag">🎨 nhìn chậm</span>' : ''}${l.lecture ? `<span class="tag">🎓 ~${this.mins(l)} phút</span>` : ''}</a>`;
       }).join('')}</div></section>`).join('')}
@@ -121,6 +124,18 @@ const Academy = {
     </div>`;
     $('#acRv') && ($('#acRv').onclick = () => this.review(view, cid));
     $('#acOutline') && ($('#acOutline').onclick = () => this.outline(c));
+    $('#acRead') && ($('#acRead').onclick = () => {
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+      inp.onchange = async () => {
+        try {
+          const d = JSON.parse(await inp.files[0].text());
+          if (d.format !== 'chutchi-readings@1' || d.course !== cid || !d.readings) throw new Error('Không phải tệp bài đọc của khoá này');
+          Store.upsert('acadread', { id: cid, data: d, at: Date.now() }); Store.flush();
+          toast(`Đã nhập bài đọc cho ${Object.keys(d.readings).length} bài — chỉ lưu trên máy này`, 'ok', 4000); this.course(view, cid);
+        } catch (e) { toast(e.message || 'Tệp không đọc được', 'err'); }
+      };
+      inp.click();
+    });
     const flt = $$('.ac-filter [data-f]', view);
     flt.forEach(b => b.onclick = () => {
       flt.forEach(x => x.classList.toggle('pri', x === b));
@@ -174,7 +189,7 @@ const Academy = {
     if (!l.concepts && this.isBuiltin(cid)) { view.innerHTML = `<div class="page acad"><div class="ac-crumb"><a href="#/hoc-vien">🏛 Học viện</a> › <a href="#/hoc-vien/${cid}">${esc(c.title)}</a></div><div class="empty big">${Art.creature('prof', { size: 100, mood: 'joy' })}<h2>${esc(l.title)}</h2><p class="muted">${esc(l.sub || '')}</p><p>Bài này đang được soạn. Hãy học các bài trước theo thứ tự nhé.</p><a class="btn pri" href="#/hoc-vien/${cid}">← Về đề cương</a></div></div>`; return; }
     if (!l.concepts) return this.draftLesson(view, c, l);
     const r = this.lrec(cid, lid); r.n = r.n || {};
-    const steps = this.stepsOf(l), LAST = steps.length - 1;
+    const steps = this.stepsOf(l, cid), LAST = steps.length - 1;
     if (step != null) r.step = step;
     const S = Math.min(r.step || 0, LAST);
     const ls = this.lessons(c), idx = ls.findIndex(x => x.id === lid), nextL = ls[idx + 1];
@@ -228,6 +243,13 @@ const Academy = {
       ${l.books?.length ? `<div class="ac-book">📕 <b>Đọc trước trong sách của bạn:</b><ul>${l.books.map(b => `<li>${esc(b.book)} — <i>${esc(b.loc || '')}</i></li>`).join('')}</ul></div>` : ''}
       <p class="muted">Bài này mới ở mức xem trước (chưa có bài giảng, khái niệm, bài tập). Đọc phần sách gợi ý để đi trước một bước, hoặc nhờ mình soạn sâu bài này.</p>
       <a class="btn pri" href="#/hoc-vien/${cid}">← Về đề cương</a></div>`;
+  },
+  step_book(el, c, l, r, cid) {
+    const R = this.readingsFor(cid, l.id) || [];
+    const para = s => esc(s || '').split('\n\n').map(x => `<p>${x}</p>`).join('');
+    el.innerHTML = `<p class="muted">Đoạn cắt từ sách của bạn, đúng mục được chỉ ở bước đầu — đọc ngay đây, khỏi giở sách. <b>Chỉ lưu trên máy này</b>, không đưa lên mạng.</p>
+      ${R.map((x, i) => `<article class="ac-passage"><h3>${i + 1}. ${esc(x.title)}</h3><div class="ac-src">📕 ${esc(x.book)} · ~${x.words} chữ</div><div class="rich ac-bk">${para(x.text)}</div></article>`).join('')}
+      <h3>Ghi chép khi đọc</h3>${this.ta(r, 'bk', 'Ý nào làm bạn đổi suy nghĩ? Chỗ nào chưa hiểu?', 4)}`;
   },
   step_lab(el, c, l, r) {
     const d = l.dilemma;
