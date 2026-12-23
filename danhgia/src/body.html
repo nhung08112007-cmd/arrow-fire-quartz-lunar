@@ -1,0 +1,70 @@
+
+<div id="app">
+<header>
+  <div class="brand"><i><svg viewBox="0 0 24 24" fill="none" stroke="#1d1a4f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></i><span>Đánh giá trong giáo dục</span></div>
+  <nav id="tabs" aria-label="Chương"></nav>
+  <div class="prog" title="Số cảnh đã xem"><div class="pb"><i id="pBar"></i></div><b id="pTxt"></b></div>
+  <button class="cbtn" id="bExam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM9 12l2 2 4-4M9 18h6"/></svg><span class="keep">Phòng thi</span></button>
+  <button class="cbtn" id="bTheme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button>
+</header>
+<main>
+  <section id="theater">
+    <div id="stageWrap"><div id="screen">
+    <div id="frame">
+      <svg id="film" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">
+        <defs id="defs">
+          <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop id="skyA" offset="0" stop-color="#7cc8f2"/><stop id="skyB" offset="1" stop-color="#d9f1ff"/></linearGradient>
+          <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".65" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient>
+        </defs>
+        <g id="world">
+          <rect id="sky" x="-200" y="-200" width="2000" height="1700" fill="url(#skyG)"/>
+          <g id="sun"></g><g id="clouds"></g>
+          <g id="sets"></g><g id="back"></g><g id="props"></g><g id="actors"></g><g id="front"></g><g id="fx"></g>
+        </g>
+        <rect x="-100" y="-100" width="1800" height="1500" fill="url(#vig)" opacity=".5" pointer-events="none"/>
+        <g id="hud"><g id="bubbles"></g><g id="cards"></g><g id="titlecard"></g></g>
+      </svg>
+      <div id="beatno">1/5</div>
+      <div id="holdIco">đợi giọng đọc</div>
+      <div id="quizOv" hidden></div>
+      <div id="startOv"><div class="st">
+        <h1>Đánh giá trong giáo dục<br><span>Phim hoạt hình ôn thi trắc nghiệm</span></h1>
+        <p>46 cảnh theo trọn 3 chương giáo trình, có thuyết minh, bẫy thi và câu hỏi cuối mỗi cảnh</p>
+        <button id="startGo" aria-label="Bắt đầu"><svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z" fill="#fff"/></svg></button>
+        <div id="startList"></div>
+      </div></div>
+    </div>
+    <div id="subs"><div class="box" id="subtxt"></div></div>
+    </div></div>
+    <div id="controls">
+      <div class="row">
+        <button class="cbtn" id="bPrev" title="Cảnh trước (←)"></button>
+        <button class="cbtn" id="bPlay"></button>
+        <button class="cbtn" id="bNext" title="Cảnh sau (→)"></button>
+        <span id="tcode">0:00</span>
+        <div id="sceneName"></div>
+        <button class="cbtn tg" id="bVoice" title="Giọng đọc thuyết minh (V)"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zm7 9a7 7 0 01-14 0H3a9 9 0 008 8.9V23h2v-2.1A9 9 0 0021 12z" fill="currentColor"/></svg><span>Giọng đọc</span></button>
+        <button class="cbtn tg" id="bTest" title="Chế độ Tự kiểm tra (T)"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 17h-2v-2h2zm2.1-7.7l-.9.9A3.4 3.4 0 0013 15h-2v-.5a4 4 0 011.2-2.8l1.2-1.3A2 2 0 1010 9H8a4 4 0 118 0 3.2 3.2 0 01-.9 2.3z" fill="currentColor"/></svg><span>Tự kiểm tra</span></button>
+        <button class="cbtn tg" id="bNotes" title="Ghi chú & Bẫy thi (N)"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zm9 1.5V8h3.5zM8 12h8v-1.5H8zm0 3.5h8V14H8zm0 3.5h5v-1.5H8z" fill="currentColor"/></svg><span>Ghi chú & Bẫy thi</span></button>
+        <button class="cbtn" id="bLab" title="Tự thao tác với hoạt cảnh của mục này"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a2 2 0 014 0v5l5 1.5a2 2 0 011.5 2.3L18.5 19a3 3 0 01-3 2.5h-3a4 4 0 01-3-1.4L5 15a1.8 1.8 0 012.6-2.4z"/></svg><span class="keep">Tự tay thử</span></button>
+        <button class="cbtn" id="bQuizNow" title="Làm trắc nghiệm của cảnh này"><span>Trắc nghiệm</span>?</button>
+        <button class="cbtn" id="bFull" title="Toàn màn hình"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z" fill="currentColor"/></svg></button>
+        <button class="cbtn" id="bMore" aria-expanded="false" aria-controls="more" title="Cài đặt giọng, tốc độ, âm thanh" aria-label="Cài đặt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+      </div>
+      <div class="row" id="more" hidden>
+        <label>Tốc độ <select id="speed" title="Tốc độ"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option></select></label>
+        <label>Giọng <select id="voiceSel" title="Chọn giọng đọc"></select></label>
+        <select id="voiceRate" title="Tốc độ giọng đọc"><option value="0.85">Giọng chậm</option><option value="0.95" selected>Giọng vừa</option><option value="1.05">Giọng nhanh</option></select>
+        <button class="cbtn" id="voiceHelp" title="Mẹo chọn giọng hay">?</button>
+        <button class="cbtn tg" id="bSfx" title="Hiệu ứng âm thanh"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0014 8v8a4.5 4.5 0 002.5-4z" fill="currentColor"/></svg><span>Âm thanh</span></button>
+        <button class="cbtn tg" id="bQuizEnd" title="Tự hỏi trắc nghiệm ở cuối mỗi cảnh"><span>Quiz cuối cảnh</span>✓</button>
+      </div>
+      <div id="timeline"></div>
+      <div class="hint">Bấm vào thẻ trên bảng để tua tới đúng câu thuyết minh. Phím tắt: Space phát hoặc dừng · ←/→ chuyển cảnh · N ghi chú · T tự kiểm tra · V giọng đọc.</div>
+    </div>
+  </section>
+  <aside id="drawer"><div id="drawerIn"><div class="top"><b>Ghi chú</b><button class="ghost" id="bCloseNotes" aria-label="Đóng ghi chú">✕</button></div><div id="notesBody"></div></div></aside>
+</main>
+</div>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" hidden><div class="mbar"><b id="mTitle"></b><button class="cbtn" id="mClose">Đóng</button></div><div id="mhost"></div></div>
+<div id="toast" role="status"></div>

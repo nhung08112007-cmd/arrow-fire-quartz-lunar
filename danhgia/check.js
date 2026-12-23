@@ -1,10 +1,22 @@
-// Kiểm tra dữ liệu: đủ 4 đáp án, độ dài cân bằng, đáp án đúng không "lộ" vì dài nhất.
-const fs=require('fs');const A=new Function(['c1','c2','c3','exam'].map(f=>fs.readFileSync(__dirname+'/src/'+f+'.js','utf8')).join('\n')+';return [...C1,...C2,...C3,{id:"cases",quiz:CASES.map(c=>c.slice(2))}]')();
-const n=s=>s.length;let rank=[0,0,0,0],tot=0,bad=[],amb=0;const ids=new Set();
-for(const s of A){if(ids.has(s.id))console.log('trùng id',s.id);ids.add(s.id);
- const txt=JSON.stringify(s);if((txt.match(/\[\[/g)||[]).length<(txt.match(/\]\]/g)||[]).length-2000)amb++;
- for(const q of s.quiz){tot++;if(q.length!==6||new Set(q.slice(1,5)).size!==4)console.log('SAI CẤU TRÚC',s.id,q[0]);
-  const L=q.slice(1,5).map(n),mx=Math.max(...L.slice(1)),avg=(L[1]+L[2]+L[3])/3;
-  const longer=L.slice(1).filter(x=>x>L[0]).length;rank[longer]++;
-  if(L[0]>mx+4||L[0]>avg*1.3+3||L[0]<avg*.6-2)bad.push([s.id,L.join('/'),q[1]]);}}
-console.log('cảnh',A.length,'câu',tot,'| số nhiễu dài hơn đáp án đúng (0..3):',rank);bad.forEach(b=>console.log(' lệch:',...b));
+/* Kiểm tra nội dung phim: node check.js (chạy sau node build.js) */
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const rd = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8'), bad = [];
+const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n');
+try { new vm.Script(js); } catch (e) { bad.push('Lỗi cú pháp: ' + e.message); }
+/* chỉ chạy phần dữ liệu, thay các hàm vẽ bằng Proxy rỗng */
+const ctx = { console, Math, Object, Array, String, JSON }; vm.createContext(ctx);
+const run = src => vm.runInContext(src, ctx);
+run('var PAL=Array(9).fill("#000"),BOX={x:345,y:90,w:910,h:600};');
+for (const f of ['c1.js', 'c2.js', 'c3.js', 'exam.js', 'phim0.js', 'phim1.js', 'phim2.js', 'phim3.js']) try { run(rd(f)); } catch (e) { bad.push(f + ': ' + e.message); }
+const C = bad.length ? [] : run('CHAPTERS'); let beats = 0, qs = 0;
+C.forEach((c, ci) => c.scenes.forEach((s, si) => {
+  const id = `${ci + 1}.${si + 1}`; beats += s.subs.length;
+  s.subs.forEach((t, i) => { const n = t.replace(/\{\{|\}\}/g, '').length; if (n > 330) bad.push(`${id} câu ${i + 1} dài ${n} ký tự`); if ((t.match(/\{\{/g) || []).length !== (t.match(/\}\}/g) || []).length) bad.push(`${id} câu ${i + 1} lệch ngoặc`); });
+  if (!s.quiz || !s.quiz.length) bad.push(id + ' thiếu trắc nghiệm');
+  (s.quiz || []).forEach((q, i) => { qs++; if (!q || !q.q || !q.why || !q.a || q.a.length !== 4 || new Set(q.a).size !== 4) { bad.push(`${id} câu hỏi ${i + 1} sai dạng`); return; } const L = q.a.map(x => x.length); if (L[0] > 1.6 * Math.max(...L.slice(1)) && L[0] > 40) bad.push(`${id} câu hỏi ${i + 1}: đáp án đúng dài hơn hẳn`); });
+}));
+if (/\b(alert|confirm|prompt)\(/.test(js)) bad.push('Còn dùng hộp thoại trình duyệt');
+if (/(src|href)="https?:/.test(html)) bad.push('Còn tải tài nguyên ngoài');
+console.log(`${C.map(c => c.scenes.length).join(' + ')} cảnh, ${beats} câu thuyết minh, ${qs} câu hỏi cuối cảnh`);
+bad.forEach(b => console.log(' -', b)); console.log(bad.length ? bad.length + ' vấn đề' : 'Đạt'); process.exit(bad.length ? 1 : 0);
