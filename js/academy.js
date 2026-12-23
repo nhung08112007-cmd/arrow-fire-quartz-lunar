@@ -633,6 +633,10 @@ Trả về JSON: {"title":"tên khoá","icon":"1 emoji","desc":"1–2 câu","par
     if (!f) return;
     try {
       const c = JSON.parse(await f.text());
+      if (c.format === 'chutchi-readings@1' && c.readings) {
+        Store.upsert('acadread', { id: c.course, data: c, at: Date.now() }); Store.flush();
+        toast(`Đã nhập bài đọc cho ${Object.keys(c.readings).length} bài — chỉ lưu trên máy này`, 'ok', 4000); Router.go('/hoc-vien/' + c.course); return;
+      }
       if (c.format !== 'chutchi-course@1' || !Array.isArray(c.parts) || !c.title) throw new Error('Tệp không phải khoá học Chữ-tchi (format chutchi-course@1)');
       if (this.builtin.some(b => b.id === c.id)) c.id = c.id + '-' + uid().slice(-4);
       c.id = String(c.id || 'u' + uid()).replace(/[^\w-]/g, '');
