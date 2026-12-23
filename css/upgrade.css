@@ -830,3 +830,7 @@ body.reduce-fx .view.pg-in { animation: none; }
 .ac-dil { display: grid; gap: 8px; margin: 10px 0; } .ac-dil .btn { text-align: left; white-space: normal; height: auto; padding: 10px 14px; }
 .ac-shelf { display: grid; gap: 8px; } .ac-shelf p { margin: 4px 0 0; } .ac-lin p { margin: 4px 0; } .ac-lin .chip { text-decoration: none; }
 .ac-bk p { line-height: 1.75; margin: 0 0 .9em; }
+.ac-hltext { white-space: pre-wrap; line-height: 1.8; font-size: 16px; padding: 4px 2px; user-select: text; -webkit-user-select: text; } .ac-hltext mark { color: #2a2346; border-radius: 3px; cursor: pointer; padding: 0 1px; } .ac-hltext mark sup { font-size: 11px; }
+.ac-hlbar { position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%); z-index: 60; display: flex; gap: 8px; align-items: center; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; box-shadow: 0 4px 0 var(--ink); } .ac-hlbar[hidden] { display: none; }
+.ac-hlbar button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink); cursor: pointer; } .ac-hlbar button[data-c="note"] { width: auto; border-radius: 999px; padding: 0 12px; background: #fff; font-weight: 700; }
+.ac-hli { margin: 8px 0; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 12px; background: var(--card, #fff); } .ac-hli.flash { background: #fff6b0; } .ac-hli blockquote { margin: 0 0 6px; padding-left: 10px; font-size: 14px; } .ac-hli textarea { width: 100%; margin-bottom: 6px; }
