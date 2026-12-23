@@ -248,11 +248,11 @@ const Academy = {
     const R = this.readingsFor(cid, l.id) || [];
     r.hl = r.hl || [];
     const COL = [['y', '#fff176'], ['g', '#b9f6ca'], ['p', '#ffb3d1'], ['b', '#a8d8ff']];
-    el.innerHTML = `<p class="muted">Đoạn cắt từ sách của bạn — <b>chỉ lưu trên máy này</b>. Bôi đen một đoạn rồi chọn màu để <b>highlight</b>, hoặc bấm 📝 để highlight kèm <b>ghi chú</b>.</p>
+    el.innerHTML = `<p class="muted">Đoạn cắt từ sách của bạn — <b>chỉ lưu trên máy này</b>.</p>
+      <div class="ac-hlbar" id="acHlBar"><span class="hint">🖍 Bôi đen chữ rồi bấm màu:</span>${COL.map(([k, col]) => `<button data-c="${k}" style="background:${col}" aria-label="Tô màu"></button>`).join('')}<button data-c="note">📝 + ghi chú</button></div>
       ${R.map((x, i) => `<article class="ac-passage"><h3>${i + 1}. ${esc(x.title)}</h3><div class="ac-src">📕 ${esc(x.book)} · ~${x.words} chữ</div><div class="ac-hltext" data-p="${i}"></div></article>`).join('')}
       <h3>📝 Highlight & ghi chú của bạn</h3><div id="acHlList"></div>
-      <h3>Ghi chép chung</h3>${this.ta(r, 'bk', 'Ý nào làm bạn đổi suy nghĩ? Chỗ nào chưa hiểu?', 4)}
-      <div class="ac-hlbar" id="acHlBar" hidden>${COL.map(([k, col]) => `<button data-c="${k}" style="background:${col}" aria-label="Tô màu"></button>`).join('')}<button data-c="note">📝 Ghi chú</button></div>`;
+      <h3>Ghi chép chung</h3>${this.ta(r, 'bk', 'Ý nào làm bạn đổi suy nghĩ? Chỗ nào chưa hiểu?', 4)}`;
     const bar = $('#acHlBar', el), colOf = k => (COL.find(x => x[0] === k) || COL[0])[1];
     const paint = () => {
       $$('.ac-hltext', el).forEach(d => {
@@ -278,14 +278,14 @@ const Academy = {
       return b > a ? { p: +box.dataset.p, s: a, e: b, sel: s } : null;
     };
     if (this._hlSel) document.removeEventListener('selectionchange', this._hlSel);
-    document.addEventListener('selectionchange', this._hlSel = () => { if (!el.isConnected) { document.removeEventListener('selectionchange', this._hlSel); return; } bar.hidden = !sel(); });
+    document.addEventListener('selectionchange', this._hlSel = () => { if (!el.isConnected) { document.removeEventListener('selectionchange', this._hlSel); return; } bar.classList.toggle('on', !!sel()); });
     $$('button', bar).forEach(b => {
       b.addEventListener('mousedown', e => e.preventDefault());
       b.addEventListener('click', e => {
-        e.preventDefault(); const x = sel(); if (!x) return;
+        e.preventDefault(); const x = sel(); if (!x) { toast('Bôi đen một đoạn chữ trước đã', 'err'); return; }
         if (r.hl.some(h => h.p === x.p && h.s < x.e && x.s < h.e)) { toast('Đoạn này đã được highlight — xoá cái cũ trước', 'err'); return; }
         const h = { id: 'h' + uid().slice(-6), p: x.p, s: x.s, e: x.e, c: b.dataset.c === 'note' ? 'y' : b.dataset.c, note: '' };
-        r.hl.push(h); r.at = Date.now(); this.save(); x.sel.removeAllRanges(); bar.hidden = true; paint();
+        r.hl.push(h); r.at = Date.now(); this.save(); x.sel.removeAllRanges(); bar.classList.remove('on'); paint();
         if (b.dataset.c === 'note') { const it = $(`.ac-hli[data-h="${h.id}"]`, el); it?.scrollIntoView({ behavior: 'smooth', block: 'center' }); $('textarea', it)?.focus(); }
       });
     });
