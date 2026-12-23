@@ -35,10 +35,31 @@ function sfx(n) { if (ST.sfx && SFX[n]) try { SFX[n](); } catch (e) { } }
 
 /* ---------- SPEECH ---------- */
 const SP = { tk: 0, rate: 0.95, voice: null, active: false, queue: 0, beat: -1, lastEndAt: 0 };
+/* Giọng thu sẵn: mỗi cảnh một tệp audio/<chương>-<cảnh>.mp3, mốc từng câu trong TIENG (src/tieng.js). Không tải được thì lùi về giọng của máy. */
+const REC = { on: true, el: null, key: '', want: null, load: false, end: 0, tk: 0, urls: {}, miss: 0 };
+try { REC.on = localStorage.getItem('dggd.voice2') !== 'may'; } catch (e) { }
+const recUse = () => ST.voice && REC.on && REC.miss < 2 && !!TIENG[`${ST.ch + 1}-${ST.sc + 1}`];
+const recRate = () => clamp(ST.speed * SP.rate / .95, .6, 1.6);
+function recFile(k) { return REC.urls[k] || (REC.urls[k] = fetch(`audio/${k}.mp3`).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }))).catch(() => `audio/${k}.mp3`)); }
+function recEl() { if (!REC.el) { const e = REC.el = new Audio(); e.preload = 'auto'; e.preservesPitch = true; } return REC.el; }
+function recUnlock() { const e = recEl(); if (REC.key) return; e.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; const p = e.play(); p && p.catch(() => { }); }
+function recStop() { REC.tk++; REC.load = false; if (REC.el && REC.key) REC.el.pause(); }
+async function recSay(ci, si, bi) {
+  const k = `${ci + 1}-${si + 1}`, at = TIENG[k][bi], tk = ++REC.tk, e = recEl(); REC.load = true; SP.active = true; SP.ok = true;
+  try {
+    const u = await recFile(k); if (tk !== REC.tk) return;
+    if (REC.key !== k) { e.src = u; REC.key = k; await new Promise((ok, no) => { e.onloadedmetadata = ok; e.onerror = no; setTimeout(no, 15000); }); if (tk !== REC.tk) return; }
+    e.playbackRate = recRate(); e.currentTime = at[0]; REC.end = at[0] + at[1]; if (ST.playing) await e.play(); if (tk !== REC.tk) return; REC.load = false; REC.miss = 0;
+    const n = CHAPTERS[ci].scenes[si + 1] ? `${ci + 1}-${si + 2}` : ''; if (n) recFile(n);
+  } catch (err) { if (tk !== REC.tk) return; REC.load = false; SP.active = false; if (!ST.playing) { SP.beat = -1; return; } REC.key = ''; delete REC.urls[k]; if (++REC.miss < 2) SP.beat = -1; else { toast('Chưa tải được giọng thu sẵn, tạm dùng giọng có trên máy.'); speak(S.spec.subs[bi]); } }
+}
+/* gọi mỗi khung hình: báo câu đã đọc xong chưa */
+function recTick() { if (!REC.load && SP.active && REC.el && REC.el.currentTime >= REC.end - .02) { REC.el.pause(); SP.active = false; } }
+function lensOf(spec, ch, i) { const T = recUse() && TIENG[`${CHAPTERS.indexOf(ch) + 1}-${i + 1}`]; return T ? T.map(x => x[1] + .75) : spec.subs.map(beatLen); }
 function voiceScore(v) { const n = v.name; let s = 0; if (/natural|online|neural/i.test(n)) s += 6; if (/HoaiMy|NamMinh/i.test(n)) s += 4; if (/google/i.test(n)) s += 3; if (/\bAn\b/.test(n) && !/natural|online/i.test(n)) s -= 2; if (v.localService === false) s += 1; return s; }
 function viVoices() { return speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a)); }
 function pickVoice() { const vs = viVoices(); let saved = null; try { saved = localStorage.getItem('dggd.voice'); } catch (e) { } SP.voice = vs.find(v => v.name === saved) || vs[0] || null; fillVoiceSel(vs); return SP.voice; }
-function fillVoiceSel(vs) { const sel = document.getElementById('voiceSel'); if (!sel) return; sel.innerHTML = vs.length ? vs.map(v => `<option value="${esc(v.name)}"${SP.voice && v.name === SP.voice.name ? ' selected' : ''}>${esc(v.name.replace(/Microsoft |Online |\(Natural\)| - Vietnamese \(Vietnam\)|Vietnamese \(Vietnam\)/g, '').trim() || v.name)}${voiceScore(v) >= 6 ? ' ★' : ''}</option>`).join('') : '<option>Không có giọng tiếng Việt</option>'; sel.disabled = !vs.length; }
+function fillVoiceSel(vs) { const sel = document.getElementById('voiceSel'); if (!sel) return; sel.innerHTML = `<option value="*"${REC.on ? ' selected' : ''}>Cô Mai, thầy Nam ★</option>` + vs.map(v => `<option value="${esc(v.name)}"${!REC.on && SP.voice && v.name === SP.voice.name ? ' selected' : ''}>${esc(v.name.replace(/Microsoft |Online |\(Natural\)| - Vietnamese \(Vietnam\)|Vietnamese \(Vietnam\)/g, '').trim() || v.name)} (của máy)</option>`).join(''); }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 const ROMAN = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10, XI: 11, XII: 12, XIII: 13, XVIII: 18, XIX: 19, XX: 20, XXI: 21 };
 const ABBR = [[/HS/g, 'học sinh'], [/GV/g, 'giáo viên'], [/YCCĐ/g, 'yêu cầu cần đạt'], [/GDPT/g, 'giáo dục phổ thông'], [/KHTN/g, 'Khoa học tự nhiên'], [/THPT/g, 'trung học phổ thông'], [/THCS/g, 'trung học cơ sở'], [/CNTT/g, 'công nghệ thông tin'], [/SMART/g, 'xờ mát'], [/GRASPS/g, 'gờ ráp'], [/PISA/g, 'Pi da'], [/ & /g, ' và ']];
@@ -64,7 +85,7 @@ function speak(text) {
   parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = 'vi-VN'; if (SP.voice) u.voice = SP.voice; u.rate = Math.min(1.5, SP.rate * ST.speed); u.pitch = 1; u.onend = u.onerror = () => { if (tk !== SP.tk) return; SP.queue--; if (SP.queue <= 0) { SP.active = false; const d = (performance.now() - SP.watch) / 1000; if (SP.ok && d > 3) { SV.cps = clamp((SV.cps || 15) * .6 + .4 * text.length / d / ST.speed, 9, 22); save(); } SP.lastEndAt = performance.now(); } }; speechSynthesis.speak(u); });
   SP.watch = performance.now(); SP.maxEnd = SP.watch + (plain(text).length / 7 + 6) * 1000 / ST.speed;
 }
-function stopSpeech() { if ('speechSynthesis' in window) speechSynthesis.cancel(); SP.tk++; SP.ok = false; SP.active = false; SP.queue = 0; }
+function stopSpeech() { recStop(); if ('speechSynthesis' in window) speechSynthesis.cancel(); SP.tk++; SP.ok = false; SP.active = false; SP.queue = 0; }
 
 /* ---------- TEXT MARKUP ---------- */
 const DATE_RE = /(\d{1,2}(?:\s?[→-]\s?\d{1,2})?-\d{1,2}-\d{4}|\d{1,2}-\d{4}|\b(?:1[89]\d\d|20[0-2]\d)\b)/g;
@@ -83,7 +104,7 @@ function buildScene(spec, chapter, idx) {
   for (const k of ['sets', 'back', 'props', 'actors', 'fx', 'bubbles', 'cards', 'title', 'front']) L[k].innerHTML = '';
   CHAR_ID = 0;
   const Sx = { spec, chapter, idx, ups: [], actors: {}, events: [], ensureMarker };
-  const lens = spec.subs.map(beatLen); const starts = []; let acc = 0; lens.forEach(l => { starts.push(acc); acc += l; });
+  const lens = lensOf(spec, chapter, idx); const starts = []; let acc = 0; lens.forEach(l => { starts.push(acc); acc += l; });
   Sx.lens = lens; Sx.starts = starts; Sx.dur = acc + .6;
   Sx.T = x => { if (x === undefined || x === null) return 0; const b = Math.floor(x + 1e-9); if (b >= lens.length) return Sx.dur; if (b < 0) return 0; return starts[b] + (x - b) * lens[b]; };
   // sky
@@ -318,10 +339,11 @@ function tick(now) {
     let nt = ST.t + dt * ST.speed;
     const bi = beatAt(ST.t);
     // speech start for beat (delay in test mode)
-    if (ST.voice && SP.beat !== bi) { const delay = ST.test ? 2.4 : 0; if (ST.t - S.starts[bi] >= delay) { SP.beat = bi; speak(S.spec.subs[bi]); } }
+    if (ST.voice && SP.beat !== bi) { const delay = ST.test ? 2.4 : 0; if (ST.t - S.starts[bi] >= delay) { SP.beat = bi; if (recUse()) recSay(ST.ch, ST.sc, bi); else speak(S.spec.subs[bi]); } }
+    if (recUse()) { recTick(); if (REC.load) nt = ST.t; }
     // hold at boundary while speaking
     SP.ok = SP.ok && ST.playing; const nextB = bi + 1 < S.starts.length ? S.starts[bi + 1] : S.dur;
-    if (ST.voice && (SP.active || SP.beat !== bi) && nt >= nextB - .05) { nt = Math.max(ST.t, nextB - .05); ST.hold = true; if (SP.active && ((!speechSynthesis.speaking && performance.now() - SP.watch > 1500) || performance.now() > SP.maxEnd)) SP.active = false; if (SP.beat !== bi && !SP.active) { /* speech not started yet (test delay) */ } } else ST.hold = false;
+    if (ST.voice && (SP.active || SP.beat !== bi) && nt >= nextB - .05) { nt = Math.max(ST.t, nextB - .05); ST.hold = true; if (SP.active && !recUse() && ((!speechSynthesis.speaking && performance.now() - SP.watch > 1500) || performance.now() > SP.maxEnd)) SP.active = false; if (SP.beat !== bi && !SP.active) { /* speech not started yet (test delay) */ } } else ST.hold = false;
     ST.t = nt;
     // events
     for (const ev of S.events) if (ev.t >= prev && ev.t < ST.t && ev.snd) sfx(ev.snd);
@@ -346,7 +368,7 @@ function loadScene(ci, si, autoplay = ST.playing) {
 function nextScene() { const ch = chapter(); if (ST.sc + 1 < ch.scenes.length) loadScene(ST.ch, ST.sc + 1); else if (ST.ch + 1 < CHAPTERS.length) loadScene(ST.ch + 1, 0); else { ST.playing = false; updatePlayBtn(); toast('Đã hết toàn bộ phim. Vào Phòng thi để thử sức nhé!'); } }
 function prevScene() { if (ST.t > 3) return loadScene(ST.ch, ST.sc); if (ST.sc > 0) loadScene(ST.ch, ST.sc - 1); else if (ST.ch > 0) loadScene(ST.ch - 1, CHAPTERS[ST.ch - 1].scenes.length - 1); }
 function onSceneEnd() { if (ST.ended) return; ST.ended = true; SV.done[chapter().id + '-' + (ST.sc + 1)] = 1; save(); syncProg(); document.querySelectorAll('#timeline .seg')[ST.sc]?.classList.add('done'); if (ST.quizEnd && S.spec.quiz.length) { openQuiz(true); } else nextScene(); }
-function setPlaying(p) { if (!p) SP.ok = false; const now = performance.now(); if (!p && ST.playing) SP.pausedAt = now; if (p && !ST.playing && SP.pausedAt) { const d = now - SP.pausedAt; SP.maxEnd = (SP.maxEnd || 0) + d; SP.watch = (SP.watch || 0) + d; SP.pausedAt = 0; } ST.playing = p; audio(); if (!p) { if ('speechSynthesis' in window) speechSynthesis.pause(); } else { if ('speechSynthesis' in window) { speechSynthesis.resume(); } if (ST.ended && !ST.quizOpen) nextScene(); } updatePlayBtn(); }
+function setPlaying(p) { if (!p) SP.ok = false; const now = performance.now(); if (!p && ST.playing) SP.pausedAt = now; if (p && !ST.playing && SP.pausedAt) { const d = now - SP.pausedAt; SP.maxEnd = (SP.maxEnd || 0) + d; SP.watch = (SP.watch || 0) + d; SP.pausedAt = 0; } ST.playing = p; audio(); if (!p) { if (REC.el && REC.key) REC.el.pause(); if ('speechSynthesis' in window) speechSynthesis.pause(); } else { if (recUse() && REC.key && SP.active && !REC.load) { const q = REC.el.play(); q && q.catch(() => { }); } if ('speechSynthesis' in window) { speechSynthesis.resume(); } if (ST.ended && !ST.quizOpen) nextScene(); } updatePlayBtn(); }
 function updatePlayBtn() { $('#bPlay').innerHTML = ST.playing ? ICON.pause + '<span>Tạm dừng</span>' : ICON.play + '<span>Phát</span>'; }
 
 /* ---------- QUIZ ---------- */
@@ -403,7 +425,7 @@ function seek(t) { stopSpeech(); ST.t = clamp(t, 0, S.dur - .1); SP.beat = -1; S
 /* ---------- TIMELINE ---------- */
 function buildTimeline() {
   const tl = $('#timeline'); tl.innerHTML = ''; const ch = chapter();
-  const durs = ch.scenes.map(sc => sc.subs.reduce((a, s) => a + beatLen(s), 0) + .6); const tot = durs.reduce((a, b) => a + b, 0);
+  const durs = ch.scenes.map((sc, i) => lensOf(sc, ch, i).reduce((a, b) => a + b, 0) + .6); const tot = durs.reduce((a, b) => a + b, 0);
   ch.scenes.forEach((sc, i) => { const seg = document.createElement('button'); seg.className = 'seg' + (i === ST.sc ? ' cur' : '') + (SV.done[ch.id + '-' + (i + 1)] ? ' done' : ''); seg.style.flex = durs[i] / tot; seg.title = `${i + 1}. ${sc.title}`; seg.innerHTML = `<i></i><span>${i + 1}</span>`; seg.onclick = (e) => { if (i === ST.sc) { const r = seg.getBoundingClientRect(); const k = (e.clientX - r.left) / r.width; seek(clamp(k, 0, .98) * S.dur); } else loadScene(ST.ch, i); }; tl.appendChild(seg); });
   $('#sceneName').textContent = `${ST.sc + 1}. ${ch.scenes[ST.sc].title}`; centerSeg();
 }
@@ -426,8 +448,8 @@ function initUI() {
   $('#bPrev').innerHTML = ICON.prev; $('#bNext').innerHTML = ICON.next;
   $('#bPlay').onclick = () => setPlaying(!ST.playing);
   $('#bPrev').onclick = prevScene; $('#bNext').onclick = () => { ST.playing = ST.playing || false; nextScene(); };
-  $('#speed').onchange = e => { ST.speed = +e.target.value; };
-  $('#bVoice').onclick = () => { ST.voice = !ST.voice; setToggle('#bVoice', ST.voice); if (!ST.voice) stopSpeech(); else { SP.beat = -1; if (!pickVoice()) toast('Trình duyệt chưa có sẵn giọng tiếng Việt — đang thử giọng vi-VN mặc định.'); } };
+  $('#speed').onchange = e => { ST.speed = +e.target.value; if (REC.el) REC.el.playbackRate = recRate(); };
+  $('#bVoice').onclick = () => { ST.voice = !ST.voice; setToggle('#bVoice', ST.voice); if (!ST.voice) stopSpeech(); else { SP.beat = -1; if (!recUse() && !pickVoice()) toast('Trình duyệt chưa có sẵn giọng tiếng Việt — đang thử giọng vi-VN mặc định.'); } };
   $('#bSfx').onclick = () => { ST.sfx = !ST.sfx; setToggle('#bSfx', ST.sfx); if (ST.sfx) { audio(); sfx('ting'); } };
   $('#bTest').onclick = () => { ST.test = !ST.test; setToggle('#bTest', ST.test); document.body.classList.toggle('testmode', ST.test); ST.shownBeat = -1; if (noteTab === 'sach') renderNotes(); toast(ST.test ? 'Tự kiểm tra: từ khoá, tác giả, mốc năm bị che vài giây để bạn đoán trước.' : 'Đã tắt Tự kiểm tra.'); };
   $('#bQuizEnd').onclick = () => { ST.quizEnd = !ST.quizEnd; setToggle('#bQuizEnd', ST.quizEnd); };
@@ -443,11 +465,11 @@ function initUI() {
   $('#frame').addEventListener('click', e => { if (e.target.closest('.mcard') || e.target.closest('#quizOv') || e.target.closest('#startOv')) return; if (!ST.started) return; const k = e.target.closest('[data-seek]'); if (k) { const t = +k.dataset.seek; if (ST.t < t || ST.t - t > 9) { seek(t + .5); if (!ST.playing) setPlaying(true); return; } } setPlaying(!ST.playing); });
   $('#bMore').onclick = () => { const m = $('#more'); m.hidden = !m.hidden; $('#bMore').setAttribute('aria-expanded', !m.hidden); fit(); };
   document.addEventListener('keydown', e => { if (ST.modal) { if (e.key === 'Escape') KHO.close(); return; } if (e.ctrlKey || e.metaKey || e.altKey || !ST.started || ST.quizOpen) return; if (e.target.tagName === 'BUTTON' && e.code === 'Space') return; if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return; if (e.code === 'Space') { e.preventDefault(); setPlaying(!ST.playing); } else if (e.key === 'ArrowRight') nextScene(); else if (e.key === 'ArrowLeft') prevScene(); else if (e.key === 'n' || e.key === 'N') $('#bNotes').click(); else if (e.key === 't' || e.key === 'T') $('#bTest').click(); else if (e.key === 'v' || e.key === 'V') $('#bVoice').click(); });
-  $('#voiceSel').onchange = ev => { const v = viVoices().find(x => x.name === ev.target.value); if (v) { SP.voice = v; try { localStorage.setItem('dggd.voice', v.name); } catch (er) { } SP.beat = -1; stopSpeech(); toast('Đã đổi giọng: ' + v.name); } };
-  $('#voiceRate').onchange = ev => { SP.rate = +ev.target.value; try { localStorage.setItem('dggd.rate', ev.target.value); } catch (er) { } };
+  $('#voiceSel').onchange = ev => { const rec = ev.target.value === '*', t = S ? ST.t / S.dur : 0; stopSpeech(); REC.on = rec; REC.miss = 0; try { localStorage.setItem('dggd.voice2', rec ? 'thu' : 'may'); } catch (er) { } loadScene(ST.ch, ST.sc); seek(S.starts[beatAt(t * S.dur)] + .01); if (rec) { recUnlock(); toast('Đã đổi sang giọng thu sẵn.'); return; } const v = viVoices().find(x => x.name === ev.target.value); if (v) { SP.voice = v; try { localStorage.setItem('dggd.voice', v.name); } catch (er) { } SP.beat = -1; stopSpeech(); toast('Đã đổi giọng: ' + v.name); } };
+  $('#voiceRate').onchange = ev => { SP.rate = +ev.target.value; if (REC.el) REC.el.playbackRate = recRate(); try { localStorage.setItem('dggd.rate', ev.target.value); } catch (er) { } };
   try { const r = localStorage.getItem('dggd.rate'); if (r) { SP.rate = +r; $('#voiceRate').value = r; } } catch (er) { }
   if ('speechSynthesis' in window) pickVoice();
-  $('#voiceHelp').onclick = () => toast(viVoices().some(v => voiceScore(v) >= 6) ? 'Chọn giọng có dấu ★ (giọng tự nhiên) để nghe dễ nhất.' : 'Máy này chỉ có giọng tiếng Việt kiểu cũ. Mở phim bằng Microsoft Edge để có giọng tự nhiên HoaiMy / NamMinh (★), hoặc dùng Chrome có giọng Google Tiếng Việt.');
+  $('#voiceHelp').onclick = () => toast('Nên để “Cô Mai, thầy Nam ★”: giọng thu sẵn, máy nào cũng nghe như nhau. Các giọng ghi “của máy” tuỳ thiết bị, có thể khó nghe.');
   setToggle('#bVoice', ST.voice); setToggle('#bSfx', ST.sfx); setToggle('#bQuizEnd', ST.quizEnd);
   // start overlay chapter buttons
   const sl = $('#startList'); CHAPTERS.forEach((c, i) => { const b = document.createElement('button'); b.innerHTML = `<b>${c.short}</b><span>${c.name}</span><em>${c.scenes.length} cảnh</em>`; b.onclick = () => start(i); sl.appendChild(b); });
@@ -457,7 +479,7 @@ function initUI() {
   const m = location.hash.match(/#(\w+)-(\d+)/); let ci = 0, si = 0; if (m) { const k = CHAPTERS.findIndex(c => c.id === m[1]); if (k >= 0) { ci = k; si = clamp(+m[2] - 1, 0, CHAPTERS[k].scenes.length - 1); } }
   loadScene(ci, si, false);
 }
-function start(ci) { ST.started = true; $('#startOv').hidden = true; audio(); if (AU.ctx && AU.ctx.state === 'suspended') AU.ctx.resume(); if (ST.voice && 'speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.lang = 'vi-VN'; speechSynthesis.speak(u); if (!pickVoice()) setTimeout(() => { if (!pickVoice()) toast('Không thấy giọng đọc tiếng Việt trên máy này — phụ đề vẫn chạy đầy đủ. Có thể tắt nút “Giọng đọc”.'); }, 1200); } if (ci !== ST.ch || ST.t > 0) loadScene(ci, 0, true); else setPlaying(true); }
+function start(ci) { ST.started = true; $('#startOv').hidden = true; audio(); if (AU.ctx && AU.ctx.state === 'suspended') AU.ctx.resume(); if (recUse()) recUnlock(); else if (ST.voice && 'speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.lang = 'vi-VN'; speechSynthesis.speak(u); if (!pickVoice()) setTimeout(() => { if (!pickVoice()) toast('Không thấy giọng đọc tiếng Việt trên máy này — phụ đề vẫn chạy đầy đủ. Có thể tắt nút “Giọng đọc”.'); }, 1200); } if (ci !== ST.ch || ST.t > 0) loadScene(ci, 0, true); else setPlaying(true); }
 function fit() {
   const fr = $('#frame'), sb = $('#subs'), fs = !!document.fullscreenElement, W = fs ? innerWidth : $('#stageWrap').getBoundingClientRect().width;
   const port = W < 640 && innerHeight > innerWidth; if (port !== PORT) { PORT = port; film.setAttribute('viewBox', port ? '335 20 930 1262' : '0 0 1600 900'); if (S) { const t = ST.t; S = buildScene(chapter().scenes[ST.sc], chapter(), ST.sc); render(t); } }

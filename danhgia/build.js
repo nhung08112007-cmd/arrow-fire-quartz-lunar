@@ -5,7 +5,7 @@ const face=(n,w,f,u)=>`@font-face{font-family:"${n}";font-weight:${w};font-displ
 const fonts=[[400,'400'],[600,'600']].flatMap(([w,x])=>[face('Be Vietnam Pro',w,`be-vietnam-pro-latin-${x}-normal.woff2`,LA),face('Be Vietnam Pro',w,`be-vietnam-pro-vietnamese-${x}-normal.woff2`,VI)]).concat(face('Lexend','100 900','lexend-latin-wght-normal.woff2',LA),face('Lexend','100 900','lexend-vietnamese-wght-normal.woff2',VI)).join('\n');
 const js=['art','c1','c2','c3','exam','engine','props','phim0','phim1','phim2','phim3','kho1','labs1','labs2','labs3','kho2'].map(f=>r(f+'.js'));
 const eng=js.splice(5,1)[0],cut=eng.lastIndexOf('(async () => {'); // phần khởi động đặt sau cùng
-const code=[eng.slice(0,cut),...js,'const KHOCSS='+JSON.stringify(r('kho.css'))+';',eng.slice(cut)].join('\n');
+const code=[r('tieng.js'),eng.slice(0,cut),...js,'const KHOCSS='+JSON.stringify(r('kho.css'))+';',eng.slice(cut)].join('\n');
 fs.writeFileSync(__dirname+'/index.html',`<!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><title>Ôn thi Đánh giá giáo dục</title>
 <meta name="claude:search" content="Phim hoạt hình tương tác ôn thi trắc nghiệm học phần Đánh giá trong giáo dục, theo trọn 3 chương giáo trình. 46 cảnh có nhân vật, thuyết minh, bẫy thi và câu hỏi: quy trình 8 bước, triết lí Earl, Thông tư 27 và 22, 5 phương pháp, 7 công cụ, Công văn 7991, kế hoạch đánh giá, kèm phòng thi.">
