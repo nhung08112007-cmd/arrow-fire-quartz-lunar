@@ -65,7 +65,8 @@ Game nuôi thú + sinh tồn học từ HSK 3.0; vào từ thẻ ở khu Ngoại
 - `tools/dao/build-words.js` — chọn từ, mẹo nhớ, tình huống; sinh ra `dao/words1.js`, `dao/words2.js` (không sửa tay tệp này).
 - `dao/art.js` — hình pixel vẽ bằng lệnh. `dao/game.js` — bậc nhớ 1–4, 5 địa điểm, đêm sương, nhà, sao lưu. Lưu ở localStorage `dao-goi-ten-v1`.
 - `tools/dao/test.js` — tự chơi thử hết một vòng ở khổ 390px.
-- 10.896 từ HSK 1–9, 272 chặng. `build-words.js` cần thư mục gói npm (xem đầu phần mở rộng trong tệp); tham số 2 là từ điển Trung–Việt dạng CEDICT (tuỳ chọn). HSK 1–4 nghĩa Việt; HSK 5–9 đang tạm dùng nghĩa Anh + Hán Việt, chờ thay bằng nghĩa Việt.
+- 10.896 từ HSK 1–9, 272 chặng. `build-words.js` cần thư mục gói npm (xem đầu phần mở rộng trong tệp); tham số 2 là từ điển Trung–Việt dạng CEDICT (tuỳ chọn). HSK 1–4 nghĩa Việt; HSK 5–9 nghĩa Việt từ CVDICT (`CVDICT.u8` của ph0ngp/CVDICT, máy dịch nên có thể sai lẻ tẻ; sửa tay ở `FILL`), bản dịch câu ví dụ HSK 5–9 còn là tiếng Anh.
+- Sửa file trong `dao/` thì nâng cả `?v=` ở `dao/index.html`.
 - `tools/dao/scan.js` — quét mẫu các chặng ở mọi cấp.
 
 ## Dự án đang làm: giáo trình 《新HSK教程3》 (FLTRP, 12/2025)
