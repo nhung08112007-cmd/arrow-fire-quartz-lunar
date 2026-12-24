@@ -70,6 +70,14 @@ Game nuôi thú + sinh tồn học từ HSK 3.0; vào từ thẻ ở khu Ngoại
 - `dao/story.js` — cốt truyện: 7 vùng (mỗi cấp một chương), 76 cảnh; cảnh mở theo số chặng đã gọi hết tên (`need`/`waiting` trong game.js), lưu ở `S.tale`. Mạch chính: Sương là người giữ Sổ Tên (常明, Thường Minh) đã quên tên mình; Mầm mọc từ trang giấy ghi tên đó. Sửa truyện thì chạy `tools/dao/story-check.js` (từ trong tầm cấp) và `tools/dao/story-test.js`.
 - `tools/dao/scan.js` — quét mẫu các chặng ở mọi cấp.
 
+## Góc IELTS “Toasty” (thư mục `ielts/`)
+
+Trang riêng luyện 6 kỹ năng, phong cách sách tranh giấy ấm; vào từ `Lang.ieltsCard` ở khu Ngoại ngữ. Nhân vật gốc: mèo đầu bếp Bơ.
+- `data.js` — bài luyện tự soạn (dạng câu hỏi ghi ở đầu tệp). `art.js` — hình SVG, 12 nhãn dán. `app.js` — mọi trang và bộ câu hỏi `quiz()`.
+- Từ vựng lấy từ `js/data/ielts-vocab.js`. Tiến độ ở localStorage `toasty-ielts-v1`; tệp người dùng thêm ở IndexedDB `toasty-ielts`.
+- Người dùng sẽ gửi tài liệu sau: soạn thành gói .json (mẫu ở mục My materials). Tài liệu có bản quyền thì giao gói .json riêng, không đưa lên repo.
+- Sửa file trong `ielts/` thì nâng `?v=` ở `ielts/index.html`.
+
 ## Dự án đang làm: giáo trình 《新HSK教程3》 (FLTRP, 12/2025)
 
 **Nguồn trên Drive** (người dùng đã chia sẻ; tải được bằng `curl` từ `https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t`):
