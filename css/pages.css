@@ -654,3 +654,7 @@ body[data-theme="night"] .arc-card { background: var(--card) !important; }
 .kt-bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
 .kt-bar b { font-family: var(--fh); font-size: 18px; }
 .kt-frame { display: block; width: 100%; border: 0; border-top: 4px solid var(--ink); background: #25217a; }
+
+/* khu Ngoại ngữ: mục Game và mục Lớp học */
+.lang-sec { margin: 26px 0 0; }
+.lang-sec > h2 { font-family: var(--fh); font-size: 26px; margin: 0 0 14px; }

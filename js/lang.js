@@ -233,17 +233,6 @@ const Lang = {
     let r; try { r = await this.packBook(id); } catch (e) { return toast('Không tải được khoá học', 'err'); }
     if (r.c) Router.go(`/ngoai-ngu/${r.c.id}/ngu-phap`);
   },
-  /* thẻ game Đảo Gọi Tên (thư mục dao/, trang riêng, tiến độ ở localStorage 'dao-goi-ten-v1') */
-  daoCard() {
-    const total = 11000; let n = 0, due = 0;
-    try { const w = Object.values((JSON.parse(localStorage.getItem('dao-goi-ten-v1')) || {}).words || {}).filter(x => x.lv > 0); n = w.length; due = w.filter(x => x.lv > 1 && x.due < Date.now()).length; } catch (_) { }
-    return `<a class="course-card" href="dao/index.html" style="--cc:#cdb9f7">
-      <span class="cc-flag">🇨🇳</span><h3>Đảo Gọi Tên</h3>
-      <div class="cc-stats"><span>🎮 HSK 1–9</span><span>🃏 ${n}/${total} từ</span><span class="${due ? 'hot' : ''}">⏰ ${due} đến hạn</span></div>
-      <div class="cc-bar"><i style="width:${n / total * 100}%"></i></div>
-      <span class="cc-cre">${Art.creature('ghost', { size: 60, mood: 'joy' })}</span>
-    </a>`;
-  },
   /* ---------- danh sách ngôn ngữ ---------- */
   home(view) {
     const courses = Store.list('courses');
@@ -255,7 +244,8 @@ const Lang = {
           <p>Mỗi ngôn ngữ là một lớp học. Bên trong chia theo <b>Sách › Bài › Phần</b>. Có flashcard đầy đủ, ôn lặp lại ngắt quãng, nghe chép, trò chơi, ngữ pháp và gia sư AI.</p>
           <div class="lh-acts"><button class="btn pri big" id="addCourse">＋ Mở lớp ngôn ngữ mới</button><button class="btn big" id="addPack">📚 Thư viện giáo trình</button><a class="btn big" href="#/ngoai-ngu/giao-trinh">📘 Học theo giáo trình</a></div></div>
       </header>
-      <div class="course-grid">${Kotoba.card()}${this.daoCard()}${courses.map(c => {
+      ${Games.section()}
+      <section class="lang-sec"><h2>🏫 Lớp học</h2><div class="course-grid">${courses.map(c => {
         const cs = Store.list('cards').filter(x => x.courseId === c.id); const due = cs.filter(x => x.seen && (x.due || 0) <= Date.now()).length;
         return `<a class="course-card" href="#/ngoai-ngu/${c.id}" style="--cc:${c.color}">
           <span class="cc-flag">${c.flag}</span><h3>${esc(c.name)}</h3>
@@ -263,12 +253,12 @@ const Lang = {
           <div class="cc-bar"><i style="width:${cs.length ? cs.filter(x => SRS.state(x) === 'mature').length / cs.length * 100 : 0}%"></i></div>
           <span class="cc-cre">${Art.creature(['prof', 'fish', 'note', 'booky', 'tomato'][hashStr(c.id) % 5], { size: 60, mood: 'joy' })}</span>
         </a>`;
-      }).join('')}${courses.length ? '' : `<div class="empty big">${Art.creature('prof', { size: 110 })}<p>Chưa có lớp nào. Mở lớp đầu tiên nhé!</p></div>`}</div>
+      }).join('')}${courses.length ? '' : `<div class="empty big">${Art.creature('prof', { size: 110 })}<p>Chưa có lớp nào. Mở lớp đầu tiên nhé!</p></div>`}</div></section>
     </div>`;
     $('#addCourse').onclick = () => this.courseForm();
     $('#addPack').onclick = () => Packs.open();
     const shelf = this.shelfHtml();
-    if (shelf) $('.course-grid', view).insertAdjacentHTML('beforebegin', shelf);
+    if (shelf) $('#games', view).insertAdjacentHTML('beforebegin', shelf);
   },
   courseForm(c) {
     const isNew = !c; c = c || { id: uid(), name: '', lang: 'en-US', flag: '🇬🇧', color: '#b8f0a0', native: 'vi' };

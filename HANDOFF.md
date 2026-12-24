@@ -204,8 +204,12 @@ Người dùng yếu nhất Writing và Speaking, đã quên ngữ pháp → là
 - Đã soạn bài 1–10 (…+ thân bài, kết bài, coherence, từ vựng/collocation; bài 7–10 nhúng trực tiếp ở cuối file data, bài 1–6 có thêm `IELTS_WRITING.extra`). Còn 11–26 (khung tiêu đề đã có trong data; thêm lec/sample/drills/task/check vào từng bài, tăng `ready`). Nội dung tự soạn, không dùng đề Cambridge/IELTS.
 - Engine GC (`js/gcourse.js`, route `/ngoai-ngu/khoa/<pack>`) trình bày khoá ngữ pháp theo bài.
 
-## Game thử: Thư Chậm (`thu/`)
-- Game phá án học từ HSK 3, một vụ chơi thử, **chưa gắn vào app**. Tệp: `art.js` (vẽ bằng lệnh), `case1.js` (từ, lời thoại, vụ án), `game.js` (máy chơi), `gloss.js` và `font.css` (sinh bằng `tools/thu/build.py`, chạy lại mỗi khi sửa lời thoại hay chữ trong `game.js`).
-- Cảnh thường: nhân vật toàn thân (`FULL`); cắt cảnh: bán thân (`CAST`, cờ `near`).
-- Thử: `node tools/thu/test.js [thư mục ảnh] [rộng] [cao]` tự chơi hết vụ và ba thư ôn. Tiến độ lưu ở `localStorage['thu-cham-v1']`.
+## Mục Game trong Ngoại ngữ
+- `js/games.js`: thẻ của mọi game (Thư Chậm, Đảo Gọi Tên, Kotoba). Thêm game thì thêm thẻ vào `Games.section()`; thêm vụ hay từ cho Thư Chậm thì sửa `CASES`, `WORDS` trong `thu()`.
+
+## Game Thư Chậm (`thu/`)
+- Game phá án học từ HSK 3, đã có 2 vụ (24 từ chính). Tệp: `art.js` (vẽ bằng lệnh), `case1.js`, `case2.js` (từ, lời thoại, vụ án), `game.js` (máy chơi, không chứa nội dung riêng của vụ nào), `gloss.js` và `font.css` (sinh bằng `tools/thu/build.py`, chạy lại mỗi khi sửa lời thoại hay chữ trong `game.js`).
+- Thêm vụ: tạo `caseN.js` gán `CASES[N]` theo mẫu `case2.js`, nạp trong `index.html` trước `game.js`; cảnh mới thêm vào `SCENE` và `HOT` (khoá của `HOT` phải khớp `look`), nhân vật mới thêm vào `CAST` (bán thân) và `FULL` (toàn thân).
+- Cảnh thường: nhân vật toàn thân; cắt cảnh: bán thân (cờ `near`).
+- Thử: `node tools/thu/test.js [thư mục ảnh | -] [rộng] [cao] [vụ]` tự chơi hết vụ và ba thư ôn. Tiến độ ở `localStorage['thu-cham-v1']`.
 - Font: Fusion Pixel 12px, VT323 (đều OFL 1.1).

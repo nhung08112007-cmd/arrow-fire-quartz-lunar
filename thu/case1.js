@@ -8,10 +8,16 @@ const WORD = {
   忘记: { py: 'wàng jì', vi: 'quên', art: 'rili' }, 奇怪: { py: 'qí guài', vi: 'kỳ lạ', art: 'shui' }, 其实: { py: 'qí shí', vi: 'thật ra', art: 'qishi' }, 礼物: { py: 'lǐ wù', vi: 'món quà', art: 'liwu' }, 发现: { py: 'fā xiàn', vi: 'phát hiện, nhận ra', art: 'qishi' }
 };
 const NAME = { xin: ['信信', 'Tín Tín'], yuan: ['圆圆', 'Viên Viên'], gao: ['老高', 'Lão Cao'], hei: ['小黑', 'Tiểu Hắc'], ni: ['你', 'Bạn'] };
-const PLACE = { post: ['邮局', 'Bưu cục', 'xin'], shop: ['面包店', 'Tiệm bánh', 'yuan'], clock: ['钟表店', 'Tiệm đồng hồ', 'gao'], park: ['公园', 'Công viên', 'hei'] };
+const CASES = {};
 
-const CASE = {
-  title: '红伞不见了', vi: 'Cái ô đỏ biến mất',
+CASES[1] = {
+  /* day, wd: ngày thứ mấy trong truyện, thứ mấy trong tuần; min: phút tính từ 12 giờ trưa
+     unlock: hỏi xong thẻ này thì mở hết bản đồ; need: đủ cờ và từ thì được suy luận; culprit: nơi kết luận vụ án */
+  title: '红伞不见了', vi: 'Cái ô đỏ biến mất', day: 1, wd: 5, min: 245,
+  words: ['伞', '刚才', '担心', '一直', '鞋', '照片', '坏', '忘记', '奇怪', '其实', '礼物', '发现'],
+  place: { post: ['邮局', 'Bưu cục', 'xin'], shop: ['面包店', 'Tiệm bánh', 'yuan'], clock: ['钟表店', 'Tiệm đồng hồ', 'gao'], park: ['公园', 'Công viên', 'hei'] },
+  first: 'shop', unlock: 'yuan刚才', unlockVi: 'Mở thêm hai nơi: tiệm đồng hồ và công viên', culprit: 'clock', need: { f: ['gao刚才'], w: ['照片', '鞋'] }, letterFrom: 'yuan',
+  goTo: ['xin', '我们去钟表店问老高吧！', 'Mình tới tiệm đồng hồ hỏi Lão Cao đi!', 'happy'],
   intro: [
     ['xin', '你好！我叫信信。', 'Xin chào! Tớ tên là Tín Tín.', 'happy'],
     ['xin', '这儿是邮局。大家有问题，就给我们写信。', 'Đây là bưu cục. Ai có chuyện gì thì viết thư cho mình.', 'idle'],
@@ -115,17 +121,17 @@ const CASE = {
   ],
   q2: { q: '老高为什么拿走伞？', vi: 'Vì sao Lão Cao lấy cái ô?', a: ['他想把伞修好，送给圆圆。', '他忘记带伞了。', '他觉得红色很好看。'] },
   write: [['xin', '可是圆圆还在担心。我们给她写一封信吧！', 'Nhưng Viên Viên vẫn đang lo. Mình viết thư cho cô ấy đi!', 'idle']],
-  reply: { to: '圆圆：', from: '邮局', s: [['别{担心}，你的{伞}没丢。', 'Đừng lo, ô của bạn không mất đâu.'], ['我们已经{发现}它在哪儿了。', 'Bọn mình đã phát hiện ra nó ở đâu rồi.'], ['有一件{奇怪}的事，明天你就明白了。', 'Có một chuyện kỳ lạ, mai bạn sẽ hiểu.'], ['还有，没有人{忘记}你的生日。', 'Còn nữa, không ai quên sinh nhật bạn đâu.']] },
+  reply: { who: 'yuan', to: '圆圆：', from: '邮局', s: [['别{担心}，你的{伞}没丢。', 'Đừng lo, ô của bạn không mất đâu.'], ['我们已经{发现}它在哪儿了。', 'Bọn mình đã phát hiện ra nó ở đâu rồi.'], ['有一件{奇怪}的事，明天你就明白了。', 'Có một chuyện kỳ lạ, mai bạn sẽ hiểu.'], ['还有，没有人{忘记}你的生日。', 'Còn nữa, không ai quên sinh nhật bạn đâu.']] },
   night: [['xin', '信写好了！今天很累吧？明天见！', 'Viết xong thư rồi! Hôm nay mệt nhỉ? Mai gặp nhé!', 'happy']],
   /* sáng hôm sau: nhớ lại, không có gợi ý sẵn */
   recall: { hi: [['xin', '早上好！昨天的事，你还记得吗？', 'Chào buổi sáng! Chuyện hôm qua cậu còn nhớ không?', 'idle']], s: [['老高说：“我{刚才}洗鞋了。”', 'Lão Cao nói: “Tôi vừa giặt giày.”'], ['那把伞已经{坏}了。', 'Cái ô đó đã bị hỏng rồi.'], ['{其实}，是老高拿走的。', 'Thật ra là Lão Cao lấy.'], ['他想送给圆圆一件{礼物}。', 'Ông ấy muốn tặng Viên Viên một món quà.']], end: [['xin', '你都记得！走，去面包店！', 'Cậu nhớ hết luôn! Đi, tới tiệm bánh thôi!', 'happy']] },
-  party: [
+  party: { bg: 'party', cast: [['gao', -1], ['hei', 1], ['yuan', 0]], s: [
     ['yuan', '我的伞！它不坏了！', 'Ô của tôi! Nó hết hỏng rồi!', 'shock'],
     ['gao', '其实是我拿走的。这是我的礼物，生日快乐！', 'Thật ra là tôi lấy đấy. Đây là quà của tôi, chúc mừng sinh nhật!', 'happy'],
     ['yuan', '谢谢！我一直很担心，没想到是礼物！', 'Cảm ơn ông! Tôi cứ lo mãi, không ngờ lại là quà!', 'happy'],
     ['hei', '大家别动！我给你们拍一张照片。', 'Mọi người đứng yên! Để tôi chụp cho một tấm.', 'happy'],
     ['yuan', '我不会忘记今天。谢谢你，邮局的朋友！', 'Tôi sẽ không quên hôm nay. Cảm ơn bạn, người bạn ở bưu cục!', 'happy']
-  ],
+  ] },
   /* thư ôn: gửi tới sau 1, 3, 7 ngày; câu mới, từ cũ */
   mails: [
     { who: 'yuan', d: 1, s: [['今天又下雨了，可是我不{担心}。', 'Hôm nay lại mưa, nhưng tôi không lo.'], ['我有{伞}！它一点儿也没{坏}。', 'Tôi có ô mà! Nó chẳng hỏng chút nào.'], ['{其实}，我想请你来吃面包。', 'Thật ra tôi muốn mời bạn tới ăn bánh.'], ['别{忘记}了，下午三点！', 'Đừng quên nhé, ba giờ chiều!']] },
@@ -133,4 +139,3 @@ const CASE = {
     { who: 'gao', d: 7, s: [['谢谢你的{礼物}，我很喜欢。', 'Cảm ơn món quà của cậu, tôi thích lắm.'], ['{刚才}有人来修表，他的表{坏}了。', 'Vừa nãy có người tới sửa đồng hồ, đồng hồ của anh ấy hỏng.'], ['我{一直}修到晚上九点。', 'Tôi sửa suốt tới chín giờ tối.'], ['{其实}我不累，别{担心}。', 'Thật ra tôi không mệt, đừng lo.'], ['下雨了，出门别{忘记}带{伞}！', 'Mưa rồi, ra ngoài đừng quên mang ô!']] }
   ]
 };
-if (typeof module !== 'undefined') module.exports = { WORD, NAME, PLACE, CASE };

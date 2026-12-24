@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#2f7bea">
 <title>Thư Chậm</title>
 <meta name="claude:search" content="Game học từ vựng tiếng Trung HSK 3 kiểu máy cầm tay pixel: phá một vụ án nhỏ ở thị trấn, hỏi nhân vật bằng thẻ chữ Hán, tìm manh mối, gõ pinyin và chọn thanh điệu, rồi ôn lại bằng thư sau vài ngày. Chinese vocabulary detective game, Game Boy Color style.">
-<link rel="stylesheet" href="font.css?v=202612241748">
+<link rel="stylesheet" href="font.css?v=202612241808">
 <style>
 :root{--k:#1c1f5e;--w:#fffdf5;--pk:#ff6f9c;--pd:#d43f74;--ye:#ffe14d;--bl:#5aa8ff;--bd:#2f6fd6;--s:2px;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -74,7 +74,7 @@ ruby{ruby-position:over}rt{font-size:calc(var(--s)*7.5);color:var(--bd);font-fam
 .paper .zh{line-height:calc(var(--s)*17)}.paper .vi{color:#4b56a8;line-height:calc(var(--s)*17)}
 .sm{color:#4b56a8}.c{text-align:center}
 .places{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--s)*6);margin-top:calc(var(--s)*6)}.places button{background:#fff;padding:var(--s);margin:0 var(--s);text-align:left}.places canvas{width:100%}.places .zh{padding:0 calc(var(--s)*4)}.places button[disabled]{filter:grayscale(1);opacity:.6}
-#home{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--st) + 9dvh) calc(var(--s)*10) calc(var(--sb) + var(--s)*14)}
+#home{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--st) + 6dvh) calc(var(--s)*10) calc(var(--sb) + var(--s)*14)}
 #logo{width:min(94vw,calc(var(--s)*200));image-rendering:pixelated}
 #home .btn{width:min(100%,calc(var(--s)*150));margin-inline:auto}
 #toast{position:fixed;z-index:9;left:50%;top:42%;transform:translate(-50%);background:var(--ye);padding:calc(var(--s)*5) calc(var(--s)*8);width:max-content;max-width:88vw;text-align:center;pointer-events:none}#toast:empty{display:none}
@@ -84,6 +84,7 @@ ruby{ruby-position:over}rt{font-size:calc(var(--s)*7.5);color:var(--bd);font-fam
 #pan.full>p:not(.c){background:var(--w);padding:0 calc(var(--s)*6)}#home p{background:var(--w);padding:calc(var(--s)*2) calc(var(--s)*6);width:max-content;max-width:100%;margin-inline:auto}
 #toast.lo{top:auto;bottom:calc(var(--sb) + var(--s)*64)}
 @media(min-width:760px){#strip{justify-content:center}}
+#home .btn{text-decoration:none;color:var(--k);margin-top:calc(var(--s)*5);width:min(100%,calc(var(--s)*170))}#home .btn.go{color:#fff}.btn.cs.on{background:var(--ye);box-shadow:0 calc(var(--s)*-1) 0 var(--k),0 var(--s) 0 var(--k),calc(var(--s)*-1) 0 0 var(--k),var(--s) 0 0 var(--k),inset 0 calc(var(--s)*-2) 0 #ffb02e}#home p{margin-bottom:calc(var(--s)*4)}
 </style>
 </head>
 <body>
@@ -91,9 +92,10 @@ ruby{ruby-position:over}rt{font-size:calc(var(--s)*7.5);color:var(--bd);font-fam
 <div id="hot"></div><div id="bub" class="no" hidden aria-live="polite"></div>
 <div id="top" hidden></div><div id="low" hidden><div id="strip"></div><nav id="bar"></nav></div>
 <div id="pan"></div><div id="home"></div><div id="toast" class="px" role="status"></div><div id="wipe"></div>
-<script src="gloss.js?v=202612241748"></script>
-<script src="art.js?v=202612241748"></script>
-<script src="case1.js?v=202612241748"></script>
-<script src="game.js?v=202612241748"></script>
+<script src="gloss.js?v=202612241808"></script>
+<script src="art.js?v=202612241808"></script>
+<script src="case1.js?v=202612241808"></script>
+<script src="case2.js?v=202612241808"></script>
+<script src="game.js?v=202612241808"></script>
 </body>
 </html>
