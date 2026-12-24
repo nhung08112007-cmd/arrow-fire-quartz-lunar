@@ -235,7 +235,7 @@ const Lang = {
   },
   /* thẻ game Đảo Gọi Tên (thư mục dao/, trang riêng, tiến độ ở localStorage 'dao-goi-ten-v1') */
   daoCard() {
-    const total = 10896; let n = 0, due = 0;
+    const total = 11000; let n = 0, due = 0;
     try { const w = Object.values((JSON.parse(localStorage.getItem('dao-goi-ten-v1')) || {}).words || {}).filter(x => x.lv > 0); n = w.length; due = w.filter(x => x.lv > 1 && x.due < Date.now()).length; } catch (_) { }
     return `<a class="course-card" href="dao/index.html" style="--cc:#cdb9f7">
       <span class="cc-flag">🇨🇳</span><h3>Đảo Gọi Tên</h3>

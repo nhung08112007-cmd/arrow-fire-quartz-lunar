@@ -11,13 +11,15 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* bỏ dấu thanh: xiāngjiāo → xiangjiao, nǚ → nv */
 const plain = p => p.toLowerCase().normalize('NFD').replace(/u[\u0300-\u036f]*\u0308[\u0300-\u036f]*/g, 'v').replace(/[^a-z]/g, '');
-const WORDS = [...W1, ...W2].map(a => { const o = {}; WF.forEach((f, i) => o[f] = a[i] === undefined ? '' : a[i]); return o; });
+const WORDS = [...W1, ...W2].map(a => { const o = {}; WF.forEach((f, i) => o[f] = a[i] === undefined ? '' : a[i]); o.id = o.id || o.w; return o; });
 const LV = [1, 2, 3, 4, 5, 6, 7], lvName = l => l === 7 ? '7–9' : l;
 /* ROAD[cấp][chặng] = danh sách từ. Bãi biển nhận thêm danh từ (trong vỏ sò) để hai nơi có danh từ cân nhau */
 const ROAD = {}; WORDS.forEach((w, i) => { w.i = i; ((ROAD[w.hsk] = ROAD[w.hsk] || [])[w.ch] = ROAD[w.hsk][w.ch] || []).push(w); });
 LV.forEach(l => ROAD[l].forEach(ws => { let a = ws.filter(w => w.kind === 'do').length; const h = ws.filter(w => w.kind === 'hon' && w.w.length < 4 && !w.sit), n = Math.min(14, Math.ceil((a + ws.filter(w => w.kind === 'hon').length) / 2)); for (const w of h) if (a < n) { w.kind = 'do'; a++; } }));
 const dict = WORDS.map(w => ({ w: w.w, k: plain(w.py) }));
-const byW = Object.fromEntries(WORDS.map(w => [w.w, w]));
+const byW = Object.fromEntries(WORDS.map(w => [w.id, w]));
+/* chữ có nhiều mục (得 de / dé / děi): hiện thêm pinyin khi hỏi; mục phụ thì đọc cả câu để máy phát đúng âm */
+const TWIN = new Set(WORDS.filter(w => w.id !== w.w).map(w => w.w)), voice = w => w.id === w.w ? w.w : w.s, uniq = a => [...new Set(a)];
 
 /* ---------- lưu ---------- */
 const KEY = 'dao-goi-ten-v1', fresh = () => ({ v: 1, lv: 3, ch: 0, per: PER, day: 1, sun: PER, star: 0, food: 3, mood: 3, words: {}, deco: [], use: { viet: 0, nghe: 0, cau: 0 }, sound: true, intro: false, best: 0 });
@@ -32,12 +34,12 @@ function adopt(o) {
 let FIRM = 0; const count = o => { FIRM = 0; for (const w in o.words) if (o.words[w].lv >= 3) FIRM++; };
 const save = () => { count(S); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) { } hud(); };
 const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); if (valid(o)) S = adopt(o); } catch (_) { } };
-const rec = w => S.words[w.w] || { lv: 0, due: 0, iv: 1, bad: 0 };
+const rec = w => S.words[w.id] || { lv: 0, due: 0, iv: 1, bad: 0 };
 const lv = w => rec(w).lv, faded = w => lv(w) >= 2 && Date.now() > rec(w).due;
 const known = () => Object.keys(S.words).filter(w => byW[w] && S.words[w].lv > 0).map(w => byW[w]), firm = () => FIRM;
 const here = () => ROAD[S.lv][S.ch], at = k => here().filter(w => w.kind === k), knew = ws => ws.filter(w => lv(w)).length;
 function grade(w, ok, clean = true) {
-  const r = S.words[w.w] = rec(w), now = Date.now(), late = now >= r.due;
+  const r = S.words[w.id] = rec(w), now = Date.now(), late = now >= r.due;
   if (!ok) { r.bad++; r.lv = Math.max(1, r.lv - 1); r.iv = 1; r.due = now + HOUR / 6; }
   else if (clean) {
     if (r.lv < 3) r.lv++;
@@ -92,7 +94,7 @@ addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || e.t
 
 /* ---------- 4 kiểu câu hỏi. Trả về {ok, clean} ---------- */
 /* phương án nhiễu: cùng loại, cùng cấp, cùng thứ tiếng của nghĩa; ưu tiên cùng chặng */
-function same(w, n) { const o = [], ok = x => x !== w && x.vi !== w.vi && x.en === w.en && !o.some(y => y.vi === x.vi); for (const src of [ROAD[w.hsk][w.ch].filter(x => x.kind === w.kind), ROAD[w.hsk].flat().filter(x => x.kind === w.kind), WORDS]) for (const x of mix(src)) { if (o.length >= n) return o; if (ok(x)) o.push(x); } return o; }
+function same(w, n) { const o = [], ok = x => x.w !== w.w && !o.some(y => y.w === x.w) && x.vi !== w.vi && x.en === w.en && !o.some(y => y.vi === x.vi); for (const src of [ROAD[w.hsk][w.ch].filter(x => x.kind === w.kind), ROAD[w.hsk].flat().filter(x => x.kind === w.kind), WORDS]) for (const x of mix(src)) { if (o.length >= n) return o; if (ok(x)) o.push(x); } return o; }
 const gapSent = (w, fill = '') => esc(w.s).split(w.w).join( `<span class="gap">${fill || '？'}</span>`);
 /* gợi hình cho câu hỏi tuỳ loại từ */
 function clue(w) {
@@ -109,16 +111,16 @@ function choose(html, opts, right, zh) {
     bs.forEach((b, i) => b.onclick = () => end(i)); live = () => end(-1);
   });
 }
-function askMean(w) { say(w.w); return choose(`<p class="q">Chữ này nghĩa là gì?</p><p class="big zh">${w.w}</p>`, mix([w, ...same(w, 3)]).map(x => x.vi), w.vi); }
+function askMean(w) { say(voice(w)); return choose(`<p class="q">Chữ này nghĩa là gì?</p><p class="big zh">${w.w}</p>${TWIN.has(w.w) ? `<p class="py">${esc(w.py)}</p>` : ''}`, mix([w, ...same(w, 3)]).map(x => x.vi), w.vi); }
 function askHear(w) {
   const p = choose(`<p class="q">Nghe rồi chọn chữ đúng</p><div class="row"><button class="btn y" id="again">Nghe lại</button><button class="btn" id="mute">Không nghe được</button></div><p class="py" id="hp"></p>`, mix([w, ...same(w, 3)]).map(x => x.w), w.w, true);
-  say(w.w); click('#again', () => say(w.w, .6)); click('#mute', () => { $('#hp').textContent = w.py; }); return p;
+  say(voice(w)); click('#again', () => say(voice(w), .6)); click('#mute', () => { $('#hp').textContent = w.py; }); return p;
 }
 /* bàn phím pinyin: gõ đủ âm (không cần dấu) thì hiện các chữ để chọn */
 function rivals(w) {
   const k = plain(w.py), hit = dict.filter(d => d.k === k && d.w !== w.w), cs = [...w.w], n = w.w.length, near = dict.filter(d => d.w !== w.w && d.w.length === n && !hit.includes(d));
   const share = n > 1 ? mix(near.filter(d => cs.some(c => d.w.includes(c)))) : mix(near.filter(d => d.k[0] === k[0]));
-  return mix([w.w, ...[...mix(hit), ...share, ...mix(near)].slice(0, 3).map(d => d.w)]);
+  return mix([w.w, ...uniq([...mix(hit), ...share, ...mix(near)].map(d => d.w)).slice(0, 3)]);
 }
 function askType(w, { html = clue(w), first = false, timed = false } = {}) {
   return new Promise(done => {
@@ -126,7 +128,7 @@ function askType(w, { html = clue(w), first = false, timed = false } = {}) {
     dock(`${html}<div id="ime"><b></b></div><div id="cand" class="zh"></div><div class="keys">${['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r, i) => `<div>${[...r].map(c => `<button data-k="${c}">${c}</button>`).join('')}${i > 1 ? '<button class="w" data-k="<" aria-label="Xoá">xoá</button>' : ''}</div>`).join('')}</div><div class="row">${first ? '<button class="btn pri" id="teach">Chưa biết, chỉ tôi</button>' : '<button class="btn" id="hint">Gợi ý</button><button class="btn" id="giveup">Chịu</button>'}</div>`);
     const end = r => { keyFn = null; live = null; document.querySelectorAll('#dock button').forEach(b => b.disabled = true); done(r); };
     const show = () => {
-      $('#ime b').textContent = s; const c = $('#cand');  c.className = w.w.length > 2 ? 'zh two' : 'zh'; const hit = s === k ? opts : dict.filter(d => d.k === s).slice(0, 4).map(d => d.w);
+      $('#ime b').textContent = s; const c = $('#cand');  c.className = w.w.length > 2 ? 'zh two' : 'zh'; const hit = s === k ? opts : uniq(dict.filter(d => d.k === s).map(d => d.w)).slice(0, 4);
       c.innerHTML = hit.length ? hit.map((o, i) => `<button data-n="${i}">${o}</button>`).join('') : `<span class="sm" style="font-family:Nunito">${s ? 'Gõ tiếp cho đủ âm…' : 'Gõ pinyin, không cần dấu thanh (ü gõ v)'}</span>`;
       c.querySelectorAll('button').forEach(b => b.onclick = () => { if (b.textContent === w.w) { b.classList.add('ok'); end({ ok: true, clean: !hints && !miss }); } else { b.classList.add('no'); b.disabled = true; boo(); if (timed || ++miss > 1) end({ ok: false }); else toast('Chưa đúng, thử lại một lần nữa'); } });
     };
@@ -156,7 +158,7 @@ const SPOT = { sun: [40, 24], moon: [204, 22], boat: [128, 84], lamp: [26, 122],
 const halo = c => once('h' + (c._h = c._h || Math.random()), () => { const o = mkc(c.width + 4, c.height + 4), x = o.getContext('2d'), w = shade(c, '#ffffff'); [[0, 2], [4, 2], [2, 0], [2, 4], [1, 1], [3, 3], [1, 3], [3, 1]].forEach(p => x.drawImage(w, p[0], p[1])); x.drawImage(c, 2, 2); return o; });
 const col = w => w.art && w.art[0] === '#' ? w.art : HUE[w.i % 6];
 const pic = (w, open = true) => w.art && ITEM[w.art] ? item(w.art) : w.emo ? emoji(w.emo) : shell(w.i % 6, open ? 1 : 0);
-const seenC = (c, w) => lv(w) && !faded(w) ? c : once('sil' + (faded(w) ? 'f' : 'n') + w.w + (c._k || ''), () => shade(c, faded(w) ? '#b9b4cc' : '#8b7fb0'));
+const seenC = (c, w) => lv(w) && !faded(w) ? c : once('sil' + (faded(w) ? 'f' : 'n') + w.id + (c._k || ''), () => shade(c, faded(w) ? '#b9b4cc' : '#8b7fb0'));
 /* focus: {w, shown} — từ đang hỏi được phóng to giữa cảnh */
 let focus = null; const pick2 = w => ['happy', 'jump', 'gym', 'photo', 'ride'][w.i % 5];
 /* biển chữ gỗ cho từ không có hình */
@@ -217,11 +219,11 @@ async function meet(w, k) {
   const reveal = () => { focus.shown = true; focus.t = performance.now(); };
   if (isNew) {
     r = await askType(w, { first: true });
-    if (r.ok) { S.words[w.w] = { ...rec(w), lv: 2 }; grade(w, true); S.use[w.kind === 'cau' ? 'cau' : 'viet']++; reveal(); yay(); toast('Đoán trúng luôn! Lên thẳng bậc 3'); }
-    else { say(w.w); dock(card(w) + '<div class="row"><button class="btn y" id="sp">Nghe</button><button class="btn pri" id="ok">Nhớ rồi, thử xem</button></div>'); click('#sp', () => say(w.w)); await press('#ok'); r = await askMean(w); if (r.ok) { grade(w, true); reveal(); yay(); } else { S.words[w.w] = { lv: 1, due: Date.now(), iv: 1, bad: 1 }; boo(); } }
+    if (r.ok) { S.words[w.id] = { ...rec(w), lv: 2 }; grade(w, true); S.use[w.kind === 'cau' ? 'cau' : 'viet']++; reveal(); yay(); toast('Đoán trúng luôn! Lên thẳng bậc 3'); }
+    else { say(voice(w)); dock(card(w) + '<div class="row"><button class="btn y" id="sp">Nghe</button><button class="btn pri" id="ok">Nhớ rồi, thử xem</button></div>'); click('#sp', () => say(voice(w))); await press('#ok'); r = await askMean(w); if (r.ok) { grade(w, true); reveal(); yay(); } else { S.words[w.id] = { lv: 1, due: Date.now(), iv: 1, bad: 1 }; boo(); } }
   } else { r = await ask(w); grade(w, r.ok, r.clean); if (r.ok) { reveal(); yay(); } else boo(); }
   S.sun--; if (r.ok) { S.star++; if (k === 'do') S.food = Math.min(5, S.food + 1); else S.mood = Math.min(5, S.mood + .5); if (S.mood % 1 && k !== 'do') S.mood = Math.min(5, Math.ceil(S.mood)); }
-  save(); await wait(r.ok ? 900 : 700); if (r.ok) say(w.w);
+  save(); await wait(r.ok ? 900 : 700); if (r.ok) say(voice(w));
   dock(`<p class="q c">${r.ok ? pick(['Đúng rồi!', 'Gọi đúng tên rồi!', 'Hiện hình rồi!']) : 'Chưa được, xem lại nhé'}</p>${card(w)}<div class="row"><button class="btn y" id="sp">Nghe câu</button><button class="btn pri" id="ok">Tiếp</button></div>`);
   click('#sp', () => say(w.s || w.w)); await press('#ok'); site(k);
 }
@@ -245,7 +247,7 @@ async function nightRun() {
     if (!w || w === last) { const bag = pool.flatMap(w => Array(1 + Math.ceil(rec(w).bad) * 2 + (faded(w) ? 3 : 0) + (lv(w) < 3 ? 2 : 0)).fill(w)); w = pick(bag); }
     last = w; const l = lv(w); qMax = q = l <= 1 ? 13 : l === 2 ? 15 : l === 3 ? 28 : 34; paused = false; const r = await ask(w, { timed: true }); paused = true; grade(w, r.ok, r.clean);
     if (r.ok) { good++; streak++; yay(); if (streak % 5 === 0 && hp < max) { hp++; toast('5 câu liền! Đèn sáng thêm'); } await wait(550); }
-    else { hp--; streak = 0; hit = 12; wrong.add(w); back.push({ w, at: good + wrong.size + 2 }); boo(); await wait(500); dock(`<p class="q c">Sương lấn vào! Nhớ lại từ này nhé</p>${card(w)}<button class="btn pri" id="ok">Tiếp tục</button>`); say(w.w); await press('#ok'); }
+    else { hp--; streak = 0; hit = 12; wrong.add(w); back.push({ w, at: good + wrong.size + 2 }); boo(); await wait(500); dock(`<p class="q c">Sương lấn vào! Nhớ lại từ này nhé</p>${card(w)}<button class="btn pri" id="ok">Tiếp tục</button>`); say(voice(w)); await press('#ok'); }
   }
   clearInterval(timer); dead = hp <= 0;
   if (dead) await rescue([...wrong]); const gain = good + (dead ? 0 : 6); S.star += gain; if (!dead) S.best++; const was = S.day; S.day++; S.sun = S.per; S.food = Math.max(0, S.food - 2); S.mood = Math.max(0, S.mood - 1); save();
@@ -261,8 +263,8 @@ async function rescue(ws) {
 }
 
 /* ---------- sổ từ, nhà, cài đặt ---------- */
-const row = w => `<button data-w="${w.w}"><span class="zh">${w.w}</span><span class="sm"><span class="pl">${esc(w.py)}</span><br>${esc(w.vi)}</span><span class="pips" aria-label="Bậc ${lv(w)} trên 4">${[1, 2, 3, 4].map(i => `<i class="${i <= lv(w) ? 'on' : ''}"></i>`).join('')}</span></button>`;
-const bindRows = () => document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => say(b.dataset.w));
+const row = w => `<button data-w="${w.id}"><span class="zh">${w.w}</span><span class="sm"><span class="pl">${esc(w.py)}</span><br>${esc(w.vi)}</span><span class="pips" aria-label="Bậc ${lv(w)} trên 4">${[1, 2, 3, 4].map(i => `<i class="${i <= lv(w) ? 'on' : ''}"></i>`).join('')}</span></button>`;
+const bindRows = () => document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => say(voice(byW[b.dataset.w])));
 function book(tab = 0) {
   tick(); const ks = known(), ls = [here().filter(w => lv(w)), ks.filter(w => faded(w) || rec(w).bad > 0).sort((a, b) => rec(b).bad - rec(a).bad), ks.sort((a, b) => lv(a) - lv(b))][tab];
   title('Sổ từ'); who = 'mam'; scene = f => act(() => { put(bg('viec'), W / 2, H / 2 - TOP); put(halo(me('happy', f)), 120, 104, 2); }); look('ask');
@@ -275,7 +277,7 @@ function shop() {
 }
 function settings() {
   tick(); title('Cài đặt'); scene = f => act(() => { put(bg('cam'), W / 2, H / 2 - TOP); put(bong(f), 120, 112, 1.5); }); look('ask'); const code = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-  dock(`<div class="row"><button class="btn" id="snd">Tiếng bíp: ${S.sound ? 'bật' : 'tắt'}</button><button class="btn" id="per">Mỗi ngày: ${S.per} lượt</button></div><label for="bak" class="sm">Mã sao lưu. Chép lại để giữ tiến độ, hoặc dán mã cũ vào rồi bấm Nạp.</label><textarea id="bak" spellcheck="false">${code}</textarea><div class="row"><button class="btn" id="cp">Chép mã</button><button class="btn" id="ld">Nạp mã</button></div><button class="btn no" id="rs">Chơi lại từ đầu</button><button class="btn pri" id="bk">Về bản đồ</button><label class="sm">Dữ liệu mở: danh sách HSK 3.0, CVDICT (Phong Phan), CC-CEDICT và câu ví dụ hsk-sentences-audio (CC BY-SA 4.0), âm Hán Việt ph0ngp, tên biểu tượng Unicode CLDR.</label>`);
+  dock(`<div class="row"><button class="btn" id="snd">Tiếng bíp: ${S.sound ? 'bật' : 'tắt'}</button><button class="btn" id="per">Mỗi ngày: ${S.per} lượt</button></div><label for="bak" class="sm">Mã sao lưu. Chép lại để giữ tiến độ, hoặc dán mã cũ vào rồi bấm Nạp.</label><textarea id="bak" spellcheck="false">${code}</textarea><div class="row"><button class="btn" id="cp">Chép mã</button><button class="btn" id="ld">Nạp mã</button></div><button class="btn no" id="rs">Chơi lại từ đầu</button><button class="btn pri" id="bk">Về bản đồ</button><label class="sm">Dữ liệu mở: danh sách HSK 3.0, CVDICT (Phong Phan), Langle zh-vi, CC-CEDICT và câu ví dụ hsk-sentences-audio (CC BY-SA 4.0), âm Hán Việt ph0ngp, tên biểu tượng Unicode CLDR.</label>`);
   click('#per', () => { const a = [10, 20, 40, 60], d = S.per - S.sun; S.per = a[(a.indexOf(S.per) + 1) % 4] || 20; S.sun = Math.max(0, S.per - d); save(); settings(); }); click('#snd', () => { S.sound = !S.sound; save(); settings(); }); click('#cp', async () => { try { await navigator.clipboard.writeText($('#bak').value); toast('Đã chép'); } catch (_) { $('#bak').select(); toast('Hãy chép đoạn đang chọn'); } });
   click('#ld', () => { try { const o = JSON.parse(decodeURIComponent(escape(atob($('#bak').value.trim())))); if (!valid(o)) throw 0; S = adopt(o); save(); toast('Đã nạp'); map(); } catch (_) { toast('Mã không đúng'); } });
   let sure = 0; click('#rs', e => { if (!sure++) { e.target.textContent = 'Bấm lần nữa để xoá hết'; return; } S = fresh(); save(); start(); }); click('#bk', map);
