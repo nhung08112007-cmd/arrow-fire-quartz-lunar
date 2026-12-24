@@ -22,13 +22,14 @@ const byW = Object.fromEntries(WORDS.map(w => [w.id, w]));
 const TWIN = new Set(WORDS.filter(w => w.id !== w.w).map(w => w.w)), voice = w => w.id === w.w ? w.w : w.s, uniq = a => [...new Set(a)];
 
 /* ---------- lưu ---------- */
-const KEY = 'dao-goi-ten-v1', fresh = () => ({ v: 1, lv: 3, ch: 0, per: PER, day: 1, sun: PER, star: 0, food: 3, mood: 3, words: {}, deco: [], use: { viet: 0, nghe: 0, cau: 0 }, sound: true, intro: false, best: 0 });
+const KEY = 'dao-goi-ten-v1', fresh = () => ({ v: 1, lv: 3, ch: 0, per: PER, day: 1, sun: PER, star: 0, food: 3, mood: 3, words: {}, tale: {}, deco: [], use: { viet: 0, nghe: 0, cau: 0 }, sound: true, intro: false, best: 0 });
 let S = fresh();
 const valid = o => o && o.v === 1 && o.words && typeof o.words === 'object' && Array.isArray(o.deco);
 function adopt(o) {
   const f = fresh(), num = (k, a, b) => { const n = Number(o[k]); f[k] = Number.isFinite(n) ? Math.min(b, Math.max(a, Math.floor(n))) : f[k]; };
   num('day', 1, 1e5); num('per', 10, 60); num('lv', 1, 7); num('ch', 0, ROAD[f.lv].length - 1); num('sun', 0, f.per); num('star', 0, 1e6); num('food', 0, 5); num('mood', 0, 5); num('best', 0, 1e5);
   for (const w in o.words) if (byW[w]) { const r = o.words[w]; f.words[w] = { lv: Math.min(4, Math.max(0, r.lv | 0)), due: +r.due || 0, iv: +r.iv || 1, bad: r.bad | 0 }; }
+  for (const l of LV) { const n = (o.tale || {})[l] | 0; if (n > 0) f.tale[l] = Math.min(n, STORY[l].s.length); }
   f.deco = o.deco.filter(d => Object.hasOwn(DECO, d)); for (const k in f.use) f.use[k] = +(o.use || {})[k] || 0; f.sound = o.sound !== false; f.intro = !!o.intro; count(f); return f;
 }
 let FIRM = 0; const count = o => { FIRM = 0; for (const w in o.words) if (o.words[w].lv >= 3) FIRM++; };
@@ -74,7 +75,7 @@ const shadow = (x, y, r) => { X.globalAlpha = .25; G.E(C.k, x, y, r, 3); X.globa
 const zhText = (t, x, y, size, col) => { X.font = `700 ${size}px "Noto Sans SC","PingFang SC",sans-serif`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillStyle = col; X.fillText(t, x, y); };
 const title = t => { $('#title').textContent = t; $('#pins').innerHTML = ''; };
 let who = 'mam';
-const FACE = { mam: ['Mầm', () => me('happy')], bong: ['Cô Bông', () => bong(0)], coc: ['Chú Cộc', () => coc(0)] };
+const FACE = { mam: ['Mầm', () => me('happy')], bong: ['Cô Bông', () => bong(0)], coc: ['Chú Cộc', () => coc(0)], ke: ['Chuyện đảo', () => BOOK()], khe: ['Khẽ', () => ghost('#ffb3c4')], cu: ['Cụ Nghĩa', () => sage()], suong: ['Sương', () => mist(0)] };
 const ic = c => `<img alt="" src="${url(c)}">`;
 const BOOK = () => once('book', () => outlined(26, 26, ({ R }) => { R(C.re, 4, 4, 18, 19); R(C.rd, 4, 4, 4, 19); R(C.w, 8, 20, 13, 2); R(C.ye, 11, 8, 8, 6); }));
 const GEAR = () => once('gear', () => outlined(26, 26, g => { g.R(C.vd, 11, 3, 5, 21); g.R(C.vd, 3, 11, 21, 5); g.L(C.vd, 6, 6, 18, 18, 4); g.L(C.vd, 18, 6, 6, 18, 4); g.E(C.vi, 13, 13, 7); g.E(C.w, 13, 13, 3); }));
@@ -188,20 +189,52 @@ function drawSite(k, f, t) {
 }
 const cave = (i, n) => n <= 6 ? [46 + i % 3 * 74, 54 + (i / 3 | 0) * 56, 1] : n <= 12 ? [33 + i % 4 * 58, 40 + (i / 4 | 0) * 48, .85] : [28 + i % 5 * 46, 30 + (i / 5 | 0) * 40, .7];
 const IN_APP = /\/dao\//.test(location.pathname);   // chạy trong app thì có đường về; bản đăng riêng thì không
+/* ---------- cốt truyện (dao/story.js) ---------- */
+/* cụ Nghĩa: hồn chữ đeo kính, có râu */
+const sage = () => once('sage', () => { const c = mkc(44, 44), x = c.getContext('2d'), g = pen(x); x.drawImage(ghost('#ffe08a'), 0, 0); [[13, 13], [23, 13]].forEach(([a, b]) => { g.R(C.k, a, b, 8, 1); g.R(C.k, a, b + 5, 8, 1); g.R(C.k, a, b, 1, 6); g.R(C.k, a + 7, b, 1, 6); }); g.R(C.k, 21, 15, 2, 1); g.R('#ffffff', 18, 28, 9, 3); g.R('#ffffff', 19, 31, 7, 3); g.R('#ffffff', 21, 34, 3, 3); return c; });
+/* từ cảnh gọi được tên trở đi, sương sáng ra */
+let clear = false; const mist = f => clear ? once('mist' + f, () => { const a = fogSp(f), c = mkc(a.width, a.height), x = c.getContext('2d'); x.drawImage(a, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = .62; x.fillStyle = '#fff6e0'; x.fillRect(0, 0, c.width, c.height); const g = pen(x); x.globalAlpha = 1; g.R(C.k, 20, f ? 21 : 19, 4, f ? 1 : 4); g.R(C.k, 34, f ? 21 : 19, 4, f ? 1 : 4); g.R('#ffb3c4', 15, 25, 5, 2); g.R('#ffb3c4', 38, 25, 5, 2); return c; }) : fogSp(f);
+const seenT = l => S.tale[l] || 0, doneCh = l => ROAD[l].filter(ws => ws.every(w => lv(w))).length;
+/* cảnh i mở khi đã gọi hết tên bấy nhiêu chặng của cấp (chặng nào cũng tính) */
+const need = (l, i) => Math.ceil(i * ROAD[l].length / (STORY[l].s.length - 1));
+const waiting = l => { const i = seenT(l); return i < STORY[l].s.length && doneCh(l) >= need(l, i) ? i : -1; };
+const goalOf = l => (STORY[l].s[seenT(l) - 1] || [])[6] || '';
+const tinted = l => once('map' + l, () => { const [c, a] = STORY[l].tint; if (!a) return bg('map'); const o = mkc(W, MH), x = o.getContext('2d'); x.drawImage(bg('map'), 0, 0); x.globalAlpha = a; x.fillStyle = c; x.globalCompositeOperation = 'color'; x.fillRect(0, 0, W, MH); x.globalCompositeOperation = 'multiply'; x.globalAlpha = a / 2; x.fillRect(0, 0, W, MH); return o; });
+const body = (k, f) => ({ mam: () => me('idle', f), bong: () => bong(0), coc: () => coc(f), khe: () => ghost('#ffb3c4'), cu: () => sage(), suong: () => mist(f) })[k]();
+async function tell(l, i) {
+  busy = true; focus = null; tap = null; const [place, name, lines, zh, py, vi, goal] = STORY[l].s[i], cast = uniq(['mam', ...lines.map(x => x[0]).filter(x => x !== 'ke')]).slice(0, 4); let now = '', skip = false; clear = l === 7 && i > 24;
+  title(name); look('full'); scene = (f, t) => act(() => {
+    put(bg(place === 'suong' ? 'dem' : place), W / 2, H / 2 - TOP); if (place === 'suong') { X.globalAlpha = .9; [[30, 40], [120, 22], [210, 40]].forEach(([x, y], j) => put(mist((f + j) % 2), x, y + (calm ? 0 : Math.sin(t / 700 + j) * 4), 1.3)); X.globalAlpha = 1; }
+    cast.forEach((k, j) => { const x = W * (j + 1) / (cast.length + 1), on = k === now, fly = k === 'suong' || k === 'khe' || k === 'cu'; if (!fly) shadow(x, 153, 18); put(halo(body(k, on ? f : 0)), x, (fly ? 108 : 126) - (on && f ? 5 : 0), on ? 1.35 : 1.1); });
+  });
+  const go = html => { dock(html + `<div class="row"><button class="btn" id="sk">Bỏ qua</button><button class="btn pri" id="ok">Tiếp</button></div>`); return new Promise(r => { click('#ok', () => { tick(); r(); }); click('#sk', () => { tick(); skip = true; r(); }); }); };
+  if (!i) { who = 'ke'; now = ''; await go(`<p class="q">${l < 7 ? 'Chương ' + l : 'Chương cuối'}: ${STORY[l].t}</p><p>${STORY[l].n} · HSK ${lvName(l)} · ${STORY[l].s.length} cảnh</p>`); }
+  for (const [k, t] of lines) { if (skip) break; who = now = k; await go(`<p class="q">${esc(t)}</p>`); }
+  who = now = lines.filter(x => x[0] !== 'ke').map(x => x[0]).pop() || 'mam'; if (!skip) say(zh); if (innerHeight < 740) look('ask');
+  dock(`<p class="q">Câu của cảnh này</p><p class="sent zh">${esc(zh)}</p><p class="py">${esc(py)}</p><p class="sm">${esc(vi)}</p><p><b>${i + 1 < STORY[l].s.length ? 'Việc tiếp theo' : 'Hết chương'}:</b> ${esc(goal)}</p><div class="row"><button class="btn y" id="sp">Nghe</button><button class="btn pri" id="ok">Đi thôi</button></div>`);
+  click('#sp', () => say(zh)); await press('#ok'); clear = busy = false;
+}
+/* xem lại các cảnh đã mở */
+function tales(l = S.lv) {
+  title('Truyện'); who = 'ke'; look('ask'); tap = null; scene = f => act(() => { put(bg('hon'), W / 2, H / 2 - TOP); put(halo(sage()), 80, 100, 1.8); put(halo(me('happy', f)), 160, 104, 1.8); }); const T = STORY[l], n = seenT(l), nx = n < T.s.length ? Math.max(0, need(l, n) - doneCh(l)) : 0;
+  dock(`<p class="q">${T.n}: ${T.t}</p><p class="sm">${n === T.s.length ? 'Đã xem hết chương này.' : !n ? 'Tới vùng này để mở chương.' : nx ? `Đã mở ${n}/${T.s.length} cảnh. Gọi hết tên thêm ${nx} chặng ở cấp này để mở cảnh sau.` : `Đã mở ${n}/${T.s.length} cảnh. Cảnh sau đang chờ ở bản đồ.`}</p><div class="lvs">${LV.map(x => `<button class="btn ${x === l ? 'pri' : ''}" data-l="${x}">${lvName(x)}</button>`).join('')}</div>${n ? `<div class="list tl">${T.s.slice(0, n).map((s, i) => `<button data-c="${i}"><span class="pl">${i + 1}</span><span>${esc(s[1])}</span></button>`).join('')}</div>` : ''}<button class="btn" id="bk">Về bản đồ</button>`);
+  document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { tick(); tales(+b.dataset.l); }); document.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => { tick(); await tell(l, +b.dataset.c); tales(l); }); click('#bk', map);
+}
 function map() {
-  busy = false; focus = null; who = 'mam'; look('map'); title(''); hud(); const night = known().length >= 4;
-  scene = f => { put(bg('map'), W / 2, MH / 2); G.E('#7ccf88', 82, 171, 11, 3); put(me('idle', f), 82, 154, .75); }; tap = null;
+  if (waiting(S.lv) >= 0) { const l = S.lv, i = waiting(l); hud(); tell(l, i).then(() => { if (seenT(l) === i) S.tale[l] = i + 1; save(); map(); }); return; }
+  busy = false; focus = null; who = 'mam'; look('map'); title(STORY[S.lv].n); hud(); const night = known().length >= 4;
+  scene = f => { put(tinted(S.lv), W / 2, MH / 2); G.E('#7ccf88', 82, 171, 11, 3); put(me('idle', f), 82, 154, .75); }; tap = null;
   const pet = S.food < 2 ? 'Đói quá… Ra <b>Bãi Bóng Xám</b> kiếm gì ăn đi!' : S.mood < 2 ? 'Chán ghê. Lên <b>Đồi Ra Lệnh</b> chơi với tớ đi!' : S.sun ? 'Sương nuốt hết tên gọi rồi. Hôm nay mình đi đâu trước?' : 'Nắng tắt rồi. Thắp đèn, chuẩn bị qua đêm thôi!';
   $('#pins').innerHTML = Object.entries(SITE).map(([k, s]) => { const ws = at(k), n = knew(ws), fd = ws.filter(faded).length; return `<button data-s="${k}" style="left:${s.at[0] / W * 100}%;top:${s.at[1] / MH * 100}%" aria-label="${s.n}, ${s.d}, đã biết ${n} trên ${ws.length}">${fd ? `<em>${fd}</em>` : ''}<b>${s.n}</b><small>${s.d} ${n}/${ws.length}</small></button>`; }).join('');
   const n = knew(here()), all = here().length, next = n === all;
-  dock(`<p class="q">${next ? 'Cả chặng này đều có tên rồi! Mình đi tiếp nhé?' : pet}</p><button class="btn ${next ? 'pri' : 'y'}" id="road"><span>HSK ${lvName(S.lv)} · Chặng ${S.ch + 1}/${ROAD[S.lv].length} · ${n}/${all} từ</span><small>${next ? 'Sang chặng tiếp theo' : 'Đổi cấp hoặc chặng'}</small></button><button class="btn night" id="go" ${night ? '' : 'disabled'}>${night ? 'Thắp đèn, vào đêm' : 'Gọi tên 4 từ để mở ban đêm'}</button>${IN_APP ? '<a class="btn" href="../index.html#/ngoai-ngu">Về app Chữ-tchi</a>' : ''}`);
+  dock(`<p class="q">${next ? 'Cả chặng này đều có tên rồi! Mình đi tiếp nhé?' : pet}</p><p class="sm">${esc(goalOf(S.lv))}</p><button class="btn ${next ? 'pri' : 'y'}" id="road"><span>HSK ${lvName(S.lv)} · Chặng ${S.ch + 1}/${ROAD[S.lv].length} · ${n}/${all} từ</span><small>${next ? 'Sang chặng tiếp theo' : 'Đổi cấp hoặc chặng'}</small></button><button class="btn night" id="go" ${night ? '' : 'disabled'}>${night ? 'Thắp đèn, vào đêm' : 'Gọi tên 4 từ để mở ban đêm'}</button>${IN_APP ? '<a class="btn" href="../index.html#/ngoai-ngu">Về app Chữ-tchi</a>' : ''}`);
   document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { tick(); site(b.dataset.s); }); click('#go', nightRun); click('#road', () => { tick(); if (next) { if (S.ch + 1 < ROAD[S.lv].length) S.ch++; else if (S.lv < 7) { S.lv++; S.ch = 0; } else return road(); save(); return map(); } road(); });
 }
 /* chọn cấp HSK và chặng */
 function road(l = S.lv) {
   title('Chọn chặng'); tap = null; look('ask'); who = 'mam'; scene = f => act(() => { put(bg('viec'), W / 2, H / 2 - TOP); put(halo(me('happy', f)), 120, 104, 2); });
   const flat = ROAD[l].flat();
-  dock(`<p class="q">HSK ${lvName(l)}: đã biết ${knew(flat)}/${flat.length} từ. Chọn chặng nào cũng được, không cần học lần lượt.</p><div class="lvs">${LV.map(x => `<button class="btn ${x === l ? 'pri' : ''}" data-l="${x}">${lvName(x)}</button>`).join('')}</div><div class="road">${ROAD[l].map((ws, i) => { const n = knew(ws); return `<button data-c="${i}" class="${n === ws.length ? 'full' : ''} ${l === S.lv && i === S.ch ? 'cur' : ''}" aria-label="Chặng ${i + 1}, ${n} trên ${ws.length} từ"><i style="height:${n / ws.length * 100}%"></i><b>${i + 1}</b></button>`; }).join('')}</div><button class="btn" id="bk">Về bản đồ</button>`);
+  dock(`<p class="q">HSK ${lvName(l)} · ${STORY[l].n}: đã biết ${knew(flat)}/${flat.length} từ.</p><p class="sm">Chọn chặng nào cũng được. Gọi hết tên một chặng thì truyện đi tiếp.</p><div class="lvs">${LV.map(x => `<button class="btn ${x === l ? 'pri' : ''}" data-l="${x}">${lvName(x)}</button>`).join('')}</div><div class="road">${ROAD[l].map((ws, i) => { const n = knew(ws); return `<button data-c="${i}" class="${n === ws.length ? 'full' : ''} ${l === S.lv && i === S.ch ? 'cur' : ''}" aria-label="Chặng ${i + 1}, ${n} trên ${ws.length} từ"><i style="height:${n / ws.length * 100}%"></i><b>${i + 1}</b></button>`; }).join('')}</div><button class="btn" id="bk">Về bản đồ</button>`);
   document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { tick(); road(+b.dataset.l); }); document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { tick(); S.lv = l; S.ch = +b.dataset.c; save(); map(); }); click('#bk', map);
 }
 const nextOf = k => { const ws = at(k), f = known().filter(w => w.kind === k && faded(w));   // từ phai màu ở mọi chặng đều được gọi lại
@@ -252,7 +285,7 @@ async function nightRun() {
   clearInterval(timer); dead = hp <= 0;
   if (dead) await rescue([...wrong]); const gain = good + (dead ? 0 : 6); S.star += gain; if (!dead) S.best++; const was = S.day; S.day++; S.sun = S.per; S.food = Math.max(0, S.food - 2); S.mood = Math.max(0, S.mood - 1); save();
   title(dead ? 'Tìm thấy Mầm rồi' : 'Bình minh!'); look('full'); scene = (f, t) => act(() => { put(bg('viec'), W / 2, H / 2 - TOP); shadow(120, 153, 30); put(halo(me('happy', f)), 120, 104, 2); });
-  dock(`<p class="q">${dead ? `Mầm đã theo bạn về nhà. Đêm ${was} coi như qua.` : `Bạn và Mầm đã trụ qua đêm ${was}.`} Đúng ${good} câu, nhặt được ${gain} giọt sao.</p>${wrong.size ? `<p class="sm">Từ nên xem lại:</p><div class="list">${[...wrong].map(row).join('')}</div>` : ''}<button class="btn pri" id="ok">Sang ngày ${S.day}</button>`); bindRows(); yay();
+  dock(`<p class="q">${dead ? `Mầm đã theo bạn về nhà. Đêm ${was} coi như qua.` : `Bạn và Mầm đã trụ qua đêm ${was}.`} Đúng ${good} câu, nhặt được ${gain} giọt sao.</p><p class="sm">Tin sáng: ${esc(pick(STORY[S.lv].news))}</p>${wrong.size ? `<p class="sm">Từ nên xem lại:</p><div class="list">${[...wrong].map(row).join('')}</div>` : ''}<button class="btn pri" id="ok">Sang ngày ${S.day}</button>`); bindRows(); yay();
   await press('#ok'); map();
 }
 async function rescue(ws) {
@@ -268,8 +301,8 @@ const bindRows = () => document.querySelectorAll('[data-w]').forEach(b => b.oncl
 function book(tab = 0) {
   tick(); const ks = known(), ls = [here().filter(w => lv(w)), ks.filter(w => faded(w) || rec(w).bad > 0).sort((a, b) => rec(b).bad - rec(a).bad), ks.sort((a, b) => lv(a) - lv(b))][tab];
   title('Sổ từ'); who = 'mam'; scene = f => act(() => { put(bg('viec'), W / 2, H / 2 - TOP); put(halo(me('happy', f)), 120, 104, 2); }); look('ask');
-  dock(`<p class="q">Đã gọi tên ${ks.length}/${WORDS.length} từ, vững ${firm()} từ.</p><p class="sm">Bốn ô: nhận mặt, nghe, gõ, dùng trong câu. Chạm vào từ để nghe.</p><div class="row">${['Chặng này', 'Hay quên', 'Tất cả'].map((n, i) => `<button class="btn ${i === tab ? 'pri' : ''}" data-t="${i}">${n}</button>`).join('')}</div>${ls.length ? `<div class="list">${ls.slice(0, 200).map(row).join('')}</div>${ls.length > 200 ? `<label class="sm">Đang hiện 200 từ yếu nhất trong ${ls.length} từ.</label>` : ''}` : '<label class="sm">Chưa có từ nào ở mục này.</label>'}<button class="btn" id="bk">Về bản đồ</button>`);
-  bindRows(); document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => book(+b.dataset.t)); click('#bk', map);
+  dock(`<p class="q">Đã gọi tên ${ks.length}/${WORDS.length} từ, vững ${firm()} từ.</p><p class="sm">Bốn ô: nhận mặt, nghe, gõ, dùng trong câu. Chạm vào từ để nghe.</p><div class="row">${['Chặng này', 'Hay quên', 'Tất cả'].map((n, i) => `<button class="btn ${i === tab ? 'pri' : ''}" data-t="${i}">${n}</button>`).join('')}</div>${ls.length ? `<div class="list">${ls.slice(0, 200).map(row).join('')}</div>${ls.length > 200 ? `<label class="sm">Đang hiện 200 từ yếu nhất trong ${ls.length} từ.</label>` : ''}` : '<label class="sm">Chưa có từ nào ở mục này.</label>'}<div class="row"><button class="btn y" id="tl">Truyện</button><button class="btn" id="bk">Về bản đồ</button></div>`);
+  click('#tl', () => { tick(); tales(); }); bindRows(); document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => book(+b.dataset.t)); click('#bk', map);
 }
 function shop() {
   title('Trang trí nhà'); dock(`<p class="q">Cháu thích món nào? Cháu đang có ${S.star} giọt sao.</p><div class="g2">${Object.entries(DECO).map(([k, d]) => { const own = S.deco.includes(k); return `<button class="btn deco" data-d="${k}" ${own || S.star < d.p ? 'disabled' : ''}><img alt="" src="${url(thumb(k))}"><br>${d.n}<br><small>${own ? 'đã có' : d.p + ' giọt sao'}</small></button>`; }).join('')}</div><button class="btn" id="bk">Xong</button>`);

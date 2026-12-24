@@ -57,7 +57,7 @@ App cá nhân tiếng Việt, viết bằng JS thuần, lưu dữ liệu bằng 
   - **Audio Google Drive:** Drive trả 403 khi yêu cầu đến từ trang khác, nên phải phát bằng iframe `drive.google.com/file/d/<ID>/preview`. Trong dữ liệu chỉ cần ghi mã ID của tệp.
 - **Khu Ngoại ngữ:**
   - `js/lang*.js` — lớp học, sách › bài › phần, thẻ ôn lặp lại ngắt quãng (SRS).
-  - `js/packs.js` — gói từ dựng sẵn, gồm Minna N5 và HSK 3.0 cấp 1–4 (`js/data/hsk3.js`).
+  - `js/packs.js` — gói từ dựng sẵn, gồm Minna N5 và HSK 3.0 cấp 1–9 (`js/data/hsk3.js` cấp 1–4 + ngữ pháp; `js/data/hsk59.js` cấp 5–9, sinh bằng `tools/dao/build-cards.js`, chưa có ngữ pháp).
 
 ## Game "Đảo Gọi Tên" (thư mục `dao/`, bản chơi thử)
 
@@ -67,6 +67,7 @@ Game nuôi thú + sinh tồn học từ HSK 3.0; vào từ thẻ ở khu Ngoại
 - `tools/dao/test.js` — tự chơi thử hết một vòng ở khổ 390px.
 - 11.000 mục từ HSK 1–9 (300/200/500/1000/1600/1800/5600, khớp mandarinbean.com). Chữ có nhiều mục (得, 长, 行…) có `id` riêng = chữ + số; tiến độ lưu theo `id`. Dựng lại: `node tools/dao/build-words.js <thư mục gói npm> <CVDICT.u8>` (CVDICT của ph0ngp/CVDICT). Nghĩa, câu và bản dịch, hình soạn tay nằm ở `tools/dao/data/`; sửa ở đó rồi dựng lại (dạng dòng ghi trong `dao/NGUON.md`).
 - Sửa file trong `dao/` thì nâng cả `?v=` ở `dao/index.html`.
+- `dao/story.js` — cốt truyện: 7 vùng (mỗi cấp một chương), 76 cảnh; cảnh mở theo số chặng đã gọi hết tên (`need`/`waiting` trong game.js), lưu ở `S.tale`. Mạch chính: Sương là người giữ Sổ Tên (常明, Thường Minh) đã quên tên mình; Mầm mọc từ trang giấy ghi tên đó. Sửa truyện thì chạy `tools/dao/story-check.js` (từ trong tầm cấp) và `tools/dao/story-test.js`.
 - `tools/dao/scan.js` — quét mẫu các chặng ở mọi cấp.
 
 ## Dự án đang làm: giáo trình 《新HSK教程3》 (FLTRP, 12/2025)

@@ -67,6 +67,7 @@ a.btn{display:grid;place-items:center;color:inherit;text-decoration:none}
 .keys .w{max-width:68px;flex:1.6 1 0;border-image-source:var(--f-pink);font-size:16px}
 .list{display:grid;gap:4px;max-height:46dvh;overflow:auto}
 .list button{display:grid;grid-template-columns:4.6em 1fr auto;gap:8px;align-items:center;text-align:left;padding:0 4px 5px;line-height:1.2}
+.list.tl button{grid-template-columns:1.6em 1fr}
 .list .zh{font-size:19px;font-weight:700}
 .pl{font:800 14.5px/1.2 Nunito,sans-serif;color:var(--vd)}
 .pips{display:flex;gap:2px}.pips i{width:11px;height:11px;border:2px solid var(--k);border-radius:4px;background:#fff}.pips i.on{background:#7ed39c}
@@ -79,6 +80,7 @@ label.sm{background:#fffaf0;border-radius:8px;padding:4px 10px}
 @media(max-height:760px){#stage.ask,#stage.night{width:max(230px,calc((100dvh - 535px)*1.6));margin-inline:auto;max-width:calc(100% - 12px)}}
 @media(max-height:760px){#stage.map{width:min(calc(100% - 12px),calc((100dvh - 210px)*.89));margin-inline:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#stage.map #title{top:auto;bottom:8px}
 </style>
 </head>
 <body>
@@ -88,9 +90,10 @@ label.sm{background:#fffaf0;border-radius:8px;padding:4px 10px}
   <main id="dock" aria-live="polite"></main>
 </div>
 <div id="toast" role="status"></div>
-<script src="words1.js?v=202612241454"></script>
-<script src="words2.js?v=202612241454"></script>
-<script src="art.js?v=202612241454"></script>
-<script src="game.js?v=202612241454"></script>
+<script src="words1.js?v=202612241704"></script>
+<script src="words2.js?v=202612241704"></script>
+<script src="art.js?v=202612241704"></script>
+<script src="story.js?v=202612241704"></script>
+<script src="game.js?v=202612241704"></script>
 </body>
 </html>

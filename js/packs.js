@@ -20,7 +20,7 @@ const Packs = {
     { id: 'ielts-vocab', title: 'Tầng 2 · Từ vựng IELTS theo chủ đề', lang: 'en-GB', flag: '🇬🇧', desc: '938 từ & cụm từ trong 20 chủ đề Writing/Speaking (giáo dục, việc làm, công nghệ, môi trường, sức khoẻ, gia đình, ẩm thực, thể thao, nghệ thuật, giao thông, động vật…), mỗi chủ đề xếp theo cấp độ B2 → C1 → Band 8: phiên âm, nghĩa Việt, collocation, từ đồng nghĩa để paraphrase, ví dụ có dịch.', units: 20, cards: 938, open: cid => Packs.loadBuiltin('js/data/ielts-vocab.js', 'IELTS_VOCAB_PACK').then(p => Packs.choose(p, cid)).catch(() => toast('Không tải được giáo trình', 'err')) },
     { id: 'ielts-speaking', title: 'Tầng 3 · Cụm động từ & thành ngữ cho Speaking', lang: 'en-GB', flag: '🇬🇧', desc: '244 cụm động từ & thành ngữ theo 10 tình huống nói (học tập – công việc, các mối quan hệ, cảm xúc – quan điểm, sinh hoạt, kế hoạch – vấn đề, tiền bạc, giao tiếp, sức khoẻ, thời gian – thay đổi, thành công – nỗ lực), mỗi thẻ có nghĩa Việt và ví dụ có dịch.', units: 10, cards: 244, open: cid => Packs.loadBuiltin('js/data/ielts-speaking.js', 'IELTS_SPEAK_PACK').then(p => Packs.choose(p, cid)).catch(() => toast('Không tải được giáo trình', 'err')) },
     { id: 'ielts-exam', title: 'Tầng 4 · Ngôn ngữ bài thi IELTS', lang: 'en-GB', flag: '🇬🇧', desc: '144 từ, cụm & mẫu câu dùng trực tiếp trong bài thi: Task 1 (xu hướng, so sánh, quy trình, bản đồ), Task 2 (mở bài, lập luận, nhượng bộ, kết luận), văn phong học thuật & hedging, câu mở đầu / câu giờ trong Speaking.', units: 8, cards: 144, open: cid => Packs.loadBuiltin('js/data/ielts-exam.js', 'IELTS_EXAM_PACK').then(p => Packs.choose(p, cid)).catch(() => toast('Không tải được giáo trình', 'err')) },
-    { id: 'hsk3', title: 'HSK 3.0 · Cấp 1–4', lang: 'zh-CN', flag: '🇨🇳', desc: 'Từ vựng HSK 3.0 cấp 1–4 xếp theo từ loại: chữ Hán, pinyin, nghĩa Việt, âm Hán Việt, ví dụ có dịch; kèm 118 chủ điểm ngữ pháp.', units: 4, cards: 2000, grammarN: 118, open: cid => Packs.loadBuiltin('js/data/hsk3.js', 'HSK3_PACK').then(p => Packs.choose(p, cid)).catch(() => toast('Không tải được dữ liệu HSK', 'err')) },
+    { id: 'hsk3', title: 'HSK 3.0 · Cấp 1–9', lang: 'zh-CN', flag: '🇨🇳', desc: 'Từ vựng HSK 3.0 cấp 1–9 xếp theo từ loại: chữ Hán, pinyin, nghĩa Việt, âm Hán Việt, ví dụ có dịch; kèm 118 chủ điểm ngữ pháp cấp 1–4. Cấp 5–9 chia phần 400–450 từ, nạp dần từng phần.', units: 26, cards: 11000, grammarN: 118, open: cid => Packs.hskFull().then(p => Packs.choose(p, cid)).catch(() => toast('Không tải được dữ liệu HSK', 'err')) },
   ],
   /* dữ liệu giáo trình lớn chỉ tải khi cần */
   _loaded: {},
@@ -31,6 +31,11 @@ const Packs = {
       sc.onload = () => { try { this._loaded[name] = (0, eval)(name); ok(this._loaded[name]); } catch (e) { no(e); } };
       sc.onerror = no; document.head.appendChild(sc);
     });
+  },
+  /* gói HSK đủ cấp: cấp 1–4 (hsk3.js, có ngữ pháp) nối thêm cấp 5–9 (hsk59.js); cùng mã gói nên vào chung một sách */
+  hskFull() {
+    return Promise.all([this.loadBuiltin('js/data/hsk3.js', 'HSK3_PACK'), this.loadBuiltin('js/data/hsk59.js', 'HSK59_UNITS')])
+      .then(([p, more]) => ({ ...p, title: 'HSK 3.0 · Cấp 1–9', partOrder: [...p.partOrder.slice(0, -1), 'Thành ngữ & cụm từ', 'Từ khác'], units: [...p.units, ...more] }));
   },
   saved() { return Store.list('packs'); },
 
@@ -62,6 +67,7 @@ const Packs = {
   importPack(pack, cid, idxs) {
     let book = Store.list('tbooks').find(b => b.courseId === cid && b.src === 'pack:' + pack.id);
     if (!book) { book = { id: uid(), courseId: cid, src: 'pack:' + pack.id, title: pack.title, units: [] }; Store.list('tbooks').push(book); }
+    if (book.title === 'HSK 3.0 · Cấp 1–4' && pack.id === 'hsk3') book.title = pack.title;
     if (pack.gv) book.gv = pack.gv;
     if (pack.version) book.pv = pack.version;
     const ids = new Set(Store.list('cards').map(c => c.id)), gids = new Set(Store.list('grammar').map(g => g.id));
@@ -130,7 +136,7 @@ const Packs = {
   /* lớp HSK đã nạp từ trước khi có ngữ pháp → tự bổ sung chủ điểm ngữ pháp cho các cấp đã nạp */
   migrateGrammar() {
     const GV = 2;   // phiên bản ngữ pháp HSK hiện tại (đổi khi sắp xếp lại chủ điểm)
-    const books = Store.list('tbooks').filter(b => b.src === 'pack:hsk3' && (b.gv !== GV || (b.units || []).some(u => u.pk != null && !Store.list('grammar').some(g => g.id === `pkg-hsk3-${u.pk}-0`))));
+    const books = Store.list('tbooks').filter(b => b.src === 'pack:hsk3' && (b.gv !== GV || (b.units || []).some(u => u.pk != null && u.pk < 4 && !Store.list('grammar').some(g => g.id === `pkg-hsk3-${u.pk}-0`))));
     if (!books.length) return;
     this.loadBuiltin('js/data/hsk3.js', 'HSK3_PACK').then(p => {
       let n = 0;
@@ -206,7 +212,7 @@ Mỗi thẻ đủ các ô, mỗi thẻ 2–3 ví dụ.`;
         <label class="lbl">Nạp vào lớp</label>
         <select class="inp" id="pcCourse">${same.map(c => `<option value="${c.id}" ${c.id === preCid ? 'selected' : ''}>${c.flag} ${esc(c.name)}</option>`).join('')}<option value="__new" ${same.length ? '' : 'selected'}>＋ Tạo lớp mới “${esc(p.title)}”</option></select>
         <div class="row" style="margin:12px 0 6px;justify-content:space-between"><label class="lbl" style="margin:0">Chọn bài</label><span><button class="btn sm" id="pcAll">Chọn hết</button> <button class="btn sm" id="pcNone">Bỏ chọn</button></span></div>
-        <div class="mn-grid">${p.units.map((u, i) => { const h = have(i), done = h > 0 && h === u.cards.length + u.grammar.length; return `<label class="mn-l ${done ? 'done' : ''}"><input type="checkbox" value="${i}" ${done ? '' : 'checked'}><b>${esc(u.title)}</b>${u.sub ? `<small>${esc(u.sub)}</small>` : ''}<i>${done ? '✓ đã có' : [u.cards.length ? u.cards.length + ' từ' : '', u.grammar.length ? u.grammar.length + ' ngữ pháp' : ''].filter(Boolean).join(' · ')}</i></label>`; }).join('')}</div>`,
+        <div class="mn-grid">${p.units.map((u, i) => { const h = have(i), done = h > 0 && h === u.cards.length + u.grammar.length; return `<label class="mn-l ${done ? 'done' : ''}"><input type="checkbox" value="${i}" ${done || u.off ? '' : 'checked'}><b>${esc(u.title)}</b>${u.sub ? `<small>${esc(u.sub)}</small>` : ''}<i>${done ? '✓ đã có' : [u.cards.length ? u.cards.length + ' từ' : '', u.grammar.length ? u.grammar.length + ' ngữ pháp' : ''].filter(Boolean).join(' · ')}</i></label>`; }).join('')}</div>`,
       onOpen: w => {
         $('#pcAll', w).onclick = () => $$('.mn-grid input', w).forEach(b => b.checked = true);
         $('#pcNone', w).onclick = () => $$('.mn-grid input', w).forEach(b => b.checked = false);

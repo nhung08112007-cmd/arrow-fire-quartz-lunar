@@ -15,7 +15,8 @@ const { chromium } = require('playwright'), dir = process.argv[2];
     const x = w || window.__w; const good = b => b.textContent === x.vi || b.textContent === x.w; bs.find(b => good(b) === ok).click();
   }, ok);
   const answer2 = () => p.evaluate(() => [...document.querySelectorAll('#cand button')].find(b => b.textContent === focus.w.w).click());
-  await shot('0-intro'); await p.click('#ok'); await shot('1-chang'); await p.click('[data-c="0"]'); await shot('1-map');
+  await shot('0-intro'); await p.click('#ok'); await shot('1-chang'); await p.click('[data-c="0"]');
+  for (let i = 0; i < 9 && await p.$('#sk'); i++) { await shot('1-truyen' + i); await p.click('#ok'); } await shot('1-truyen-cau'); await p.click('#ok'); await shot('1-map');
   await p.click('[data-s=do]'); await shot('2-do'); await p.click('#nx'); await shot('3-doan'); await type(await p.evaluate(() => plain(focus.w.py))); await shot('4-chon'); await answer2(); await p.waitForTimeout(500); await shot('5-hien'); await p.waitForTimeout(600); await shot('6-the'); await p.click('#ok'); await p.click('#bk');
   for (const k of ['viec', 'cam', 'cau', 'hon', 'do']) {
     await p.click(`[data-s=${k}]`); await shot('7-' + k); await p.click('#nx'); await shot('7-' + k + '-hoi'); if (await p.$('#teach')) { await p.click('#teach'); await p.click('#ok'); } await answer(true); await p.waitForTimeout(600); await shot('7-' + k + '-dung'); await p.waitForTimeout(500); await p.click('#ok');

@@ -3,7 +3,7 @@ const { chromium } = require('playwright'), dir = process.argv[2];
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 } }), errs = []; p.setDefaultTimeout(6000); p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8765/dao/index.html'); console.log('mở trang', await p.evaluate(() => Math.round(performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd)), 'ms');
-  await p.evaluate(() => { S.intro = true; save(); map(); });
+  await p.evaluate(() => { S.intro = true; LV.forEach(l => S.tale[l] = STORY[l].s.length); save(); map(); });
   console.log(await p.evaluate(() => { const o = {}; LV.forEach(l => { const m = {}; ROAD[l].forEach(ws => ['do', 'viec', 'cam', 'cau', 'hon'].forEach(k => { const n = ws.filter(w => w.kind === k).length; m[k] = m[k] ? [Math.min(m[k][0], n), Math.max(m[k][1], n)] : [n, n]; })); o[l] = ROAD[l].length + ' chặng ' + JSON.stringify(m); }); return o; }));
   console.log('dữ liệu lỗi:', await p.evaluate(() => WORDS.filter(w => !w.vi || !plain(w.py) || (w.s && !w.s.includes(w.w)) || new Set(WORDS.filter(x => x.w === w.w)).size > 1 && 0).map(w => w.w).slice(0, 20)));
   console.log('nhiễu lỗi:', await p.evaluate(() => WORDS.filter((w, i) => i % 40 === 7).filter(w => { const s = same(w, 3); return s.length < 3 || new Set([w, ...s].map(x => x.vi)).size < 4; }).length));
