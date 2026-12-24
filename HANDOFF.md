@@ -61,7 +61,7 @@ App cá nhân tiếng Việt, viết bằng JS thuần, lưu dữ liệu bằng 
 
 ## Game "Đảo Gọi Tên" (thư mục `dao/`, bản chơi thử)
 
-Game nuôi thú + sinh tồn học từ HSK 3.0; vào từ mục "Game học từ" ở khu Ngoại ngữ (`Lang.GAMES` trong `js/lang.js`), cạnh Kotoba (`kotoba/`). Nhân vật, tên, hình đều là bản gốc (Mầm, cô Bông, chú Cộc).
+Game nuôi thú + sinh tồn học từ HSK 3.0; vào từ thẻ ở khu Ngoại ngữ (`Lang.daoCard` trong `js/lang.js`), cạnh thẻ Kotoba. Nhân vật, tên, hình đều là bản gốc (Mầm, cô Bông, chú Cộc).
 - `tools/dao/build-words.js` — chọn từ, mẹo nhớ, tình huống; sinh ra `dao/words1.js`, `dao/words2.js` (không sửa tay tệp này).
 - `dao/art.js` — hình pixel vẽ bằng lệnh. `dao/game.js` — bậc nhớ 1–4, 5 địa điểm, đêm sương, nhà, sao lưu. Lưu ở localStorage `dao-goi-ten-v1`.
 - `tools/dao/test.js` — tự chơi thử hết một vòng ở khổ 390px.

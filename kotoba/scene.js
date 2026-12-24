@@ -9,7 +9,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- Lưu trữ ---------- */
 const KEY = 'kotoba_machi_v1';
-const DEF = () => ({ xp: 0, words: {}, done: {}, opened: { bus: 1 }, place: 'bus', seen: false, set: { romaji: false, vi: true, voice: true, sfx: true, music: false, labels: true } });
+const DEF = () => ({ xp: 0, words: {}, done: {}, opened: { bus: 1 }, place: 'bus', seen: false, set: { furi: true, vi: true, voice: true, sfx: true, music: false, labels: true } });
 let SAVE = (() => {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
@@ -219,12 +219,12 @@ function flushLabels() {
   if (lab.width !== w || lab.height !== h) { lab.width = w; lab.height = h; }
   lg.clearRect(0, 0, w, h); const sc = w / 320; lg.textAlign = 'center'; lg.lineJoin = 'round';
   for (const L of LABELS) {
-    lg.font = `${L.bold ? 800 : 400} ${Math.max(11 * dpr, L.size * sc)}px ${L.font}`; lg.lineWidth = Math.max(3, 1.1 * sc);
+    lg.font = `${L.bold ? 800 : 600} ${Math.max(11 * dpr, L.size * sc)}px ${L.font}`; lg.lineWidth = Math.max(3, 1.1 * sc);
     lg.strokeStyle = PAL.k; lg.fillStyle = L.fill || PAL.w; lg.strokeText(L.t, L.x * sc, L.y * sc); lg.fillText(L.t, L.x * sc, L.y * sc);
   }
   LABELS = [];
 }
-const JPF = 'DotGothic16, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif', UIF = 'Nunito, system-ui, sans-serif';
+const JPF = '"Klee One", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif', UIF = 'Nunito, system-ui, sans-serif';
 
 function buildScene(id) {
   const bg = document.createElement('canvas'); bg.width = 320; bg.height = 192;
