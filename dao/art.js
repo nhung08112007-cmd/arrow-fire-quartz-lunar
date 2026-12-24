@@ -42,6 +42,14 @@ const ITEM = {
   star: ({ P, R }) => { P(C.ye, [[13, 2], [16, 10], [24, 10], [18, 15], [20, 23], [13, 18], [6, 23], [8, 15], [2, 10], [10, 10]]); R(C.w, 11, 9, 2, 3); },
   heart: ({ E, P }) => { E(C.re, 8, 9, 5); E(C.re, 18, 9, 5); P(C.re, [[3, 11], [23, 11], [13, 23]]); E(C.w, 7, 8, 1); }
 };
+/* vỏ sò giữ những danh từ không có hình; biểu tượng của máy được thu nhỏ thành hình pixel */
+const HUE = ['#ff9ebb', '#ffd34d', '#7dd3c0', '#8ec5ff', '#cdb8ff', '#ffb366'];
+const shell = (n, open) => once('sh' + n + open, () => outlined(26, 26, ({ E, L, R }) => { const c = HUE[n % 6]; if (open) { E(c, 13, 7, 10, 6, 0, 10); E('#fffaf0', 13, 13, 9, 3); E(C.w, 13, 12, 4); R('#e8defd', 14, 13, 2, 2); E(c, 13, 20, 11, 5, 15); } else { E(c, 13, 17, 11, 13, 0, 19); [-8, -4, 0, 4, 8].forEach(d => L('#ffffff', 13, 19, 13 + d, 7 + Math.abs(d) * .7)); E(c, 13, 20, 7, 3); } }));
+function emoji(e) {
+  return once('em' + e, () => { const b = mkc(120, 120), y = b.getContext('2d'); y.font = '88px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; y.textAlign = 'center'; y.textBaseline = 'middle'; y.fillText(e.replace(/\ufe0f/g, '') + '\ufe0f', 60, 64);
+    const s = mkc(26, 26), x = s.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, 26, 26); const im = x.getImageData(0, 0, 26, 26), a = im.data; for (let i = 0; i < a.length; i += 4) { a[i + 3] = a[i + 3] > 110 ? 255 : 0; for (let j = 0; j < 3; j++) a[i + j] = Math.min(255, Math.round(a[i + j] / 24) * 24); } x.putImageData(im, 0, 0);
+    return outlined(26, 26, g => g.x.drawImage(s, 0, 0)); });
+}
 const item = id => once('i' + id, () => outlined(26, 26, ITEM[id]));
 /* hồn chữ: giọt khói có bụng ghi chữ */
 const ghost = col => once('g' + col, () => outlined(44, 44, ({ E, P, R }) => { E(col, 22, 20, 15, 15); P(col, [[7, 20], [37, 20], [37, 37], [32, 33], [27, 40], [22, 34], [17, 40], [12, 33], [7, 37]]); P(col, [[24, 6], [34, 1], [30, 10]]); E(C.w, 22, 26, 9, 7); R(C.k, 16, 13, 2, 4); R(C.k, 26, 13, 2, 4); R(C.pk, 12, 17, 3, 2); R(C.pk, 29, 17, 3, 2); }));

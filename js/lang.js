@@ -233,6 +233,17 @@ const Lang = {
     let r; try { r = await this.packBook(id); } catch (e) { return toast('Không tải được khoá học', 'err'); }
     if (r.c) Router.go(`/ngoai-ngu/${r.c.id}/ngu-phap`);
   },
+  /* ---------- game học từ (trang riêng, tiến độ ở localStorage của từng game) ---------- */
+  GAMES: [
+    { href: 'dao/index.html', key: 'dao-goi-ten-v1', flag: '🏝', title: 'Đảo Gọi Tên', sub: 'Tiếng Trung · HSK 1–9', total: 10896, bg: '#ffc9d4', n: s => Object.values(s.words || {}).filter(w => w.lv > 0).length },
+    { href: 'kotoba/index.html', key: 'kotoba_machi_v1', flag: '🏘', title: 'Kotoba no Machi', sub: 'Tiếng Nhật · N5', total: 34, bg: '#c9d8ff', n: s => Object.keys(s.words || {}).length }
+  ],
+  gamesHtml() {
+    return `<section class="tb-shelf"><h2>🎮 Game học từ</h2><div class="tb-shelf-row">${this.GAMES.map(g => {
+      let n = 0; try { n = Math.min(g.total, g.n(JSON.parse(localStorage.getItem(g.key)) || {})); } catch (_) { }
+      return `<a class="tb-shelf-card" style="background:${g.bg}" href="${g.href}"><b>${g.flag} ${g.title}</b><small>${g.sub} · ${n ? `${n}/${g.total} từ` : 'chưa chơi'}</small><span class="tb-bar"><i style="width:${Math.round(n / g.total * 100)}%"></i></span></a>`;
+    }).join('')}</div></section>`;
+  },
   /* ---------- danh sách ngôn ngữ ---------- */
   home(view) {
     const courses = Store.list('courses');
@@ -242,7 +253,7 @@ const Lang = {
         <div class="ph-art scene">${Art.scene('lang')}</div>
         <div class="ph-txt"><div class="kicker">Tầng 3 · Lớp Ngoại Ngữ</div><h1>Lớp học của thầy Ếch Kính</h1>
           <p>Mỗi ngôn ngữ là một lớp học. Bên trong chia theo <b>Sách › Bài › Phần</b>. Có flashcard đầy đủ, ôn lặp lại ngắt quãng, nghe chép, trò chơi, ngữ pháp và gia sư AI.</p>
-          <div class="lh-acts"><button class="btn pri big" id="addCourse">＋ Mở lớp ngôn ngữ mới</button><button class="btn big" id="addPack">📚 Thư viện giáo trình</button><a class="btn big" href="dao/index.html">🏝 Đảo Gọi Tên</a><a class="btn big" href="#/ngoai-ngu/giao-trinh">📘 Học theo giáo trình</a></div></div>
+          <div class="lh-acts"><button class="btn pri big" id="addCourse">＋ Mở lớp ngôn ngữ mới</button><button class="btn big" id="addPack">📚 Thư viện giáo trình</button><a class="btn big" href="#/ngoai-ngu/giao-trinh">📘 Học theo giáo trình</a></div></div>
       </header>
       <div class="course-grid">${courses.map(c => {
         const cs = Store.list('cards').filter(x => x.courseId === c.id); const due = cs.filter(x => x.seen && (x.due || 0) <= Date.now()).length;
@@ -257,7 +268,7 @@ const Lang = {
     $('#addCourse').onclick = () => this.courseForm();
     $('#addPack').onclick = () => Packs.open();
     const shelf = this.shelfHtml();
-    if (shelf) $('.course-grid', view).insertAdjacentHTML('beforebegin', shelf);
+    $('.course-grid', view).insertAdjacentHTML('beforebegin', (shelf || '') + this.gamesHtml());
   },
   courseForm(c) {
     const isNew = !c; c = c || { id: uid(), name: '', lang: 'en-US', flag: '🇬🇧', color: '#b8f0a0', native: 'vi' };

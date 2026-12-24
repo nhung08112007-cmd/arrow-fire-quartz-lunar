@@ -1,6 +1,7 @@
 /* Sinh dao/words.js từ gói js/data/hsk3.js + phần soạn thêm dưới đây.  Chạy: node tools/dao/build-words.js */
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '../..');
 const P = new Function(fs.readFileSync(root + '/js/data/hsk3.js', 'utf8') + ';return HSK3_PACK')();
+const skipped = [], nomean = [];
 const all = P.units.flatMap((u, i) => u.cards.map(c => ({ ...c, lv: i + 1 })));
 /* kind: do = đồ vật · viec = động từ · cam = trạng thái · cau = từ nối, phó từ · hon = trừu tượng
    [từ, id hình, nghĩa ngắn, mẹo, câu ví dụ, dịch, tình huống] */
@@ -53,14 +54,74 @@ const T = {
     ['变化', '#8ec5ff', 'sự thay đổi', 'Hán Việt “biến hoá”.', '这个城市的变化很大。', 'Thành phố này thay đổi rất nhiều.', 'Đi xa mười năm mới về, con phố cũ đã khác hẳn. Bạn đang nhìn thấy điều gì?'],
     ['办法', '#ffb366', 'cách, biện pháp', '办 = làm (biện), 法 = phép: phép để làm cho xong việc.', '我有一个好办法。', 'Tôi có một cách hay.', 'Mất chìa khoá! Nghĩ mãi… à, nhờ thợ mở. Bạn vừa nghĩ ra thứ gì?']]
 };
-const words = [];
-for (const kind in T) for (const [w, art, vi, tip, s, t, sit] of T[kind]) {
-  const c = all.find(c => c.word === w);
-  if (!c) throw 'Không có trong gói HSK: ' + w;
-  if (!s.includes(w)) throw 'Câu không chứa từ: ' + w;
-  const hv = (c.usage.match(/Hán Việt:\s*([^·;.]+)/) || [])[1] || '';
-  words.push({ w, py: c.ipa, hv: hv.trim(), hsk: c.lv, kind, art, vi, tip, s, t, sit });
+
+/* ---------- phần mở rộng HSK 1–9 ----------
+   Nguồn mở, tải từ npm vào thư mục SRC (tham số 1): hsk3.1-syllabus (MIT), hanviet-pinyin-words (MIT), opencc-js (MIT),
+   cedict-json (CC BY-SA 4.0), hsk-sentences-audio (dữ liệu CC BY-SA 4.0), cldr-annotations-full (Unicode).
+   Tham số 2 (tuỳ chọn): từ điển Trung–Việt dạng CEDICT; có thì nghĩa Việt thay cho nghĩa Anh ở HSK 5–9. */
+const SRC = process.argv[2], VI = process.argv[3]; if (!SRC) throw 'Thiếu thư mục nguồn npm';
+const js = f => JSON.parse(fs.readFileSync(path.join(SRC, f), 'utf8'));
+const OpenCC = require(path.join(SRC, 'opencc/package/dist/umd/full.js')), toT = OpenCC.Converter({ from: 'cn', to: 't' });
+const HV = new Function(fs.readFileSync(path.join(SRC, 'hanviet-pinyin-words/package/src/hanvietData.js'), 'utf8').replace(/export const hanvietData\s*=/, 'return '))();
+const bare = p => p.toLowerCase().normalize('NFD').replace(/u[\u0300-\u036f]*\u0308[\u0300-\u036f]*/g, 'v').replace(/[^a-z]/g, '');
+const TONE = { '\u0304': 1, '\u0301': 2, '\u030c': 3, '\u0300': 4 };
+const SYL = new Set(Object.values(HV).flatMap(o => Object.keys(o)).filter(k => k !== '*').map(k => k.replace(/u:|ü/g, 'v').replace(/\d/, '')));
+/* tách pinyin liền thành từng âm theo cách đọc đã biết của từng chữ, rồi tra Hán Việt */
+function hanviet(w, py) {
+  const flat = []; for (const c of py.toLowerCase().normalize('NFD')) { if (/[a-z]/.test(c)) flat.push([c, 0]); else if (TONE[c] && flat.length) flat[flat.length - 1][1] = TONE[c]; else if (c === '\u0308' && flat.length) flat[flat.length - 1][0] = 'v'; }
+  const T = [...toT(w)], S = [...w]; if (T.length !== S.length) return '';
+  const go = (i, p) => {
+    if (i === S.length) return p === flat.length ? [] : null;
+    const tab = HV[T[i]] || HV[S[i]] || {}, cand = [];
+    for (const k in tab) { const m = k.match(/^([a-zü:]+)(\d)$/); if (!m) continue; const b = m[1].replace(/u:|ü/g, 'v'); if (flat.slice(p, p + b.length).map(x => x[0]).join('') !== b) continue; const t = flat.slice(p, p + b.length).reduce((a, x) => a || x[1], 0); cand.push([+m[2] === (t || 5) ? 0 : t ? 2 : 1, b.length, (tab[k][0] || '')]); }
+    /* '*': chữ chỉ có một âm Hán Việt, dữ liệu không ghi cách đọc */
+    if (tab['*'] || !Object.keys(tab).length) for (let n = Math.min(6, flat.length - p); n; n--) if (SYL.has(flat.slice(p, p + n).map(x => x[0]).join('')) && !flat.slice(p, p + n - 1).some((x, i) => x[1] && flat.slice(p + i + 1, p + n).some(y => y[1]))) cand.push([3, n, (tab['*'] || ['?'])[0]]);
+    cand.sort((a, b) => a[0] - b[0]); for (const c of cand) { if (!c[2]) continue; const r = go(i + 1, p + c[1]); if (r) return [c[2], ...r]; }
+    if (S[i] === '儿' && flat[p] && flat[p][0] === 'r') { const r = go(i + 1, p + 1); if (r) return ['nhi', ...r]; } return null;
+  };
+  const o = (go(0, 0) || []).join(' '); return o.includes('?') ? '' : o;
 }
-const seen = {}, dict = all.filter(c => /^[\u4e00-\u9fff]+$/.test(c.word) && !seen[c.word] && (seen[c.word] = 1)).map(c => c.word + ' ' + c.ipa.split(/[\/,;(（]/)[0].trim());
-fs.writeFileSync(root + '/dao/words.js', '/* Tệp sinh tự động bởi tools/dao/build-words.js, đừng sửa tay. */\nconst WORDS = [\n' + words.map(x => JSON.stringify(x)).join(',\n') + '\n];\n/* từ điển nhỏ cho bàn phím pinyin (HSK 1–4) */\nconst DICT = ' + JSON.stringify(dict.join('|')) + '.split("|");\n');
-words.forEach(x => console.log(x.w, x.py, x.hv, 'HSK' + x.hsk));
+/* nghĩa: bỏ chú thích lượng từ, dạng khác, họ người */
+const JUNK = /^(CL:|variant of|old variant|see |also written|also pr|surname|abbr\. for|used in |\(old\)|erhua|họ )/i;
+const cut = (a, n) => { let o = ''; for (let d of a) { d = d.replace(/\[[^\]]*\]/g, '').replace(/[\u4e00-\u9fff]+\|/g, '').replace(/\s*\([^)]{26,}\)/g, '').trim(); if (!d || JUNK.test(d)) continue; if (!o) o = d; else if ((o + '; ' + d).length <= n) o += '; ' + d; else break; } return o.length > n + 14 ? o.slice(0, n + 10).replace(/[\s,;(][^\s,;(]*$/, '') + '…' : o; };
+const EN = {}; { const raw = js('cedj/package/cedict.json'); for (const e of Array.isArray(raw) ? raw : Object.values(raw)) (EN[e.simplified] = EN[e.simplified] || []).push([bare([].concat(e.pinyin).join('').replace(/u:/g, 'ü')), [].concat(e.english)]); }
+const VN = {}; if (VI) for (const l of fs.readFileSync(VI, 'utf8').split('\n')) { const m = l.match(/^\S+ (\S+) \[([^\]]+)\] \/(.+)\/\s*$/); if (m) (VN[m[1]] = VN[m[1]] || []).push([bare(m[2].replace(/u:/g, 'ü')), m[3].split('/')]); }
+const gloss = (D, w, py, n) => { const l = D[w] || D[w.replace(/儿$/, '')] || [], b = bare(py), hit = l.filter(x => x[0] === b); return cut((hit.length ? hit : l).flatMap(x => x[1]), n); };
+/* câu ví dụ: chọn câu ngắn nhất từ 6 chữ trở lên có đúng từ đó */
+const SENT = {}; for (const x of js('hsk-sentences-audio/package/data/sentences.json')) { const L = x.chinese.length; if (L < 6 || L > 34) continue; for (const w of new Set(x.tokens.map(t => t.word))) { const c = SENT[w]; if (!c || Math.abs(L - 13) < Math.abs(c.chinese.length - 13)) SENT[w] = x; } }
+/* hình: tên biểu tượng trong CLDR tiếng Trung trùng khớp với từ */
+const EMO = {}; for (const f of ['cldr/package/annotations/zh/annotations.json']) { const a = js(f).annotations.annotations; for (const e in a) { if (/[\u{1F1E6}-\u{1F1FF}\u200d]/u.test(e) || !/\p{Extended_Pictographic}/u.test(e) || !/\p{Emoji_Presentation}|\ufe0f|[\u2600-\u27bf]/u.test(e)) continue; const t = (a[e].tts || [])[0]; for (const k of a[e].default || []) { const sc = k === t ? 0 : t && t.endsWith(k) && k.length > 1 ? 1 + t.length - k.length : 99; if (sc < 4 && (!EMO[k] || sc < EMO[k][1])) EMO[k] = [e, sc]; } if (t && !EMO[t]) EMO[t] = [e, 0]; } }
+const NOEMO = new Set((process.env.NOEMO || fs.readFileSync(path.join(__dirname, 'noemo.txt'), 'utf8')).split(/\s+/));
+
+/* nghĩa viết tay cho các từ không có trong từ điển nguồn */
+const FILL = Object.fromEntries(`纪录=kỷ lục; ghi chép|大伙儿=mọi người|下功夫=bỏ công sức|小偷儿=kẻ trộm|新媒体=truyền thông mới|新能源=năng lượng mới|标识=ký hiệu, dấu nhận biết|不予=không cho, không chấp thuận|纯朴=chất phác|此致=kính thư (cuối thư)|打盹儿=ngủ gật|得意扬扬=dương dương tự đắc|精彩纷呈=đặc sắc muôn vẻ|居于=ở vào (vị trí)|来之不易=khó khăn lắm mới có được|老伴儿=bạn đời lúc già|离谱儿=quá đáng, vô lý|两翼=hai cánh|没准儿=không chừng, có thể|磨炼=tôi luyện, rèn giũa|纳闷儿=thắc mắc, khó hiểu|人缘儿=được lòng người, nhân duyên|泰斗=bậc thầy hàng đầu|玩意儿=đồ chơi; thứ, món|无可厚非=không đáng trách nhiều|效仿=bắt chước, noi theo|心急如焚=lòng nóng như lửa đốt|星系=thiên hà|压轴=tiết mục áp chót, tiết mục đinh|揠苗助长=nóng vội hỏng việc (kéo mạ cho mau lớn)|抑扬顿挫=trầm bổng nhịp nhàng|致力于=dốc sức vào|做证=làm chứng|做主=làm chủ, tự quyết`.split('|').map(x => x.split('=')));
+const rows = js('hsk3.1-syllabus/package/vocabulary.json').flatMap(e => typeof e[0] === 'number' ? [e] : [e[0]]), done = new Map();
+const hand = {}; for (const kind in T) for (const [w, art, vi, tip, s, t, sit] of T[kind]) { if (!s.includes(w)) throw 'Câu không chứa từ: ' + w; hand[w] = { kind, art, vi, tip, s, t, sit }; }
+const POS = { 名: 'n', 动: 'v', 形: 'a' };
+for (const [, L, w0, py0, pos] of rows) {
+  const w = w0.replace(/（.*?）|\(.*?\)/g, '').split(/[|/｜]/)[0].trim(); if (!/^[\u4e00-\u9fff]+$/.test(w)) { skipped.push(w0); continue; }
+  const lv = L === '7-9' ? 7 : +L, c = all.find(c => c.word === w), h = hand[w] || {}; let py = (c ? c.ipa.split(/[/,;]/)[0] : py0.split(/[/,;（(]/)[0]).trim();
+  if (done.has(w)) { const o = done.get(w); if (py0 && bare(py0) !== bare(o.py) && !o.tip) o.tip = `Còn đọc là ${py0}.`; continue; }
+  const p = POS[pos[0]] || (c ? { 'Danh từ': 'n', 'Động từ': 'v', 'Tính từ': 'a' }[c.part] : '') || (pos.length ? 'x' : w.length > 3 ? 'i' : 'x');
+  const emo = !NOEMO.has(w) && EMO[w] ? EMO[w][0] : '', x = SENT[w], ex = c && c.examples[0];
+  const kind = h.kind || (p === 'n' ? emo ? 'do' : 'hon' : p === 'v' ? 'viec' : p === 'a' ? 'cam' : p === 'i' ? 'hon' : 'cau');
+  const vi = h.vi || (c ? c.meaning : FILL[w] || gloss(VN, w, py, 44)), en = vi ? '' : gloss(EN, w, py, 44);
+  const o = { w, py, hv: c ? ((c.usage.match(/Hán Việt:\s*([^·;.]+)/) || [])[1] || '').trim() : hanviet(w, py), hsk: lv, kind, art: h.art || '', emo: h.art ? '' : emo, vi: vi || en, en: vi ? 0 : 1, tip: h.tip || (c && c.note) || '', s: h.s || (ex ? ex.s : x ? x.chinese : ''), t: h.t || (ex ? ex.t : x ? x.translation.en : ''), sit: h.sit || '' };
+  if (o.s && !o.s.includes(w)) o.s = o.t = ''; if (!o.vi) { nomean.push(w); o.vi = o.hv; } done.set(w, o);
+}
+/* mỗi cấp chia thành chặng ~40 từ, trải đều các loại; các từ soạn tay nằm ở chặng đầu của HSK 3 */
+const out = []; for (let l = 1; l <= 7; l++) {
+  const ws = [...done.values()].filter(o => o.hsk === l), n = Math.round(ws.length / 40), bag = Array.from({ length: n }, () => []), first = l === 3 ? ws.filter(o => hand[o.w]) : []; first.forEach(o => bag[0].push(o));
+  for (const k of ['do', 'viec', 'cam', 'cau', 'hon']) { const g = ws.filter(o => o.kind === k && !first.includes(o)), from = first.length ? 1 : 0; g.forEach((o, i) => bag[from + Math.floor(i * (n - from) / g.length)].push(o)); }
+  bag.forEach((b, i) => b.forEach(o => { o.ch = i; out.push(o); }));
+}
+const F = ['w', 'py', 'hv', 'hsk', 'ch', 'kind', 'vi', 'en', 's', 't', 'art', 'emo', 'tip', 'sit'];
+const pack = a => a.map(o => { const r = F.map(f => o[f]); while (r[r.length - 1] === '') r.pop(); return JSON.stringify(r); }).join(',\n');
+const head = '/* Sinh tự động bởi tools/dao/build-words.js, đừng sửa tay. Nguồn & giấy phép: dao/NGUON.md */\n';
+fs.rmSync(root + '/dao/words.js', { force: true });
+fs.writeFileSync(root + '/dao/words1.js', head + `const WF = ${JSON.stringify(F)};\nconst W1 = [\n${pack(out.filter(o => o.hsk < 5))}\n];\n`);
+fs.writeFileSync(root + '/dao/words2.js', head + `const W2 = [\n${pack(out.filter(o => o.hsk > 4))}\n];\n`);
+const cnt = (f, a = out) => a.reduce((m, o) => (m[f(o)] = (m[f(o)] || 0) + 1, m), {});
+console.log(out.length, 'từ', cnt(o => o.hsk), cnt(o => o.kind), 'bỏ', skipped.length, skipped.slice(0, 20).join(' '));
+console.log('không nghĩa', nomean.length, nomean.join(' '), '| thiếu HV', out.filter(o => !o.hv).length, out.filter(o => !o.hv).slice(0, 25).map(o => o.w + o.py).join(' '), '| thiếu câu', cnt(o => o.hsk, out.filter(o => !o.s)));
+console.log('soạn tay', out.filter(o => o.art).length, '/', Object.keys(hand).length); if (process.env.EMOLIST) console.log(out.filter(o => o.emo).map(o => o.w + o.emo).join(' '));

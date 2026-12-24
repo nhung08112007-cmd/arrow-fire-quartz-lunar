@@ -61,11 +61,12 @@ App cá nhân tiếng Việt, viết bằng JS thuần, lưu dữ liệu bằng 
 
 ## Game "Đảo Gọi Tên" (thư mục `dao/`, bản chơi thử)
 
-Game nuôi thú + sinh tồn học từ HSK 3.0; vào từ khu Ngoại ngữ. Nhân vật, tên, hình đều là bản gốc (Mầm, cô Bông, chú Cộc).
-- `tools/dao/build-words.js` — chọn từ, mẹo nhớ, tình huống; sinh ra `dao/words.js` (không sửa tay tệp này).
+Game nuôi thú + sinh tồn học từ HSK 3.0; vào từ mục "Game học từ" ở khu Ngoại ngữ (`Lang.GAMES` trong `js/lang.js`), cạnh Kotoba (`kotoba/`). Nhân vật, tên, hình đều là bản gốc (Mầm, cô Bông, chú Cộc).
+- `tools/dao/build-words.js` — chọn từ, mẹo nhớ, tình huống; sinh ra `dao/words1.js`, `dao/words2.js` (không sửa tay tệp này).
 - `dao/art.js` — hình pixel vẽ bằng lệnh. `dao/game.js` — bậc nhớ 1–4, 5 địa điểm, đêm sương, nhà, sao lưu. Lưu ở localStorage `dao-goi-ten-v1`.
 - `tools/dao/test.js` — tự chơi thử hết một vòng ở khổ 390px.
-- Bản thử có 42 từ. Người dùng thấy vui thì mới mở rộng ra 2.000 từ.
+- 10.896 từ HSK 1–9, 272 chặng. `build-words.js` cần thư mục gói npm (xem đầu phần mở rộng trong tệp); tham số 2 là từ điển Trung–Việt dạng CEDICT (tuỳ chọn). HSK 1–4 nghĩa Việt; HSK 5–9 đang tạm dùng nghĩa Anh + Hán Việt, chờ thay bằng nghĩa Việt.
+- `tools/dao/scan.js` — quét mẫu các chặng ở mọi cấp.
 
 ## Dự án đang làm: giáo trình 《新HSK教程3》 (FLTRP, 12/2025)
 
