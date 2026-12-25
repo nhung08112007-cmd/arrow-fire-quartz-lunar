@@ -345,7 +345,7 @@ function minna(n, sub) {
    <nav aria-label="Chuyển bài">${pr ? `<a class="btn" href="#minna-${pr.n}" aria-label="Về ${numVi(pr)}">← ${pr.n || 'Nhập môn'}</a>` : ''}${nx ? `<a class="btn" href="#minna-${nx.n}" aria-label="Sang ${numVi(nx)}">${nx.n} →</a>` : ''}</nav></header>
   <nav class="tabs" aria-label="Phần của bài">${T.map(([k, t]) => `<a href="#minna-${l.n}${k ? '-' + k : ''}" ${k === (sub || '') ? 'aria-current="true"' : ''}>${t}${S.lu[l.n + k] === 3 || (k === 'bai' && mpassed(l)) ? `<i class="paw">${Art.pawstamp()}</i>` : ''}</a>`).join('')}</nav><div id="mb"></div>`;
   ({ bunpou: mGram, kaiwa: mTalk, bai: mBai, kiku: mKiku, yomu: mYomu }[sub] || mWords)(l, $('#mb'));
-  if (IN_APP) Shelf.strip(l.n, sub || '', $('.mhead', view), { hush, box });
+  if (IN_APP || window.KHO) Shelf.strip(l.n, sub || '', $('.mhead', view), { hush, box });
   const tb = $('.tabs', view), on = $('[aria-current]', tb); if (on) tb.scrollLeft = on.offsetLeft + on.offsetWidth - tb.offsetLeft - tb.clientWidth + 12;
 }
 

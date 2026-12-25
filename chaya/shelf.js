@@ -32,14 +32,19 @@ const SETS = [['1', 'Băng 1', 80, 'bài 0–10'], ['2', 'Băng 2', 56, 'bài 11
 let DB = null;
 const db = () => DB = DB || new Promise((ok, no) => { const r = indexedDB.open('nyanko-sach', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const run = async (mode, fn) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction('f', mode); let r; const q = fn(t.objectStore('f')); if (q) q.onsuccess = () => r = q.result; t.oncomplete = () => ok(r); t.onerror = t.onabort = () => no(t.error); }); };
-const keys = () => run('readonly', s => s.getAllKeys()).then(a => new Set(a)).catch(() => new Set()), read = k => run('readonly', s => s.get(k));
+/* bản riêng tư (không nằm trong repo) đặt window.KHO = thư mục có sẵn băng, sách và muc-luc.json { 'tape:1_01': [tệp, đầu, dài], 'book:sgk': [tệp] } */
+const KHO = window.KHO || '', got = {}; let ML = null;
+const list = () => ML = ML || fetch(KHO + 'muc-luc.json').then(r => r.json()).catch(e => { ML = null; throw e; });
+const file = f => got[f] = got[f] || fetch(KHO + f).then(r => { if (!r.ok) throw Error(r.status); return r.blob(); }).catch(e => { delete got[f]; throw e; });
+const keys = () => KHO ? list().then(m => new Set(Object.keys(m))).catch(() => new Set()) : run('readonly', s => s.getAllKeys()).then(a => new Set(a)).catch(() => new Set());
+const read = k => KHO ? list().then(async m => { const [f, a, n] = m[k], b = await file(f); return n ? b.slice(a, a + n, 'audio/mpeg') : b; }) : run('readonly', s => s.get(k));
 const putAll = list => run('readwrite', s => { list.forEach(([k, b]) => s.put(b, k)); });
 
 /* ---------- đọc PDF: chỉ tải thư viện khi mở sách ---------- */
 let PJ = null, open = {};
-const pdfjs = () => PJ = PJ || import('../vendor/pdf.min.mjs').then(m => { m.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.mjs', location.href).href; return m; });
+const pdfjs = () => PJ = PJ || import(new URL(KHO ? KHO + 'pdf.min.js' : '../vendor/pdf.min.mjs', location.href).href).then(m => { m.GlobalWorkerOptions.workerSrc = new URL(KHO ? KHO + 'pdf.worker.min.js' : '../vendor/pdf.worker.min.mjs', location.href).href; return m; });
 const load = async blob => (await pdfjs()).getDocument({ data: await blob.arrayBuffer(), isEvalSupported: false }).promise;
-const book = k => open[k] = open[k] || read('book:' + k).then(load);
+const book = k => open[k] = open[k] || read('book:' + k).then(load).catch(e => { delete open[k]; throw e; });
 const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
 
 /* ---------- nhận tệp ---------- */
@@ -106,7 +111,7 @@ async function strip(n, sub, host, ui) {
     sl.oninput = () => { if (cur >= 0 && au.duration) au.currentTime = sl.value / 100 * au.duration; };
   }
   const play = async i => {
-    const b = await read('tape:' + T[i][0]); if (!e.isConnected) return; ui.hush(); cur = i; if (url) URL.revokeObjectURL(url);
+    $('.tm').textContent = 'Đang mở…'; let b; try { b = await read('tape:' + T[i][0]); } catch (_) { return $('.tm').textContent = 'Chưa mở được, bấm lại nhé'; } if (!e.isConnected) return; ui.hush(); cur = i; if (url) URL.revokeObjectURL(url);
     au.src = url = URL.createObjectURL(b.type ? b : new Blob([b], { type: 'audio/mpeg' })); au.playbackRate = au.defaultPlaybackRate = st.rate; au.loop = st.loop;
     e.querySelectorAll('[data-tp]').forEach((t, k) => t.toggleAttribute('data-on', k === i)); au.play().catch(() => {});
   };
@@ -130,7 +135,9 @@ function page(k, p, n, ui) {
       const d = await book(k); p = Math.min(d.numPages, Math.max(1, p)); const g = await d.getPage(p); if (me !== seq || !sh.isConnected) return;
       const w = sh.clientWidth * z, dpr = Math.min(2, devicePixelRatio || 1), v = g.getViewport({ scale: w / g.getViewport({ scale: 1 }).width * dpr }), c = document.createElement('canvas');
       c.width = v.width; c.height = v.height; c.style.width = w + 'px'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${BOOKS[k].t}, trang ${p}`);
-      await g.render({ canvasContext: c.getContext('2d'), viewport: v }).promise; if (me === seq && sh.isConnected) { sh.replaceChildren(c); $('#pn').textContent = `Trang ${p}/${d.numPages}`; }
+      const x = c.getContext('2d'); await g.render({ canvasContext: x, viewport: v }).promise;
+      /* nhuộm trang scan cho hợp quán: mực nâu trên giấy kem */
+      [['lighten', '#4A3728'], ['multiply', '#FFFBF1']].forEach(([m, f]) => { x.globalCompositeOperation = m; x.fillStyle = f; x.fillRect(0, 0, c.width, c.height); }); if (me === seq && sh.isConnected) { sh.replaceChildren(c); $('#pn').textContent = `Trang ${p}/${d.numPages}`; }
     } catch (_) { if (me === seq && $('#pn')) $('#pn').textContent = 'Không mở được cuốn này. Bạn thử cất lại tệp nhé.'; }
   };
   dlg.firstElementChild.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.g) p += +b.dataset.g; else if ('z' in b.dataset) { z = z > 1 ? 1 : 1.8; b.setAttribute('aria-pressed', z > 1); } else if ('loi' in b.dataset) { const l = p >= 65; p = l ? first : LOI[n]; b.textContent = l ? 'Lời băng' : 'Về trang bài'; } else return; draw(); });
