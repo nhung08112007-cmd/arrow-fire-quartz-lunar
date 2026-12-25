@@ -2,35 +2,20 @@
    THƯ VIỆN THẾ GIỚI — bản đồ vùng đất ↔ kệ sách vuốt + review
    ========================================================= */
 const REGIONS = [
-  { id: 'bac-my', name: 'Bắc Mỹ', cx: 215, cy: 150, rx: 125, ry: 80, color: '#ffb3dd', c: 'tomato', hint: 'Mỹ, Canada' },
-  { id: 'my-latinh', name: 'Mỹ Latinh', cx: 300, cy: 360, rx: 70, ry: 105, color: '#ffd23f', c: 'star', hint: 'Mexico, Brazil, Argentina, Colombia…' },
-  { id: 'bac-au', name: 'Bắc Âu', cx: 505, cy: 70, rx: 52, ry: 34, color: '#c4ecff', c: 'cloud', hint: 'Na Uy, Thuỵ Điển, Đan Mạch, Phần Lan, Iceland' },
-  { id: 'tay-au', name: 'Tây Âu', cx: 470, cy: 158, rx: 58, ry: 50, color: '#b48cff', c: 'note', hint: 'Anh, Pháp, Đức, Ý, Tây Ban Nha…' },
-  { id: 'dong-au', name: 'Đông Âu & Nga', cx: 640, cy: 105, rx: 120, ry: 55, color: '#ff8a3d', c: 'ghost', hint: 'Nga, Ba Lan, Séc, Hungary…' },
-  { id: 'trung-dong', name: 'Trung Đông', cx: 590, cy: 235, rx: 55, ry: 40, color: '#ffd9b0', c: 'pencil', hint: 'Iran, Thổ Nhĩ Kỳ, Ả Rập, Israel…' },
-  { id: 'chau-phi', name: 'Châu Phi', cx: 510, cy: 345, rx: 80, ry: 100, color: '#8fd16a', c: 'booky', hint: 'Nigeria, Ai Cập, Nam Phi, Kenya…' },
-  { id: 'nam-a', name: 'Nam Á', cx: 695, cy: 255, rx: 45, ry: 50, color: '#ff8fc8', c: 'fish', hint: 'Ấn Độ, Pakistan, Sri Lanka…' },
-  { id: 'dong-a', name: 'Đông Á', cx: 805, cy: 175, rx: 70, ry: 55, color: '#ff5a5a', c: 'mascot', hint: 'Trung Quốc, Nhật Bản, Hàn Quốc' },
-  { id: 'dong-nam-a', name: 'Đông Nam Á', cx: 805, cy: 300, rx: 55, ry: 42, color: '#19b5b0', c: 'prof', hint: 'Việt Nam, Thái Lan, Indonesia, Philippines…' },
-  { id: 'dai-duong', name: 'Châu Đại Dương', cx: 885, cy: 420, rx: 65, ry: 42, color: '#7ec8ff', c: 'cloud', hint: 'Úc, New Zealand, quần đảo TBD' },
+  { id: 'bac-my', name: 'Bắc Mỹ', color: '#ffb3dd', c: 'tomato', hint: 'Mỹ, Canada' },
+  { id: 'my-latinh', name: 'Mỹ Latinh', color: '#ffd23f', c: 'star', hint: 'Mexico, Brazil, Argentina, Colombia…' },
+  { id: 'bac-au', name: 'Bắc Âu', color: '#e6f6ff', c: 'cloud', hint: 'Na Uy, Thuỵ Điển, Đan Mạch, Phần Lan, Iceland' },
+  { id: 'tay-au', name: 'Tây Âu', color: '#b48cff', c: 'note', hint: 'Anh, Pháp, Đức, Ý, Tây Ban Nha…' },
+  { id: 'dong-au', name: 'Đông Âu & Nga', color: '#ffa05c', c: 'ghost', hint: 'Nga, Ba Lan, Séc, Hungary…' },
+  { id: 'trung-dong', name: 'Trung Đông', color: '#ffe3b3', c: 'pencil', hint: 'Iran, Thổ Nhĩ Kỳ, Ả Rập, Israel…' },
+  { id: 'chau-phi', name: 'Châu Phi', color: '#8fd16a', c: 'booky', hint: 'Nigeria, Ai Cập, Nam Phi, Kenya…' },
+  { id: 'nam-a', name: 'Nam Á', color: '#ff94bd', c: 'fish', hint: 'Ấn Độ, Pakistan, Sri Lanka…' },
+  { id: 'dong-a', name: 'Đông Á', color: '#ff7373', c: 'mascot', hint: 'Trung Quốc, Nhật Bản, Hàn Quốc' },
+  { id: 'dong-nam-a', name: 'Đông Nam Á', color: '#35c4b4', c: 'prof', hint: 'Việt Nam, Thái Lan, Indonesia, Philippines…' },
+  { id: 'dai-duong', name: 'Châu Đại Dương', color: '#cbe86b', c: 'cloud', hint: 'Úc, New Zealand, quần đảo TBD' },
 ];
 const regOf = id => REGIONS.find(r => r.id === id);
 const BSTATUS = [['want', '🌱 Muốn đọc'], ['reading', '📖 Đang đọc'], ['done', '✅ Đã đọc'], ['drop', '💤 Bỏ dở']];
-
-/* tạo "bờ biển" mềm cho mỗi vùng (Catmull-Rom → Bezier) */
-function blobPath(cx, cy, rx, ry, seed, n = 9) {
-  const pts = [];
-  for (let i = 0; i < n; i++) {
-    const a = i / n * Math.PI * 2; const w = .78 + ((Math.sin(seed * 9.1 + i * 2.7) + 1) / 2) * .34;
-    pts.push([cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w]);
-  }
-  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-  for (let i = 0; i < n; i++) {
-    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
-    d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
-  }
-  return d + 'Z';
-}
 
 const Books = {
   coverHTML(b, cls = '') {
@@ -45,32 +30,13 @@ const Books = {
     let region = '', status = '', q = '';
     const books = () => Store.list('books');
     view.innerHTML = `
+    <section class="atlas">
+      <div class="atlas-top"><div><h1>Đi vòng quanh thế giới bằng sách</h1><p>Bấm một vùng đất để mở kệ sách của vùng ấy.</p></div>
+        <div class="goal-egg" id="goalEgg"></div><button class="btn pri big" id="addBook">＋ Thêm sách</button></div>
+      <div class="atlas-map" id="atlasMap">${WorldMap.svg(REGIONS)}</div>
+      <div class="map-side" id="mapSide"></div>
+    </section>
     <div class="page lib-page">
-      <header class="page-hero" style="--hc:#ffe680">
-        <div class="ph-art scene">${Art.scene('books')}</div>
-        <div class="ph-txt">
-          <div class="kicker">Tầng 2 · Thư Viện Thế Giới</div>
-          <h1>Đi vòng quanh thế giới bằng sách</h1>
-          <p>Bấm một vùng đất trên bản đồ để mở kệ sách của vùng ấy. Vuốt / kéo / lăn chuột để lướt kệ.</p>
-          <div class="row"><button class="btn pri big" id="addBook">＋ Thêm sách</button><div class="goal-egg" id="goalEgg"></div></div>
-        </div>
-      </header>
-      <div class="map-wrap">
-        <svg class="wmap" id="wmap" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg">
-          <defs><pattern id="wave" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0 10 q10 -8 20 0 t20 0" fill="none" stroke="#fff" stroke-width="2" opacity=".55"/></pattern></defs>
-          <rect width="1000" height="520" rx="26" fill="#9fdcff"/><rect width="1000" height="520" rx="26" fill="url(#wave)"/>
-          <g class="compass" transform="translate(70 450)"><circle r="32" fill="#fff6d8" stroke="${INK}" stroke-width="2"/><path d="M0 -26 l7 26 l-7 26 l-7 -26z" fill="#ff5a5a" stroke="${INK}" stroke-width="1.6"/><text y="-34" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="14" fill="${INK}">B</text></g>
-          <g transform="translate(380 240) scale(.55)">${Art.creature('fish', { size: 100 }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>
-          <g transform="translate(130 300) scale(.5)">${Art.creature('fish', { size: 100, color: '#ff8fc8' }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>
-          ${REGIONS.map((r, i) => `<g class="reg" data-r="${r.id}">
-            <path d="${blobPath(r.cx, r.cy, r.rx, r.ry, i + 1)}" fill="${Cozy.tone(r.color)}" stroke="${INK}" stroke-width="2.4" filter="url(#cz-x)"/>
-            <text x="${r.cx}" y="${r.cy - 4}" text-anchor="middle" class="reg-name">${r.name}</text>
-            <g class="reg-pin" transform="translate(${r.cx - 14} ${r.cy + 4})"><rect width="28" height="20" rx="10" fill="#FFFDF8" stroke="${INK}" stroke-width="1.6"/><text x="14" y="15" text-anchor="middle" class="reg-count" data-cnt="${r.id}">0</text></g>
-          </g>`).join('')}
-          <text x="960" y="500" text-anchor="end" font-family="Patrick Hand" font-size="18" fill="${INK}" opacity=".6">bản đồ vẽ tay · không theo tỉ lệ ♥</text>
-        </svg>
-        <div class="map-side" id="mapSide"></div>
-      </div>
       <div class="filter-row">
         <input class="inp" id="bq" placeholder="🔍 Tìm sách, tác giả…">
         <select class="inp sel" id="bstatus"><option value="">Mọi trạng thái</option>${BSTATUS.map(s => `<option value="${s[0]}">${s[1]}</option>`).join('')}</select>
@@ -83,14 +49,14 @@ const Books = {
     const drawMap = () => {
       REGIONS.forEach(r => { $(`[data-cnt="${r.id}"]`).textContent = books().filter(b => b.region === r.id).length; });
       $$('.reg').forEach(g => g.classList.toggle('on', g.dataset.r === region));
-      $('#wmap').classList.toggle('has-sel', !!region);
+      $('#wmap').classList.toggle('has-sel', !!region); $$('.reg').forEach(g => g.classList.toggle('has', +$('.reg-count', g).textContent > 0));
       const r = regOf(region);
       const bs = books().filter(b => !region || b.region === region);
       $('#mapSide').innerHTML = r
         ? `<div class="ms-cre bob">${Art.creature(r.c, { size: 90, mood: 'joy' })}</div><h3 style="--cc:${r.color}">${r.name}</h3><p class="muted">${r.hint}</p>
            <div class="ms-stats"><b>${bs.length}</b> cuốn · <b>${bs.filter(b => b.status === 'done').length}</b> đã đọc</div>
            <button class="btn sm" id="msAll">↩ Xem tất cả vùng</button> <button class="btn sm pri" id="msAdd">＋ Sách ${r.name}</button>`
-        : `<div class="ms-cre bob">${Art.creature('mascot', { size: 90, mood: 'wink' })}</div><h3>Cả thế giới</h3><p class="muted">Chọn một vùng đất trên bản đồ ←</p>
+        : `<div class="ms-cre bob">${Art.creature('mascot', { size: 90, mood: 'wink' })}</div><h3>Cả thế giới</h3><p class="muted">Chưa chọn vùng nào, kệ dưới đang bày hết.</p>
            <div class="ms-stats"><b>${bs.length}</b> cuốn từ <b>${new Set(bs.map(b => b.region).filter(Boolean)).size}</b>/11 vùng</div>`;
       $('#msAll') && ($('#msAll').onclick = () => { region = ''; drawAll(); });
       $('#msAdd') && ($('#msAdd').onclick = () => Books.form(null, drawAll, region));
@@ -132,6 +98,8 @@ const Books = {
     };
     const drawAll = () => { drawMap(); drawShelves(); };
     drawAll();
+    const am = $('#atlasMap'); am.scrollLeft = (am.scrollWidth - am.clientWidth) * .5;   // điện thoại: bản đồ rộng hơn màn, vuốt ngang
+    $('#wmap').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.closest('.reg')?.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
     $('#wmap').addEventListener('click', e => { const g = e.target.closest('.reg'); if (g) { region = region === g.dataset.r ? '' : g.dataset.r; Sfx.click(); drawAll(); $('#shelves').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
     $('#bq').oninput = debounce(e => { q = e.target.value.toLowerCase(); drawShelves(); }, 200);
     $('#bstatus').onchange = e => { status = e.target.value; drawShelves(); };

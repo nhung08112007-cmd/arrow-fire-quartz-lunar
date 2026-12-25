@@ -6,8 +6,6 @@
 :root { --bg: #fbf5ec; }
 body[data-theme="night"] { --bg: #1c1833; }
 body { background-image: none !important; background-color: var(--bg); }
-.page-hero { background: var(--hc); }
-.page-hero::after { display: none; }
 .pc-cover.none { background: var(--cc); }
 .cv-gen { background: var(--gc, #ff8fc8); }
 .face.front { background: #fff8e6; }
@@ -20,9 +18,6 @@ body { background-image: none !important; background-color: var(--bg); }
 .kicker { font-family: 'Itim', var(--fw); }
 
 /* ---------- minh hoạ căn phòng ở đầu mỗi trang (không chú thích) ---------- */
-.ph-art.scene { width: min(440px, 44%); height: auto; flex: 0 0 auto; display: block; }
-.ph-art.scene svg { width: 100%; height: auto; display: block; }
-@media (max-width: 760px) { .ph-art.scene { width: 100%; } }
 
 /* ---------- Cài đặt AI: danh sách nhà cung cấp ---------- */
 .ai-tip { display: flex; gap: 10px; align-items: center; background: #e1f7d6; border: 2px solid var(--ink); border-radius: 18px; padding: 8px 14px; margin: 8px 0 12px; color: #2a2346; }
@@ -213,9 +208,6 @@ a.wiki::before { content: '⇢ '; font-size: .8em; }
 
 /* ================= LỊCH HỌC ================= */
 .planner { max-width: 1400px; }
-.pl-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: #fff6d8; border: 2px solid var(--ink); border-radius: 24px; padding: 14px 20px; box-shadow: 0 3px 0 var(--edge2); color: #2a2346; }
-.pl-title { display: flex; gap: 14px; align-items: center; }
-.pl-title h1 { margin: 0; font-size: 26px; text-transform: capitalize; }
 .pl-acts { display: flex; gap: 8px; flex-wrap: wrap; }
 .pl-quick { margin: 14px 0 6px; }
 .pl-quick .inp { font-size: 16px; }

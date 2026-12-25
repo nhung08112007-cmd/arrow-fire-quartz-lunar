@@ -235,6 +235,7 @@
       <path d="M374 ${FL - 50} l-4 -4 M394 ${FL - 50} l4 -4 M376 ${FL - 24} l-3 3 M392 ${FL - 24} l3 3" ${S(3)}/>`)}
     ${who('star', 150, FL + 44, .78, 'joy')}`, '#fff3c4');
 
+  window.RoomKit = { windowW, picture, clock, wallShelf, bookRow, note, desk, bookcase, cabinet, box, plant, env, stamp };   // js/heads.js dùng lại
   /* màu phấn + bộ lọc sáp phủ cả cảnh, như bìa Toasty */
   const crayon = s => Cozy.soft(s).replace(/^(<svg[^>]*>)([\s\S]*)<\/svg>$/, (m, a, b) => a + Cozy.wrap(b, 'l') + '</svg>');
   Art.scene = (kind, o = {}) => { BARE = !!(o && o.bare); try { return crayon((ROOMS[kind] || ROOMS.write)()); } finally { BARE = false; } };

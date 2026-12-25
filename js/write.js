@@ -85,16 +85,8 @@ const Write = {
     const S = Store.settings(); S.writeView = S.writeView || 'grid';
     let q = '', sort = 'updated';
     view.innerHTML = `
+    ${Heads.html({ id: 'write', title: 'Bàn viết của tôi', text: 'Chọn một chủ đề, một kiểu giấy, rồi viết thật thoả thích.', acts: '<button class="btn pri big" id="newPost">✎ Viết bài mới</button>' })}
     <div class="page write-page">
-      <header class="page-hero" style="--hc:#ffb3dd">
-        <div class="ph-art scene">${Art.scene('write')}</div>
-        <div class="ph-txt">
-          <div class="kicker">Tầng 1 · Phòng Viết</div>
-          <h1>Bàn viết của tôi</h1>
-          <p>Nơi những ý nghĩ được ấp cho tới khi nở thành bài. Chọn một chủ đề, một kiểu giấy, rồi viết thật thoả thích.</p>
-          <button class="btn pri big" id="newPost">✎ Viết bài mới</button>
-        </div>
-      </header>
       <div class="cat-row" id="catRow">
         <button class="cat ${!cat ? 'on' : ''}" data-c="">✦ Tất cả <b>${Store.list('posts').length}</b></button>
         ${CATS.map(c => `<button class="cat ${cat === c.id ? 'on' : ''}" data-c="${c.id}" style="--cc:${c.color}">${Art.creature(c.c, { size: 26 })} ${c.name} <b>${Store.list('posts').filter(p => p.cat === c.id).length}</b></button>`).join('')}

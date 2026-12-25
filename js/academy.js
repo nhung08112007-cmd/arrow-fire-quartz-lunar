@@ -66,14 +66,8 @@ const Academy = {
     const due = this.dueConcepts().length, all = this.concepts().length;
     const cards = [...this.builtin.map(b => ({ ...b, builtin: true })), ...this.customs().map(c => ({ id: c.id, title: c.title, field: c.field, icon: c.icon || '📘', color: c.color || '#b8f0a0', n: this.lessons(c).length, desc: c.desc }))];
     view.innerHTML = `
+    ${Heads.html({ id: 'academy', title: 'Học để hiểu, không chỉ để nhớ', text: 'Mỗi bài đi qua 6 bước, từ một câu hỏi lớn tới lúc bạn tự giảng lại được.', acts: `${due ? `<button class="btn pri big" id="acReview">💡 Ôn ${due} khái niệm</button>` : ''}<button class="btn big" id="acNew">✦ Mở khoá mới bằng AI</button><button class="btn big" id="acImp">⤒ Nhập khoá (JSON)</button>` })}
     <div class="page acad">
-      <header class="page-hero" style="--hc:#e3d4ff">
-        <div class="ph-art ac-art">${Art.creature('prof', { size: 130, mood: 'star' })}</div>
-        <div class="ph-txt"><div class="kicker">Học viện · Nhân văn</div><h1>Học để hiểu, không chỉ để nhớ</h1>
-          <p>Mỗi bài là một hành trình 6 bước: <b>câu hỏi lớn → đọc văn bản gốc → khái niệm → sơ đồ lập luận → đối thoại Socrates → tự giảng lại</b>. Bài nghệ thuật có thêm bước <b>nhìn chậm</b>. Khái niệm đã học được ôn lại theo lịch, mỗi lần một góc hỏi khác.</p>
-          <div class="lh-acts">${due ? `<button class="btn pri big" id="acReview">💡 Ôn ${due} khái niệm</button>` : all ? `<span class="tag ok">💡 ${all} khái niệm · không có thẻ đến hạn</span>` : ''}
-            <button class="btn big" id="acNew">✦ Mở khoá mới bằng AI</button><button class="btn big" id="acImp">⤒ Nhập khoá (JSON)</button></div></div>
-      </header>
       <h2 class="ac-h">Khoá học</h2>
       <div class="ac-grid">${cards.map(c => {
         const done = this.recs().filter(r => r.kind === 'lesson' && r.course === c.id && r.done).length;

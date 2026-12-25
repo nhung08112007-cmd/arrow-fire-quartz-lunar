@@ -190,9 +190,8 @@ const Stamps = {
     const weeks = 22; const start = new Date(Date.now() - (weeks * 7 - 1) * DAY);
     const cells = [...Array(weeks * 7)].map((_, i) => { const d = new Date(+start + i * DAY).toISOString().slice(0, 10); const v = Object.values(log[d] || {}).reduce((s, x) => s + x, 0); return `<i class="hm l${v ? Math.min(4, Math.ceil(Math.log2(v + 1))) : 0}" title="${d}: ${Math.round(v)}"></i>`; }).join('');
     const tot = k => Object.values(log).reduce((s, d) => s + (d[k] || 0), 0);
-    view.innerHTML = `<div class="page stamps-page">
-      <header class="page-hero" style="--hc:#ffb3c8"><div class="ph-art scene">${Art.scene('stamps')}</div>
-        <div class="ph-txt"><div class="kicker">Tầng hầm · Sổ Tem</div><h1>${got.length}/${this.list.length} con tem</h1><p>Mỗi thói quen tốt được đóng một con dấu. Chuỗi hiện tại: <b>${Activity.streak()} ngày 🔥</b></p></div></header>
+    view.innerHTML = `${Heads.html({ id: 'stamps', title: `${got.length}/${this.list.length} con tem`, text: `Mỗi thói quen tốt được đóng một con dấu. Chuỗi hiện tại: <b>${Activity.streak()} ngày 🔥</b>`, acts: '' })}
+    <div class="page stamps-page">
       <h2>Bản đồ chăm chỉ (22 tuần)</h2><div class="heatmap">${cells}</div>
       <div class="st-eggs"><div>✎<b>${Math.round(tot('write')).toLocaleString('vi')}</b><small>chữ đã viết</small></div><div>🔁<b>${tot('review')}</b><small>lượt ôn</small></div><div>🖍<b>${tot('note')}</b><small>ghi chú</small></div><div>🎮<b>${tot('game')}</b><small>điểm game</small></div><div>⏱️<b>${tot('focus')}</b><small>phiên ấp trứng</small></div></div>
       <h2>Bộ sưu tập tem</h2>
@@ -218,10 +217,8 @@ const Mail = {
   },
   page(view) {
     let filter = '';
-    view.innerHTML = `<div class="page mail-page">
-      <header class="page-hero" style="--hc:#ffc0b0"><div class="ph-art scene">${Art.scene('mail')}</div>
-        <div class="ph-txt"><div class="kicker">Tầng 3 · Thùng Thư</div><h1>Thùng thư nhỏ</h1><p>Góp ý cho hành tinh, viết nhật ký, gửi thư cho chính mình ở tương lai (khoá cho tới ngày mở), hay nháp một lá thư cho ai đó.</p>
-        <button class="btn pri big" id="mNew">✎ Viết thư</button></div></header>
+    view.innerHTML = `${Heads.html({ id: 'mail', title: 'Thùng thư nhỏ', text: 'Viết nhật ký, góp ý, hay gửi thư cho chính mình ở tương lai, khoá tới đúng ngày mới mở.', acts: '<button class="btn pri big" id="mNew">✎ Viết thư</button>' })}
+    <div class="page mail-page">
       <div class="cat-row">${[['', '✦ Tất cả'], ...LETTER_KINDS.map(k => [k[0], k[1]])].map(k => `<button class="cat ${filter === k[0] ? 'on' : ''}" data-k="${k[0]}">${k[1]}</button>`).join('')}</div>
       <div class="env-grid" id="envs"></div></div>`;
     const draw = () => {
@@ -335,11 +332,10 @@ const Search = {
 const Settings = {
   page(view) {
     const S = Store.settings();
-    view.innerHTML = `<div class="page settings-page">
-      <header class="page-hero" style="--hc:#e3d4ff"><div class="ph-art scene">${Art.scene('settings')}</div>
-        <div class="ph-txt"><div class="kicker">Phòng máy</div><h1>Cài đặt</h1><p>Dữ liệu được lưu ngay trong trình duyệt của bạn. Bật ☁️ Đồng bộ để dùng chung giữa máy tính và điện thoại, hoặc xuất bản sao lưu thường xuyên.</p></div></header>
+    view.innerHTML = `${Heads.html({ id: 'settings', title: 'Cài đặt', text: 'Dữ liệu nằm trong trình duyệt của bạn. Nhớ bật ☁️ Đồng bộ hoặc xuất bản sao lưu.', acts: '' })}
+    <div class="page settings-page">
       <section class="set-sec"><h2>👤 Bạn</h2><label class="lbl">Tên gọi</label><input class="inp" id="sName" value="${esc(S.name)}">
-        <label class="row"><input type="checkbox" id="sGate" ${S.showGate ? 'checked' : ''}> Hiện cảnh “máy trứng” mỗi lần mở trang</label></section>
+        <label class="row"><input type="checkbox" id="sGate" ${S.showGate ? 'checked' : ''}> Hiện màn mở đầu mỗi lần mở trang</label></section>
       ${Fest.section()}
       <section class="set-sec"><h2>✦ Trợ lý AI</h2>
         <p class="muted">Thêm key của một hoặc nhiều nơi. Khi một nơi lỗi, hết hạn mức hay quá tải, app <b>tự chuyển sang nơi tiếp theo</b> trong danh sách. Key chỉ lưu trên máy này.</p>

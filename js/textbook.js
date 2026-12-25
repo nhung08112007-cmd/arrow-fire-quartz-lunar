@@ -103,12 +103,10 @@ const TB = {
   /* ---------- kệ giáo trình ---------- */
   home(view) {
     const bs = this.books();
-    view.innerHTML = `<div class="page acad tb">
+    view.innerHTML = `${Heads.html({ id: 'tb', title: 'Giáo trình', text: 'Học từng bài theo đúng thứ tự và các mục của sách. Từ mới đưa thẳng vào lớp để ôn bằng thẻ.', acts: '<button class="btn pri big" id="tbImp">📥 Nhập tệp giáo trình (.json)</button>' })}
+    <div class="page acad tb">
       <div class="ac-crumb"><a href="#/ngoai-ngu">🌍 Ngoại ngữ</a> › Giáo trình</div>
-      <header class="page-hero" style="--hc:#ffe680"><div class="ph-txt"><div class="kicker">Học theo sách</div><h1>📘 Giáo trình</h1>
-        <p>Học <b>từng bài theo đúng thứ tự và các mục của sách</b>: mục tiêu, khởi động, bài khoá có audio gốc, từ mới, ngữ pháp, luyện tập, hoạt động, sách bài tập. Từ mới của bài có thể đưa thẳng vào lớp ngoại ngữ để ôn bằng thẻ.</p>
-        <div class="lh-acts"><button class="btn pri big" id="tbImp">📥 Nhập tệp giáo trình (.json)</button></div>
-        <p class="muted sm">Tệp giáo trình chỉ lưu trên máy này (không đồng bộ, không đưa lên mạng) vì là nội dung sách có bản quyền; tiến độ học thì có đồng bộ. Đổi máy thì nhập lại tệp — tiến độ vẫn còn.</p></div></header>
+      <p class="muted sm">Tệp giáo trình chỉ lưu trên máy này vì là nội dung sách có bản quyền; tiến độ học thì có đồng bộ. Đổi máy thì nhập lại tệp, tiến độ vẫn còn.</p>
       <div class="course-grid">${bs.map(b => { const B = b.data, done = B.lessons.filter(l => this.peek(B.id, l.n)?.done).length; return `<a class="course-card" href="#/ngoai-ngu/giao-trinh/${esc(B.id)}" style="--cc:${esc(B.color || '#ffe680')}"><span class="cc-flag">${Art.badge(B.flag)}</span><h3>${esc(B.title)}</h3><p class="muted sm">${esc(B.sub || '')}</p><div class="cc-stats"><span>📖 ${B.lessons.length} bài</span><span>✓ ${done} đã học</span></div><div class="cc-bar"><i style="width:${done / B.lessons.length * 100}%"></i></div></a>`; }).join('')}
       ${bs.length ? '' : `<div class="empty big">${Art.creature('prof', { size: 100 })}<p>Chưa có giáo trình nào. Bấm “Nhập tệp giáo trình” và chọn tệp .json Claude soạn cho bạn.</p></div>`}</div></div>`;
     $('#tbImp', view).onclick = () => this.importFile();

@@ -161,44 +161,19 @@ button.tag { cursor: pointer; } button.tag.on { background: var(--yellow); color
 .g4-scene { position: absolute; inset: 0; transition: transform 1.05s cubic-bezier(.7, 0, .25, 1); will-change: transform; }
 .g4-host, .g4-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .g4-scene canvas { position: absolute; image-rendering: pixelated; border-radius: 2px; }
-.g4-grain { position: absolute; inset: 0; pointer-events: none; opacity: .28; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .35 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .g3-skip { position: fixed; top: max(12px, env(safe-area-inset-top, 0px)); right: max(14px, env(safe-area-inset-right, 0px)); z-index: 6; border: 2px solid #2a2346; border-radius: 999px; background: #fff; padding: 4px 16px; font: 20px var(--fw); color: #2a2346; box-shadow: 0 3px 0 var(--edge2); cursor: pointer; }
 .g3-skip:hover { background: #ffe14d; }
-.g4-hint { position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 6; margin: 0; width: max-content; max-width: calc(100vw - 32px); text-align: center; font: 19px var(--fw); color: #2a2346; background: #fff; border: 2px solid #2a2346; border-radius: 999px; padding: 3px 18px; box-shadow: 0 3px 0 var(--edge2); }
-.g4-hint kbd { font-size: 15px; }
-
-/* chữ trên bìa */
-.g3-kick { font-family: 'Baloo 2', 'Hachi Maru Pop', var(--fb); font-weight: 700; letter-spacing: 3px; fill: #2a2346; }
-.g3-head { font-family: 'Baloo 2', var(--fb); font-weight: 800; fill: #2a2346; }
-.g3-t1 { font-family: 'Baloo 2', var(--fb); font-weight: 800; fill: #ffb3e6; stroke: #2a2346; stroke-width: 10px; paint-order: stroke; text-anchor: middle; }
-.g3-t2 { font-family: 'Baloo 2', var(--fb); font-weight: 800; fill: #ffb3e6; stroke: #2a2346; stroke-width: 8px; paint-order: stroke; text-anchor: middle; }
-.g3-stamp { font: 800 19px 'Baloo 2', var(--fb); fill: #e8475f; text-anchor: middle; }
-.co-t { font-family: 'Itim', 'Patrick Hand', cursive; fill: #f0602f; }
-.co-d { font-family: 'Patrick Hand', 'Itim', cursive; fill: #2a2346; }
-.co-arr { fill: none; stroke: #2a2346; stroke-width: 2.6; }
-.g4-jp { font: 30px 'Hachi Maru Pop', 'Yomogi', 'Itim', cursive; fill: #2a2346; }
-.g4-jp.or { fill: #f0602f; font-size: 34px; }
-.g4-jp.pk { fill: #e8247a; }
-.g4-jp.sm { font-size: 24px; }
-.g3-bl { font: 26px 'VT323', monospace; fill: #2a2346; text-anchor: middle; }
-
-/* tương tác */
-.g3-co { cursor: pointer; outline: none; }
-.g3-co:hover .co-t, .g3-co:focus-visible .co-t { fill: #e8247a; text-decoration: underline; }
-.g3-co:hover .co-arr, .g3-co:focus-visible .co-arr { stroke: #e8247a; stroke-width: 3.4; }
-.g3-co.hot .co-t { fill: #e8247a; }
-.g3-btn { cursor: pointer; outline: none; transform-box: fill-box; transform-origin: center; transition: transform .12s; }
-.g3-btn:hover circle:not(.g3-ring) { fill: #fff27a; }
-.g3-btn:focus-visible circle:not(.g3-ring) { stroke: #2f6fd6; }
-.g3-btn.down { transform: translateY(3px) scale(.94); }
-.g3-ring { transform-box: fill-box; transform-origin: center; animation: g3ring 1.6s ease-out infinite; }
-@keyframes g3ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.8); opacity: 0; } }
-.gate.opening .g3-ring { animation: none; opacity: 0; }
-.gate.zooming .g4-hint, .gate.zooming .g3-skip, .gate.zooming .g4-grain { opacity: 0; transition: opacity .3s; }
+.gt-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.g4-host, .g4-scene canvas { cursor: pointer; }
+.gt-go { position: fixed; left: 50%; bottom: max(28px, calc(env(safe-area-inset-bottom, 0px) + 18px)); transform: translateX(-50%); z-index: 6; border: 3px solid #2a2346; border-radius: 999px; background: #ff8fc8; color: #2a2346; font: 800 25px/1 'Baloo 2', var(--fb); padding: 16px 38px 13px; box-shadow: 0 6px 0 #2a2346; cursor: pointer; white-space: nowrap; transition: transform .12s, box-shadow .12s; }
+.gt-go:hover { background: #ffa6d5; } .gt-go:active { transform: translate(-50%, 4px); box-shadow: 0 2px 0 #2a2346; }
+.gt-go:focus-visible, .g3-skip:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.gt-ch { animation: gtfloat 5s ease-in-out infinite alternate; }
+@keyframes gtfloat { from { transform: translateY(-9px); } to { transform: translateY(11px); } }
+.gate.zooming .gt-go, .gate.zooming .g3-skip { opacity: 0; transition: opacity .3s; }
 .g3-flash { position: fixed; inset: 0; z-index: 7; background: #f6fbf2; opacity: 0; pointer-events: none; transition: opacity .3s; }
 .g3-flash.on { opacity: 1; }
-@media (max-width: 600px) { .g4-hint { font-size: 16px; padding: 3px 12px; } }
-@media (prefers-reduced-motion: reduce) { .g3-ring { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .gt-ch { animation: none; } }
 
 /* =========================================================
    SẢNH (mặt cắt nhiều tầng)

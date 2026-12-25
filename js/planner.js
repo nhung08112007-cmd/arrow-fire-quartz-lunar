@@ -75,16 +75,8 @@ const Planner = {
     const wk = this.monday(tk); let wAll = 0, wDone = 0, wMin = 0;
     for (let i = 0; i < 7; i++) { const k = this.add(wk, i); this.on(k).forEach(t => { wAll++; if (this.isDone(t, k)) { wDone++; wMin += +t.dur || 0; } }); }
     view.innerHTML = `
+    ${Heads.html({ id: 'plan', title: esc(this.label(tk, true)), text: `${tc.all ? `Hôm nay còn <b>${tc.left}</b>/${tc.all} việc` : 'Hôm nay chưa có việc nào'} · tuần này xong ${wDone}/${wAll} việc · ${this.hm(wMin)} tập trung`, acts: `<button class="btn pri big" id="plAdd">＋ Việc mới</button><button class="btn big" id="plPlan">📅 Lập kế hoạch học</button><button class="btn big" id="plIcs" title="Tải tệp .ics để nhập vào Google Calendar / Lịch điện thoại">⤓ Xuất lịch</button>` })}
     <div class="page planner">
-      <header class="pl-head">
-        <div class="pl-title">${Art.creature('star', { size: 64, mood: 'joy' })}<div><div class="kicker">Lịch học & việc cần làm</div><h1>${esc(this.label(tk, true))}</h1>
-          <div class="muted">${tc.all ? `Hôm nay còn <b>${tc.left}</b>/${tc.all} việc` : 'Hôm nay chưa có việc nào'} · tuần này xong ${wDone}/${wAll} việc · ${this.hm(wMin)} tập trung</div></div></div>
-        <div class="pl-acts">
-          <button class="btn pri" id="plAdd">＋ Việc mới</button>
-          <button class="btn" id="plPlan">📅 Lập kế hoạch học</button>
-          <button class="btn" id="plIcs" title="Tải tệp .ics để nhập vào Google Calendar / Lịch điện thoại">⤓ Xuất lịch</button>
-        </div>
-      </header>
       <div class="pl-quick"><input class="inp" id="plQuick" placeholder="Thêm nhanh: “Ôn Minna bài 5 mai 20:00 30p”, “Viết bài thứ 7”, “Nộp báo cáo 25/11 !” … rồi Enter"><span class="muted sm">hiểu: hôm nay / mai / mốt / thứ 2…CN / dd/mm · giờ hh:mm hoặc 8h · 30p/1h · ! = quan trọng</span></div>
       <div class="pl-bar">
         <div class="seg" id="plView">${[['day', 'Hôm nay'], ['week', 'Tuần'], ['month', 'Tháng']].map(v => `<button data-v="${v[0]}" class="${this.view === v[0] ? 'on' : ''}">${v[1]}</button>`).join('')}</div>

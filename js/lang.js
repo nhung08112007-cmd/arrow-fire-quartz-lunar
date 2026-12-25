@@ -231,13 +231,8 @@ const Lang = {
   home(view) {
     const courses = Store.list('courses');
     view.innerHTML = `
+    ${Heads.html({ id: 'lang', title: 'Lớp học của thầy Ếch Kính', text: 'Mỗi ngôn ngữ là một lớp, chia theo sách, bài, phần. Có thẻ từ, ôn ngắt quãng, nghe chép, trò chơi và gia sư AI.', acts: '<button class="btn pri big" id="addCourse">＋ Mở lớp ngôn ngữ mới</button><button class="btn big" id="addPack">📚 Thư viện giáo trình</button><a class="btn big" href="#/ngoai-ngu/giao-trinh">📘 Học theo giáo trình</a>' })}
     <div class="page lang-home">
-      <header class="page-hero" style="--hc:#b8f0a0">
-        <div class="ph-art scene">${Art.scene('lang')}</div>
-        <div class="ph-txt"><div class="kicker">Tầng 3 · Lớp Ngoại Ngữ</div><h1>Lớp học của thầy Ếch Kính</h1>
-          <p>Mỗi ngôn ngữ là một lớp học. Bên trong chia theo <b>Sách › Bài › Phần</b>. Có flashcard đầy đủ, ôn lặp lại ngắt quãng, nghe chép, trò chơi, ngữ pháp và gia sư AI.</p>
-          <div class="lh-acts"><button class="btn pri big" id="addCourse">＋ Mở lớp ngôn ngữ mới</button><button class="btn big" id="addPack">📚 Thư viện giáo trình</button><a class="btn big" href="#/ngoai-ngu/giao-trinh">📘 Học theo giáo trình</a></div></div>
-      </header>
       ${Games.section()}
       <section class="lang-sec"><h2>🏫 Lớp học</h2><div class="course-grid">${courses.map(c => {
         const cs = Store.list('cards').filter(x => x.courseId === c.id); const due = cs.filter(x => x.seen && (x.due || 0) <= Date.now()).length;

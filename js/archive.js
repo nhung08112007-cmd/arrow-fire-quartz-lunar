@@ -14,16 +14,8 @@ const Archive = {
     const S = Store.settings(); S.arcView = S.arcView || 'drawer';
     let q = '', type = '', status = '', tag = '';
     view.innerHTML = `
+    ${Heads.html({ id: 'archive', title: 'Tủ hồ sơ không đáy', text: 'Cất bài báo, sách, nghiên cứu, video, podcast. Mở ra là đọc và ghi chú được ngay.', acts: '<button class="btn hot big" id="pasteArc">📋 Dán bài báo &amp; ghi chú</button><button class="btn pri big" id="addArc">＋ Cất tài liệu mới</button><a class="btn big" href="#/luu-tru/trich-dan">❝ Sổ trích dẫn</a>' })}
     <div class="page arc-page ${S.arcFit ? 'fit' : ''}" id="arcPage">
-      <header class="page-hero" style="--hc:#9fdcff">
-        <div class="ph-art scene">${Art.scene('archive')}</div>
-        <div class="ph-txt">
-          <div class="kicker">Tầng 2 · Kho Lưu Trữ</div>
-          <h1>Tủ hồ sơ không đáy</h1>
-          <p>Cất mọi bài viết tham khảo từ báo, sách, nghiên cứu, video, podcast… Mỗi tài liệu đều mở được ở chế độ đọc với đầy đủ công cụ ghi chú.</p>
-          <div class="row"><button class="btn hot big" id="pasteArc">📋 Dán bài báo &amp; ghi chú</button><button class="btn pri big" id="addArc">＋ Cất tài liệu mới</button><a class="btn big" href="#/luu-tru/trich-dan">❝ Sổ trích dẫn</a></div>
-        </div>
-      </header>
       <div class="filter-row">
         <input class="inp" id="aq" placeholder="🔍 Tìm tiêu đề, tác giả, nguồn, nội dung…">
         <select class="inp sel" id="atype"><option value="">Mọi loại</option>${ARC_TYPES.map(t => `<option value="${t[0]}">${t[1]}</option>`).join('')}</select>
@@ -176,13 +168,7 @@ const Archive = {
 
   quotes(view) {
     let q = '';
-    view.innerHTML = `<div class="page">
-      <header class="page-hero" style="--hc:#ffd9b0">
-        <div class="ph-art scene">${Art.scene('quotes')}</div>
-        <div class="ph-txt"><div class="kicker">Tầng hầm · Sổ Trích Dẫn</div><h1>Những câu hay nhặt được</h1>
-        <p>Bôi đen bất kỳ câu nào khi đọc rồi bấm ❝ để cất vào đây. Hoặc tự thêm tay.</p>
-        <div class="row"><button class="btn pri" id="qAdd">＋ Thêm trích dẫn</button><button class="btn" id="qCard">🎴 Rút ngẫu nhiên</button><a class="btn" href="#/luu-tru">‹ Kho lưu trữ</a></div></div>
-      </header>
+    view.innerHTML = `${Heads.html({ id: 'quotes', title: 'Những câu hay nhặt được', text: 'Bôi đen một câu khi đọc rồi bấm ❝ để cất vào đây, hoặc tự thêm tay.', acts: '<button class="btn pri big" id="qAdd">＋ Thêm trích dẫn</button><button class="btn big" id="qCard">🎴 Rút ngẫu nhiên</button><a class="btn big" href="#/luu-tru">‹ Kho lưu trữ</a>' })}<div class="page">
       <input class="inp" id="qq" placeholder="🔍 Tìm câu, nguồn…">
       <div class="quote-wall" id="qw"></div></div>`;
     const draw = () => {

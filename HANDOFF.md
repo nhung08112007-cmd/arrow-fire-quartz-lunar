@@ -74,6 +74,11 @@ Người dùng đã chê bản "theme mùa" (đổi màu trời, rải icon nh�
 - `ground` trong `Fest.LIST` là màu mép dưới tranh, nối xuống nền sau ngôi nhà.
 - `TAMA.mascot` có `bare` (bỏ mũ), `free` (không cầm bút), `coat` (màu áo) để mặc đồ khác.
 
+### Đầu trang, bản đồ sách, màn mở đầu
+- `js/heads.js` (Heads): mỗi trang một căn phòng tràn ngang 1600×320, tựa đề là chữ HTML nằm trên tường bên trái. Gọi `Heads.html({ id, title, text, acts })` TRƯỚC `<div class="page">`. Vật vẽ đặt ở x ≥ 880; dưới 1000px tranh nằm trên, chữ nằm dưới. Đồ đạc dùng lại từ `RoomKit` (`js/rooms.js`).
+- Bản đồ trang Sách: `js/atlas.js` (hình từng vùng, nhãn) + `js/world-data.js` (bờ biển thật, SINH TỰ ĐỘNG bằng `tools/world/build.js`, đừng sửa tay; cách chạy ghi đầu tệp).
+- `js/gate.js` (Gate): cảnh hành tinh vẽ bằng FK, trời theo giờ thật, có bản ngang và bản dọc. Màn LCD là canvas đặt khớp lên quả trứng; khung tranh co giãn theo tỉ lệ màn.
+
 ### Thẻ game (trang Ngoại ngữ)
 
 Bìa mỗi thẻ là cảnh trong chính game đó (`img/games/<id>.png`), không dùng nhân vật của app. Ảnh do `tools/covers/build.js` ghép từ hàm vẽ của game; đổi hình trong game thì chạy lại. Thẻ mới: gọi `Games.card({ id, … })`, thêm bìa và màu `.gc-<id>` ở `css/cozy.css`.
