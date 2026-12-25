@@ -16,7 +16,7 @@ function caseBar() {
   $$('button', b).forEach(x => x.onclick = () => { const k = x.dataset.k; k === 'rate' ? s.rate = s.rate < 1 ? 1 : .7 : s[k] = s[k] ? 0 : 1; save(); caseBar(); });
 }
 function route(stay) {
-  const h = location.hash.slice(1), [id, sub] = h.split('--'), p = PLACES.find(x => x[0] === id) || PLACES[0], y = scrollY; closePop(); try { speechSynthesis.cancel(); } catch (_) { } Hall.stop?.();
+  const h = location.hash.slice(1), [id, sub] = h.split('--'), p = PLACES.find(x => x[0] === id) || PLACES[0], y = scrollY; closePop(); try { speechSynthesis.cancel(); } catch (_) { } Hall.stop?.(); Sach.stop();
   $$('#nav a').forEach(a => a.dataset.id === p[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); const v = $('#view'); v.className = 'pg-' + p[0]; Hall.sub = sub || ''; p[4](v); chips(); CUR = p[0]; if (stay === 1) scrollTo(0, y); else if (h) { const top = $('.sign').offsetHeight; if (scrollY > top) scrollTo(0, 0); }
 }
 /* chọn phạm vi học: cả kho, một cấp, một bài, tài liệu của mình, từ hay quên */

@@ -157,3 +157,6 @@ footer{margin-top:30px;padding:22px 20px 30px;text-align:center;background:var(-
 @media(max-width:900px){.lich,.den{grid-template-columns:minmax(0,1fr)}.den-a{display:flex;justify-content:center}.den-a svg{width:90px}.pgw{max-height:420px}}
 @media(max-width:700px){.le-n,.fe-h{grid-template-columns:84px minmax(0,1fr);gap:12px}.le-n h2{font-size:19px}.fes{grid-template-columns:1fr 1fr;gap:12px}.fes-c>svg{width:84px;height:84px}.fes-c b{font-size:22px}.pg-le-hoi .tabs .tab span{display:none}.gis{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#nav a{font-size:12px}.zoom img{width:900px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+/* máy nghe băng + lật trang sách */
+.tape,.pg-n{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.tape{padding:10px 12px;border:1.600px solid #C79F70;border-radius:14px 18px 13px 17px;background:#FBEBC8}.tape input{flex:1 1 120px;min-width:100px;min-height:40px;accent-color:#C8665B}.tape-t{font-size:15px;min-width:88px;text-align:right;font-variant-numeric:tabular-nums}.tape [aria-pressed=true]{background:#F7D75E}.pg-n{justify-content:space-between}.pg-n span{font-weight:600}.pg img[data-src]:not([src]){aspect-ratio:827/1122}
+.books+.mid{margin-top:20px}

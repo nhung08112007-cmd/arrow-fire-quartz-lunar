@@ -27,7 +27,10 @@ const Hoi = {
   /* nạp bài văn hoá, và cuốn giáo trình đi kèm bản riêng (nếu có), mỗi thứ đúng một lần */
   async boot() {
     let ch = 0; const put = (k, ls) => { if (S[k]) return; ls.forEach(l => { if (!LS.some(x => x.id === l.id)) LS.push(JSON.parse(JSON.stringify(l))); }); S[k] = 1; ch = 1; }; put('vh1', VHOA);
-    const b = window.PRIVATE_BOOK; if (b) { put('bk_' + b.id, b.lessons); Gate.lv = b.lessons[0].level; const m = LS.filter(l => l.id.startsWith(b.id + '-') && l.words.some(w => !w.hv)); if (m.length && await Dict.load().catch(() => 0)) { m.forEach(l => l.words.forEach(w => w.hv = w.hv || Dict.hv(w.zh))); ch = 1; } }
+    /* bản riêng có thể kèm nhiều cuốn: window.BOOKS = [{ id, title, lessons }]. Bài đã xoá không tự mọc lại; ảnh trang và băng nghe luôn theo bản mới */
+    const B = [...(window.BOOKS || []), window.PRIVATE_BOOK].filter(Boolean);
+    B.forEach(b => { put('bk_' + b.id, b.lessons); b.lessons.forEach(l => { const o = LS.find(x => x.id === l.id); if (o) ['pages', 'track', 'pack'].forEach(k => { if (l[k] && JSON.stringify(o[k]) !== JSON.stringify(l[k])) { o[k] = l[k]; ch = 1; } }); }); });
+    if (B.length) { Gate.lv = lesson(S.sc)?.level || Math.min(...B.map(b => b.lessons[0].level)); const m = LS.filter(l => l.src === 'toi' && l.words.some(w => !w.hv)); if (m.length && await Dict.load().catch(() => 0)) m.forEach(l => l.words.forEach(w => { const h = !w.hv && Dict.hv(w.zh); if (h) { w.hv = h; ch = 1; } })); }
     if (ch) { sortLS(); await DB.lessons(); save(); }
   },
   /* tờ lịch treo tường ở cổng trường */
@@ -73,10 +76,55 @@ const Hoi = {
 };
 /* ---------- trang sách của giáo trình riêng, xem ngay trong phòng đọc ---------- */
 const Sach = {
-  i: 0,
-  tabs(l) { return l.pages?.length ? `<div class="tabs">${l.pages.map((_, i) => `<button class="tab${this.i === i ? ' on' : ''}" data-pg="${i}"><span lang="zh-CN">课文</span> ${i + 1}</button>`).join('')}<button class="tab${this.i < 0 ? ' on' : ''}" data-pg="-1">Đọc thêm</button></div>` : ''; },
+  i: 0, a: null, src: '', slow: false, F: new Map(), U: new Map(),
+  /* tệp gói của bài: tải một lần, giữ 4 tệp gần nhất. pack: JSON { tên trang: base64 webp }; băng: 'tệp.mp3#từ-đến' là khoảng byte trong tệp nối liền */
+  get(f) {
+    if (!this.F.has(f)) { const p = fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return f.endsWith('.json') ? r.json() : r.arrayBuffer(); }); p.catch(() => this.F.delete(f)); this.F.set(f, p); while (this.F.size > 4) { const k = this.F.keys().next().value; this.F.delete(k); for (const [u, v] of this.U) if (v.f === k && u !== this.src) { URL.revokeObjectURL(v.url); this.U.delete(u); } } }
+    return this.F.get(f);
+  },
+  keep(k, f, blob) { const url = URL.createObjectURL(blob); this.U.set(k, { f, url }); return url; },
+  async img(l, s) { if (!l.pack) return s; if (this.U.has(s)) return this.U.get(s).url; const d = await this.get(l.pack), b = atob(d[s.replace(/^.*\/|\.\w+$/g, '')]); return this.keep(s, l.pack, new Blob([Uint8Array.from(b, c => c.charCodeAt(0))], { type: 'image/webp' })); },
+  async aud(s) { const m = s.match(/^(.+)#(\d+)-(\d+)$/); if (!m) return s; if (this.U.has(s)) return this.U.get(s).url; const b = await this.get(m[1]); return this.keep(s, m[1], new Blob([b.slice(+m[2], +m[3])], { type: 'audio/mpeg' })); },
   on: l => !!l.pages?.length && Sach.i >= 0,
-  html(l) { const s = l.pages[this.i] || l.pages[this.i = 0]; return `<button class="pg" data-zoom aria-label="Phóng to trang sách"><img src="${esc(s)}" alt="Trang bài khoá ${this.i + 1}, bài ${l.no}" loading="lazy"></button><p class="sm">Bấm vào trang để phóng to.</p>`; },
+  book: l => (window.BOOKS || []).find(b => b.lessons.some(x => x.id === l.id))?.title || '',
+  /* bài khoá đang mở: đoạn băng cuối cùng bắt đầu trước hoặc đúng ở trang này */
+  cur(l) { return (l.track || []).filter(t => t.p <= this.i).at(-1); },
+  tabs(l) {
+    const n = l.pages?.length; if (!n) return ''; const T = l.track?.length ? [...(l.track[0].p > 0 ? [{ p: 0, n: 'Mở đầu' }] : []), ...l.track] : l.pages.map((_, i) => ({ p: i, n: '课文 ' + (i + 1) })), c = this.i < 0 ? null : T.filter(t => t.p <= this.i).at(-1);
+    return `<div class="tabs">${T.map(t => `<button class="tab${t === c ? ' on' : ''}" data-pg="${t.p}" lang="zh-CN">${esc(t.n)}</button>`).join('')}<button class="tab${this.i < 0 ? ' on' : ''}" data-pg="-1">Đọc thêm</button></div>`;
+  },
+  tape(l) {
+    const t = this.cur(l); if (!t) return ''; const b = (f, n) => f ? `<button class="btn s${f === this.src ? ' red' : ''}" data-au="${esc(f)}">${ic('play')}<span>${n}</span></button>` : '';
+    return `<div class="tape" role="group" aria-label="Băng nghe của sách">${b(t.a, `Nghe <span lang="zh-CN">${esc(t.n)}</span>`)}${b(t.w, 'Nghe từ mới')}<button class="btn s" data-slow aria-pressed="${this.slow}">${ic('slow')}Chậm</button><input type="range" min="0" max="1000" value="0" data-seek aria-label="Tua băng"><span class="tape-t">0:00</span></div>`;
+  },
+  html(l) {
+    const n = l.pages.length, s = l.pages[this.i] || l.pages[this.i = 0], nav = `<div class="pg-n"><button class="btn s" data-pg="${this.i - 1}"${this.i ? '' : ' disabled'}>${ic('left')}Trước</button><span>Trang ${this.i + 1}/${n}</span><button class="btn s" data-pg="${this.i + 1}"${this.i < n - 1 ? '' : ' disabled'}>Sau${ic('right')}</button></div>`;
+    return `${this.tape(l)}${nav}<button class="pg" data-zoom aria-label="Phóng to trang sách"><img ${l.pack ? 'data-src' : 'src'}="${esc(s)}" alt="Trang ${this.i + 1} của bài ${l.no}"></button>${n > 1 ? nav : ''}<p class="sm">Bấm vào trang để phóng to.</p>`;
+  },
   side: l => `<h3>Từ của bài, ${l.words.length} từ</h3><ul class="pgw">${l.words.map(w => `<li>${sayB(w.zh)}<div><button class="w" data-w="${esc(w.zh)}">${rb(w.zh, w.py)}</button><span>${esc(w.vi)}</span></div></li>`).join('')}</ul>`,
-  bind(root, l, again) { $$('[data-pg]', root).forEach(b => b.onclick = () => { this.i = +b.dataset.pg; again(); }); const z = $('[data-zoom]', root); if (z) z.onclick = () => modal(`<div class="zoom"><img src="${esc(l.pages[this.i])}" alt="Trang bài khoá phóng to"></div>`, 'wide'); },
+  stop() { this.src = ''; if (this.a) this.a.pause(); },
+  play(f) {
+    if (!this.a) {
+      this.a = new Audio(); this.a.preload = 'none'; ['play', 'pause', 'timeupdate', 'ended'].forEach(e => this.a.addEventListener(e, () => this.show()));
+      this.a.addEventListener('error', () => { if (this.src) { toast('Không mở được đoạn băng này. Bạn kiểm tra mạng rồi thử lại.'); this.src = ''; this.show(); } });
+    }
+    try { speechSynthesis.cancel(); } catch (_) { }
+    if (this.src === f) { if (this.a.paused) this.a.play().catch(() => { }); else this.a.pause(); }
+    else { this.src = f; this.a.pause(); this.aud(f).then(u => { if (this.src !== f) return; this.a.src = u; this.a.playbackRate = this.slow ? .75 : 1; return this.a.play(); }).catch(e => { if (this.src !== f) return; this.src = ''; this.show(); toast(e.name === 'NotAllowedError' ? 'Băng đã sẵn sàng, bạn bấm nghe lần nữa nhé.' : 'Không mở được đoạn băng này. Bạn kiểm tra mạng rồi thử lại.'); }); }
+    this.show();
+  },
+  show() {
+    const a = this.a, f = s => `${s / 60 | 0}:${String(s % 60 | 0).padStart(2, '0')}`; let mine = false;
+    $$('[data-au]').forEach(b => { const m = b.dataset.au === this.src; mine = mine || m; b.classList.toggle('red', m); $('svg', b).outerHTML = ic(m && a && !a.paused ? 'pause' : 'play'); });
+    const d = mine && a ? a.duration || 0 : 0, k = $('[data-seek]'), t = $('.tape-t'); if (k && !k.matches(':active')) k.value = d ? a.currentTime / d * 1000 : 0; if (t) t.textContent = d ? `${f(a.currentTime)} / ${f(d)}` : '0:00';
+  },
+  bind(root, l, again) {
+    $$('[data-pg]', root).forEach(b => b.onclick = () => { this.i = +b.dataset.pg; const t = this.i < 0 ? null : this.cur(l); if (!t || ![t.a, t.w].includes(this.src)) this.stop(); again(); const e = $('.tabs', root); if (e && e.getBoundingClientRect().top < 0) e.scrollIntoView(); });
+    const z = $('[data-zoom]', root); if (z) z.onclick = () => modal(`<div class="zoom"><img src="${esc($('img', z).src)}" alt="Trang sách phóng to"></div>`, 'wide');
+    const im = $('img[data-src]', root); if (im) this.img(l, im.dataset.src).then(u => { im.src = u; }).catch(() => { im.closest('.pg').outerHTML = '<div class="empty"><p>Không tải được trang sách. Bạn kiểm tra mạng rồi mở lại bài này.</p></div>'; });
+    const t = this.i < 0 ? null : this.cur(l), mp = t?.a.includes('#') && t.a.split('#')[0]; if (mp) this.get(mp).catch(() => { });
+    $$('[data-au]', root).forEach(b => b.onclick = () => this.play(b.dataset.au));
+    const s = $('[data-slow]', root); if (s) s.onclick = () => { this.slow = !this.slow; s.setAttribute('aria-pressed', this.slow); if (this.a) this.a.playbackRate = this.slow ? .75 : 1; };
+    const k = $('[data-seek]', root); if (k) { k.oninput = () => { if (this.a?.duration && this.src) this.a.currentTime = k.value / 1000 * this.a.duration; }; this.show(); }
+  },
 };
