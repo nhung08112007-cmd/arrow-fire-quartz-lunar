@@ -18,7 +18,7 @@ const has = w => !!S.w[w], note = (w, ok) => { const r = S.w[w] = S.w[w] || { n:
 /* ---------- âm thanh ---------- */
 let AC; const beep = (ns, d = .07, v = .035) => { if (!S.snd) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); ns.forEach((n, i) => { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * d; o.type = 'square'; o.frequency.value = n; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d * 1.6); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d * 1.7); }); } catch (_) { } };
 const tick = () => beep([660]), yay = () => beep([523, 659, 784, 1047]), nope = () => beep([200, 150], .1);
-const PITCH = { xin: 1.35, yuan: 1.2, mian: .95, qing: 1.3, nai: .85, gui: .6, bai: 1.12, liang: .8, wang: 1.05, gao: .75, hei: 1, ni: 1.05 };
+const PITCH = { xin: 1.35, yuan: 1.2, mian: .95, qing: 1.3, nai: .85, gui: .6, bai: 1.12, liang: .8, wang: 1.05, song: 1.1, dian: 1.5, xiong: .7, lu: 1.08, gao: .75, hei: 1, ni: 1.05 };
 function say(t, who = 'xin', rate = .85) { if (!('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[{}…]/g, '')), v = speechSynthesis.getVoices().find(v => /^(zh|cmn)/i.test(v.lang) && !/HK|yue/i.test(v.lang)); u.lang = 'zh-CN'; u.rate = rate; u.pitch = PITCH[who] || 1; if (v) u.voice = v; speechSynthesis.speak(u); } catch (_) { } }
 
 /* ---------- khung hình tràn màn ---------- */
@@ -28,6 +28,8 @@ size(); let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTim
 const wet = { title: 0, park: 1, shop: .5, clock: 0, post: 0, party: 0 };
 /* cảnh thường: nhân vật đứng toàn thân. Cắt cảnh (near, hoặc đang soi đồ): bán thân */
 const close = () => near || !!prop || (bg === 'post' && who !== 'xin'), floorY = () => Math.min(H - 68, gnd(H) + 72);
+/* bưu cục có thể khoác áo khác theo vụ (place.post[3]) */
+const skin = () => bg === 'post' && S && S.step !== 'done' ? bgOf('post') : bg;
 const actors = () => { const c = W / 2; return bg === CASE.party.bg ? CASE.party.cast.map(([k, d]) => [k, c + d * Math.min(W * .3, 90)]) : bg === 'post' ? [['xinb', c]] : [[PLACE[S.at][2], c + 28], ['xin', c - 56]]; };
 function body(k, x, y, f, t, md) {
   const id = k === 'xinb' ? 'xin' : k, on = who === id, m0 = md || moods[id] || 'idle', m = m0 === 'idle' && (t + k.length * 900) % 3800 < 180 ? 'blink' : m0, c = full(k, m, !!(on && talk > performance.now() && f)), b = calm ? 0 : (f + (id === 'xin')) % 2; y = Math.round(y);
@@ -36,13 +38,14 @@ function body(k, x, y, f, t, md) {
   X.drawImage(c, 0, 156, 130, 20, x - 65, y - 14, 130, 20); X.drawImage(c, 0, 0, 130, 156, x - 65, y - 170 + b, 130, 156);
 }
 let T0 = 0; function frame(t) {
-  requestAnimationFrame(frame); if (t - T0 < 100) return; T0 = t; const f = Math.floor(t / 420) % 2; X.imageSmoothingEnabled = false; X.drawImage(scenery(bg, W, H), 0, 0);
+  requestAnimationFrame(frame); if (t - T0 < 100) return; T0 = t; const f = Math.floor(t / 420) % 2; X.imageSmoothingEnabled = false; X.drawImage(scenery(skin(), W, H), 0, 0);
   const low = $('#low').hidden ? 0 : Math.round($('#bar').offsetHeight / U);
   if (bg === 'title') body('xin', Math.round(W / 2 - 62), Math.round(H * .7) + 34, f, t, 'happy');
+  if (bg === 'gate') { X.fillStyle = '#ffffff'; for (let i = 0, n = W * H / 1100; i < n; i++) { const k = calm ? 0 : t / 1000, z = i % 5 ? 1 : 2, y = (i * 137 + k * (9 + i % 4 * 4)) % H, x = (i * 71 + Math.sin(k * .7 + i) * 5 + W) % W; X.fillRect(Math.round(x), Math.round(y), z, z); } }
   if (wet[bg]) { X.fillStyle = bg === 'park' ? '#dcefff' : '#ffffff'; const g = gnd(H), c = W >> 1, box = bg === 'park' ? [0, 0, W, H] : [c - 86, g - 72, 38, 44]; for (let i = 0; i < (bg === 'park' ? W * H / 900 : 8); i++) { const x = box[0] + (i * 71 + (calm ? 0 : Math.floor(t / 100) * 3)) % box[2], y = box[1] + (i * 137 + (calm ? 0 : Math.floor(t / 100) * 13)) % (box[3] - 4); X.fillRect(x, y, 1, 4); } }
   if (night) { X.globalAlpha = .55; X.fillStyle = '#151a5a'; X.fillRect(0, 0, W, H); X.globalAlpha = 1; }
   if (who && close()) { const m = mood === 'idle' && t % 3800 < 180 ? 'blink' : mood, o = talk > performance.now() && f; X.drawImage(bust(who, m, !!o), Math.round(W / 2 - 62 - (prop ? 24 : 0)), H - low - 150 + (o ? -1 : 0) + (calm ? 0 : f)); }
-  else if (who) for (const [k, x] of actors()) body(k, x, floorY(), f, t);
+  else if (who) { if (bg === CASE.party.bg && CASE.party.crowd) { const q = CASE.party.crowd, n = Math.min(q.length, 1 + 2 * Math.round(W / 130)), d = Math.min(W / n, 84); q.slice(0, n).forEach((k, i) => body(k, W / 2 + (i - (n - 1) / 2) * d, floorY() - (W < 260 ? 66 : 44) - i % 2 * 12, (f + i) % 2, t, 'happy')); } for (const [k, x] of actors()) body(k, x, floorY(), f, t); }
   if (prop) { const c = thing(prop), z = who ? 2 : 3, x = who ? Math.min(W - 92, W / 2 + 34) : W / 2 - 61, y = who ? Math.max(H - low - 236, $('#bub').getBoundingClientRect().bottom / U + 12) : Math.max(H * .42, 120); X.fillStyle = K; X.fillRect(Math.round(x) - 5, Math.round(y) - 5, 41 * z + 10, 41 * z + 10); X.fillStyle = '#d9ecff'; X.fillRect(Math.round(x) - 4, Math.round(y) - 4, 41 * z + 8, 41 * z + 8); X.fillStyle = '#ffffff'; X.fillRect(Math.round(x) - 4, Math.round(y) - 4, 41 * z + 8, 2); X.drawImage(c, Math.round(x), Math.round(y), 41 * z, 41 * z); }
 }
 async function cut(f) { $('#wipe').className = 'on'; await wait(260); f(); await wait(60); $('#wipe').className = ''; await wait(180); }
@@ -131,7 +134,7 @@ async function askWith(w) {
   if (k + w === CASE.unlock && !S.f.map) { S.f.map = 1; save(); toast(CASE.unlockVi, 2800); }
   if (ready() && !S.f.told) { S.f.told = 1; save(); toast('Đủ manh mối rồi! Bấm hình bóng đèn để suy luận', 3200); } stay();
 }
-function spots() { const hs = (HOT[bg] || (() => ({})))(W, H), min = Math.ceil(($('#bub').getBoundingClientRect().bottom) / U) + 14; $('#hot').innerHTML = Object.entries(hs).map(([k, [x, y]]) => `<button data-h="${k}" class="${S.f[S.at + k] ? 'done' : ''}" style="left:${Math.min(W - 18, Math.max(18, x)) * U}px;top:${Math.max(min, y) * U}px" aria-label="Xem chỗ này"></button>`).join(''); $$('[data-h]').forEach(b => b.onclick = () => peek(b.dataset.h)); }
+function spots() { const hs = (HOT[skin()] || (() => ({})))(W, H), min = Math.ceil(($('#bub').getBoundingClientRect().bottom) / U) + 14; $('#hot').innerHTML = Object.entries(hs).map(([k, [x, y]]) => `<button data-h="${k}" class="${S.f[S.at + k] ? 'done' : ''}" style="left:${Math.min(W - 18, Math.max(18, x)) * U}px;top:${Math.max(min, y) * U}px" aria-label="Xem chỗ này"></button>`).join(''); $$('[data-h]').forEach(b => b.onclick = () => peek(b.dataset.h)); }
 function look() { mode = 'look'; const ks = Object.keys(CASE[S.at].look); prop = ''; bubble(['', ks.length ? '看一看，这儿有什么？' : '这儿没有奇怪的东西。', ks.length ? 'Nhìn thử xem, ở đây có gì? (chạm vào khung nhấp nháy)' : 'Ở đây không có gì lạ.'], ''); who = ''; hud(); looking = true; spots(); }
 async function peek(k) { if (busy) return; const o = CASE[S.at].look[k]; $('#hot').innerHTML = ''; looking = false; lock(true); tick(); S.min += 3; prop = o.art; await speak(o.t.map(l => l[0] ? l : [...l.slice(0, 3), '', o.art])); S.f[S.at + k] = 1; save(); if (ready() && !S.f.told) { S.f.told = 1; save(); toast('Đủ manh mối rồi! Bấm hình bóng đèn để suy luận', 3200); } busy = false; look(); }
 function travel() {
@@ -139,7 +142,7 @@ function travel() {
   $$('[data-g]').forEach(b => { const x = b.querySelector('canvas').getContext('2d'), s = scenery(bgOf(b.dataset.g), 195, 422); x.imageSmoothingEnabled = false; x.drawImage(s, 30, 200, 135, 69, 0, 0, 90, 46); b.onclick = () => { tick(); $('#pan').innerHTML = ''; arrive(b.dataset.g); }; }); $('#cl').onclick = () => { $('#pan').innerHTML = ''; stay(); };
 }
 async function arrive(k) {
-  lock(true); looking = false; $('#hot').innerHTML = ''; mode = 'talk'; S.min += 6; await cut(() => { S.at = k; bg = bgOf(k); who = PLACE[k][2]; mood = 'idle'; delete moods[who]; moods.xin = 'idle'; near = false; prop = ''; enter = k === 'post' ? 0 : performance.now() + 250; $('#bub').hidden = true; }); save(); hud(); toast(`<span class="big">${PLACE[k][0]}</span><br>${PLACE[k][1]}`, 1100); await wait(calm ? 100 : 700);
+  lock(true); looking = false; $('#hot').innerHTML = ''; mode = 'talk'; S.min += 6; await cut(() => { S.at = k; bg = k === 'post' ? k : bgOf(k); who = PLACE[k][2]; mood = 'idle'; delete moods[who]; moods.xin = 'idle'; near = false; prop = ''; enter = k === 'post' ? 0 : performance.now() + 250; $('#bub').hidden = true; }); save(); hud(); toast(`<span class="big">${PLACE[k][0]}</span><br>${PLACE[k][1]}`, 1100); await wait(calm ? 100 : 700);
   if (k === CASE.culprit && S.f.solved && !S.f.truth) return truth();
   if (CASE[k].hi && !S.f['hi' + k]) { await speak(CASE[k].hi); S.f['hi' + k] = 1; save(); } stay();
 }

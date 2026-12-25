@@ -196,8 +196,8 @@ const Lang = {
   scope: {},  // {courseId: {bookId, unitId, part}}
   /* ---------- kệ khoá học (giáo trình riêng + khoá ngữ pháp dựng sẵn) ---------- */
   shelfHtml() {
-    const tbs = Store.list('tbdata').map(b => { const B = b.data, done = B.lessons.filter(l => Store.find('acad', `G:${B.id}:${l.n}`)?.done).length, next = B.lessons.find(l => l.texts?.length && !Store.find('acad', `G:${B.id}:${l.n}`)?.done); return `<a class="tb-shelf-card" href="#/ngoai-ngu/giao-trinh/${esc(B.id)}${next ? '/' + next.n : ''}"><b>${esc(B.flag || '📘')} ${esc(B.title)}</b><small>${done}/${B.lessons.length} bài${next ? ` · tiếp: 第${next.n}课 ${esc(next.zh)}` : ''}</small></a>`; });
-    return `<section class="tb-shelf"><h2>📘 Khoá học &amp; giáo trình</h2>${this.toastyCard()}${this.chayaCard()}${tbs.length ? `<div class="tb-shelf-row">${tbs.join('')}</div>` : ''}</section>`;
+    const tbs = Store.list('tbdata').map(b => { const B = b.data, done = B.lessons.filter(l => Store.find('acad', `G:${B.id}:${l.n}`)?.done).length, next = B.lessons.find(l => l.texts?.length && !Store.find('acad', `G:${B.id}:${l.n}`)?.done); return `<a class="tb-shelf-card" href="#/ngoai-ngu/giao-trinh/${esc(B.id)}${next ? '/' + next.n : ''}">${Art.badge(B.flag, 50)}<span><b>${esc(B.title)}</b><small>${done}/${B.lessons.length} bài${next ? ` · tiếp: 第${next.n}课 ${esc(next.zh)}` : ''}</small></span></a>`; });
+    return `<section class="tb-shelf"><h2>📘 Khoá học &amp; giáo trình</h2>${this.toastyCard()}${this.pandaCard()}${this.chayaCard()}${tbs.length ? `<div class="tb-shelf-row">${tbs.join('')}</div>` : ''}</section>`;
   },
   /* Toasty (thư mục ielts/): thay cho các khoá tiếng Anh cũ — ngữ pháp Tầng 0 & Tầng 1, IELTS Writing, 4 gói từ vựng.
      Dùng chung bản ghi 'acad' (GC:…, IW:…, TOASTY) nên tiến độ cũ giữ nguyên và vẫn được đồng bộ. */
@@ -208,6 +208,15 @@ const Lang = {
     return `<a class="toasty-card" href="ielts/index.html"><img src="ielts/cover.svg" alt="" width="200" height="190">
       <span><b>Toasty · Bếp IELTS</b><small>Cả tiếng Anh ở một chỗ: 6 kỹ năng IELTS, ngữ pháp từ mất gốc đến C1, khoá Writing, hơn 2.000 từ và góc văn chương.</small>
       <em>${g}/22 bài ngữ pháp</em><em>${w}/14 bài Writing</em><em>${words} từ đã gặp</em><em>${days} nhãn dán</em></span></a>`;
+  },
+  /* Trường Gấu Trúc (thư mục panda/): tiếng Trung HSK 3.0, tiến độ ở localStorage + bản ghi 'PANDA' trong 'acad' */
+  pandaCard() {
+    let s = null; try { s = JSON.parse(localStorage.getItem('panda-hsk-v1')); } catch (_) { }
+    s = s || Store.find('acad', 'PANDA')?.s || {};
+    const w = Object.values(s.srs || {}), due = w.filter(x => x.d <= Date.now()).length;
+    return `<a class="toasty-card panda-card" href="panda/index.html"><img src="panda/cover.svg" alt="" width="200" height="190">
+      <span><b>熊猫汉语学校 · Trường Gấu Trúc</b><small>Tiếng Trung HSK 3.0: nạp giáo trình của bạn, thẻ từ, ô chữ điền, ngữ pháp, nghe nói đọc viết và bản đồ sticker.</small>
+      <em>${w.filter(x => x.r === 2).length} từ thuộc làu</em><em>${due} thẻ cần ôn</em></span></a>`;
   },
   /* Quán trà (thư mục chaya/): khoá tiếng Nhật 26 bài Minna, tiến độ ở localStorage + bản ghi 'CHAYA' trong 'acad' */
   chayaCard() {
@@ -233,10 +242,10 @@ const Lang = {
       <section class="lang-sec"><h2>🏫 Lớp học</h2><div class="course-grid">${courses.map(c => {
         const cs = Store.list('cards').filter(x => x.courseId === c.id); const due = cs.filter(x => x.seen && (x.due || 0) <= Date.now()).length;
         return `<a class="course-card" href="#/ngoai-ngu/${c.id}" style="--cc:${c.color}">
-          <span class="cc-flag">${c.flag}</span><h3>${esc(c.name)}</h3>
+          <span class="cc-flag">${Art.badge(c.flag)}</span><h3>${esc(c.name)}</h3>
           <div class="cc-stats"><span>🃏 ${cs.length} thẻ</span><span class="${due ? 'hot' : ''}">⏰ ${due} đến hạn</span><span>📚 ${Store.list('tbooks').filter(b => b.courseId === c.id).length} sách</span></div>
           <div class="cc-bar"><i style="width:${cs.length ? cs.filter(x => SRS.state(x) === 'mature').length / cs.length * 100 : 0}%"></i></div>
-          <span class="cc-cre">${Art.creature(['prof', 'fish', 'note', 'booky', 'tomato'][hashStr(c.id) % 5], { size: 60, mood: 'joy' })}</span>
+          <span class="cc-cre">${Art.creature(['prof', 'fish', 'note', 'booky', 'tomato'][hashStr(c.id) % 5], { size: 104, mood: 'joy' })}</span>
         </a>`;
       }).join('')}${courses.length ? '' : `<div class="empty big">${Art.creature('prof', { size: 110 })}<p>Chưa có lớp nào. Mở lớp đầu tiên nhé!</p></div>`}</div></section>
     </div>`;
@@ -273,7 +282,7 @@ const Lang = {
     view.innerHTML = `
     <div class="lang-ws" style="--cc:${c.color}">
       <aside class="ws-tree">
-        <div class="wt-head"><a href="#/ngoai-ngu" class="back">‹</a><span class="flag">${c.flag}</span><b>${esc(c.name)}</b><button class="mini-btn" id="cEdit">⚙</button></div>
+        <div class="wt-head"><a href="#/ngoai-ngu" class="back">‹</a><span class="flag">${Art.badge(c.flag, 34)}</span><b>${esc(c.name)}</b><button class="mini-btn" id="cEdit">⚙</button></div>
         <div class="wt-body" id="tree"></div>
         <button class="btn sm wide" id="addTb">＋ Thêm sách / giáo trình</button>
         <button class="btn sm wide" id="addPack">📚 Thư viện giáo trình</button>

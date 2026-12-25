@@ -93,7 +93,7 @@ Object.assign(Lang, {
     const dq = this.dailyQuests(c);
     J.daily[today()] = J.daily[today()] || [];
     const bub = ([who, line], i) => `<div class="dlg ${i % 2 ? 'r' : ''}"><span class="dlg-av">${Art.creature(who, { size: 52, mood: 'joy' })}</span><p>${esc(line)}</p></div>`;
-    const map = `<svg class="jmap" viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg">
+    const map = Cozy.soft(`<svg class="jmap" viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg">
       <rect width="900" height="260" rx="28" fill="#bfe6ff"/>
       <path d="M40 210 Q90 230 140 205 T260 200 T380 210 T500 200 T620 210 T740 200 T860 210" fill="none" stroke="#fff" stroke-width="5" opacity=".6"/>
       <path d="${STORY.map((_, i) => `${i ? 'L' : 'M'}${80 + i * 123} ${i % 2 ? 150 : 100}`).join(' ')}" fill="none" stroke="#2a2346" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
@@ -104,10 +104,10 @@ Object.assign(Lang, {
           <g transform="translate(${x - 22} ${y - 34})">${locked ? `<text x="22" y="34" text-anchor="middle" font-size="30" font-family="Baloo 2" font-weight="800" fill="#8a8aa0">?</text>` : Art.creature(st.c, { size: 44, mood: got ? 'star' : 'joy' })}</g>
           ${got ? `<circle cx="${x + 34}" cy="${y - 18}" r="11" fill="${st.gem}" stroke="#2a2346" stroke-width="2.5"/>` : ''}
           <text x="${x}" y="${y + 66}" text-anchor="middle" class="isl-n">${locked ? 'Chưa khám phá' : st.name}</text>
-          ${here ? `<g transform="translate(${x + 36} ${y - 44})" class="boat"><path d="M2 26 h36 l-6 10 h-24z" fill="#ff8a3d" stroke="#2a2346" stroke-width="2.5"/><path d="M20 26 V2 L36 22z" fill="#fff" stroke="#2a2346" stroke-width="2.5"/></g>` : ''}
+          ${here ? `<g transform="translate(${x + 36} ${y - 44})"><g class="boat"><path d="M2 26 h36 l-6 10 h-24z" fill="#ff8a3d" stroke="#2a2346" stroke-width="2.5"/><path d="M20 26 V2 L36 22z" fill="#fff" stroke="#2a2346" stroke-width="2.5"/></g></g>` : ''}
         </g>`;
       }).join('')}
-    </svg>`;
+    </svg>`, .75);
     el.innerHTML = `
       <div class="jr-head">
         <div><h2>🗺 Hành trình tìm 7 Viên Ngọc Chữ</h2><p class="muted">Mỗi hòn đảo là một chương truyện. Làm xong nhiệm vụ để nhận ngọc và mở đảo tiếp theo.</p></div>

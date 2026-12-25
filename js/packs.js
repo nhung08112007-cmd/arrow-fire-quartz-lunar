@@ -173,7 +173,7 @@ Mỗi thẻ đủ các ô, mỗi thẻ 2–3 ví dụ.`;
       title: '📚 Thư viện giáo trình', wide: true, body: `
         <div class="seg fill pk-tabs"><button data-t="lib" class="${tab === 'lib' ? 'on' : ''}">📚 Giáo trình có sẵn</button><button data-t="paste" class="${tab === 'paste' ? 'on' : ''}">💬 Nạp qua chat với Claude</button></div>
         <div class="pk-body" ${tab === 'lib' ? '' : 'hidden'} data-p="lib">
-          <div class="pk-list">${all.map((p, i) => `<div class="pk-item" data-i="${i}"><span class="pk-flag">${esc(p.flag)}</span><div><b>${esc(p.title)}</b><small>${p.units} bài · ${p.cards} thẻ${p.grammarN ? ` · ${p.grammarN} điểm ngữ pháp` : ''}${p.saved ? ' · nhận qua chat' : ''}</small>${p.desc ? `<p>${esc(p.desc)}</p>` : ''}</div>${p.saved ? `<button class="mini-btn" data-del="${esc(p.id)}" title="Xoá khỏi thư viện">✕</button>` : ''}<button class="btn sm pri" data-open="${i}">Chọn bài ›</button></div>`).join('')}</div>
+          <div class="pk-list">${all.map((p, i) => `<div class="pk-item" data-i="${i}"><span class="pk-flag">${Art.badge(p.flag)}</span><div><b>${esc(p.title)}</b><small>${p.units} bài · ${p.cards} thẻ${p.grammarN ? ` · ${p.grammarN} điểm ngữ pháp` : ''}${p.saved ? ' · nhận qua chat' : ''}</small>${p.desc ? `<p>${esc(p.desc)}</p>` : ''}</div>${p.saved ? `<button class="mini-btn" data-del="${esc(p.id)}" title="Xoá khỏi thư viện">✕</button>` : ''}<button class="btn sm pri" data-open="${i}">Chọn bài ›</button></div>`).join('')}</div>
           <p class="muted sm">Muốn thêm giáo trình khác (Genki, HSK, Tiếng Anh giao tiếp, giáo trình trường bạn…)? Nhắn Claude trong khung chat, hoặc dùng tab “Nạp qua chat”.</p>
         </div>
         <div class="pk-body" ${tab === 'paste' ? '' : 'hidden'} data-p="paste">

@@ -8,7 +8,8 @@ const Nav = {
     ['abc', '#/ngoai-ngu', 'Ngoại ngữ'], ['col', '#/hoc-vien', 'Học viện'], ['cal', '#/lich', 'Lịch học'], ['mail', '#/thu', 'Thùng thư'], ['star', '#/so-tem', 'Sổ tem'], ['pet', '#/thu-cung', 'Thú cưng'],
   ],
   render() {
-    $('#iconbar').innerHTML = this.items.map(([ic, href, l]) => `<a href="${href}" class="ib" data-h="${href}" title="${l}">${Art.pixel(ic, { w: 22 })}<span>${l}</span></a>`).join('');
+    $('#iconbar').innerHTML = this.items.map(([ic, href, l]) => `<a href="${href}" class="ib" data-h="${href}" title="${l}">${Art.ico(ic)}<span>${l}</span></a>`).join('');
+    [['btnSearch', 'search'], ['btnMusic', 'music'], ['btnMail', 'mail'], ['btnTimer', 'timer'], ['btnLight', 'lamp'], ['btnSet', 'gear']].forEach(([id, n]) => { const i = $(`#${id} .ic`); if (i) i.innerHTML = Art.ico(n, 24); });
     $('#brandEgg').innerHTML = Art.creature('mascot', { size: 44, mood: 'joy' });
   },
   mark(path) {
@@ -16,6 +17,8 @@ const Nav = {
       const h = a.dataset.h.slice(1);
       a.classList.toggle('on', h === '/' ? path === '/' : path === h || path.startsWith(h + '/'));
     });
+    const bar = $('#iconbar'), on = $('.ib.on', bar);   // điện thoại: kéo mục đang mở vào giữa thanh
+    if (on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
   }
 };
 
@@ -41,7 +44,8 @@ const Home = {
     const q = qs.length && Math.random() < .5 ? [qs[Math.floor(Math.random() * qs.length)].text, qs[0].source] : QUOTES[new Date().getDate() % QUOTES.length];
     const name = Store.settings().name || 'bạn';
     const h = new Date().getHours();
-    const greet = h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Trưa an lành' : h < 18 ? 'Chiều dịu dàng' : 'Tối ấm áp';
+    const festArt = Fest.scene(), fest = festArt && Fest.get();
+    const greet = fest ? fest.hi : h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Trưa an lành' : h < 18 ? 'Chiều dịu dàng' : 'Tối ấm áp';
     const reading = books.filter(b => b.status === 'reading');
     const room = (o) => `
       <a class="room2" href="${o.href}" style="--rc:${o.color}">
@@ -66,15 +70,16 @@ const Home = {
     const roomCell = (r, cls = '') => `<a class="hroom ${cls}" href="${r.href}" style="--rc:${r.c}">${cls === 'wide' ? Art.scene(r.k, { bare: true }).replace('xMidYMid slice', 'xMidYMax slice') : Art.scene(r.k, { bare: true })}
       <span class="hr-plate">${r.name}${r.hot ? `<b>${r.hot}</b>` : ''}</span><span class="hr-stat">${r.stat}</span></a>`;
     const floorRow = (n, left, right) => `<div class="hfloor" data-f="${n}"><span class="hf-no">${n}F</span>${left.map(r => roomCell(r)).join('')}<div class="shaft"><i></i></div>${roomCell(right)}</div>`;
+    const quote = `<figure class="qotd"><span class="qq">❝</span><blockquote>${esc(q[0])}</blockquote><figcaption>— ${esc(q[1] || '')}</figcaption></figure>`;
     view.innerHTML = `
-    <div class="hub">
+    <div class="hub ${fest ? 'has-fest' : ''}" ${fest ? `style="--fest-g:${fest.ground}"` : ''}>
       
       <section class="band sky">
-        <div class="sky-deco">
+        ${festArt || `<div class="sky-deco">
           <span class="s-ufo">${Art.deco.ufo(130)}</span>
           <span class="s-c1">${Art.deco.cloud(130)}</span><span class="s-c2">${Art.deco.cloud(90, '#fff4fb')}</span>
           ${[...Array(8)].map((_, i) => `<span class="tw" style="left:${8 + i * 12}%;top:${10 + (i % 3) * 22}%">${Art.deco.sparkle(12 + (i % 3) * 4)}</span>`).join('')}
-        </div>
+        </div>`}
         <div class="hello">
           <div class="hello-pet">${Art.creature(Pet.form(), { size: 120, mood: 'joy', anim: 1 })}</div>
           <div class="hello-bub">
@@ -88,16 +93,17 @@ const Home = {
             </div>
           </div>
         </div>
-        <figure class="qotd"><span class="qq">❝</span><blockquote>${esc(q[0])}</blockquote><figcaption>— ${esc(q[1] || '')}</figcaption></figure>
+        ${fest ? '' : quote}
       </section>
 
       <section class="house-wrap">
+        ${fest ? quote : ''}
         <div class="house" id="house">
           <div class="roof">
-            <svg class="roof-shape" viewBox="0 0 1000 150" preserveAspectRatio="none"><path d="M10 150 L120 8 H880 L990 150Z" fill="#ff7a6b" stroke="#2a2346" stroke-width="5" vector-effect="non-scaling-stroke"/>
+            <svg class="roof-shape" viewBox="0 0 1000 150" preserveAspectRatio="none"><path d="M10 150 L120 8 H880 L990 150Z" fill="#ff7a6b" stroke="#2a2346" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
               ${[34, 62, 90, 118].map((y, i) => `<path d="M${120 - y * .78 + 4} ${y + 8} H${880 + y * .78 - 4}" stroke="#2a2346" stroke-width="2" opacity=".35" vector-effect="non-scaling-stroke"/>`).join('')}</svg>
             <div class="chimney"></div>
-            <div class="antenna">${Art.pixel('heart', { w: 22, c: '#ff4f98' })}</div>
+            <div class="antenna">${Art.deco.heart(22)}</div>
             <div class="roof-sign"><span>Chữ-tchi</span><small>nhà của những con chữ</small></div>
             <div class="roof-cre">${Art.creature('cloud', { size: 64, mood: 'joy' })}</div>
           </div>
@@ -106,7 +112,7 @@ const Home = {
             ${floorRow(2, [R.archive, R.books], R.quotes)}
             ${floorRow(1, [R.write, R.music], R.plan)}
           </div>
-          <div class="ground"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="M0 40 V14 ${[...Array(40)].map((_, i) => `q12.5 -14 25 0`).join(' ')} V40Z" fill="#8fd16a" stroke="#2a2346" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>
+          <div class="ground"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="M0 40 V14 ${[...Array(40)].map((_, i) => `q12.5 -14 25 0`).join(' ')} V40Z" fill="#8fd16a" stroke="#2a2346" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
             ${[6, 22, 41, 63, 80, 94].map((x, i) => `<span class="flower" style="left:${x}%">${Art.deco.flower(30, ['#ffd23f', '#ff8fc8', '#fff', '#9fdcff'][i % 4])}</span>`).join('')}</div>
           <div class="hfloor basement" data-f="0">
             <span class="hf-no">B1</span>
