@@ -70,13 +70,15 @@ Game nuôi thú + sinh tồn học từ HSK 3.0; vào từ thẻ ở khu Ngoại
 - `dao/story.js` — cốt truyện: 7 vùng (mỗi cấp một chương), 76 cảnh; cảnh mở theo số chặng đã gọi hết tên (`need`/`waiting` trong game.js), lưu ở `S.tale`. Mạch chính: Sương là người giữ Sổ Tên (常明, Thường Minh) đã quên tên mình; Mầm mọc từ trang giấy ghi tên đó. Sửa truyện thì chạy `tools/dao/story-check.js` (từ trong tầm cấp) và `tools/dao/story-test.js`.
 - `tools/dao/scan.js` — quét mẫu các chặng ở mọi cấp.
 
-## Góc IELTS “Toasty” (thư mục `ielts/`)
+## Toasty — toàn bộ phần tiếng Anh (thư mục `ielts/`)
 
-Trang riêng luyện 6 kỹ năng, phong cách sách tranh giấy ấm; vào từ `Lang.ieltsCard` ở khu Ngoại ngữ. Nhân vật gốc: mèo đầu bếp Bơ.
-- `data.js` — bài luyện tự soạn (dạng câu hỏi ghi ở đầu tệp). `art.js` — hình SVG, 12 nhãn dán. `app.js` — mọi trang và bộ câu hỏi `quiz()`.
-- Từ vựng lấy từ `js/data/ielts-vocab.js`. Tiến độ ở localStorage `toasty-ielts-v1`; tệp người dùng thêm ở IndexedDB `toasty-ielts`.
+Thay hẳn các khoá ngữ pháp, Writing và gói từ vựng tiếng Anh cũ (`js/ielts.js`, `js/gcourse.js` đã bỏ). Vào từ `Lang.toastyCard` ở khu Ngoại ngữ; link cũ `#/ngoai-ngu/ielts/…`, `#/ngoai-ngu/khoa/eng-…` tự chuyển sang (js/main.js). Nhân vật gốc: mèo đầu bếp Bơ.
+- `data.js` — bài luyện ngắn tự soạn. `art.js` — hình SVG, nhãn dán, mũ/khăn, đồ đạc và giá (`SHOP`). `app.js` — lõi `Toasty` + 6 trang kỹ năng, `quiz()`, `Rec` (IndexedDB `chutchi`/`acad`), `AIx` (dùng AI key trong Cài đặt app chính). `courses.js` — sách ngữ pháp, khoá Writing, từ vựng 4 trò, hũ lỗi, góc của Bơ, tra từ khi đọc, AI, hẹn giờ trà; nạp cuối và gọi `Toasty.boot()`.
+- Nội dung khoá vẫn ở `js/data/` (eng-foundation, eng-b2c1, ielts-writing, awl, ielts-vocab, ielts-speaking, ielts-exam). Thêm unit/bài vào đó là trang tự hiện; riêng số bài trên bìa sách là `BOOKS[…].n` và `n` trong `wBook()` ở courses.js, và số ở `toastyCard()`.
+- Tiến độ: bản ghi cũ dùng lại nguyên (`GC:<gói>:<bài>`, `IW:ielts-writing:<bài>`, `IW:errors`), thêm bản ghi `TOASTY` (từ, nhãn dán, bơ, lỗi quiz); đều đồng bộ như dữ liệu khác. Bản dự phòng ở localStorage `toasty-ielts-v1`; tệp người dùng thêm ở IndexedDB `toasty-ielts` (chỉ trên máy).
+- 6 gói tiếng Anh vẫn khai báo trong packs.js (`toasty: true`, ẩn khỏi thư viện) để lớp cũ đã nạp vẫn chạy.
 - Người dùng sẽ gửi tài liệu sau: soạn thành gói .json (mẫu ở mục My materials). Tài liệu có bản quyền thì giao gói .json riêng, không đưa lên repo.
-- Sửa file trong `ielts/` thì nâng `?v=` ở `ielts/index.html`.
+- Sửa file trong `ielts/` thì nâng `?v=` ở `ielts/index.html`; đổi mèo thì dựng lại `ielts/cover.svg` (phải là XML hợp lệ).
 
 ## Dự án đang làm: giáo trình 《新HSK教程3》 (FLTRP, 12/2025)
 
@@ -200,14 +202,21 @@ Người dùng yếu nhất Writing và Speaking, đã quên ngữ pháp → là
 - **Tầng 0 Hồi phục nền** (js/data/eng-foundation.js, gói chutchi-pack@1, đăng ký trong Packs.builtin): đã xong Bài 1–4 (20 điểm). **Còn Bài 5–8** (tính từ–trạng từ–so sánh–trật tự từ; giới từ–đại từ; mệnh đề: liên từ, quan hệ cơ bản, điều kiện 0–2, bị động cơ bản; V-ing/to V, câu gián tiếp, dấu câu & lỗi câu). Khi thêm: nối thêm unit vào pack, đổi units/grammarN ở packs.js (người dùng cần nạp lại các bài mới).
 - **Bài chẩn đoán ngữ pháp** (~60 câu MCQ quét mọi chủ điểm → bản đồ nhớ/quên): làm sau khi đủ 8 bài, vì cần ánh xạ vào chủ điểm.
 - **Tầng 2 ngữ pháp band 7.5** (~14 điểm: 12 lỗi người Việt, nâng câu 6.5→7.5, hedging…): chưa làm.
-- **Khoá Writing** (~26 bài, 4 phần A–D; engine riêng js/ielts.js: phòng viết có đồng hồ, AI chấm 4 tiêu chí, sổ lỗi ôn 1/3/7/21 ngày, nhật ký điểm) và **khoá Speaking**: dàn bài đã đưa người dùng, chờ "ok"; sẽ làm sau ngữ pháp.
+- **Khoá Writing** (~26 bài, 4 phần A–D; nay chạy trong Toasty: phòng viết có đồng hồ, AI chấm 4 tiêu chí, sổ lỗi ôn 1/3/7/21 ngày, nhật ký điểm) và **khoá Speaking**: dàn bài đã đưa người dùng, chờ "ok"; sẽ làm sau ngữ pháp.
 - Bản quyền: không đưa đề/audio Cambridge vào repo; ví dụ band, đề Writing/Speaking do mình tự soạn.
 - Cần xác minh trước khi dùng: bảng quy đổi số câu → band riêng cho Listening và Academic Reading; ngày phát hành Cambridge IELTS 20/21; lịch thi trên máy tại Việt Nam.
 
-- **Kệ khoá học ở trang Ngoại ngữ** (Lang.shelfHtml / Lang.openPackCourse trong js/lang.js, cấu hình ở Lang.SHELF_PACKS): thẻ Tầng 0, Tầng 1, và 2 thẻ "sắp có" (IELTS Writing/Speaking). Bấm thẻ → tự nạp gói vào lớp tiếng Anh đầu tiên (tạo lớp nếu chưa có), mở tab Ngữ pháp. Thêm bài vào gói rồi tăng units/grammarN ở packs.js: người dùng bấm lại thẻ để nạp bài mới, tiến độ giữ nguyên. Muốn thêm khoá mới: thêm 1 dòng vào SHELF_PACKS.
-
-## IELTS Writing (khoá `ielts-writing`) — engine `js/ielts.js` (IW), dữ liệu `js/data/ielts-writing.js`
-- Route: `#/ngoai-ngu/ielts/<id>`, `/<n>`, `/so-loi`. Thẻ trên kệ: `Lang.SHELF_PACKS` mục `{ielts:'ielts-writing'}`; `IW.COURSES[id].ready` = số bài đã soạn (cập nhật khi soạn thêm; thẻ kệ có `/26` cứng).
+## IELTS Writing (khoá `ielts-writing`) — chạy trong `ielts/courses.js`, dữ liệu `js/data/ielts-writing.js`
+- Trang: `ielts/index.html#writing-course[-n]`, sổ lỗi `#jar`.
 - Bước/bài: Mục tiêu · Bài giảng · Bài mẫu · Bài tập (mcq + rew tự đối chiếu) · Phòng viết (đồng hồ, đếm chữ, AI chấm JSON 4 tiêu chí, sửa & nộp lại, lỗi vào sổ) · Tổng kết (checklist). Sổ lỗi: acad `IW:errors`, ôn 1/3/7/21/60 ngày.
-- Đã soạn bài 1–10 (…+ thân bài, kết bài, coherence, từ vựng/collocation; bài 7–10 nhúng trực tiếp ở cuối file data, bài 1–6 có thêm `IELTS_WRITING.extra`). Còn 11–26 (khung tiêu đề đã có trong data; thêm lec/sample/drills/task/check vào từng bài, tăng `ready`). Nội dung tự soạn, không dùng đề Cambridge/IELTS.
-- Engine GC (`js/gcourse.js`, route `/ngoai-ngu/khoa/<pack>`) trình bày khoá ngữ pháp theo bài.
+- Đã soạn bài 1–10 (…+ thân bài, kết bài, coherence, từ vựng/collocation; bài 7–10 nhúng trực tiếp ở cuối file data, bài 1–6 có thêm `IELTS_WRITING.extra`). Còn 11–26 (khung tiêu đề đã có trong data; thêm lec/sample/drills/task/check vào từng bài). Nội dung tự soạn, không dùng đề Cambridge/IELTS.
+
+## Mục Game trong Ngoại ngữ
+- `js/games.js`: thẻ của mọi game (Thư Chậm, Đảo Gọi Tên, Kotoba). Thêm game thì thêm thẻ vào `Games.section()`; thêm vụ hay từ cho Thư Chậm thì sửa `CASES`, `WORDS` trong `thu()`.
+
+## Game Thư Chậm (`thu/`)
+- Game phá án học từ HSK 3, đã có 2 vụ (24 từ chính). Tệp: `art.js` (vẽ bằng lệnh), `case1.js`, `case2.js` (từ, lời thoại, vụ án), `game.js` (máy chơi, không chứa nội dung riêng của vụ nào), `gloss.js` và `font.css` (sinh bằng `tools/thu/build.py`, chạy lại mỗi khi sửa lời thoại hay chữ trong `game.js`).
+- Thêm vụ: tạo `caseN.js` gán `CASES[N]` theo mẫu `case2.js`, nạp trong `index.html` trước `game.js`; cảnh mới thêm vào `SCENE` và `HOT` (khoá của `HOT` phải khớp `look`), nhân vật mới thêm vào `CAST` (bán thân) và `FULL` (toàn thân).
+- Cảnh thường: nhân vật toàn thân; cắt cảnh: bán thân (cờ `near`).
+- Thử: `node tools/thu/test.js [thư mục ảnh | -] [rộng] [cao] [vụ]` tự chơi hết vụ và ba thư ôn. Tiến độ ở `localStorage['thu-cham-v1']`.
+- Font: Fusion Pixel 12px, VT323 (đều OFL 1.1).

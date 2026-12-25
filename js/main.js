@@ -67,11 +67,10 @@ ${Blocks.divider('eggs')}
   Router.on(/^\/ngoai-ngu\/giao-trinh$/, v => TB.home(v));
   Router.on(/^\/ngoai-ngu\/giao-trinh\/([\w-]+)$/, (v, b) => TB.outline(v, b));
   Router.on(/^\/ngoai-ngu\/giao-trinh\/([\w-]+)\/(\d+)$/, (v, b, n) => TB.lessonPage(v, b, n));
-  Router.on(/^\/ngoai-ngu\/ielts\/([\w-]+)$/, (v, b) => IW.outline(v, b));
-  Router.on(/^\/ngoai-ngu\/ielts\/([\w-]+)\/so-loi$/, (v, b) => IW.errorBook(v, b));
-  Router.on(/^\/ngoai-ngu\/ielts\/([\w-]+)\/(\d+)$/, (v, b, n) => IW.lessonPage(v, b, +n));
-  Router.on(/^\/ngoai-ngu\/khoa\/([\w-]+)$/, (v, b) => GC.outline(v, b));
-  Router.on(/^\/ngoai-ngu\/khoa\/([\w-]+)\/(\d+)$/, (v, b, n) => GC.lessonPage(v, b, +n));
+  // khoá tiếng Anh cũ: nay nằm trong Toasty (thư mục ielts/)
+  const toasty = h => { Store.flush(); location.replace('ielts/index.html#' + h); };
+  Router.on(/^\/ngoai-ngu\/ielts\/[\w-]+?(?:\/(so-loi|\d+))?$/, (v, n) => toasty(n === 'so-loi' ? 'jar' : +n ? 'writing-course-' + n : 'writing-course'));
+  Router.on(/^\/ngoai-ngu\/khoa\/eng-(foundation|b2c1)(?:\/(\d+))?$/, (v, b, n) => toasty(`grammar-${b}${+n ? '-' + n : ''}`));
   Router.on(/^\/ngoai-ngu\/kotoba$/, v => Kotoba.page(v));
   Router.on(/^\/ngoai-ngu\/(\w+)$/, (v, id) => Lang.course(v, id));
   Router.on(/^\/ngoai-ngu\/(\w+)\/([\w-]+)$/, (v, id, t) => Lang.course(v, id, t));
@@ -87,6 +86,8 @@ ${Blocks.divider('eggs')}
   Planner.remind();
   window.addEventListener('hashchange', () => Router.resolve());
   addEventListener('pagehide', () => Store.flush());
+  // quay lại từ Toasty bằng nút Back: bản trong bộ nhớ đã cũ, tải lại để thấy tiến độ mới
+  addEventListener('pageshow', e => { if (e.persisted && sessionStorage.getItem('toasty')) { sessionStorage.removeItem('toasty'); location.reload(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) Store.flush(); });
 
   $('#btnSearch').onclick = () => Search.open();

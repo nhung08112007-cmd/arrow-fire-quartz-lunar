@@ -654,3 +654,16 @@ body[data-theme="night"] .arc-card { background: var(--card) !important; }
 .kt-bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
 .kt-bar b { font-family: var(--fh); font-size: 18px; }
 .kt-frame { display: block; width: 100%; border: 0; border-top: 4px solid var(--ink); background: #25217a; }
+
+/* khu Ngoại ngữ: mục Game và mục Lớp học */
+.lang-sec { margin: 26px 0 0; }
+.lang-sec > h2 { font-family: var(--fh); font-size: 26px; margin: 0 0 14px; }
+
+/* thẻ Toasty (tiếng Anh & IELTS) ở khu Ngoại ngữ */
+.toasty-card { display: flex; align-items: center; gap: 20px; padding: 0 22px 0 14px; margin-bottom: 16px; background: #FBE18F; color: #4A3728; border: 2px solid #4A3728; border-radius: 24px; box-shadow: 0 5px 0 #4A3728; text-decoration: none; overflow: hidden; transition: transform .2s; }
+.toasty-card:hover { transform: translateY(-3px); }
+.toasty-card img { flex: none; width: clamp(110px, 24vw, 180px); height: auto; align-self: flex-end; display: block; }
+.toasty-card span { padding: 16px 0; min-width: 0; }
+.toasty-card b { display: block; font-size: 24px; line-height: 1.2; }
+.toasty-card small { display: block; font-size: 15px; line-height: 1.45; margin: 6px 0 10px; }
+.toasty-card em { display: inline-block; font-style: normal; font-weight: 700; font-size: 13px; background: #FFFDF8; border: 1.5px solid #4A3728; border-radius: 12px; padding: 2px 9px; margin: 0 6px 6px 0; }

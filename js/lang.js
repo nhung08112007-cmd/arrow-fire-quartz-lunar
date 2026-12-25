@@ -195,65 +195,19 @@ function clozeOf(x) {
 const Lang = {
   scope: {},  // {courseId: {bookId, unitId, part}}
   /* ---------- kệ khoá học (giáo trình riêng + khoá ngữ pháp dựng sẵn) ---------- */
-  SHELF_PACKS: [
-    { pack: 'eng-foundation', src: 'js/data/eng-foundation.js', name: 'ENG_FOUNDATION_PACK', flag: '🇬🇧', title: 'Ngữ pháp · Tầng 0 — Hồi phục nền', sub: 'A2 → B1' },
-    { pack: 'eng-b2c1', src: 'js/data/eng-b2c1.js', name: 'ENG_B2C1_PACK', flag: '🇬🇧', title: 'Ngữ pháp · Tầng 1 — B2 → C1', sub: 'B2 → C1' },
-    { ielts: 'ielts-writing', flag: '✍️', title: 'IELTS Writing 6.5 → 7.5', sub: 'Task 2 + Task 1' },
-    { soon: true, flag: '🗣', title: 'IELTS Speaking 6.5 → 7.5', sub: 'sắp có' }
-  ],
   shelfHtml() {
     const tbs = Store.list('tbdata').map(b => { const B = b.data, done = B.lessons.filter(l => Store.find('acad', `G:${B.id}:${l.n}`)?.done).length, next = B.lessons.find(l => l.texts?.length && !Store.find('acad', `G:${B.id}:${l.n}`)?.done); return `<a class="tb-shelf-card" href="#/ngoai-ngu/giao-trinh/${esc(B.id)}${next ? '/' + next.n : ''}"><b>${esc(B.flag || '📘')} ${esc(B.title)}</b><small>${done}/${B.lessons.length} bài${next ? ` · tiếp: 第${next.n}课 ${esc(next.zh)}` : ''}</small></a>`; });
-    const packs = this.SHELF_PACKS.map(x => {
-      if (x.ielts) {
-        const mm = IW.COURSES[x.ielts], dn = IW.doneCount(x.ielts), nx = IW.nextReady(x.ielts);
-        return `<a class="tb-shelf-card" href="#/ngoai-ngu/ielts/${x.ielts}"><b>${x.flag} ${esc(x.title)}</b><small>${dn}/26 bài${nx ? ` · tiếp: Bài ${nx}` : ' · hết bài đã soạn'}</small><span class="tb-bar"><i style="width:${Math.round(dn / 26 * 100)}%"></i></span></a>`;
-      }
-      if (x.soon) return `<span class="tb-shelf-card soon"><b>${x.flag} ${esc(x.title)}</b><small>${esc(x.sub)}</small></span>`;
-      const meta = Packs.builtin.find(m => m.id === x.pack), total = meta?.units || 0;
-      const done = GC.doneCount(x.pack), n = Math.max(total, 1), nx = done < total ? done + 1 : 0;
-      const nxr = nx && Store.find('acad', `GC:${x.pack}:${nx}`);
-      return `<a class="tb-shelf-card" href="#/ngoai-ngu/khoa/${x.pack}"><b>${x.flag} ${esc(x.title)}</b><small>${done}/${total} bài${nx ? ` · tiếp: Bài ${nx}${nxr ? ' (đang học)' : ''}` : ' · ✓ xong'}</small><span class="tb-bar"><i style="width:${Math.round(done / n * 100)}%"></i></span></a>`;
-    });
-    return `<section class="tb-shelf"><h2>📘 Khoá học &amp; giáo trình</h2><div class="tb-shelf-row">${[...tbs, ...packs].join('')}</div></section>`;
+    return `<section class="tb-shelf"><h2>📘 Khoá học &amp; giáo trình</h2>${this.toastyCard()}${tbs.length ? `<div class="tb-shelf-row">${tbs.join('')}</div>` : ''}</section>`;
   },
-  async packBook(id) {
-    const x = this.SHELF_PACKS.find(y => y.pack === id), meta = Packs.builtin.find(m => m.id === id); if (!x || !meta) return {};
-    let c = Store.list('courses').find(k => /^en/i.test(k.lang || ''));
-    if (!c) { c = { id: uid(), name: 'Tiếng Anh', lang: 'en-GB', flag: '🇬🇧', color: '#bfe3ff' }; Store.upsert('courses', c); }
-    let book = Store.list('tbooks').find(b => b.courseId === c.id && b.src === 'pack:' + id);
-    if (!book || (book.units || []).length < (meta.units || 0)) {
-      const pk = await Packs.loadBuiltin(x.src, x.name);
-      const r = Packs.importPack(pk, c.id, pk.units.map((_, i) => i)); book = r.book;
-      if (r.gAdded) toast(`📐 Đã nạp ${r.gAdded} chủ điểm ngữ pháp vào lớp “${c.name}”`);
-    }
-    this.scope[c.id] = { bookId: book.id };
-    return { c, book };
-  },
-  async openPackCourse(id) {
-    let r; try { r = await this.packBook(id); } catch (e) { return toast('Không tải được khoá học', 'err'); }
-    if (r.c) Router.go(`/ngoai-ngu/${r.c.id}/ngu-phap`);
-  },
-  /* thẻ game Đảo Gọi Tên (thư mục dao/, trang riêng, tiến độ ở localStorage 'dao-goi-ten-v1') */
-  daoCard() {
-    const total = 11000; let n = 0, due = 0;
-    try { const w = Object.values((JSON.parse(localStorage.getItem('dao-goi-ten-v1')) || {}).words || {}).filter(x => x.lv > 0); n = w.length; due = w.filter(x => x.lv > 1 && x.due < Date.now()).length; } catch (_) { }
-    return `<a class="course-card" href="dao/index.html" style="--cc:#cdb9f7">
-      <span class="cc-flag">🇨🇳</span><h3>Đảo Gọi Tên</h3>
-      <div class="cc-stats"><span>🎮 HSK 1–9</span><span>🃏 ${n}/${total} từ</span><span class="${due ? 'hot' : ''}">⏰ ${due} đến hạn</span></div>
-      <div class="cc-bar"><i style="width:${n / total * 100}%"></i></div>
-      <span class="cc-cre">${Art.creature('ghost', { size: 60, mood: 'joy' })}</span>
-    </a>`;
-  },
-  /* thẻ Toasty – góc luyện IELTS 6 kỹ năng (thư mục ielts/, trang riêng, tiến độ ở localStorage 'toasty-ielts-v1') */
-  ieltsCard() {
-    let n = 0, d = 0;
-    try { const s = JSON.parse(localStorage.getItem('toasty-ielts-v1')) || {}; d = Object.keys(s.days || {}).length; n = Object.keys(s.words || {}).length; } catch (_) { }
-    return `<a class="course-card" href="ielts/index.html" style="--cc:#fbe18f">
-      <span class="cc-flag">🇬🇧</span><h3>Toasty · Bếp IELTS</h3>
-      <div class="cc-stats"><span>🍞 6 kỹ năng</span><span>🃏 ${n}/938 từ</span><span>⭐ ${d} nhãn dán</span></div>
-      <div class="cc-bar"><i style="width:${n / 938 * 100}%"></i></div>
-      <span class="cc-cre">${Art.creature('ghost', { size: 60, mood: 'joy' })}</span>
-    </a>`;
+  /* Toasty (thư mục ielts/): thay cho các khoá tiếng Anh cũ — ngữ pháp Tầng 0 & Tầng 1, IELTS Writing, 4 gói từ vựng.
+     Dùng chung bản ghi 'acad' (GC:…, IW:…, TOASTY) nên tiến độ cũ giữ nguyên và vẫn được đồng bộ. */
+  toastyCard() {
+    const ac = Store.list('acad'), s = Store.find('acad', 'TOASTY')?.s || {};
+    const g = ac.filter(r => r.kind === 'gclesson' && r.done).length, w = ac.filter(r => r.kind === 'iwlesson' && r.done).length;
+    const days = Object.keys(s.days || {}).length, words = Object.keys(s.words || {}).length;
+    return `<a class="toasty-card" href="ielts/index.html"><img src="ielts/cover.svg" alt="" width="200" height="190">
+      <span><b>Toasty · Bếp IELTS</b><small>Cả tiếng Anh ở một chỗ: 6 kỹ năng IELTS, ngữ pháp từ mất gốc đến C1, khoá Writing và gần 1.900 từ.</small>
+      <em>${g}/14 bài ngữ pháp</em><em>${w}/14 bài Writing</em><em>${words} từ đã gặp</em><em>${days} nhãn dán</em></span></a>`;
   },
   /* ---------- danh sách ngôn ngữ ---------- */
   home(view) {
@@ -266,7 +220,8 @@ const Lang = {
           <p>Mỗi ngôn ngữ là một lớp học. Bên trong chia theo <b>Sách › Bài › Phần</b>. Có flashcard đầy đủ, ôn lặp lại ngắt quãng, nghe chép, trò chơi, ngữ pháp và gia sư AI.</p>
           <div class="lh-acts"><button class="btn pri big" id="addCourse">＋ Mở lớp ngôn ngữ mới</button><button class="btn big" id="addPack">📚 Thư viện giáo trình</button><a class="btn big" href="#/ngoai-ngu/giao-trinh">📘 Học theo giáo trình</a></div></div>
       </header>
-      <div class="course-grid">${Kotoba.card()}${this.daoCard()}${this.ieltsCard()}${courses.map(c => {
+      ${Games.section()}
+      <section class="lang-sec"><h2>🏫 Lớp học</h2><div class="course-grid">${courses.map(c => {
         const cs = Store.list('cards').filter(x => x.courseId === c.id); const due = cs.filter(x => x.seen && (x.due || 0) <= Date.now()).length;
         return `<a class="course-card" href="#/ngoai-ngu/${c.id}" style="--cc:${c.color}">
           <span class="cc-flag">${c.flag}</span><h3>${esc(c.name)}</h3>
@@ -274,12 +229,12 @@ const Lang = {
           <div class="cc-bar"><i style="width:${cs.length ? cs.filter(x => SRS.state(x) === 'mature').length / cs.length * 100 : 0}%"></i></div>
           <span class="cc-cre">${Art.creature(['prof', 'fish', 'note', 'booky', 'tomato'][hashStr(c.id) % 5], { size: 60, mood: 'joy' })}</span>
         </a>`;
-      }).join('')}${courses.length ? '' : `<div class="empty big">${Art.creature('prof', { size: 110 })}<p>Chưa có lớp nào. Mở lớp đầu tiên nhé!</p></div>`}</div>
+      }).join('')}${courses.length ? '' : `<div class="empty big">${Art.creature('prof', { size: 110 })}<p>Chưa có lớp nào. Mở lớp đầu tiên nhé!</p></div>`}</div></section>
     </div>`;
     $('#addCourse').onclick = () => this.courseForm();
     $('#addPack').onclick = () => Packs.open();
     const shelf = this.shelfHtml();
-    if (shelf) $('.course-grid', view).insertAdjacentHTML('beforebegin', shelf);
+    if (shelf) $('#games', view).insertAdjacentHTML('beforebegin', shelf);
   },
   courseForm(c) {
     const isNew = !c; c = c || { id: uid(), name: '', lang: 'en-US', flag: '🇬🇧', color: '#b8f0a0', native: 'vi' };

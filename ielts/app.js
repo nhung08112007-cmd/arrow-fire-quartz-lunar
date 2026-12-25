@@ -1,6 +1,8 @@
 /* Toasty — góc luyện IELTS. JS thuần, không cần build.
-   Tiến độ: localStorage 'toasty-ielts-v1'. Tệp người dùng tải lên: IndexedDB 'toasty-ielts' (chỉ trên máy này). */
-{
+   Tiến độ: localStorage 'toasty-ielts-v1' + bản ghi 'TOASTY' trong kho chung của app (IndexedDB 'chutchi', khoá 'acad') nên được đồng bộ cùng app.
+   Tệp người dùng tải lên: IndexedDB 'toasty-ielts' (chỉ trên máy này). Khoá học, góc bếp, hũ lỗi: courses.js. */
+const Toasty = (() => {
+'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), KEY = 'toasty-ielts-v1', DAY = 864e5;
@@ -10,14 +12,72 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const norm = s => String(s).toLowerCase().replace(/[’‘]/g, "'").replace(/[.,!?;:£$"“”]/g, '').replace(/\s+/g, ' ').trim();
 
 /* ---------- trạng thái ---------- */
-const S = Object.assign({ days: {}, ans: {}, checked: {}, best: {}, drafts: {}, hl: {}, words: {}, last: {}, topic: 0 }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } })());
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) { } };
+const S = Object.assign({ days: {}, ans: {}, checked: {}, best: {}, drafts: {}, hl: {}, words: {}, last: {}, miss: {}, my: [], baked: {}, own: [], wear: {}, earn: 30, at: 0 }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } })());
+const save = () => { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) { } Rec.put({ id: 'TOASTY', kind: 'toasty', s: S }); };
+const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+
+/* ---------- kho chung với app chính ----------
+   Chỉ đọc–sửa–ghi từng bản ghi của Toasty trong một giao dịch, không đè lên dữ liệu khác của app. */
+const Rec = {
+  map: new Map(), db: null, _q: new Map(), _t: 0,
+  tx(mode, fn) { return new Promise((ok, no) => { const t = this.db.transaction('kv', mode), st = t.objectStore('kv'); let out; fn(st, v => out = v); t.oncomplete = () => ok(out); t.onerror = t.onabort = () => no(t.error); }); },
+  async load() {
+    try {
+      this.db = await new Promise((ok, no) => { const r = indexedDB.open('chutchi', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => no(r.error); });
+      const g = k => this.tx('readonly', (st, set) => { const r = st.get(k); r.onsuccess = () => set(r.result || []); });
+      const [acad, cards, courses] = await Promise.all([g('acad'), g('cards'), g('courses')]);
+      acad.forEach(r => { if (/^(IW:|GC:eng-|TOASTY$)/.test(r.id)) this.map.set(r.id, r); });
+      merge(this.map.get('TOASTY')?.s);
+      // thẻ tiếng Anh đã học trong lớp cũ: nhận mức nhớ sang, chỉ với từ Toasty chưa có
+      const en = new Set(courses.filter(c => /^en/i.test(c.lang || '')).map(c => c.id));
+      cards.forEach(c => { if (!en.has(c.courseId) || !c.seen || !c.word || S.words[c.word]) return; const d = c.fs?.s || c.interval || 0; S.words[c.word] = { lv: d < 1 ? 0 : d < 3 ? 1 : d < 7 ? 2 : d < 14 ? 3 : d < 30 ? 4 : 5, due: c.due || Date.now() }; });
+    } catch (e) { this.db = null; }
+    try { sessionStorage.setItem('toasty', '1'); } catch (_) { }
+  },
+  get(id, init) { let r = this.map.get(id); if (!r && init) { r = { id, created: Date.now(), ...init }; this.map.set(id, r); } return r; },
+  put(r) { r.updated = Date.now(); this.map.set(r.id, r); this._q.set(r.id, r); clearTimeout(this._t); this._t = setTimeout(() => this.flush(), 300); },
+  flush() {
+    clearTimeout(this._t); if (!this.db || !this._q.size) return Promise.resolve(); const q = [...this._q.values()]; this._q.clear();
+    return this.tx('readwrite', st => { const g = st.get('acad'); g.onsuccess = () => { const a = Array.isArray(g.result) ? g.result : []; q.forEach(r => { const i = a.findIndex(x => x.id === r.id); i < 0 ? a.push(r) : a[i] = r; }); st.put(a, 'acad'); }; }).catch(() => { });
+  },
+  /* nhật ký hoạt động của app chính (nuôi thú, chuỗi ngày) */
+  log() { if (this.db) this.tx('readwrite', st => { const g = st.get('log'), d = new Date().toISOString().slice(0, 10); g.onsuccess = () => { const l = g.result || {}; l[d] = l[d] || {}; l[d].lang = (l[d].lang || 0) + 1; st.put(l, 'log'); }; }).catch(() => { }); }
+};
+addEventListener('pagehide', () => Rec.flush());
+/* gộp bản đồng bộ từ máy khác: ngày học, từ, lỗi, đồ đã đổi được cộng dồn; phần còn lại lấy bản mới hơn */
+function merge(o) {
+  if (!o || typeof o !== 'object') return;
+  const mine = { ...S }, newer = (o.at || 0) > (S.at || 0), both = (a = {}, b = {}, pick) => { const r = { ...a }; Object.entries(b).forEach(([k, v]) => r[k] = k in r ? pick(r[k], v) : v); return r; };
+  const later = (a, b) => (b.at || b.due || 0) > (a.at || a.due || 0) ? b : a;
+  Object.assign(S, newer ? { ...mine, ...o } : { ...o, ...mine });
+  S.days = both(mine.days, o.days, (a, b) => both(a, b, Math.max)); S.best = both(mine.best, o.best, Math.max);
+  S.words = both(mine.words, o.words, later); S.miss = both(mine.miss, o.miss, later);
+  S.baked = both(mine.baked, o.baked, a => a); S.drafts = newer ? both(o.drafts, mine.drafts, a => a || '') : both(mine.drafts, o.drafts, a => a || '');
+  S.own = [...new Set([...(mine.own || []), ...(o.own || [])])]; S.earn = Math.max(mine.earn || 0, o.earn || 0);
+  S.my = [...(mine.my || []), ...(o.my || []).filter(x => !(mine.my || []).some(y => y.word === x.word))];
+}
+const coins = () => S.earn - S.own.reduce((n, k) => n + (SHOP.find(x => x[0] + ':' + x[1] === k)?.[3] || 0), 0);
+const spend = k => { const it = SHOP.find(x => x[0] + ':' + x[1] === k); if (!it || S.own.includes(k) || coins() < it[3]) return false; S.own.push(k); save(); chip(); return true; };
+
+/* ---------- AI: dùng chung cài đặt và key của app chính (js/core.js) ---------- */
+const AIx = {
+  p: null, inApp: /\/ielts\//.test(location.pathname),
+  load() { return this.p = this.p || new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../js/core.js?v=t2'; s.onload = async () => { try { window.toast = m => toast(String(m).replace(/<[^>]+>/g, ' ')); await Store.init(); ok(AI); } catch (e) { no(e); } }; s.onerror = () => { this.p = null; no(new Error('load')); }; document.head.append(s); }); },
+  async run(btn, fn) {
+    if (!this.inApp) return toast('AI chỉ chạy trong app Chữ-tchi, nơi bạn đã lưu key.');
+    let A; try { A = await this.load(); } catch (_) { return toast('Không tải được phần AI, thử lại nhé.'); }
+    if (!A.ready()) return toast('Chưa có key AI. Thêm ở Cài đặt của Chữ-tchi nhé (Gemini có gói miễn phí).');
+    const t = btn.textContent; btn.disabled = true; btn.textContent = 'Bơ is thinking…';
+    try { return await fn(A); } catch (e) { toast('AI gặp lỗi: ' + String(e.message || e).replace(/<[^>]+>/g, ' ').slice(0, 160)); } finally { btn.disabled = false; btn.textContent = t; }
+  },
+  md: t => esc(t).replace(/^#+ */gm, '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^\s*[*-] /gm, '• ').replace(/\n+/g, '<br>')
+};
 const studied = () => Object.keys(S.days).sort();
 function streak() { let n = 0, i = S.days[dayKey()] ? 0 : -1; while (S.days[dayKey(addDays(i))]) { n++; i--; } return n; }
-function done(skill) {
+function done(skill, pay = 10) {
   const k = dayKey(), first = !S.days[k], d = S.days[k] = S.days[k] || {};
-  d[skill] = (d[skill] || 0) + 1; save(); chip();
-  if (first) { const i = studied().length - 1; toast(`New sticker: ${STICKERS[i % 12][0]}!`, sticker(i)); }
+  d[skill] = (d[skill] || 0) + 1; S.earn += pay; save(); chip(); Rec.log();
+  if (first) { const i = studied().length - 1; toast(`New sticker: ${STICKERS[i % 12][0]}!`, sticker(i)); } else toast(`+${pay} butter`, coin);
 }
 let tt;
 function toast(msg, art = '') { const t = $('#snack'); t.innerHTML = art + `<span>${esc(msg)}</span>`; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3600); }
@@ -26,17 +86,17 @@ function toast(msg, art = '') { const t = $('#snack'); t.innerHTML = art + `<spa
 const SK = {
   reading: { name: 'Reading', c: '#C4D1BC', cat: { prop: 'book', wear: '#FBE18F' }, line: 'Short passages, tricky questions', say: 'find the clue first, then the answer~' },
   listening: { name: 'Listening', c: '#FBE18F', cat: { prop: 'phones', fur: 'milk', patch: '#8A6A52', wear: '#E8A87C', pat: 'stripe', eyes: 'shut' }, line: 'Forms, talks and dictation', say: 'ears open, shoulders soft~' },
-  writing: { name: 'Writing', c: '#F5D0D5', cat: { prop: 'pencil', wear: '#C4D1BC', pat: 'stripe' }, line: 'Task 1 and Task 2 with a timer', say: 'messy first drafts are welcome here' },
+  writing: { name: 'Writing', c: '#F5D0D5', cat: { prop: 'pencil', wear: '#C4D1BC', pat: 'stripe' }, line: 'A 14-lesson course and a desk', say: 'messy first drafts are welcome here' },
   speaking: { name: 'Speaking', c: '#E8A87C', cat: { prop: 'tea', fur: 'cocoa', wear: '#fffdf8' }, line: 'Cue cards, timers, your own voice', say: 'just tell me about it over tea~' },
-  vocabulary: { name: 'Vocabulary', c: '#F6CFA6', cat: { prop: 'jar', hat: false, fur: 'milk', patch: '#E8A87C', wear: '#C4D1BC' }, line: '938 words in 20 IELTS topics', say: 'one word at a time~' },
-  grammar: { name: 'Grammar', c: '#DDE3C8', cat: { prop: 'sandwich', wear: '#F5D0D5', eyes: 'shut' }, line: 'Stack sentences like a sandwich', say: 'a good sentence has layers' }
+  vocabulary: { name: 'Vocabulary', c: '#F6CFA6', cat: { prop: 'jar', hat: false, fur: 'milk', patch: '#E8A87C', wear: '#C4D1BC' }, line: 'Nearly 1,900 words, four games', say: 'one word at a time~' },
+  grammar: { name: 'Grammar', c: '#DDE3C8', cat: { prop: 'sandwich', wear: '#F5D0D5', eyes: 'shut' }, line: 'From the very basics up to C1', say: 'a good sentence has layers' }
 };
-$('#logoCat').innerHTML = cat({ hat: true, wear: '#C4D1BC' });
 $('#nav').innerHTML = Object.entries(SK).map(([k, s]) => `<a href="#${k}" style="--c:${s.c}">${s.name}</a>`).join('');
 if (/\/ielts\//.test(location.pathname)) $('#backApp').hidden = false;
-const chip = () => { const n = streak(), t = studied().length; $('#streakChip').innerHTML = sticker(Math.max(0, t - 1)) + `<span>${n} day${n === 1 ? '' : 's'}</span>`; $('#streakChip').setAttribute('aria-label', `Study streak: ${n} days. Open sticker book`); };
+const me = o => cat({ hat: S.wear.hat || 'chef', neck: S.wear.neck, wear: '#C4D1BC', ...o });
+const chip = () => { $('#logoCat').innerHTML = me(); $('#coinChip').innerHTML = coin + `<span>${coins()}</span>`; $('#coinChip').setAttribute('aria-label', `${coins()} butter. Open Bơ's corner`); const n = streak(), t = studied().length; $('#streakChip').innerHTML = sticker(Math.max(0, t - 1)) + `<span>${n} day${n === 1 ? '' : 's'}</span>`; $('#streakChip').setAttribute('aria-label', `Study streak: ${n} days. Open sticker book`); };
 
-const lead = (k, extra = '') => `<section class="lead" style="--c:${SK[k].c}"><div class="wrap"><div class="lead-t"><h1>${SK[k].name}</h1><p>${extra}</p><span class="bub">${SK[k].say}</span></div><div class="lead-a">${cat(SK[k].cat)}</div></div></section>`;
+const lead = (k, extra = '') => `<section class="lead" style="--c:${SK[k].c}"><div class="wrap"><div class="lead-t"><h1>${SK[k].name}</h1><p>${extra}</p><span class="bub">${SK[k].say}</span></div><div class="lead-a">${cat({ ...SK[k].cat, neck: S.wear.neck, ...(k !== 'listening' && S.wear.hat && S.wear.hat !== 'chef' ? { hat: S.wear.hat } : {}) })}</div></div></section>`;
 const picker = (k, items, cur) => `<div class="pick" style="--c:${SK[k].c}">${items.map((x, i) => `<button data-i="${i}" aria-pressed="${i === cur}">${esc(x.title)}<small>${esc(x.sub || '')}</small></button>`).join('')}</div>`;
 const curOf = (k, n) => Math.min(S.last[k] || 0, n - 1);
 const onPick = (k, fn) => $$('.pick button').forEach(b => b.onclick = () => { S.last[k] = +b.dataset.i; save(); stopAll(); const x = $('.pick').scrollLeft; fn(); $('.pick').scrollLeft = x; });
@@ -72,7 +132,7 @@ function quiz(box, id, qs, skill, after) {
     if (d.v != null) { const q = qs[d.q]; A[d.q] = q.t === 'mcq' ? +d.v : d.v; save(); $$(`[data-q="${d.q}"]`, box).forEach(x => x.setAttribute('aria-pressed', x === b)); left(); return; }
     if (d.add) { A[d.add] = [...(A[d.add] || []), +d.w]; save(); draw(); }
     else if (d.rm) { A[d.rm].splice(+d.j, 1); save(); draw(); }
-    else if ('check' in d) { S.checked[id] = 1; const p = Math.round(qs.filter((q, i) => right(q, A[i])).length / qs.length * 100); S.best[id] = Math.max(S.best[id] || 0, p); done(skill); draw(); after?.(true); }
+    else if ('check' in d) { S.checked[id] = 1; qs.forEach((q, i) => { const key = id + '#' + i; if (!right(q, A[i])) S.miss[key] = { q: q.t === 'mcq' ? q.q + '  (' + q.o.join(' / ') + ')' : q.t === 'order' ? 'Build a sentence: ' + mix[i].map(x => q.words.split(' ')[x]).join(' / ') : q.t === 'tfng' ? 'True, False or Not given? ' + q.q : q.q, a: q.t === 'mcq' ? q.o[q.a] : q.t === 'tfng' ? { T: 'True', F: 'False', NG: 'Not given' }[q.a] : q.t === 'gap' ? q.a[0] : q.words, why: q.why || '', skill, lv: 0, due: Date.now() + DAY, at: Date.now() }; }); const p = Math.round(qs.filter((q, i) => right(q, A[i])).length / qs.length * 100); S.best[id] = Math.max(S.best[id] || 0, p); done(skill); draw(); after?.(true); }
     else if ('again' in d) { delete S.checked[id]; Object.keys(A).forEach(k => delete A[k]); save(); draw(); after?.(false); }
   };
   draw(); after?.(ck());
@@ -102,11 +162,11 @@ function today() { const k = Object.keys(SK), n = Math.floor(new Date().setHours
 function home() {
   const t = today(), d = S.days[dayKey()] || {}, next = t.find(k => !d[k]) || 'reading', all = studied(), idx = Object.fromEntries(all.map((k, i) => [k, i]));
   const mon = (new Date().getDay() + 6) % 7, n = streak();
-  const counts = { reading: `${READING.length} passages`, listening: `${LISTENING.length} recordings + dictation`, writing: `${WRITING.length} prompts`, speaking: `${SPEAKING.length} topics`, vocabulary: `${Object.keys(S.words).length} words met`, grammar: `${GRAMMAR.length} small lessons` };
+  const counts = { reading: `${READING.length} passages`, listening: `${LISTENING.length} recordings + dictation`, writing: `${WRITING.length} prompts`, speaking: `${SPEAKING.length} topics`, vocabulary: (n => `${n} word${n === 1 ? '' : 's'} met`)(Object.keys(S.words).length), grammar: `${GRAMMAR.length} quick bites, 14 lessons` };
   app.innerHTML = `
-  <section class="hero"><div class="wrap"><div class="hero-t"><h1>Your cozy IELTS kitchen</h1><p>Six skills, simmered slowly. Pick a small exercise, taste a little English, and collect a sticker for every day you study.</p>
+  <section class="hero"><div class="wrap"><div class="hero-t"><h1>${(h => h < 5 ? 'Still up? Warm soup is here' : h < 12 ? 'Good morning, little chef' : h < 18 ? 'Good afternoon, little chef' : 'Good evening, little chef')(new Date().getHours())}</h1><p>Your cozy IELTS kitchen. Six skills, three slow courses, and butter to spend on Bơ’s corner.</p>
     <div class="row"><a class="btn go" href="#${next}">Start with ${SK[next].name.toLowerCase()}</a><a class="btn" href="#materials">Add my materials</a></div></div>
-    <div class="hero-a"><span class="bub">cozy study mode!</span>${heroArt()}</div></div></section>
+    <div class="hero-a"><span class="bub">cozy study mode!</span>${heroArt(S.wear)}</div></div></section>
   <section class="sec"><div class="wrap"><div class="sec-h"><h2><span class="mark">What shall we cook today?</span></h2><span class="hand">six little stations, no rush</span></div>
     <div class="menu">${Object.entries(SK).map(([k, s]) => `<a class="dish" href="#${k}" style="--c:${s.c}"><div class="dish-a">${cat(s.cat)}</div><div class="dish-b"><h3>${s.name}</h3><p>${s.line}</p><span class="n">${counts[k]}</span></div></a>`).join('')}</div></div></section>
   <section class="sec pinkband"><div class="wrap two">
@@ -124,7 +184,7 @@ async function reading() {
   const all = [...READING, ...packs('reading'), ...mine];
   const draw = () => {
     const i = curOf('reading', all.length), r = all[i], hl = new Set(S.hl[r.id] || []); let n = 0;
-    app.innerHTML = lead('reading', 'Chạm vào từ trong bài để tô bút nhớ. Làm xong bấm “Check answers” để xem giải thích.') + `<div class="wrap">${picker('reading', all.map(x => ({ title: x.title, sub: x.sub || bestOf(x.id) || x.level })), i)}
+    app.innerHTML = lead('reading', 'Chạm vào từ trong bài để xem nghĩa, nghe, tô màu hoặc cất vào hũ từ. Làm xong bấm “Check answers” để xem giải thích.') + `<div class="wrap">${picker('reading', all.map(x => ({ title: x.title, sub: x.sub || bestOf(x.id) || x.level })), i)}
     <div class="work"><article class="card passage"><div class="sec-h" style="margin:0"><h2><span class="mark" style="--hl:#C4D1BC">${esc(r.title)}</span></h2><span class="row"><span class="clock" id="clk">${mmss((r.min || 15) * 60)}</span><button class="btn" id="tm">Start timer</button></span></div>
       ${r.text.map(p => { const m = p.match(/^([A-H]) (?=[A-Z“"])/); return `<p>${m && r.qs.length ? `<b>${m[1]}</b>` : ''}${esc(m && r.qs.length ? p.slice(2) : p).split(/(\s+)/).map(w => /\S/.test(w) ? `<w data-n="${n}" class="${hl.has(n++) ? 'hl' : ''}">${w}</w>` : w).join('')}</p>`; }).join('')}
       <p style="padding:0"><button class="btn" id="clr">Clear highlights</button></p></article>
@@ -270,57 +330,6 @@ function speaking() {
   }; draw();
 }
 
-/* ---------- Vocabulary ---------- */
-let VP;
-function loadVocab() {
-  return VP = VP || new Promise((ok, no) => { const go = (src, next) => { const s = document.createElement('script'); s.src = src; s.onload = () => { try { ok(IELTS_VOCAB_PACK.units.map(u => ({ title: u.title.replace(/^.*?· /, ''), sub: u.sub, cards: u.cards }))); } catch (e) { no(e); } }; s.onerror = next; document.head.append(s); };
-    go(/\/ielts\//.test(location.pathname) ? '../js/data/ielts-vocab.js' : 'ielts-vocab.js', () => { VP = null; no(new Error('load')); }); });
-}
-const GAPS = [0, 1, 3, 7, 14, 30];
-async function vocabulary() {
-  app.innerHTML = lead('vocabulary', '938 từ và cụm từ trong 20 chủ đề, có phiên âm, nghĩa, collocation và ví dụ. Từ nào chưa nhớ sẽ quay lại sớm hơn.') + '<div class="wrap" id="vw"><p style="padding:40px 0" class="hand">opening the word jars…</p></div>';
-  const box = $('#vw'); let T;
-  try { T = await loadVocab(); } catch (_) { T = []; }
-  const mine = [...packs('vocabulary'), ...(await files()).filter(f => f.kind === 'words').map(f => ({ title: f.name.replace(/\.\w+$/, ''), sub: 'my words', cards: parseWords(f.text) }))].filter(x => x.cards?.length);
-  T = [...T, ...mine]; if (!box.isConnected) return;
-  if (!T.length) { box.innerHTML = '<p style="padding:40px 0">Không tải được kho từ. Kiểm tra mạng rồi mở lại trang này nhé.</p>'; return; }
-  let queue = [], open = false, mode = 'cards', seen = 0;
-  const deck = () => { const t = T[Math.min(S.topic, T.length - 1)], now = Date.now(), c = t.cards; return [...c.filter(x => S.words[x.word] && S.words[x.word].due <= now), ...c.filter(x => !S.words[x.word])]; };
-  const draw = () => {
-    const ti = Math.min(S.topic, T.length - 1), t = T[ti], known = t.cards.filter(c => (S.words[c.word]?.lv || 0) >= 2).length;
-    box.innerHTML = `<div class="sec-h" style="padding-top:26px;margin-bottom:14px"><label class="row" for="tp"><b>Topic</b><select id="tp">${T.map((x, i) => `<option value="${i}" ${i === ti ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}</select></label><div class="row" role="group" aria-label="Mode"><button class="btn ${mode === 'cards' ? 'go' : ''}" data-m="cards" aria-pressed="${mode === 'cards'}">Flashcards</button><button class="btn ${mode === 'pairs' ? 'go' : ''}" data-m="pairs" aria-pressed="${mode === 'pairs'}">Match pairs</button></div></div>
-     <div class="work" style="grid-template-columns:"><section id="vm"></section><section class="card"><h2>${esc(t.title)}</h2><p class="mute">${esc(t.sub || '')}</p><div class="bar" style="--c:#C4D1BC;margin-top:14px"><i style="width:${known / t.cards.length * 100}%"></i></div><p class="hand" style="margin-top:6px">${known} of ${t.cards.length} words feeling familiar</p>
-      <input class="inp" id="vs" type="search" placeholder="Find a word or nghĩa" aria-label="Search this topic" style="margin-top:12px"><div class="wl" id="wl" tabindex="0" aria-label="Word list"></div></section></div>`;
-    $('#tp').onchange = e => { S.topic = +e.target.value; save(); queue = deck(); open = false; seen = 0; draw(); };
-    $$('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; draw(); });
-    const list = () => { const q = $('#vs').value.toLowerCase(); $('#wl').innerHTML = t.cards.filter(c => (c.word + ' ' + c.meaning).toLowerCase().includes(q)).map(c => `<div><b>${esc(c.word)}</b> <span class="mute small">${esc(c.ipa || '')}</span><br>${esc(c.meaning)}</div>`).join('') || '<p>No match in this topic.</p>'; };
-    $('#vs').oninput = list; list(); mode === 'cards' ? cards() : pairs();
-  };
-  const cards = () => {
-    const m = $('#vm'), c = queue[0];
-    if (!c) { m.innerHTML = `<div class="card dots" style="display:grid;justify-items:center;gap:14px;text-align:center"><div style="width:190px">${cat({ ...SK.vocabulary.cat, eyes: 'shut' })}</div><h2>This jar is all sorted</h2><p>Các từ sẽ quay lại khi đến hạn ôn. Bạn có thể ôn thêm ngay hoặc đổi chủ đề.</p><button class="btn go" id="more">Review anyway</button></div>`; $('#more').onclick = () => { queue = shuffle(T[Math.min(S.topic, T.length - 1)].cards); cards(); }; return; }
-    m.innerHTML = `<div class="card dots flash" id="fl" role="button" tabindex="0" aria-label="Flip card"><strong>${esc(c.word)}</strong><span class="mute">${esc(c.ipa || '')} ${esc(c.pos || '')}</span>${open ? `<span class="mean">${esc(c.meaning)}</span><span>${esc(c.def || '')}</span>${c.examples?.[0] ? `<p style="max-width:32em"><i>${esc(c.examples[0].s)}</i><br><span class="mute small">${esc(c.examples[0].t || '')}</span></p>` : ''}${c.coll ? `<span class="tag">${esc(c.coll)}</span>` : ''}` : '<span class="hand">tap to peek inside~</span>'}</div>
-      <div class="row" style="margin-top:18px;justify-content:center"><button class="btn" id="hear">Hear it</button>${open ? '<button class="btn warm" id="no">Again soon</button><button class="btn sage" id="yes">I know it</button>' : '<button class="btn go" id="flip">Flip</button>'}</div>`;
-    const flip = () => { open = !open; cards(); }; $('#fl').onclick = flip; $('#fl').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); $('#fl').focus(); } };
-    $('#flip') && ($('#flip').onclick = flip);
-    $('#hear').onclick = async () => { if (canTalk) speechSynthesis.cancel(); if (!await speak(c.word, 'A', .9)) toast('Trình duyệt này không có giọng đọc'); };
-    const rate = ok => { const w = S.words[c.word] || { lv: 0 }; w.lv = ok ? Math.min(5, w.lv + 1) : 0; w.due = Date.now() + GAPS[w.lv] * DAY; S.words[c.word] = w; save(); queue.shift(); if (!ok) queue.splice(Math.min(4, queue.length), 0, c); open = false; if (++seen % 10 === 0) { done('vocabulary'); toast('Ten words tasted!'); } draw(); };
-    if (open) { $('#yes').onclick = () => rate(true); $('#no').onclick = () => rate(false); }
-  };
-  const pairs = () => {
-    const m = $('#vm'), t = T[Math.min(S.topic, T.length - 1)], five = []; for (const c of shuffle(t.cards)) if (five.length < 5 && !five.some(x => x.meaning === c.meaning)) five.push(c);
-    const L = shuffle(five), R = shuffle(five); let a = null, b = null, hit = 0, miss = 0;
-    m.innerHTML = `<div class="card dots"><h2>Match the pairs</h2><div class="pairs">${L.map((c, i) => `<button class="opt" data-s="a" data-w="${five.indexOf(c)}" aria-pressed="false">${esc(c.word)}</button><button class="opt" data-s="b" data-w="${five.indexOf(R[i])}" aria-pressed="false">${esc(R[i].meaning)}</button>`).join('')}</div><p class="hand" id="pm" role="status" style="margin-top:14px">pick a word, then its meaning</p></div>`;
-    $$('.pairs .opt', m).forEach(x => x.onclick = () => {
-      const s = x.dataset.s; $$(`[data-s="${s}"]`, m).forEach(y => { y.classList.remove('no'); y.setAttribute('aria-pressed', y === x); }); s === 'a' ? a = x : b = x; if (!a || !b) return;
-      const ok = a.dataset.w === b.dataset.w; [a, b].forEach(y => { y.setAttribute('aria-pressed', false); if (ok) { y.classList.add('gone'); y.disabled = true; } else { y.classList.add('no'); setTimeout(() => y.classList.remove('no'), 700); } });
-      ok ? hit++ : miss++; a = b = null; $('#pm').textContent = ok ? 'yes, that one~' : 'not that pair, try again';
-      if (hit === five.length) { $('#pm').innerHTML = `all matched${miss ? ` with ${miss} slip${miss > 1 ? 's' : ''}` : ', not one slip'}! <button class="btn go" id="pn" style="margin:10px 0 0;display:flex">Five more</button>`; $('#pn').onclick = pairs; done('vocabulary'); }
-    });
-  };
-  queue = deck(); draw();
-}
-
 /* ---------- Grammar ---------- */
 function grammar() {
   const all = [...GRAMMAR, ...packs('grammar')];
@@ -336,7 +345,7 @@ function grammar() {
 /* ---------- sổ nhãn dán ---------- */
 function stickers() {
   const all = studied(), n = Math.max(24, Math.ceil((all.length + 1) / 12) * 12);
-  app.innerHTML = `<section class="lead" style="--c:#F5D0D5"><div class="wrap"><div class="lead-t"><h1>Sticker book</h1><p>One sticker for each day you finish an exercise. You have ${all.length} so far, and your current streak is ${streak()} day${streak() === 1 ? '' : 's'}.</p></div><div class="lead-a">${cat({ hat: true, wear: '#C4D1BC', eyes: 'shut' })}</div></div></section>
+  app.innerHTML = `<section class="lead" style="--c:#F5D0D5"><div class="wrap"><div class="lead-t"><h1>Sticker book</h1><p>One sticker for each day you finish an exercise. You have ${all.length} so far, and your current streak is ${streak()} day${streak() === 1 ? '' : 's'}.</p></div><div class="lead-a">${me({ eyes: 'shut' })}</div></div></section>
   <div class="wrap" style="padding-bottom:60px"><div class="card dots" style="margin-top:28px"><div class="book" style="margin:0">${[...Array(n)].map((_, i) => all[i] ? `<div class="slot got"><i>${sticker(i)}</i>${STICKERS[i % 12][0]}<br><span class="mute">${all[i].slice(8)}/${all[i].slice(5, 7)}</span></div>` : `<div class="slot"><i></i>&nbsp;</div>`).join('')}</div></div></div>`;
 }
 
@@ -388,11 +397,13 @@ async function materials() {
 }
 
 /* ---------- điều hướng ---------- */
-const PAGES = { home, reading, listening, writing, speaking, vocabulary, grammar, stickers, materials };
+const PAGES = { home, reading, listening, writing, speaking, grammar, stickers, materials };
+function markNav() { const n = $('#nav'), a = $('[aria-current]', n); if (a) n.scrollLeft = a.offsetLeft - n.offsetLeft - n.clientWidth / 2 + a.offsetWidth / 2; }
 async function route(e) {
-  stopAll(); const k = location.hash.slice(1), p = PAGES[k] ? k : 'home'; await files();
-  $$('#nav a').forEach(a => { const on = a.hash === '#' + p; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); if (on) { const n = $('#nav'); n.scrollLeft = a.offsetLeft - n.offsetLeft - n.clientWidth / 2 + a.offsetWidth / 2; } });
-  await PAGES[p](); if (e) { scrollTo(0, 0); app.focus({ preventScroll: true }); }
+  stopAll(); const [k, ...args] = location.hash.slice(1).split('-'), p = PAGES[k] ? k : 'home'; await files();
+$$('#nav a').forEach(a => a.hash === '#' + p ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); markNav();
+  await PAGES[p](...args); markNav(); if (e) { scrollTo(0, 0); app.focus({ preventScroll: true }); }
 }
-addEventListener('hashchange', route); chip(); route();
-}
+const boot = async () => { await Rec.load(); addEventListener('hashchange', route); addEventListener('resize', markNav); chip(); await route(); };
+return { $, $$, esc, app, S, SK, DAY, dayKey, shuffle, norm, save, done, toast, chip, lead, quiz, countdown, mmss, stopAll, speak, canTalk, inspect, Rec, AIx, PAGES, spend, coins, hash, files, parseWords, qOk, boot, isTicking: () => !!ticking };
+})();
