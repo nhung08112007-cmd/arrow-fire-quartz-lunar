@@ -243,3 +243,11 @@ Trang riêng `chaya/index.html`, học N5–N4 theo kiểu quán trà / sổ tay
 - `MN.kanji()` đổi câu kana sang chữ Hán kèm furigana. Kana nào có nhiều cách viết (かいて, なか, かぜ…) thì nằm trong danh sách `null`, để nguyên kana; thấy câu ra sai chữ Hán thì thêm vào đó.
 - Địa chỉ: `#minna-<0–25>` (từ vựng), `-bunpou`, `-kaiwa`, `-bai`, và từng dạng bài `-test -tuvung -nghe -noi -gram -xep -chia`. Câu hỏi sinh tự động trong `GEN` ở `app.js`; đạt 9/12 câu `-test` thì đóng dấu, lưu ở `S.mn`.
 - `#tango` không kèm bài là ô tra từ toàn quán.
+
+## Trường Gấu Trúc, tiếng Trung HSK 3.0 (thư mục `panda/`)
+
+Trang riêng `panda/index.html`, vào từ `Lang.pandaCard`. Phong cách màu nước, chì màu theo 4 tranh mẫu của người dùng (lớp bảng đen, hành lang, cổng trường, bàn vàng viền hạt): không hiệu ứng kính, không icon nét mảnh, không đen tuyền.
+- `art.js` (nét vẽ, nhân vật `kid()`, 28 sticker, bộ lọc `#wc`, `#edge`), `scenes.js` (cảnh lớn, bản đồ, 9 thành phố), `data.js` (3 bài mẫu tự soạn), `core.js` (lưu trữ, từ điển, pinyin, giọng đọc, SRS, thưởng), `parser.js` (đọc JSON, CSV, bảng, văn bản), `gate.js`, `study.js`, `skills.js`, `game.js` (các khu), `app.js` (điều hướng).
+- Địa chỉ: `#cong`, `#ban-hoc`, `#bang-den`, `#hanh-lang` (`--nghe`, `--doc`, `--viet`, `--noi`), `#ban-do`.
+- Lưu: localStorage `panda-hsk-v1`, IndexedDB `panda-hsk`; tiến độ chép sang bản ghi `PANDA` trong `acad`. Bài người dùng nạp chỉ nằm trong máy họ, KHÔNG đưa vào repo.
+- `hanzi.js`, `strokes.js` sinh bằng `tools/panda/build-hanzi.js`; thử bộ đọc: `node tools/panda/test-parser.js`. Sửa tệp thì nâng `?v=` ở `panda/index.html`.

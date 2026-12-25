@@ -667,5 +667,7 @@ body[data-theme="night"] .arc-card { background: var(--card) !important; }
 .toasty-card b { display: block; font-size: 24px; line-height: 1.2; }
 .toasty-card small { display: block; font-size: 15px; line-height: 1.45; margin: 6px 0 10px; }
 .toasty-card em { display: inline-block; font-style: normal; font-weight: 700; font-size: 13px; background: #FFFDF8; border: 1.5px solid #4A3728; border-radius: 12px; padding: 2px 9px; margin: 0 6px 6px 0; }
+.panda-card { background: #CFE3B4; border-color: #6B5243; box-shadow: 0 5px 0 #6B5243; }
+.panda-card em { border-color: #6B5243; }
 .chaya-card { background: #F6CFCB; border-color: #86654F; box-shadow: 0 5px 0 #86654F; }
 .chaya-card em { border-color: #86654F; }
