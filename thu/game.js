@@ -18,7 +18,7 @@ const has = w => !!S.w[w], note = (w, ok) => { const r = S.w[w] = S.w[w] || { n:
 /* ---------- âm thanh ---------- */
 let AC; const beep = (ns, d = .07, v = .035) => { if (!S.snd) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); ns.forEach((n, i) => { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * d; o.type = 'square'; o.frequency.value = n; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d * 1.6); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d * 1.7); }); } catch (_) { } };
 const tick = () => beep([660]), yay = () => beep([523, 659, 784, 1047]), nope = () => beep([200, 150], .1);
-const PITCH = { xin: 1.35, yuan: 1.2, mian: .95, qing: 1.3, nai: .85, gui: .6, gao: .75, hei: 1, ni: 1.05 };
+const PITCH = { xin: 1.35, yuan: 1.2, mian: .95, qing: 1.3, nai: .85, gui: .6, bai: 1.12, liang: .8, gao: .75, hei: 1, ni: 1.05 };
 function say(t, who = 'xin', rate = .85) { if (!('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[{}…]/g, '')), v = speechSynthesis.getVoices().find(v => /^(zh|cmn)/i.test(v.lang) && !/HK|yue/i.test(v.lang)); u.lang = 'zh-CN'; u.rate = rate; u.pitch = PITCH[who] || 1; if (v) u.voice = v; speechSynthesis.speak(u); } catch (_) { } }
 
 /* ---------- khung hình tràn màn ---------- */
@@ -196,7 +196,7 @@ const logo = () => keep('logo', () => {
 async function home() {
   busy = true; hud(false); looking = false; $('#hot').innerHTML = ''; $('#bub').hidden = true; bg = 'title'; who = ''; prop = ''; const on = S.step !== 'new'; $('#home').hidden = false; $('#home').style.display = '';
   const app = top === self && /\/thu\//.test(location.pathname), st = n => (n === S.c ? S : S.cs[n] || part(n)).step, d = due();
-  $('#home').innerHTML = `<img id="logo" alt="慢慢来信, Thư Chậm" src="${imgOf(logo())}"><div class="c" style="width:100%">${d ? '<p class="px" style="background:var(--ye)">Có thư ôn mới tới!</p>' : ''}<button class="btn go zh" id="st">${on ? '继续 · Chơi tiếp' : '开始 · Bắt đầu'}</button>${Object.keys(CASES).map(n => `<button class="btn cs ${+n === S.c ? 'on' : ''}" data-v="${n}">${S.fin[n] ? '✓ ' : ''}Vụ ${n}: ${CASES[n].vi}</button>`).join('')}${app ? '<a class="btn" href="../index.html#/ngoai-ngu">← Về Ngoại ngữ</a>' : ''}</div>`; $('#st').onclick = () => { tick(); begin(); };
+  $('#home').innerHTML = `<img id="logo" alt="慢慢来信, Thư Chậm" src="${imgOf(logo())}"><div class="c" style="width:100%">${d ? '<p class="px" style="background:var(--ye)">Có thư ôn mới tới!</p>' : ''}<button class="btn go zh" id="st">${on ? '继续 · Chơi tiếp' : '开始 · Bắt đầu'}</button><div class="css">${Object.keys(CASES).map(n => `<button class="btn cs ${+n === S.c ? 'on' : ''}" data-v="${n}">${S.fin[n] ? '✓ ' : ''}Vụ ${n}: ${CASES[n].vi}</button>`).join('')}</div>${app ? '<a class="btn" href="../index.html#/ngoai-ngu">← Về Ngoại ngữ</a>' : ''}</div>`; $('#st').onclick = () => { tick(); begin(); };
   $$('[data-v]').forEach(b => b.onclick = () => { tick(); if (+b.dataset.v !== S.c) openCase(+b.dataset.v); home(); });
 }
 async function begin() {
