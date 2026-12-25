@@ -21,7 +21,7 @@ VB.fair = '0 0 1200 430';
 const FART = { xuan: O.envelope, nguyen: O.tangyuan, thanh: O.kite, doan: O.zongzi, that: O.moon, trung: O.mooncake, cuu: O.tea, dong: O.jiaozi, lap: O.laba, giao: O.crackers };
 const oart = (g, s = 1.5) => svg('0 0 160 160', at(80, 80, s, typeof g === 'function' ? g() : g));
 const thu = ['日', '一', '二', '三', '四', '五', '六'], thuV = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-const bai = l => l.src === 'vh' ? `文化课${l.no - 90}` : `第${l.no}课`;
+const bai = l => l.src === 'vh' ? `文化课${l.no - 90}` : l.src === 'bs' ? `补充${l.no - 70}` : `第${l.no}课`;
 const Hoi = {
   tab: 'le', T: [['le', '节日', 'Lễ tết'], ['den', '灯谜', 'Đố đèn'], ['tn', '成语', 'Thành ngữ'], ['giap', '生肖', 'Con giáp'], ['mat', '脸谱', 'Mặt nạ']],
   /* nạp bài văn hoá, và cuốn giáo trình đi kèm bản riêng (nếu có), mỗi thứ đúng một lần */
@@ -29,7 +29,7 @@ const Hoi = {
     let ch = 0; const put = (k, ls) => { if (S[k]) return; ls.forEach(l => { if (!LS.some(x => x.id === l.id)) LS.push(JSON.parse(JSON.stringify(l))); }); S[k] = 1; ch = 1; }; put('vh1', VHOA);
     /* bản riêng có thể kèm nhiều cuốn: window.BOOKS = [{ id, title, lessons }]. Bài đã xoá không tự mọc lại; ảnh trang và băng nghe luôn theo bản mới */
     const B = [...(window.BOOKS || []), window.PRIVATE_BOOK].filter(Boolean);
-    B.forEach(b => { put('bk_' + b.id, b.lessons); b.lessons.forEach(l => { const o = LS.find(x => x.id === l.id); if (o) ['pages', 'track', 'pack'].forEach(k => { if (l[k] && JSON.stringify(o[k]) !== JSON.stringify(l[k])) { o[k] = l[k]; ch = 1; } }); }); });
+    B.forEach(b => { put('bk_' + b.id, b.lessons); if (b.v && S['bv_' + b.id] !== b.v) { b.lessons.forEach(l => { const o = LS.find(x => x.id === l.id); if (o) l.words.forEach(w => { if (!o.words.some(x => x.zh === w.zh)) o.words.push(w); }); }); S['bv_' + b.id] = b.v; ch = 1; } /* v mới: thêm từ còn sót vào bài đã có trên kệ */ b.lessons.forEach(l => { const o = LS.find(x => x.id === l.id); if (o) ['pages', 'track', 'pack', 'wb'].forEach(k => { if (l[k] && JSON.stringify(o[k]) !== JSON.stringify(l[k])) { o[k] = l[k]; ch = 1; } }); }); });
     if (B.length) { Gate.lv = lesson(S.sc)?.level || Math.min(...B.map(b => b.lessons[0].level)); const m = LS.filter(l => l.src === 'toi' && l.words.some(w => !w.hv)); if (m.length && await Dict.load().catch(() => 0)) m.forEach(l => l.words.forEach(w => { const h = !w.hv && Dict.hv(w.zh); if (h) { w.hv = h; ch = 1; } })); }
     if (ch) { sortLS(); await DB.lessons(); save(); }
   },
@@ -86,22 +86,33 @@ const Sach = {
   async img(l, s) { if (!l.pack) return s; if (this.U.has(s)) return this.U.get(s).url; const d = await this.get(l.pack), b = atob(d[s.replace(/^.*\/|\.\w+$/g, '')]); return this.keep(s, l.pack, new Blob([Uint8Array.from(b, c => c.charCodeAt(0))], { type: 'image/webp' })); },
   async aud(s) { const m = s.match(/^(.+)#(\d+)-(\d+)$/); if (!m) return s; if (this.U.has(s)) return this.U.get(s).url; const b = await this.get(m[1]); return this.keep(s, m[1], new Blob([b.slice(+m[2], +m[3])], { type: 'audio/mpeg' })); },
   on: l => !!l.pages?.length && Sach.i >= 0,
+  /* sách bài tập: l.wb = { pages, pack, track, qs: [{ n, p: trang, o: 'ABC' hoặc '' nếu tự viết, a, tr: lời băng/lời giải }] }. Đang xem quyển nào thì trả về trang, băng của quyển đó */
+  wb: false, v: l => Sach.wb && l.wb ? { ...l, ...l.wb, id: l.id, isWb: 1 } : l,
+  sw: l => l.wb ? `<div class="sw" role="group" aria-label="Chọn sách">${[[0, 'Giáo trình'], [1, 'Sách bài tập']].map(([k, n]) => `<button class="btn s${!!k === Sach.wb ? ' on' : ''}" data-book="${k}" aria-pressed="${!!k === Sach.wb}">${n}</button>`).join('')}</div>` : '',
+  goWb(l, last) { S.sc = l.id; this.wb = true; this.i = last ? (l.wb.test || 0) : 0; Hall.tk = ''; save(); location.hash = 'hanh-lang--doc'; },
   book: l => (window.BOOKS || []).find(b => b.lessons.some(x => x.id === l.id))?.title || '',
   /* bài khoá đang mở: đoạn băng cuối cùng bắt đầu trước hoặc đúng ở trang này */
   cur(l) { return (l.track || []).filter(t => t.p <= this.i).at(-1); },
   tabs(l) {
     const n = l.pages?.length; if (!n) return ''; const T = l.track?.length ? [...(l.track[0].p > 0 ? [{ p: 0, n: 'Mở đầu' }] : []), ...l.track] : l.pages.map((_, i) => ({ p: i, n: '课文 ' + (i + 1) })), c = this.i < 0 ? null : T.filter(t => t.p <= this.i).at(-1);
-    return `<div class="tabs">${T.map(t => `<button class="tab${t === c ? ' on' : ''}" data-pg="${t.p}" lang="zh-CN">${esc(t.n)}</button>`).join('')}<button class="tab${this.i < 0 ? ' on' : ''}" data-pg="-1">Đọc thêm</button></div>`;
+    return `<div class="tabs">${T.map(t => `<button class="tab${t === c ? ' on' : ''}" data-pg="${t.p}" lang="zh-CN">${esc(t.n)}</button>`).join('')}${l.isWb ? '' : `<button class="tab${this.i < 0 ? ' on' : ''}" data-pg="-1">Đọc thêm</button>`}</div>`;
   },
   tape(l) {
-    const t = this.cur(l); if (!t) return ''; const b = (f, n) => f ? `<button class="btn s${f === this.src ? ' red' : ''}" data-au="${esc(f)}">${ic('play')}<span>${n}</span></button>` : '';
+    const t = this.cur(l); if (!t || !t.a && !t.w) return ''; const b = (f, n) => f ? `<button class="btn s${f === this.src ? ' red' : ''}" data-au="${esc(f)}">${ic('play')}<span>${n}</span></button>` : '';
     return `<div class="tape" role="group" aria-label="Băng nghe của sách">${b(t.a, `Nghe <span lang="zh-CN">${esc(t.n)}</span>`)}${b(t.w, 'Nghe từ mới')}<button class="btn s" data-slow aria-pressed="${this.slow}">${ic('slow')}Chậm</button><input type="range" min="0" max="1000" value="0" data-seek aria-label="Tua băng"><span class="tape-t">0:00</span></div>`;
   },
   html(l) {
     const n = l.pages.length, s = l.pages[this.i] || l.pages[this.i = 0], nav = `<div class="pg-n"><button class="btn s" data-pg="${this.i - 1}"${this.i ? '' : ' disabled'}>${ic('left')}Trước</button><span>Trang ${this.i + 1}/${n}</span><button class="btn s" data-pg="${this.i + 1}"${this.i < n - 1 ? '' : ' disabled'}>Sau${ic('right')}</button></div>`;
     return `${this.tape(l)}${nav}<button class="pg" data-zoom aria-label="Phóng to trang sách"><img ${l.pack ? 'data-src' : 'src'}="${esc(s)}" alt="Trang ${this.i + 1} của bài ${l.no}"></button>${n > 1 ? nav : ''}<p class="sm">Bấm vào trang để phóng to.</p>`;
   },
-  side: l => `<h3>Từ của bài, ${l.words.length} từ</h3><ul class="pgw">${l.words.map(w => `<li>${sayB(w.zh)}<div><button class="w" data-w="${esc(w.zh)}">${rb(w.zh, w.py)}</button><span>${esc(w.vi)}</span></div></li>`).join('')}</ul>`,
+  /* phiếu trả lời của trang đang mở */
+  sheet(l) {
+    const q = l.qs.filter(x => x.p === this.i), st = (S.wb ||= {})[l.id] || { a: {}, d: {} }, g = st.d[this.i]; if (!q.length) return `<h3>Phiếu trả lời</h3><p>Trang này không có câu chấm điểm. Bạn nghe băng đọc theo, hoặc viết ra vở rồi lật tiếp.</p>`;
+    const n = q.filter(x => this.ok(x, st.a[x.n])).length;
+    return `<h3>Phiếu trả lời, trang ${this.i + 1}</h3>${g ? `<p class="wb-r ${n === q.length ? 'y' : ''}">Đúng ${n}/${q.length} câu</p>` : '<p class="sm">Nhìn đề ở trang sách, đánh dấu ở đây rồi bấm chấm.</p>'}<ul class="wbq">${q.map(x => { const u = st.a[x.n] || '', k = this.ok(x, u); return `<li class="${g ? (k ? 'y' : 'n') : ''}"><b>${esc(x.n)}</b><div>${x.o ? `<div class="wbo">${[...x.o].map(o => `<button class="${u === o ? 'on' : ''}${g && o === x.a ? ' r' : ''}" data-q="${esc(x.n)}" data-o="${o}" aria-pressed="${u === o}"${g ? ' disabled' : ''}>${o}</button>`).join('')}</div>` : `<input class="inp zhin" lang="zh-CN" data-q="${esc(x.n)}" value="${esc(u)}" aria-label="Câu ${esc(x.n)}" autocomplete="off"${g ? ' disabled' : ''}>`}${g ? `<p>${x.o ? (k ? '' : `Đáp án: <b>${esc(x.a)}</b>`) : `${x.self ? 'Câu mẫu' : 'Đáp án'}: <b lang="zh-CN">${esc(x.a.split('|')[0])}</b>`}</p>${x.tr ? `<p class="wbt" lang="zh-CN">${esc(x.tr).replace(/\n/g, '<br>')}</p>` : ''}` : ''}</div></li>`; }).join('')}</ul><div class="row">${g ? '<button class="btn" data-redo>Làm lại trang này</button>' : '<button class="btn red" data-mark>Chấm trang này</button>'}</div>${g ? '<p class="sm">Sách không in kèm đáp án và lời băng: phần này do máy chép và trường tự giải, thấy lạ thì bạn nghe lại nhé.</p>' : ''}`;
+  },
+  ok: (x, u) => !!u && (x.o ? u === x.a : x.self ? han(u).length > 1 && (!x.key || u.includes(x.key)) : x.a.split('|').some(a => nz(a) === nz(u))),
+  side: l => l.isWb ? Sach.sheet(l) : `<h3>Từ của bài, ${l.words.length} từ</h3><ul class="pgw">${l.words.map(w => `<li>${sayB(w.zh)}<div><button class="w" data-w="${esc(w.zh)}">${rb(w.zh, w.py)}</button><span>${esc(w.vi)}</span></div></li>`).join('')}</ul>`,
   stop() { this.src = ''; if (this.a) this.a.pause(); },
   play(f) {
     if (!this.a) {
@@ -119,6 +130,12 @@ const Sach = {
     const d = mine && a ? a.duration || 0 : 0, k = $('[data-seek]'), t = $('.tape-t'); if (k && !k.matches(':active')) k.value = d ? a.currentTime / d * 1000 : 0; if (t) t.textContent = d ? `${f(a.currentTime)} / ${f(d)}` : '0:00';
   },
   bind(root, l, again) {
+    $$('[data-book]', root).forEach(b => b.onclick = () => { this.wb = b.dataset.book === '1'; this.i = 0; this.stop(); again(); });
+    if (l.isWb) setTimeout(() => {
+      const st = S.wb[l.id] ||= { a: {}, d: {} }, r = $('#rq'); if (!r) return; const re = () => { r.innerHTML = this.sheet(l); this.bind(root, l, again); };
+      $$('[data-q]', r).forEach(b => { if (b.dataset.o) b.onclick = () => { st.a[b.dataset.q] = b.dataset.o; $$(`[data-q="${b.dataset.q}"]`, r).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); save(); }; else b.oninput = () => { st.a[b.dataset.q] = b.value.trim(); save(); }; });
+      const m = $('[data-mark]', r), d = $('[data-redo]', r), q = l.qs.filter(x => x.p === this.i); if (m) m.onclick = () => { const no = q.filter(x => !st.a[x.n]).length; if (no === q.length) return toast('Bạn chưa trả lời câu nào.'); st.d[this.i] = 1; Prize.done(`wb-${l.id}-${this.i}`, q.filter(x => this.ok(x, st.a[x.n])).length / q.length, q.length); re(); }; if (d) d.onclick = () => { q.forEach(x => delete st.a[x.n]); delete st.d[this.i]; save(); re(); };
+    });
     $$('[data-pg]', root).forEach(b => b.onclick = () => { this.i = +b.dataset.pg; const t = this.i < 0 ? null : this.cur(l); if (!t || ![t.a, t.w].includes(this.src)) this.stop(); again(); const e = $('.tabs', root); if (e && e.getBoundingClientRect().top < 0) e.scrollIntoView(); });
     const z = $('[data-zoom]', root); if (z) z.onclick = () => modal(`<div class="zoom"><img src="${esc($('img', z).src)}" alt="Trang sách phóng to"></div>`, 'wide');
     const im = $('img[data-src]', root); if (im) this.img(l, im.dataset.src).then(u => { im.src = u; }).catch(() => { im.closest('.pg').outerHTML = '<div class="empty"><p>Không tải được trang sách. Bạn kiểm tra mạng rồi mở lại bài này.</p></div>'; });
