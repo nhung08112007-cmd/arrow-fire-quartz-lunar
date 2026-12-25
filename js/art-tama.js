@@ -43,15 +43,15 @@ const TAMA = (() => {
   return {
     /* Mực-tchi: linh vật — bánh bao kem đội mũ giọt mực, ôm bút lông */
     mascot(o) {
-      const c = o.color || '#fff0bd', h = o.hat || '#8b7cf5';
+      const c = o.color || '#fff0bd', h = o.hat || '#8b7cf5';   // bare: bỏ mũ · free: tay không cầm bút · coat: màu áo
       return `${shadow(26)}${feet(c, 91, 12)}
-      ${p('M27 92 C22 74 34 64 50 64 C66 64 78 74 73 92 Q50 96 27 92Z', h)}
+      ${p('M27 92 C22 74 34 64 50 64 C66 64 78 74 73 92 Q50 96 27 92Z', o.coat || h)}
       <path d="M36 80 q14 7 28 0" fill="none" stroke="#fffdf8" stroke-width="2" stroke-dasharray="1 4.5" stroke-linecap="round"/>
       ${p('M50 26 C78 24 91 38 90 53 C89 69 72 75 50 75 C28 75 11 69 10 53 C9 38 22 24 50 26Z', c)}
-      ${p('M49 3 C46 13 27 18 24 30 C23 38 36 39 50 39 C64 39 77 38 76 30 C73 18 56 15 55 4 Q52 1 49 3Z', h)}
-      <path d="M36 27 q3 -6 9 -9" fill="none" stroke="#fffdf8" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>
+      ${o.bare ? '' : `${p('M49 3 C46 13 27 18 24 30 C23 38 36 39 50 39 C64 39 77 38 76 30 C73 18 56 15 55 4 Q52 1 49 3Z', h)}
+      <path d="M36 27 q3 -6 9 -9" fill="none" stroke="#fffdf8" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>`}
       ${face(50, 54, o.mood)}
-      ${p('M76 88 L85 60', 'none', 3)}${p('M83 61 C81 50 86 44 93 40 C95 49 93 57 88 63Z', '#ffd84d')}
+      ${o.free ? '' : p('M76 88 L85 60', 'none', 3) + p('M83 61 C81 50 86 44 93 40 C95 49 93 57 88 63Z', '#ffd84d')}
       ${el(29, 81, 5.4, 4.6, c)}${el(77, 81, 5.4, 4.6, c)}`;
     },
     /* Nốt-tchi: mochi hồng, ăng-ten nốt nhạc */

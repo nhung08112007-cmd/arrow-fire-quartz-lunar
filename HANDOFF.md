@@ -66,6 +66,14 @@ Người dùng thích **màu cũ** của app (tím than, vàng, hồng, xanh k�
 - Tranh SVG đi qua `Cozy.soft()` (đầu `js/art.js`): loang nhẹ trên chính màu gốc; `Cozy.wrap()` thêm bộ lọc sáp (độ gồ và hạt chỉnh ở ba dòng `crayon(...)`). Nhân vật ở `js/art-tama.js`, phòng ở `js/rooms.js`.
 - `Art.ico(tên)` là biểu tượng thanh trên; `Art.badge(cờ)` thay cờ emoji (Windows không hiện cờ).
 
+### Lễ hội (đầu trang Sảnh)
+
+Người dùng đã chê bản "theme mùa" (đổi màu trời, rải icon nhỏ, hoa lá rơi) là xấu và chọn hướng này: **mỗi lễ một cảnh lớn vẽ kỹ**, nhân vật to, có đất đứng, có ánh sáng. Lễ mới cũng phải làm ở mức đó.
+- `js/fest-kit.js` (FK): đồ vẽ chung, đồ mặc `W`, `FK.draw(cảnh)`. `js/fest-scenes.js`: 8 cảnh 1600×640 và chân dung `FACES`. `js/fest.js` (Fest): ngày lễ, `settings.fest` = `auto | tên lễ | off`, mục Lễ hội trong Cài đặt.
+- Khung chào che vùng x 190–900, y 50–410 của tranh: để điểm nhấn bên phải. Điện thoại chỉ hiện x 660–1600.
+- `ground` trong `Fest.LIST` là màu mép dưới tranh, nối xuống nền sau ngôi nhà.
+- `TAMA.mascot` có `bare` (bỏ mũ), `free` (không cầm bút), `coat` (màu áo) để mặc đồ khác.
+
 ## Game "Đảo Gọi Tên" (thư mục `dao/`, bản chơi thử)
 
 Game nuôi thú + sinh tồn học từ HSK 3.0; vào từ thẻ ở khu Ngoại ngữ (`Lang.daoCard` trong `js/lang.js`), cạnh thẻ Kotoba. Nhân vật, tên, hình đều là bản gốc (Mầm, cô Bông, chú Cộc).

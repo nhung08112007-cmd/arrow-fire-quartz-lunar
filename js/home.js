@@ -44,7 +44,8 @@ const Home = {
     const q = qs.length && Math.random() < .5 ? [qs[Math.floor(Math.random() * qs.length)].text, qs[0].source] : QUOTES[new Date().getDate() % QUOTES.length];
     const name = Store.settings().name || 'bạn';
     const h = new Date().getHours();
-    const greet = h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Trưa an lành' : h < 18 ? 'Chiều dịu dàng' : 'Tối ấm áp';
+    const festArt = Fest.scene(), fest = festArt && Fest.get();
+    const greet = fest ? fest.hi : h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Trưa an lành' : h < 18 ? 'Chiều dịu dàng' : 'Tối ấm áp';
     const reading = books.filter(b => b.status === 'reading');
     const room = (o) => `
       <a class="room2" href="${o.href}" style="--rc:${o.color}">
@@ -69,15 +70,16 @@ const Home = {
     const roomCell = (r, cls = '') => `<a class="hroom ${cls}" href="${r.href}" style="--rc:${r.c}">${cls === 'wide' ? Art.scene(r.k, { bare: true }).replace('xMidYMid slice', 'xMidYMax slice') : Art.scene(r.k, { bare: true })}
       <span class="hr-plate">${r.name}${r.hot ? `<b>${r.hot}</b>` : ''}</span><span class="hr-stat">${r.stat}</span></a>`;
     const floorRow = (n, left, right) => `<div class="hfloor" data-f="${n}"><span class="hf-no">${n}F</span>${left.map(r => roomCell(r)).join('')}<div class="shaft"><i></i></div>${roomCell(right)}</div>`;
+    const quote = `<figure class="qotd"><span class="qq">❝</span><blockquote>${esc(q[0])}</blockquote><figcaption>— ${esc(q[1] || '')}</figcaption></figure>`;
     view.innerHTML = `
-    <div class="hub">
+    <div class="hub ${fest ? 'has-fest' : ''}" ${fest ? `style="--fest-g:${fest.ground}"` : ''}>
       
       <section class="band sky">
-        <div class="sky-deco">
+        ${festArt || `<div class="sky-deco">
           <span class="s-ufo">${Art.deco.ufo(130)}</span>
           <span class="s-c1">${Art.deco.cloud(130)}</span><span class="s-c2">${Art.deco.cloud(90, '#fff4fb')}</span>
           ${[...Array(8)].map((_, i) => `<span class="tw" style="left:${8 + i * 12}%;top:${10 + (i % 3) * 22}%">${Art.deco.sparkle(12 + (i % 3) * 4)}</span>`).join('')}
-        </div>
+        </div>`}
         <div class="hello">
           <div class="hello-pet">${Art.creature(Pet.form(), { size: 120, mood: 'joy', anim: 1 })}</div>
           <div class="hello-bub">
@@ -91,10 +93,11 @@ const Home = {
             </div>
           </div>
         </div>
-        <figure class="qotd"><span class="qq">❝</span><blockquote>${esc(q[0])}</blockquote><figcaption>— ${esc(q[1] || '')}</figcaption></figure>
+        ${fest ? '' : quote}
       </section>
 
       <section class="house-wrap">
+        ${fest ? quote : ''}
         <div class="house" id="house">
           <div class="roof">
             <svg class="roof-shape" viewBox="0 0 1000 150" preserveAspectRatio="none"><path d="M10 150 L120 8 H880 L990 150Z" fill="#ff7a6b" stroke="#2a2346" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
