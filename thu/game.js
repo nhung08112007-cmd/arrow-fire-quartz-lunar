@@ -18,7 +18,7 @@ const has = w => !!S.w[w], note = (w, ok) => { const r = S.w[w] = S.w[w] || { n:
 /* ---------- âm thanh ---------- */
 let AC; const beep = (ns, d = .07, v = .035) => { if (!S.snd) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); ns.forEach((n, i) => { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * d; o.type = 'square'; o.frequency.value = n; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d * 1.6); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d * 1.7); }); } catch (_) { } };
 const tick = () => beep([660]), yay = () => beep([523, 659, 784, 1047]), nope = () => beep([200, 150], .1);
-const PITCH = { xin: 1.35, yuan: 1.2, mian: .95, qing: 1.3, nai: .85, gui: .6, bai: 1.12, liang: .8, gao: .75, hei: 1, ni: 1.05 };
+const PITCH = { xin: 1.35, yuan: 1.2, mian: .95, qing: 1.3, nai: .85, gui: .6, bai: 1.12, liang: .8, wang: 1.05, gao: .75, hei: 1, ni: 1.05 };
 function say(t, who = 'xin', rate = .85) { if (!('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[{}…]/g, '')), v = speechSynthesis.getVoices().find(v => /^(zh|cmn)/i.test(v.lang) && !/HK|yue/i.test(v.lang)); u.lang = 'zh-CN'; u.rate = rate; u.pitch = PITCH[who] || 1; if (v) u.voice = v; speechSynthesis.speak(u); } catch (_) { } }
 
 /* ---------- khung hình tràn màn ---------- */
