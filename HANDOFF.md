@@ -74,6 +74,10 @@ Người dùng đã chê bản "theme mùa" (đổi màu trời, rải icon nh�
 - `ground` trong `Fest.LIST` là màu mép dưới tranh, nối xuống nền sau ngôi nhà.
 - `TAMA.mascot` có `bare` (bỏ mũ), `free` (không cầm bút), `coat` (màu áo) để mặc đồ khác.
 
+### Thẻ game (trang Ngoại ngữ)
+
+Bìa mỗi thẻ là cảnh trong chính game đó (`img/games/<id>.png`), không dùng nhân vật của app. Ảnh do `tools/covers/build.js` ghép từ hàm vẽ của game; đổi hình trong game thì chạy lại. Thẻ mới: gọi `Games.card({ id, … })`, thêm bìa và màu `.gc-<id>` ở `css/cozy.css`.
+
 ## Game "Đảo Gọi Tên" (thư mục `dao/`, bản chơi thử)
 
 Game nuôi thú + sinh tồn học từ HSK 3.0; vào từ thẻ ở khu Ngoại ngữ (`Lang.daoCard` trong `js/lang.js`), cạnh thẻ Kotoba. Nhân vật, tên, hình đều là bản gốc (Mầm, cô Bông, chú Cộc).

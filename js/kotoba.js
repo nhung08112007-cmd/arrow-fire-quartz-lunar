@@ -12,12 +12,7 @@ const Kotoba = {
   },
   card() {
     const s = this.stats();
-    return `<a class="course-card" href="#/ngoai-ngu/kotoba" style="--cc:#ffb3f0">
-      <span class="cc-flag">${Art.badge('🇯🇵')}</span><h3>言葉の町 · Thị trấn ngôn từ</h3>
-      <div class="cc-stats"><span>🎮 25 ga</span><span>🃏 ${s.n}/${this.TOTAL} từ</span><span class="${s.due ? 'hot' : ''}">⏰ ${s.due} đến hạn</span></div>
-      <div class="cc-bar"><i style="width:${s.n / this.TOTAL * 100}%"></i></div>
-      <span class="cc-cre">${Art.creature('star', { size: 104, mood: 'joy' })}</span>
-    </a>`;
+    return Games.card({ id: 'kotoba', href: '#/ngoai-ngu/kotoba', lang: 'Tiếng Nhật', name: 'Thị trấn ngôn từ', stats: ['🎮 25 ga', `🃏 ${s.n}/${this.TOTAL} từ`], due: s.due, dueText: `${s.due} đến hạn`, pct: s.n / this.TOTAL * 100 });
   },
   page(view) {
     view.classList.add('full');
