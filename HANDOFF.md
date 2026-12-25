@@ -78,6 +78,7 @@ Thay hẳn các khoá ngữ pháp, Writing và gói từ vựng tiếng Anh cũ 
 - Tiến độ: bản ghi cũ dùng lại nguyên (`GC:<gói>:<bài>`, `IW:ielts-writing:<bài>`, `IW:errors`), thêm bản ghi `TOASTY` (từ, nhãn dán, bơ, lỗi quiz); đều đồng bộ như dữ liệu khác. Bản dự phòng ở localStorage `toasty-ielts-v1`; tệp người dùng thêm ở IndexedDB `toasty-ielts` (chỉ trên máy).
 - `library.js` — góc văn chương (14 trang: 10 trích Dubliners 1914 đã hết bản quyền; 4 bài viết mới quanh Bataille, Brontë, Blake, Kafka). `nook.js` — trang `#library`, đọc .epub của người dùng (giải nén tại máy), lộ trình 12 tuần `#plan` ghép unit của 3 giáo trình Cambridge với bài trong app; nạp cuối và gọi `Toasty.boot()`. Bản ghi: `TS:lib:<id>`, `TS:plan`.
 - `js/data/eng-exam.js` (8 bài ngữ pháp phòng thi) và `js/data/eng-colloc.js` (144 cụm, 12 tuần) tự soạn. Không chép câu, bài tập hay bảng từ của sách Cambridge, cũng không đưa bản dịch Literature and Evil lên repo.
+- Từ vựng gộp theo 12 chủ đề (`TOPICS` trong courses.js): mỗi hũ gồm từ đơn + kết hợp từ + cụm nói; kèm unit cùng chủ đề của hai cuốn Vocabulary/Collocations in Use, trang `#plan` dùng chung bảng này. Người dùng muốn gộp theo chủ đề, không tách theo sách.
 - Font tiêu đề phải có bộ chữ tiếng Việt (đang dùng Baloo 2; Fredoka thiếu đ, ơ, ư). Trang văn dùng Lora.
 - 6 gói tiếng Anh vẫn khai báo trong packs.js (`toasty: true`, ẩn khỏi thư viện) để lớp cũ đã nạp vẫn chạy.
 - Người dùng sẽ gửi tài liệu sau: soạn thành gói .json (mẫu ở mục My materials). Tài liệu có bản quyền thì giao gói .json riêng, không đưa lên repo.

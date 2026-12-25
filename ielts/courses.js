@@ -149,33 +149,56 @@ PAGES.writing = async (a, n) => {
 };
 
 /* ---------- Từ vựng: 4 gói + từ của tôi ---------- */
-const VP = [['ielts-vocab', 'IELTS topics'], ['awl', 'Academic Word List'], ['ielts-speaking', 'Phrasal verbs and idioms'], ['ielts-exam', 'Exam language'], ['eng-colloc', 'Collocations, week by week']];
+const VP = [['ielts-exam', 'Exam language'], ['awl', 'Academic Word List']];
+/* 12 hũ theo chủ đề: gộp từ đơn (iv = ielts-vocab), cụm nói (sp = ielts-speaking), kết hợp từ (eng-colloc cùng số thứ tự).
+   v, c = các unit cùng chủ đề trong Vocabulary in Use Advanced và Collocations in Use Advanced. */
+const TOPICS = [
+  { t: 'Study and language', s: 'Học hành, thi cử, ngôn ngữ', iv: [0], sp: [0], v: [1, 2, 38, 89], c: [17, 18] },
+  { t: 'Work and goals', s: 'Công việc, kế hoạch, nỗ lực', iv: [1], sp: [4, 9], v: [3, 4, 5, 6, 7], c: [11, 12, 28, 44, 56] },
+  { t: 'People and feelings', s: 'Tính cách, gia đình, cảm xúc', iv: [14], sp: [1, 2], v: [8, 9, 10, 11, 12, 13, 14, 15, 62], c: [40, 43, 45, 59, 60] },
+  { t: 'Home, food and town', s: 'Nhà cửa, ăn uống, nếp sống', iv: [5, 15], sp: [3], v: [18, 19, 23, 24], c: [19, 23, 32] },
+  { t: 'Books, art and free time', s: 'Sách, phim, tranh, thời trang, thể thao', iv: [16, 17], sp: [], v: [16, 17, 20, 21, 22, 65], c: [24, 27, 29] },
+  { t: 'Travel and transport', s: 'Đi lại, du lịch', iv: [9, 18], sp: [], v: [25, 26, 27, 61, 66], c: [25, 26] },
+  { t: 'Nature and climate', s: 'Thiên nhiên, thời tiết, năng lượng', iv: [3, 19], sp: [], v: [28, 29, 30, 31, 32, 33, 58], c: [31] },
+  { t: 'Media and society', s: 'Tin tức, trò chuyện, văn hoá, lịch sử', iv: [8, 10], sp: [6], v: [36, 37, 39, 40, 47, 48, 49, 50, 99, 100], c: [9, 20, 21, 22, 35, 42] },
+  { t: 'Health and age', s: 'Sức khoẻ, tuổi tác', iv: [4], sp: [7], v: [51, 52, 53, 54], c: [37, 41] },
+  { t: 'Technology and money', s: 'Công nghệ, kinh doanh, tiêu dùng', iv: [2, 7, 11], sp: [5], v: [34, 45, 46, 55, 56, 57], c: [14, 15, 16, 33, 34, 36] },
+  { t: 'Law, politics and war', s: 'Luật pháp, chính quyền, chiến tranh', iv: [6, 12], sp: [], v: [35, 41, 42, 43, 44, 101], c: [30, 38, 39] },
+  { t: 'Ideas and essays', s: 'Lập luận, thay đổi, viết học thuật', iv: [13], sp: [8], v: [67, 68, 70, 78, 79, 80, 81], c: [4, 13, 51, 53, 55, 58] }
+];
+const KINDS = [['', 'All'], ['w', 'Words'], ['c', 'Collocations'], ['p', 'Spoken phrases']];
+/* trộn đều: cứ 3 từ đơn thì xen 1 kết hợp từ và 1 cụm nói */
+const blend = (w, c, p) => { const out = [], seen = new Set(), q = [[w, 3], [c, 1], [p, 1]].map(([a, n]) => [[...a], n]); while (q.some(([a]) => a.length)) q.forEach(([a, n]) => a.splice(0, n).forEach(x => { const k = norm(x.word); if (!seen.has(k)) { seen.add(k); out.push(x); } })); return out; };
 let DECKS = null;
 async function decks() {
-  if (!DECKS) { const ps = await Promise.all(VP.map(([id]) => load(id).catch(() => null))); DECKS = ps.flatMap((p, i) => p ? p.units.map((u, j) => ({ key: VP[i][0] + ':' + j, group: VP[i][1], title: clean(u.title), sub: u.sub, cards: u.cards })) : []); if (ps.some(p => !p)) { const d = DECKS; DECKS = null; return d; } }
+  if (!DECKS) { const [iv, sp, co, ...ps] = await Promise.all(['ielts-vocab', 'ielts-speaking', 'eng-colloc', ...VP.map(x => x[0])].map(id => load(id).catch(() => null))), take = (p, ids, kd) => p ? ids.flatMap(i => p.units[i].cards.map(c => ({ ...c, kd }))) : [];
+    DECKS = TOPICS.map((t, i) => ({ key: 'topic:' + i, group: 'Topics', title: t.t, sub: t.s, cards: blend(take(iv, t.iv, 'w'), take(co, [i], 'c'), take(sp, t.sp, 'p')) })).filter(d => d.cards.length).concat(ps.flatMap((p, i) => p ? p.units.map((u, j) => ({ key: VP[i][0] + ':' + j, group: VP[i][1], title: clean(u.title), sub: u.sub, cards: u.cards })) : [])); if ([iv, sp, co, ...ps].some(p => !p)) { const d = DECKS; DECKS = null; return d; } }
   return DECKS;
 }
 const GAPS = [0, 1, 3, 7, 14, 30];
 const grade = (c, ok) => { const w = S.words[c.word] || { lv: 0 }; w.lv = ok ? Math.min(5, w.lv + 1) : 0; w.due = Date.now() + GAPS[w.lv] * DAY; w.at = Date.now(); S.words[c.word] = w; save(); };
 const blank = c => { const e = c.examples?.[0]?.s; if (!e) return null; const base = c.word.split(' / ')[0].replace(/^(a|an|the|to) /i, ''), m = e.match(new RegExp('\\b' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i')); return m ? [e.slice(0, m.index), m[0], e.slice(m.index + m[0].length), base] : null; };
 PAGES.vocabulary = async () => {
-  const D = 'Năm hũ từ, bốn trò chơi. Từ nào chưa nhớ sẽ quay lại sớm hơn.'; app.innerHTML = lead('vocabulary', D) + '<div class="wrap" id="vw"><p class="hand" style="padding:40px 0">opening the word jars…</p></div>';
+  const D = 'Mỗi chủ đề một hũ: từ đơn, kết hợp từ và cụm nói để chung. Từ nào chưa nhớ sẽ quay lại sớm hơn.'; app.innerHTML = lead('vocabulary', D) + '<div class="wrap" id="vw"><p class="hand" style="padding:40px 0">opening the word jars…</p></div>';
   const box = $('#vw'); let T = await decks();
   const mine = [...(S.my.length ? [{ key: 'my', group: 'My words', title: 'Saved from reading', sub: 'Từ bạn nhặt trong bài đọc', cards: S.my }] : []), ...(await files()).filter(f => f.kind === 'words').map(f => ({ key: 'f' + f.id, group: 'My words', title: f.name.replace(/\.\w+$/, ''), sub: 'my words', cards: parseWords(f.text) })), ...(await files()).filter(f => f.kind === 'pack' && f.pack.module === 'vocabulary').flatMap(f => f.pack.items.map((x, i) => ({ key: `p${f.id}-${i}`, group: 'My words', title: x.title, sub: x.sub || '', cards: x.cards })))].filter(x => x.cards.length);
   T = [...mine, ...T]; if (!box.isConnected) return; if (!T.length) { box.innerHTML = broken; return; }
   const now = Date.now(), seen = new Set(), due = T.flatMap(t => t.cards).filter(c => { const w = S.words[c.word]; if (!w || w.due > now || seen.has(c.word)) return false; seen.add(c.word); return true; });
   if (due.length) T = [{ key: 'due', group: 'Today', title: `Ready to review (${due.length})`, sub: 'Từ đến hạn ôn, gom từ mọi hũ', cards: due }, ...T];
   let mode = S.last.vmode || 'cards', open = false, queue = [], n = 0;
-  const cur = () => T.find(t => t.key === S.deck) || T.find(t => t.key === 'ielts-vocab:0') || T[0];
+  const [op, oi] = String(S.deck || '').split(':'), ti = { 'ielts-vocab': t => t.iv.includes(+oi), 'ielts-speaking': t => t.sp.includes(+oi), 'eng-colloc': (t, i) => i === +oi }[op]; if (ti) S.deck = 'topic:' + TOPICS.findIndex(ti);
+  let kind = S.last.vkind || '';
+  const base = () => T.find(t => t.key === S.deck) || T.find(t => t.key === 'topic:0') || T[0], has = (t, k) => t.cards.some(c => c.kd === k), cur = () => { const t = base(); return kind && has(t, kind) ? { ...t, cards: t.cards.filter(c => c.kd === kind) } : t; };
   const refill = () => { const c = cur().cards; queue = [...c.filter(x => S.words[x.word]?.due <= Date.now()), ...c.filter(x => !S.words[x.word])]; open = false; };
   const tick = () => { if (++n % 10 === 0) done('vocabulary'); bar(); };
   const bar = () => { const t = cur(), k = t.cards.filter(c => (S.words[c.word]?.lv || 0) >= 2).length; $('#vb').style.width = k / t.cards.length * 100 + '%'; $('#vk').textContent = `${k} of ${t.cards.length} words feeling familiar`; };
   const draw = () => {
     const t = cur(), gs = [...new Set(T.map(x => x.group))];
-    box.innerHTML = `<div class="sec-h" style="padding-top:26px;margin-bottom:14px"><label class="row" for="tp" style="max-width:100%"><b>Word jar</b><select id="tp">${gs.map(g => `<optgroup label="${esc(g)}">${T.filter(x => x.group === g).map(x => `<option value="${esc(x.key)}" ${x === t ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+    box.innerHTML = `<div class="sec-h" style="padding-top:26px;margin-bottom:14px"><label class="row" for="tp" style="max-width:100%"><b>Word jar</b><select id="tp">${gs.map(g => `<optgroup label="${esc(g)}">${T.filter(x => x.group === g).map(x => `<option value="${esc(x.key)}" ${x.key === t.key ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}</optgroup>`).join('')}</select></label>
      <div class="row" role="group" aria-label="Game">${[['cards', 'Flashcards'], ['fill', 'Fill the gap'], ['spell', 'Spell it'], ['pairs', 'Match pairs']].map(([k, l]) => `<button class="btn ${k === mode ? 'go' : ''}" data-m="${k}" aria-pressed="${k === mode}">${l}</button>`).join('')}</div></div>
-     <div class="work"><section id="vm"></section><section class="card"><h2>${esc(t.title)}</h2><p class="mute">${esc(t.sub || t.group)}</p><div class="bar" style="--c:#C4D1BC;margin-top:14px"><i id="vb"></i></div><p class="hand" id="vk" style="margin-top:6px"></p><input class="inp" id="vs" type="search" placeholder="Find a word or nghĩa" aria-label="Search this jar" style="margin-top:12px"><div class="wl" id="wl" tabindex="0" aria-label="Word list"></div></section></div>`;
+     <div class="work"><section id="vm"></section><section class="card"><h2>${esc(t.title)}</h2><p class="mute">${esc(t.sub || t.group)}</p>${t.key.startsWith('topic:') ? `<div class="kinds" role="group" aria-label="Kind of card">${KINDS.filter(([k]) => !k || has(base(), k)).map(([k, l]) => `<button data-kd="${k}" aria-pressed="${k === (has(base(), kind) ? kind : '')}">${l} <small>${k ? base().cards.filter(c => c.kd === k).length : base().cards.length}</small></button>`).join('')}</div>` : ''}<div class="bar" style="--c:#C4D1BC;margin-top:14px"><i id="vb"></i></div><p class="hand" id="vk" style="margin-top:6px"></p><input class="inp" id="vs" type="search" placeholder="Find a word or nghĩa" aria-label="Search this jar" style="margin-top:12px"><div class="wl" id="wl" tabindex="0" aria-label="Word list"></div></section></div>`;
     $('#tp').onchange = e => { S.deck = e.target.value; save(); refill(); draw(); }; $$('[data-m]').forEach(b => b.onclick = () => { mode = S.last.vmode = b.dataset.m; save(); draw(); });
+    $$('[data-kd]').forEach(b => b.onclick = () => { kind = S.last.vkind = b.dataset.kd; save(); refill(); draw(); });
     const list = () => { const q = $('#vs').value.toLowerCase(); $('#wl').innerHTML = t.cards.filter(c => (c.word + ' ' + c.meaning).toLowerCase().includes(q)).map(c => `<div class="wr"><span><b>${esc(c.word)}</b> <span class="mute small">${esc(c.ipa || '')}</span><br>${esc(c.meaning)}</span>${dotsOf(S.words[c.word]?.lv)}</div>`).join('') || '<p>No match in this jar.</p>'; };
     $('#vs').oninput = list; list(); bar(); GAME[mode]($('#vm'));
   };
@@ -316,5 +339,5 @@ PAGES.home = () => {
   $('#rain').onclick = e => { if (src) { src.stop(); src = null; e.target.setAttribute('aria-pressed', false); e.target.classList.remove('sage'); return; }
     try { ctx = ctx || new AudioContext(); ctx.resume(); const n = ctx.sampleRate * 4, b = ctx.createBuffer(1, n, ctx.sampleRate), x = b.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { v = v * .97 + (Math.random() * 2 - 1) * .03; x[i] = v * 6 + (Math.random() < .0006 ? (Math.random() - .5) * .8 : 0); } for (let i = 0; i < 4000; i++) { const t = i / 4000; x[i] = x[i] * t + x[n - 4000 + i] * (1 - t); } src = ctx.createBufferSource(); src.buffer = b; src.loop = true; src.loopEnd = (n - 4000) / ctx.sampleRate; const g = ctx.createGain(), f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2600; g.gain.value = .22; src.connect(f).connect(g).connect(ctx.destination); src.start(); e.target.setAttribute('aria-pressed', true); e.target.classList.add('sage'); } catch (_) { src = null; toast('Trình duyệt này không phát được tiếng mưa'); } };
 }
-Toasty.kit = { load, inl, waiting, broken, party, hearBtn, tapWords, BOOKS, arr, gBook };
+Toasty.kit = { TOPICS, load, inl, waiting, broken, party, hearBtn, tapWords, BOOKS, arr, gBook };
 })();
