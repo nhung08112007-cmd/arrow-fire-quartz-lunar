@@ -61,15 +61,41 @@ function kid(o = {}) {
     if (glasses) f += `<g fill="${MILK}" fill-opacity=".28" stroke="${glasses}" stroke-width="4.6" stroke-linejoin="round"><path d="${rc(-45, -117, 38, 25, 8)}"/><path d="${rc(7, -117, 38, 25, 8)}"/><path d="M-7 -107q7 -5 14 0M-45 -108l-14 -4M45 -108l14 -4" fill="none"/></g>` + K('M-39 -112q5 -2 9 -2M13 -112q5 -2 9 -2', 1.4, '#fff', .8);
   }
   if (sp === 'dog') f += P('M-50 -131C-70 -134 -76 -108 -68 -88C-60 -82 -50 -96 -46 -116Z', '#B87C54') + P('M50 -131C70 -134 76 -108 68 -88C60 -82 50 -96 46 -116Z', '#B87C54');
-  const legs = nobody || sit ? '' : limb(-14, -14, -15, -5, limbC, 14, 0) + limb(14, -14, 15, -5, limbC, 14, 0);
-  const tail = nobody || sp === 'panda' || sp === 'bun' || sp === 'ghost' ? '' : sp === 'rabbit' || sp === 'dog' ? '' : limb(26, -26, 48, -44, fur, 7, 10);
-  const body = nobody ? '' : P('M-25 -76C-32 -58 -34 -48 -33 -38L33 -38C34 -48 32 -58 25 -76Z', MILK) + P('M-33 -41L-40 -15Q0 -8 40 -15L33 -41Q0 -36 -33 -41Z', skirt) + K('M-21 -38l-4 24M-8 -37l-1 25M8 -37l1 25M21 -38l4 24', 1.3, dk(skirt, .5), .8)
-    + (back ? P('M-23 -74L-20 -58Q0 -54 20 -58L23 -74Z', MILK, 1.4) + K('M-17 -62Q0 -58 17 -62', 1.5, '#7C9CC0') : K('M-21 -71L0 -56L21 -71', 1.5) + P('M0 -57C-10 -64 -13 -52 0 -56C13 -52 10 -64 0 -57Z', '#8FAECB', 1.2) + K('M-1 -55l-4 11M1 -55l4 11', 1.4, '#7C9CC0') + P(rc(13, -57, 13, 8, 1.5), '#F7D75E', 1));
-  const pack = bag ? (back ? P(rc(-23, -72, 46, 40, 11), bag) + P(rc(-14, -50, 28, 15, 5), mixc(bag, '#ffffff', .25), 1.3) + K('M-6 -72q6 -10 12 0M-14 -62h28', 1.5) : K('M-20 -72q-6 18 -4 32M20 -72q6 18 4 32', 4.5, bag) + K('M-23 -72q-6 18 -4 32M23 -72q6 18 4 32', 1.1)) : '';
-  const [A, B] = arms, arm = (s, h) => h ? limb(s * 25, -65, h[0], h[1], limbC, 12) + limb(s * 25, -66, s * 25 + (h[0] - s * 25) * .32, -65 + (h[1] + 65) * .32, MILK, 13, 1) : '';
-  const hd = `<g ${tilt ? `transform="rotate(${tilt} 0 -72)"` : ''}>${ears}${P(head, fur)}${f}${hat}</g>`;
-  if (sp === 'ghost') return P('M-34 0C-40 -60 -44 -140 0 -142C44 -140 40 -60 34 0Q26 -10 17 0Q8 -10 0 0Q-8 -10 -17 0Q-26 -10 -34 0Z', MILK) + W('M14 -10C24 -60 26 -100 16 -130C40 -110 38 -50 32 -6Z', '#BBDFF0', .4) + `<g transform="translate(0 8)">${f.replace(/<path d="M-58[^>]*>/, '')}</g>` + P(rc(12, -62, 14, 9, 2), '#BBDFF0', 1) + arm(-1, A) + arm(1, B) + hold;
-  return tail + legs + (bag && !back ? '' : '') + body + (back ? arm(-1, A) + arm(1, B) + pack + hd : pack + hd + arm(-1, A) + arm(1, B)) + hold;
+  const { bust, feet = 1, grip = 21 } = o, up = h => h && h[1] < -62, paw = (x, y, r = 8.6) => P(el(x, y, r, r * .94), limbC, 1.6);
+  /* chân: ống ngắn, giày trắng bè; ngồi thì thấy hai đế giày */
+  const legs = nobody || bust || sit ? '' : [-1, 1].map(k => limb(k * 13, -18, k * 13, -8, limbC, 11, 0) + P(`M${k * 5} -2C${k * 3} -11 ${k * 20} -12 ${k * 27} -5C${k * 29} 1 ${k * 24} 2 ${k * 16} 2C${k * 9} 2 ${k * 6} 2 ${k * 5} -2Z`, MILK, 1.5)).join('');
+  const soles = sit && feet && !nobody && !bust ? [-1, 1].map(k => P(el(k * 13, -11, 9, 8), MILK, 1.5)).join('') : '';
+  const tail = nobody || bust || !['grey', 'ginger', 'calico', 'pink', 'blue', 'black', 'cat'].includes(sp) ? '' : limb(26, -24, 47, -34, fur, 7, 10);
+  const torso = P('M-22 -80C-33 -68 -37 -52 -35 -38Q0 -32 35 -38C37 -52 33 -68 22 -80Z', MILK);
+  const skirtG = P('M-34 -40C-37 -31 -40 -23 -42 -15Q0 -6 42 -15C40 -23 37 -31 34 -40Q0 -34 -34 -40Z', skirt) + K('M-23 -37l-4 24M-9 -35l-1 25M9 -35l1 25M23 -37l4 24', 1.2, dk(skirt, .5), .7);
+  const front = back ? K('M-24 -62Q0 -54 24 -62', 1.4, '#7C9CC0') : K('M-17 -70L0 -58L17 -70', 1.4) + P('M0 -58C-10 -65 -13 -53 0 -57C13 -53 10 -65 0 -58Z', '#8FAECB', 1.1) + K('M-1 -56l-4 9M1 -56l4 9', 1.4, '#7C9CC0') + (hold ? '' : P(rc(7, -49, 10, 7, 1.5), '#F7D75E', 1));
+  const pack = bag ? (back ? P(rc(-23, -70, 46, 40, 11), bag) + P(rc(-14, -48, 28, 15, 5), mixc(bag, '#ffffff', .25), 1.3) + K('M-6 -70q6 -10 12 0M-14 -60h28', 1.5) : K('M-19 -72q-5 16 -4 33M19 -72q5 16 4 33', 4.2, bag)) : '';
+  /* tay áo ngắn, tròn, liền với thân (hở nét ở vai); chỉ ló ra bàn tay mũm mĩm */
+  const sleeve = (k, x0, y0, x1, y1, w0 = 9, w1 = 10) => {
+    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, u = dx / L, v = dy / L, p = (t, w) => `${(x0 + u * t - v * w).toFixed(1)} ${(y0 + v * t + u * w).toFixed(1)}`;
+    const cuff = `${p(L - 1, -k * w1)}Q${p(L + 3.5, 0)} ${p(L - 1, k * w1)}`;
+    return `<path d="M${p(-7, -k * w0)}L${cuff}L${p(-7, k * w0)}Z" fill="${MILK}"/>` + K(`M${p(-6, -k * w0)}Q${p(L * .5, -k * (w1 + 1.5))} ${cuff}Q${p(L * .6, k * w1)} ${p(L * .42, k * w0)}`, 1.6);
+  };
+  const lim = (x, y, h, m) => { const a = h[0] - x, b = h[1] - y, L = Math.hypot(a, b) || 1, t = Math.min(1, m / L); return [x + a * t, y + b * t]; };
+  const lo = [], hi = [], top = [];
+  arms.forEach((h, i) => {
+    if (!h) return; const k = i ? 1 : -1;
+    if (nobody) return void lo.push(limb(h[0], h[1] - 9, h[0], h[1] - 5, limbC, 17, 0));
+    if (up(h) && Math.abs(h[0]) >= 36) { /* giơ tay bên má */
+      const a = [k * 69, Math.max(-98, Math.min(-80, h[1]))]; lo.push(limb(k * 48, -68, a[0], a[1], limbC, 15, 2) + sleeve(k, k * 27, -58, k * 51, -71)); if (hold && k > 0) top.push(paw(...a, 8)); return;
+    }
+    if (up(h)) { hi.push(limb(k * 39, -52, h[0], h[1], limbC, 15, 5) + sleeve(k, k * 26, -57, k * 41, -50, 8)); if (hold) top.push(paw(h[0], h[1], 8)); return; } /* đưa lên mặt */
+    if (Math.abs(h[0]) < 24 && !back) { /* hai tay ôm vật trước bụng */
+      lo.push(limb(k * 35, -47, k * (grip + 3), h[1], limbC, 14, 3) + sleeve(k, k * 25, -64, k * 37, -46)); top.push(paw(k * (hold ? grip : 9), h[1] + 1)); return;
+    }
+    const a = lim(k * 25, -62, h, 33), c = lim(k * 25, -62, h, 18);
+    lo.push(limb(c[0], c[1], a[0], a[1], limbC, 15, 0) + sleeve(k, k * 25, -62, c[0], c[1]));
+  });
+  const hd = `<g ${tilt ? `transform="rotate(${tilt} 0 -72)"` : ''}>${ears}${P(head, fur)}${f}${hat}</g>`, L0 = lo.join(''), H = hi.join('') + hold + top.join('');
+  if (sp === 'ghost') return arms.map((h, i) => h ? limb((i ? 1 : -1) * 28, -60, (i ? 1 : -1) * 49, Math.max(-74, Math.min(-52, h[1])), limbC, 12, 0) : '').join('') + P('M-34 0C-40 -60 -44 -140 0 -142C44 -140 40 -60 34 0Q26 -10 17 0Q8 -10 0 0Q-8 -10 -17 0Q-26 -10 -34 0Z', MILK) + W('M14 -10C24 -60 26 -100 16 -130C40 -110 38 -50 32 -6Z', '#BBDFF0', .4) + `<g transform="translate(0 8)">${f.replace(/<path d="M-58[^>]*>/, '')}</g>` + hold;
+  if (nobody) return L0 + hd + hold;
+  const low = bust ? '' : skirtG;
+  return back ? tail + legs + L0 + low + torso + front + pack + hd : tail + legs + low + torso + front + pack + soles + L0 + hd + H;
 }
 const svg = (vb, g, x = '', f = 'wcs') => `<svg viewBox="${vb}" ${x || 'aria-hidden="true"'}><g filter="url(#${f})">${g}</g></svg>`;
 
