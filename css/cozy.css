@@ -64,3 +64,48 @@ body[data-theme="night"] .tbtn svg { filter: drop-shadow(0 0 .8px #f3eefe) drop-
 /* chế độ đêm: ô hôm nay trong lịch và chữ phụ trên thẻ sáng phải đọc được */
 body[data-theme="night"] :is(.pl-day, .pl-mc).is-today { background: #4a4180; }
 body[data-theme="night"] .pl-head .muted { color: #6a6288; }
+
+/* ================= MÙA (tranh ở js/season.js) =================
+   Chỉ đổi trời, đất, thanh trên và nền trang; màu nút, thẻ, chữ giữ nguyên. */
+body { --sn-nav: var(--yellow); --sn-sky: #9fdcff; --sn-sky2: #d4f0ff; --sn-sky3: #e9f7ff; }
+body[data-season="xuan"] { --sn-nav: #ffc4de; --sn-sky: #b5e3ff; --sn-sky2: #ffe3ef; --sn-sky3: #fff0f5; --sn-ground: #a5dc7a; }
+body[data-season="ha"] { --sn-nav: #ffe14d; --sn-sky: #7ccfff; --sn-sky2: #c9f0ff; --sn-sky3: #e6faff; --sn-ground: #8fd16a; }
+body[data-season="thu"] { --sn-nav: #ffc27a; --sn-sky: #ffcf9a; --sn-sky2: #ffe9c9; --sn-sky3: #fff4e0; --sn-ground: #e5b45a; }
+body[data-season="dong"] { --sn-nav: #bfe6ff; --sn-sky: #a9c8f5; --sn-sky2: #dcebff; --sn-sky3: #edf5ff; --sn-ground: #ffffff; }
+body[data-season="xuan"]:not([data-theme="night"]) { --bg: #fff3f4; }
+body[data-season="ha"]:not([data-theme="night"]) { --bg: #fbf8e6; }
+body[data-season="thu"]:not([data-theme="night"]) { --bg: #fdf1e2; }
+body[data-season="dong"]:not([data-theme="night"]) { --bg: #f1f6fc; }
+.iconbar { background: var(--sn-nav); }
+body:not([data-theme="night"]) .band.sky { background: linear-gradient(180deg, var(--sn-sky), var(--sn-sky2)); }
+body:not([data-theme="night"]) .house-wrap { background: linear-gradient(180deg, var(--sn-sky2) 0, var(--sn-sky3) 300px, var(--bg) 300px); }
+.ground .flower svg { position: static; width: auto; height: auto; display: block; }
+body[data-season="dong"] .flower { display: none; }
+
+.sn-friend { position: absolute; left: 25%; top: -90px; line-height: 0; z-index: 1; }
+.sn-hang { position: absolute; left: 5%; right: 5%; bottom: 0; height: 44px; pointer-events: none; }
+.sn-hang > svg { position: absolute; inset: 0 0 auto; width: 100%; height: 16px; }
+.sn-hang span { position: absolute; top: 9px; margin-left: -16px; line-height: 0; }
+.roof-sign { z-index: 2; }
+.sn-chip { display: inline-flex; align-items: center; gap: 5px; background: #fff; cursor: pointer; }
+.page-hero { background-image: var(--sprig, none); background-repeat: no-repeat; background-position: right 14px bottom 10px; background-size: 132px auto; }
+
+#season-fall { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+body:has(#house) #season-fall { z-index: 6; }
+/* Sảnh: vật rơi bay trước nhà nhưng sau khung chào và câu trích */
+body:has(#house) .view.pg-in { animation-fill-mode: backwards; } body:has(#house) .band.sky { z-index: auto; } .hello, .qotd { z-index: 7; }
+#season-fall i { position: absolute; top: -40px; animation: sn-fall var(--t) linear var(--d) infinite; }
+#season-fall svg { display: block; overflow: visible; }
+#season-fall.up i { top: auto; bottom: -40px; animation-name: sn-rise; }
+@keyframes sn-fall { 50% { transform: translate(var(--x), 52vh) rotate(calc(var(--r) / 2)); } 100% { transform: translate(0, 108vh) rotate(var(--r)); } }
+@keyframes sn-rise { 50% { transform: translate(var(--x), -52vh); } 100% { transform: translate(0, -108vh); } }
+body.reduce-fx #season-fall { display: none; }
+
+.sn-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.sn-opt { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 8px; border: 2px solid var(--ink); border-radius: 20px; background: var(--card); box-shadow: var(--sh-s); text-align: center; color: var(--text); }
+.sn-opt:hover { transform: translateY(-2px); }
+.sn-opt.on { background: var(--yellow); color: #2a2346; }
+.sn-opt b { font: 700 17px/1.3 var(--fh); } .sn-opt small { line-height: 1.35; opacity: .8; }
+.sn-ic { height: 64px; display: grid; place-items: center; line-height: 0; }
+@media (max-width: 900px) { .sn-friend { left: 12%; top: -66px; } .sn-friend svg { width: 78px; height: 78px; } .sn-hang span:nth-of-type(even) { display: none; } }
+@media (max-width: 760px) { .page-hero { background-position: right 10px bottom 8px; background-size: 84px auto; } }

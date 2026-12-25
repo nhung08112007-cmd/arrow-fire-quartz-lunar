@@ -66,6 +66,12 @@ Người dùng thích **màu cũ** của app (tím than, vàng, hồng, xanh k�
 - Tranh SVG đi qua `Cozy.soft()` (đầu `js/art.js`): loang nhẹ trên chính màu gốc; `Cozy.wrap()` thêm bộ lọc sáp (độ gồ và hạt chỉnh ở ba dòng `crayon(...)`). Nhân vật ở `js/art-tama.js`, phòng ở `js/rooms.js`.
 - `Art.ico(tên)` là biểu tượng thanh trên; `Art.badge(cờ)` thay cờ emoji (Windows không hiện cờ).
 
+### Theme mùa (`js/season.js`)
+
+`settings.season`: `auto` (mặc định, theo tháng) | `xuan` | `ha` | `thu` | `dong` | `off` (giao diện gốc). Đổi ở Cài đặt hoặc nút tên mùa trong khung chào ở Sảnh.
+- Tranh từng mùa nằm trong `DEF`: `fall` (vật rơi), `hang` (dây treo mái), `win` (ngoài cửa sổ), `friend` (bạn ngồi trên nóc), `roof` (tuyết). Màu trời, đất, thanh trên ở cuối `css/cozy.css` theo `body[data-season]`.
+- Mùa không đổi màu nút, thẻ, chữ. Vật rơi chỉ chạy `transform`; ngoài Sảnh thì nằm sau nội dung; tắt khi giảm hiệu ứng.
+
 ## Game "Đảo Gọi Tên" (thư mục `dao/`, bản chơi thử)
 
 Game nuôi thú + sinh tồn học từ HSK 3.0; vào từ thẻ ở khu Ngoại ngữ (`Lang.daoCard` trong `js/lang.js`), cạnh thẻ Kotoba. Nhân vật, tên, hình đều là bản gốc (Mầm, cô Bông, chú Cộc).
