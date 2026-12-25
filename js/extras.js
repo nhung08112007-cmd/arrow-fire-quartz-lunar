@@ -122,14 +122,14 @@ const Pet = {
   dock() {
     const el = $('#pet'); if (!el) return; const p = this.tick();
     el.innerHTML = `<a href="#/thu-cung" class="pd-cre walk" title="${esc(p.name)} · ${this.stageName()}">${Art.creature(this.form(), { size: 58, mood: this.mood() })}${p.poop ? '<span class="pd-poop">💩</span>' : ''}</a>
-      <div class="pd-bars"><i title="No" style="--v:${p.hunger}%;--c:#ff8a3d"></i><i title="Vui" style="--v:${p.happy}%;--c:#ff6fae"></i><i title="Khôn" style="--v:${p.smart}%;--c:#4aa8ff"></i></div>`;
+      <div class="pd-bars"><i title="No" style="--v:${p.hunger}%;--c:#F0BE8C"></i><i title="Vui" style="--v:${p.happy}%;--c:#EFA9A6"></i><i title="Khôn" style="--v:${p.smart}%;--c:#A9C7DA"></i></div>`;
   },
   page(view) {
     const p = this.tick(); const st = this.stage(); const next = STAGES[STAGES.indexOf(st) + 1];
-    const meter = (l, v, c, ic) => `<div class="meter"><span>${ic} ${l}</span><div class="m-bar"><i style="width:${v}%;background:${c}"></i></div><b>${Math.round(v)}</b></div>`;
+    const meter = (l, v, c, ic) => `<div class="meter"><span>${ic} ${l}</span><div class="m-bar"><i style="width:${v}%;background:${Cozy.tone(c)}"></i></div><b>${Math.round(v)}</b></div>`;
     view.innerHTML = `<div class="page pet-page">
       <div class="pet-room">
-        <div class="pr-wall"><span class="pr-win">${Art.deco.sparkle(20)}${Art.deco.star(18)}</span><span class="pr-clock">${Art.pixel('clock', { w: 50 })}</span><span class="pr-plant">${Art.deco.flower(50, '#ff8fc8')}</span></div>
+        <div class="pr-wall"><span class="pr-win">${Art.deco.sparkle(20)}${Art.deco.star(18)}</span><span class="pr-clock">${Art.ico('timer', 56)}</span><span class="pr-plant">${Art.deco.flower(50, '#ff8fc8')}</span></div>
         <div class="pr-floor"></div>
         <div class="pr-pet bob" id="prPet">${Art.creature(st[2], { size: 190, mood: this.mood() })}</div>
         <div class="pr-poops">${'<button class="poop">💩</button>'.repeat(p.poop)}</div>

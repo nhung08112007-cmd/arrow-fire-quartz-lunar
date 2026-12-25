@@ -1,161 +1,151 @@
 /* =========================================================
-   NHÂN VẬT KIỂU MÁY NUÔI THÚ THẬP NIÊN 90 (bản vẽ lại)
-   Đầu to · thân nhỏ · chân ngắn · mắt hạt đậu · nét bút dạ dày
-   má hồng có gạch chéo · màu kẹo phẳng + vệt bóng trắng.
+   NHÂN VẬT — vẽ mềm theo kiểu Toasty: viền sáp màu nâu ca cao,
+   màu phấn loang từ trên xuống, mặt bè, mắt chấm cách xa, má ửng.
    Toàn bộ là nhân vật gốc của app (không dùng nhân vật có bản quyền).
-   Mỗi hàm trả về nội dung SVG cho viewBox 0 0 100 100.
+   Mỗi hàm trả về nội dung SVG cho viewBox 0 0 100 100, chân ở y ≈ 95.
+   Màu cứ viết màu gốc: Art.soft() tự hạ xuống tông phấn khi xuất hình.
    ========================================================= */
 const TAMA = (() => {
-  const K = '#1e1a2e', W = 4.6;
+  const K = '#4A3728', W = 1.9;
   const st = (w = W) => `stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-  const shadow = (rx = 22) => `<ellipse cx="50" cy="95" rx="${rx}" ry="3.6" fill="${K}" opacity=".13"/>`;
-  const shine = (x, y, r = 0, s = 1) => `<path d="M${x} ${y} q${4 * s} ${-6 * s} ${11 * s} ${-7 * s}" fill="none" stroke="#fff" stroke-width="${3.2 * s}" stroke-linecap="round" opacity=".9" transform="rotate(${r} ${x} ${y})"/>`;
-  /* má hồng kiểu bút dạ: ô-van hồng + 3 nét gạch */
-  const blush = (x, y, s = 1) => `<ellipse cx="${x}" cy="${y}" rx="${5.4 * s}" ry="${3.2 * s}" fill="#ff9ec8"/>
-    <path d="M${x - 3.6 * s} ${y + 1.6 * s} l${2.2 * s} ${-3.4 * s} M${x - .6 * s} ${y + 1.8 * s} l${2.2 * s} ${-3.4 * s} M${x + 2.4 * s} ${y + 1.6 * s} l${2 * s} ${-3 * s}" stroke="#e8609e" stroke-width="${1.1 * s}" stroke-linecap="round"/>`;
-  /* mắt hạt đậu */
-  function eyes(cx, cy, mood, s = 1, gap = 9) {
-    const L = cx - gap * s, R = cx + gap * s;
-    const bean = x => `<ellipse cx="${x}" cy="${cy}" rx="${2.9 * s}" ry="${4.3 * s}" fill="${K}"/><circle cx="${x + .9 * s}" cy="${cy - 1.8 * s}" r="${1.05 * s}" fill="#fff"/>`;
-    const arc = (x, up = 1) => `<path d="M${x - 4 * s} ${cy + 1.5 * s} q${4 * s} ${-7 * up * s} ${8 * s} 0" fill="none" stroke="${K}" stroke-width="${2.8 * s}" stroke-linecap="round"/>`;
-    const line = x => `<path d="M${x - 4 * s} ${cy} h${8 * s}" stroke="${K}" stroke-width="${2.8 * s}" stroke-linecap="round"/>`;
-    const star = x => `<path d="M${x} ${cy - 5 * s} l${1.6 * s} ${3.4 * s} ${3.7 * s} .4 -${2.8 * s} ${2.5 * s} .9 ${3.7 * s} -${3.4 * s} -${1.9 * s} -${3.4 * s} ${1.9 * s} .9 -${3.7 * s} -${2.8 * s} -${2.5 * s} ${3.7 * s} -.4z" fill="${K}"/>`;
+  const p = (d, f = 'none', w = W, x = '') => `<path d="${d}" fill="${f}" ${st(w)} ${x}/>`;
+  const el = (x, y, a, b, f, w = W, x2 = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${w ? st(w) : ''} ${x2}/>`;
+  const shadow = (rx = 24) => `<ellipse cx="50" cy="95" rx="${rx}" ry="3" fill="${K}" opacity=".13"/>`;
+  const blush = (x, y, s = 1) => `<ellipse cx="${x}" cy="${y}" rx="${6 * s}" ry="${3.6 * s}" fill="url(#cz-blush)"/>`;
+  function eyes(L, R, y, mood, s) {
+    const dot = x => `<ellipse cx="${x}" cy="${y}" rx="${2.1 * s}" ry="${2.4 * s}" fill="${K}"/>`;
+    const arc = (x, up) => p(`M${x - 3.6 * s} ${y + up * 1.2 * s} q${3.6 * s} ${-4.6 * up * s} ${7.2 * s} 0`, 'none', 1.9 * s);
+    const star = x => `<path d="M${x} ${y - 4.6 * s} q${.8 * s} ${3.8 * s} ${4.4 * s} ${4.6 * s} q${-3.6 * s} ${.8 * s} ${-4.4 * s} ${4.6 * s} q${-.8 * s} ${-3.8 * s} ${-4.4 * s} ${-4.6 * s} q${3.6 * s} ${-.8 * s} ${4.4 * s} ${-4.6 * s}z" fill="${K}"/>`;
     switch (mood) {
-      case 'joy': return arc(L) + arc(R);
-      case 'wink': return bean(L) + `<path d="M${R - 4 * s} ${cy - 3 * s} l${7 * s} ${3 * s} l${-7 * s} ${3 * s}" fill="none" stroke="${K}" stroke-width="${2.6 * s}" stroke-linecap="round" stroke-linejoin="round"/>`;
-      case 'sleep': return line(L) + line(R);
+      case 'joy': return arc(L, 1) + arc(R, 1);
+      case 'sleep': return arc(L, -1) + arc(R, -1);
+      case 'wink': return dot(L) + arc(R, 1);
       case 'star': return star(L) + star(R);
-      case 'sad': return bean(L) + bean(R) + `<path d="M${L - 4 * s} ${cy - 8 * s} l${6 * s} ${2.2 * s} M${R + 4 * s} ${cy - 8 * s} l${-6 * s} ${2.2 * s}" stroke="${K}" stroke-width="${2 * s}" stroke-linecap="round"/>`;
-      default: return bean(L) + bean(R);
+      case 'sad': return dot(L) + dot(R) + p(`M${L - 3.5 * s} ${y - 5.5 * s} l${5 * s} ${-2 * s} M${R + 3.5 * s} ${y - 5.5 * s} l${-5 * s} ${-2 * s}`, 'none', 1.5 * s);
+      default: return dot(L) + dot(R);
     }
   }
-  function mouth(cx, cy, mood, s = 1) {
+  function mouth(x, y, mood, s) {
     switch (mood) {
-      case 'sleep': return `<ellipse cx="${cx}" cy="${cy + 1 * s}" rx="${2.2 * s}" ry="${1.8 * s}" fill="${K}"/><text x="${cx + 20 * s}" y="${cy - 14 * s}" font-size="${11 * s}" font-family="Baloo 2,sans-serif" font-weight="800" fill="${K}">z</text>`;
-      case 'sad': return `<path d="M${cx - 4 * s} ${cy + 3 * s} q${4 * s} ${-5 * s} ${8 * s} 0" fill="none" stroke="${K}" stroke-width="${2.4 * s}" stroke-linecap="round"/>`;
-      case 'calm': return `<path d="M${cx - 4 * s} ${cy} q${2 * s} ${3 * s} ${4 * s} 0 q${2 * s} ${3 * s} ${4 * s} 0" fill="none" stroke="${K}" stroke-width="${2.3 * s}" stroke-linecap="round" stroke-linejoin="round"/>`;
-      case 'wow': return `<ellipse cx="${cx}" cy="${cy + 1.5 * s}" rx="${3.4 * s}" ry="${4.2 * s}" fill="${K}"/><ellipse cx="${cx}" cy="${cy + 3.6 * s}" rx="${2 * s}" ry="${1.4 * s}" fill="#ff7aa8"/>`;
-      default: return `<path d="M${cx - 6 * s} ${cy - 1 * s} q${6 * s} ${12 * s} ${12 * s} 0z" fill="${K}" stroke="${K}" stroke-width="${1.4 * s}" stroke-linejoin="round"/><path d="M${cx - 3.2 * s} ${cy + 3.6 * s} q${3.2 * s} ${-3 * s} ${6.4 * s} 0 q${-3.2 * s} ${2.8 * s} ${-6.4 * s} 0" fill="#ff7aa8"/>`;
+      case 'sleep': return el(x, y + 1.5 * s, 1.6 * s, 1.3 * s, K, 0) + `<text x="${x + 22 * s}" y="${y - 14 * s}" font-size="${10 * s}" font-family="Patrick Hand,Baloo 2,sans-serif" fill="${K}">z</text>`;
+      case 'sad': return p(`M${x - 3 * s} ${y + 3 * s} q${3 * s} ${-3.6 * s} ${6 * s} 0`, 'none', 1.7 * s);
+      case 'wow': return el(x, y + 2 * s, 2.4 * s, 3 * s, '#C9705B', 1.5 * s);
+      default: return p(`M${x - 5 * s} ${y} q${.4 * s} ${3.8 * s} ${3 * s} ${3.6 * s} q${2 * s} ${-.2 * s} ${2 * s} ${-3 * s} q0 ${2.8 * s} ${2 * s} ${3 * s} q${2.6 * s} ${.2 * s} ${3 * s} ${-3.6 * s}`, 'none', 1.7 * s);
     }
   }
-  const face = (cx, cy, mood = 'happy', s = 1, gap = 9) =>
-    blush(cx - (gap + 8) * s, cy + 5 * s, s * .9) + blush(cx + (gap + 8) * s, cy + 5 * s, s * .9) + eyes(cx, cy, mood, s, gap) + mouth(cx, cy + 7 * s, mood, s);
-  /* chân ngắn & tay nhỏ */
-  const feet = (c, y = 88, gap = 11) => `<path d="M${50 - gap - 9} ${y + 6} q0 -9 9 -9 q8 0 8 9z" fill="${c}" ${st(3.8)}/><path d="M${50 + gap - 8} ${y + 6} q0 -9 8 -9 q9 0 9 9z" fill="${c}" ${st(3.8)}/>`;
-  const arms = (c, y = 70, x = 24) => `<path d="M${x + 2} ${y - 4} q-10 2 -12 10 q6 2 12 -2" fill="${c}" ${st(3.6)}/><path d="M${100 - x - 2} ${y - 4} q10 2 12 10 q-6 2 -12 -2" fill="${c}" ${st(3.6)}/>`;
+  /* gap: nửa khoảng cách hai mắt. Mắt xa, miệng nhỏ thì trông mềm */
+  const face = (x, y, mood = 'happy', s = 1, gap = 14) =>
+    blush(x - (gap + 8) * s, y + 6 * s, s) + blush(x + (gap + 8) * s, y + 6 * s, s) + eyes(x - gap * s, x + gap * s, y, mood, s) + mouth(x, y + 4.5 * s, mood, s);
+  const feet = (c, y = 91, gap = 11) => el(50 - gap, y, 7, 4.4, c) + el(50 + gap, y, 7, 4.4, c);
+  const hands = (c, y = 74, x = 22) => el(x, y, 5.4, 4.8, c, W, `transform="rotate(-24 ${x} ${y})"`) + el(100 - x, y, 5.4, 4.8, c, W, `transform="rotate(24 ${100 - x} ${y})"`);
+  const leaf = (x, y, r, c = '#9CC46B', s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${p('M0 0 C-8 -5 -8 -15 0 -20 C8 -15 8 -5 0 0Z', c)}${p('M0 -3 V-14', 'none', 1.1)}</g>`;
 
   return {
-    /* Mực-tchi: linh vật — đầu kem tròn, mũ giọt mực, áo tím, cầm bút lông */
+    /* Mực-tchi: linh vật — bánh bao kem đội mũ giọt mực, ôm bút lông */
     mascot(o) {
-      const c = o.color || '#fff3c4', h = o.hat || '#7b6cf0';
-      return `${shadow(22)}
-      ${feet('#ffcf4d', 86, 10)}
-      <path d="M33 70 q-2 14 4 18 h26 q6 -4 4 -18z" fill="${h}" ${st()}/>
-      ${arms(c, 76, 30)}
-      <path d="M74 64 l16 -26" stroke="${K}" stroke-width="4" stroke-linecap="round"/><path d="M88 41 q8 -14 6 -26 q-10 8 -11 22z" fill="#ffe14d" ${st(3)}/>
-      <path d="M50 22 C74 22 82 38 82 50 C82 66 68 74 50 74 C32 74 18 66 18 50 C18 38 26 22 50 22Z" fill="${c}" ${st()}/>
-      <path d="M50 1 C46 9 33 16 32 25 C31 31 40 33 50 33 C60 33 69 31 68 25 C67 16 54 9 50 1Z" fill="${h}" ${st()}/>
-      ${shine(40, 18, -20, .8)}${shine(27, 44, -60, .9)}
-      ${face(50, 50, o.mood, 1)}`;
+      const c = o.color || '#FFE9B8', h = o.hat || '#A898DC';
+      return `${shadow(26)}${feet(c, 91, 12)}
+      ${p('M27 92 C22 74 34 64 50 64 C66 64 78 74 73 92 Q50 96 27 92Z', h)}
+      <path d="M36 80 q14 7 28 0" fill="none" stroke="#fffdf8" stroke-width="2" stroke-dasharray="1 4.5" stroke-linecap="round"/>
+      ${p('M50 26 C78 24 91 38 90 53 C89 69 72 75 50 75 C28 75 11 69 10 53 C9 38 22 24 50 26Z', c)}
+      ${p('M49 3 C46 13 27 18 24 30 C23 38 36 39 50 39 C64 39 77 38 76 30 C73 18 56 15 55 4 Q52 1 49 3Z', h)}
+      <path d="M36 27 q3 -6 9 -9" fill="none" stroke="#fffdf8" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>
+      ${face(50, 54, o.mood)}
+      ${p('M76 88 L85 60', 'none', 3)}${p('M83 61 C81 50 86 44 93 40 C95 49 93 57 88 63Z', '#FFD766')}
+      ${el(29, 81, 5.4, 4.6, c)}${el(77, 81, 5.4, 4.6, c)}`;
     },
-    /* Nốt-tchi: bé hồng tròn, ăng-ten nốt nhạc */
+    /* Nốt-tchi: mochi hồng, ăng-ten nốt nhạc */
     note(o) {
-      const c = o.color || '#ff8fcf';
-      return `${shadow(20)}${feet('#ff6fae', 86, 9)}
-      <path d="M57 26 V6 q12 2 15 12" fill="none" ${st(4)}/><ellipse cx="52" cy="26" rx="7" ry="5.4" fill="${K}" transform="rotate(-18 52 26)"/>
-      ${arms(c, 70, 18)}
-      <path d="M50 28 C74 28 84 44 84 60 C84 78 70 88 50 88 C30 88 16 78 16 60 C16 44 26 28 50 28Z" fill="${c}" ${st()}/>
-      ${shine(28, 50, -60)}
-      ${face(50, 58, o.mood, 1)}`;
+      const c = o.color || '#F49BB7';
+      return `${shadow(26)}${feet(c, 91, 13)}
+      ${p('M52 34 C50 24 53 14 53 7 C60 8 68 11 68 20', 'none', 2.4)}${el(49, 32, 6.4, 4.6, '#7A4636', W, 'transform="rotate(-18 49 32)"')}
+      ${p('M50 34 C76 32 91 50 90 68 C89 84 72 91 50 91 C28 91 11 84 10 68 C9 50 24 32 50 34Z', c)}
+      ${hands(c, 78, 13)}${face(50, 62, o.mood)}`;
     },
-    /* Trang-tchi: quyển sách biết đi */
+    /* Trang-tchi: quyển sách bìa vải */
     booky(o) {
-      const c = o.color || '#7fd36a';
-      return `${shadow(24)}${feet('#ffcf4d', 86, 12)}${arms(c, 64, 16)}
-      <path d="M20 16 h56 q6 0 6 6 v62 q0 6 -6 6 h-56 q-4 0 -4 -4 v-66 q0 -4 4 -4z" fill="${c}" ${st()}/>
-      <path d="M26 22 h48 v60 h-48z" fill="#fffdf2" ${st(3)}/>
-      <path d="M58 16 v16 l5 -4 l5 4 v-16" fill="#ff5a6e" ${st(3)}/>
-      ${face(50, 54, o.mood, .95)}`;
+      const c = o.color || '#9CC46B';
+      return `${shadow(28)}${feet('#E8A87C', 91, 13)}${hands('#FFE9B8', 68, 11)}
+      ${p('M22 18 C34 15 66 15 78 18 Q85 19 85 27 L86 80 Q86 88 78 89 C62 91 38 91 22 89 Q14 88 14 80 L15 27 Q15 19 22 18Z', c)}
+      ${p('M25 25 C40 22 60 22 75 25 Q79 26 79 31 L79 77 Q79 82 75 83 C60 85 40 85 25 83 Q21 82 21 77 L21 31 Q21 26 25 25Z', '#fffdf8', 1.4)}
+      ${p('M61 17 L61 37 L66.500 32 L72 37 L72 17', '#E58A7B', 1.6)}
+      ${face(50, 57, o.mood, .95, 13)}`;
     },
-    /* Mây-tchi: đám mây có vầng hào quang */
+    /* Mây-tchi: mây sữa có vầng nắng */
     cloud(o) {
       const c = o.color || '#ffffff';
-      return `<ellipse cx="50" cy="15" rx="17" ry="5" fill="none" stroke="#ffcf3a" stroke-width="4"/>
-      <path d="M22 82 C6 82 4 60 19 56 C15 36 39 28 47 40 C53 24 79 26 78 46 C95 44 98 74 80 82Z" fill="${c}" ${st()}/>
-      ${shine(26, 62, -70, .8)}
-      ${face(50, 60, o.mood, .92)}`;
+      return `<ellipse cx="50" cy="20" rx="15" ry="4.600" fill="none" stroke="#F0C35A" stroke-width="3"/>
+      ${p('M22 84 C3 84 1 62 17 58 C14 40 34 31 44 41 C52 25 78 29 77 48 C97 46 101 78 80 84 Q50 88 22 84Z', c)}
+      ${face(49, 63, o.mood, 1, 14)}`;
     },
-    /* Cà-tchi: cà chua đội mũ lá */
+    /* Cà-tchi: cà chua chín */
     tomato(o) {
-      const c = o.color || '#ff5a5a';
-      return `${shadow(22)}${feet('#ffcf4d', 86, 10)}
-      <path d="M50 26 C74 26 84 42 84 58 C84 78 70 88 50 88 C30 88 16 78 16 58 C16 42 26 26 50 26Z" fill="${c}" ${st()}/>
-      <path d="M50 30 l-14 -6 l7 9 l-14 3 l16 3 l5 7 l5 -7 l16 -3 l-14 -3 l7 -9z" fill="#5cc44f" ${st(3.2)}/>
-      <path d="M50 24 q2 -11 9 -14" fill="none" ${st(4)}/>
-      ${shine(28, 52, -60)}
-      ${face(50, 60, o.mood, .95)}`;
+      const c = o.color || '#EE7F6B';
+      return `${shadow(25)}${feet('#FFE9B8', 91, 11)}
+      ${p('M50 32 C72 22 91 38 90 60 C89 81 72 91 50 91 C28 91 11 81 10 60 C9 38 28 22 50 32Z', c)}
+      ${p('M50 32 C44 36 36 38 30 35 C33 31 37 28 42 27 C37 24 34 20 34 17 C41 17 46 20 49 25 C51 19 56 15 63 15 C63 20 60 24 57 27 C63 27 67 30 70 34 C63 38 56 37 50 32Z', '#9CC46B')}
+      ${p('M50 26 C50 19 52 14 57 11', 'none', 2.4)}
+      <path d="M22 50 q3 -7 9 -10" fill="none" stroke="#fffdf8" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>
+      ${hands(c, 76, 14)}${face(50, 60, o.mood)}`;
     },
-    /* Bóng-tchi: bé ma */
+    /* Bóng-tchi: con ma chăn bông */
     ghost(o) {
-      const c = o.color || '#ece7ff';
-      return `<path d="M20 86 V50 C20 26 34 14 50 14 C66 14 80 26 80 50 V86 q-5 -6 -10 0 q-5 -6 -10 0 q-5 -6 -10 0 q-5 -6 -10 0 q-5 -6 -10 0z" fill="${c}" ${st()}/>
-      <path d="M21 56 q-11 0 -13 -9 q8 -2 13 2 M79 56 q11 0 13 -9 q-8 -2 -13 2" fill="${c}" ${st(3.6)}/>
-      ${shine(30, 36, -55)}
-      ${face(50, 46, o.mood || 'wow', 1)}`;
+      const c = o.color || '#ECE6F6';
+      return `${shadow(24)}${p('M14 88 C17 74 13 60 17 45 C21 25 36 15 50 15 C64 15 79 25 83 45 C87 60 83 74 86 88 C81 94 75 91 72 87 C68 94 60 94 57 88 C54 94 46 94 43 88 C40 94 32 94 28 87 C25 91 19 94 14 88Z', c)}
+      ${hands(c, 66, 13)}${face(50, 49, o.mood || 'wow')}
+      ${leaf(50, 17, -28, '#9CC46B', .55)}${leaf(51, 17, 34, '#9CC46B', .55)}`;
     },
-    /* Bút-tchi: bút chì tí hon */
+    /* Bút-tchi: cây bút chì lùn */
     pencil(o) {
-      const c = o.color || '#ffd23f';
-      return `${shadow(18)}${feet('#ff8fc8', 88, 8)}
-      <path d="M31 22 h38 v52 l-19 16 l-19 -16z" fill="${c}" ${st()}/>
-      <path d="M31 74 l19 16 l19 -16z" fill="#ffd9b0" ${st(3)}/><path d="M45 86 l5 4 l5 -4z" fill="${K}"/>
-      <rect x="31" y="8" width="38" height="16" rx="5" fill="#ff8fc8" ${st()}/>
-      ${shine(37, 46, -80, .8)}
-      ${face(50, 46, o.mood, .85)}`;
+      const c = o.color || '#FFD766';
+      return `${shadow(16)}
+      ${p('M26 30 C40 27 60 27 74 30 L73 68 C68 78 59 87 52 93 Q50 95 48 93 C41 87 32 78 27 68Z', c)}
+      ${p('M27 68 C32 78 41 87 48 93 Q50 95 52 93 C59 87 68 78 73 68 Q66 73 60 68 Q50 74 41 68 Q34 73 27 68Z', '#FFEBD0')}
+      <path d="M45 90 Q50 87 55 90 L52 93 Q50 95 48 93Z" fill="${K}"/>
+      ${p('M27 21 C26 10 36 8 50 8 C64 8 74 10 73 21 L74 31 C60 28 40 28 26 31Z', '#F49BB7')}
+      ${p('M27 22 C40 19 60 19 73 22', 'none', 1.5)}
+      ${hands(c, 60, 23)}${face(50, 48, o.mood, .85, 13)}`;
     },
-    /* Sao-tchi: ngôi sao cánh tròn */
+    /* Sao-tchi: bánh quy hình sao */
     star(o) {
-      const c = o.color || '#ffe14d';
-      return `${shadow(18)}
-      <path d="M50 6 C54 6 56 24 62 30 C68 35 90 32 92 37 C94 42 76 52 73 60 C70 68 80 88 76 91 C71 94 56 80 50 80 C44 80 29 94 24 91 C20 88 30 68 27 60 C24 52 6 42 8 37 C10 32 32 35 38 30 C44 24 46 6 50 6Z" fill="${c}" ${st()}/>
-      ${shine(36, 40, -50, .8)}
-      ${face(50, 52, o.mood, .82, 8)}`;
+      const c = o.color || '#FFD766';
+      return `${shadow(22)}
+      ${p('M50 7 C57 7 59 25 65 30 C72 34 91 31 94 39 C96 47 79 55 77 63 C75 71 85 86 78 91 C71 96 59 83 50 83 C41 83 29 96 22 91 C15 86 25 71 23 63 C21 55 4 47 6 39 C9 31 28 34 35 30 C41 25 43 7 50 7Z', c)}
+      ${face(50, 53, o.mood, .92, 13)}`;
     },
-    /* Cá-tchi */
+    /* Cá-tchi: cá vàng đuôi quạt */
     fish(o) {
-      const c = o.color || '#5cb8ff';
-      return `<path d="M70 48 l20 -16 q4 18 0 36 l-20 -14z" fill="#ffd23f" ${st(4)}/>
-      <path d="M44 22 C66 22 76 38 76 52 C76 68 64 80 44 80 C24 80 12 68 12 52 C12 36 24 22 44 22Z" fill="${c}" ${st()}/>
-      <path d="M36 24 q6 -14 20 -8 q-4 6 -6 10" fill="${c}" ${st(3.4)}/>
-      ${shine(20, 48, -60)}
-      ${face(42, 50, o.mood, .85, 8)}`;
+      const c = o.color || '#8EC5F6';
+      return `${p('M70 52 C78 38 88 32 95 34 C92 44 92 60 95 71 C87 73 77 66 70 54Z', '#FFD766')}
+      ${p('M36 28 C40 16 54 15 60 24 C58 28 56 31 55 34', c)}
+      ${p('M42 25 C66 25 80 40 79 54 C78 70 62 80 42 80 C20 80 6 68 6 53 C6 37 20 25 42 25Z', c)}
+      <path d="M62 44 q5 4 0 9 M68 50 q4 4 0 8" fill="none" stroke="#fffdf8" stroke-width="2.200" stroke-linecap="round" opacity=".8"/>
+      ${face(37, 52, o.mood, .88, 13)}`;
     },
-    /* Ếch Kính: thầy giáo — đầu ếch to, kính tròn, nơ đỏ, áo khoác trắng */
+    /* Ếch Kính: thầy giáo — mặt ếch bè, kính tròn, khăn quàng */
     prof(o) {
-      const c = o.color || '#8fdc6a';
-      return `${shadow(24)}${feet('#ffcf4d', 87, 10)}
-      <path d="M32 70 q-3 14 3 18 h30 q6 -4 3 -18z" fill="#fff" ${st()}/><path d="M50 72 v14" stroke="${K}" stroke-width="2.4"/>
-      ${arms('#fff', 76, 28)}
-      <circle cx="31" cy="24" r="12" fill="${c}" ${st()}/><circle cx="69" cy="24" r="12" fill="${c}" ${st()}/>
-      <path d="M50 24 C76 24 86 38 86 50 C86 66 70 74 50 74 C30 74 14 66 14 50 C14 38 24 24 50 24Z" fill="${c}" ${st()}/>
-      <ellipse cx="31" cy="24" rx="4.2" ry="5.6" fill="${K}"/><ellipse cx="69" cy="24" rx="4.2" ry="5.6" fill="${K}"/>
-      <circle cx="32.4" cy="22" r="1.5" fill="#fff"/><circle cx="70.4" cy="22" r="1.5" fill="#fff"/>
-      <circle cx="38" cy="47" r="9.5" fill="#e6f6ff" fill-opacity=".7" ${st(3)}/><circle cx="62" cy="47" r="9.5" fill="#e6f6ff" fill-opacity=".7" ${st(3)}/><path d="M47.5 47 h5" stroke="${K}" stroke-width="3"/>
-      <circle cx="38" cy="47.5" r="2.6" fill="${K}"/><circle cx="62" cy="47.5" r="2.6" fill="${K}"/>
-      ${blush(22, 58, .9)}${blush(78, 58, .9)}
-      <path d="M41 62 q9 7 18 0" fill="none" stroke="${K}" stroke-width="2.8" stroke-linecap="round"/>
-      <path d="M50 74 l-9 -5 v10z M50 74 l9 -5 v10z" fill="#ff4f6e" ${st(2.6)}/><circle cx="50" cy="74" r="2.6" fill="#ff4f6e" ${st(2)}/>
-      ${shine(22, 40, -70, .8)}`;
+      const c = o.color || '#9CC46B', m = o.mood;
+      return `${shadow(27)}${feet(c, 92, 13)}
+      ${p('M26 93 C21 76 34 67 50 67 C66 67 79 76 74 93 Q50 97 26 93Z', '#E2B48A')}
+      ${el(28, 27, 13, 12.5, c)}${el(72, 27, 13, 12.5, c)}
+      ${p('M50 26 C80 23 93 40 92 53 C90 70 72 76 50 76 C28 76 10 70 8 53 C7 40 20 23 50 26Z', c)}
+      <path d="M18 28 C20 18 34 17 37 27 M63 27 C66 17 80 18 82 28" fill="none" stroke="#fffdf8" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+      ${blush(17, 60)}${blush(83, 60)}
+      ${el(33, 48, 11.5, 11, '#fffdf8', 1.8, 'fill-opacity=".55"')}${el(67, 48, 11.5, 11, '#fffdf8', 1.8, 'fill-opacity=".55"')}${p('M44.500 47 Q50 43 55.500 47', 'none', 1.8)}
+      ${eyes(34, 66, 48, m, 1.05)}
+      ${m === 'sad' || m === 'wow' || m === 'sleep' ? mouth(50, 60, m, 1) : p('M41 61 Q50 69 59 61', 'none', 1.9)}
+      ${p('M29 75 C40 80 60 80 71 75 C74 78 73 82 70 83 C58 87 42 87 30 83 C27 82 26 78 29 75Z', '#E58A7B')}
+      ${p('M60 84 L63 93 L70 92 L68 83', '#E58A7B', 1.6)}
+      ${el(25, 86, 5, 4.4, c)}${el(77, 86, 5, 4.4, c)}`;
     },
-    /* Trứng — vỏ trứng kem có chấm màu như máy nuôi thú */
+    /* Trứng: vỏ kem chấm phấn */
     egg(o) {
-      const c = o.color || '#fffaf0';
-      return `${shadow(20)}
-      <path d="M50 6 C72 6 85 42 85 60 C85 80 70 92 50 92 C30 92 15 80 15 60 C15 42 28 6 50 6Z" fill="${c}" ${st()}/>
-      <circle cx="37" cy="36" r="6" fill="#ff8fcf" ${st(2.6)}/><circle cx="62" cy="30" r="4.5" fill="#5cb8ff" ${st(2.6)}/>
-      <circle cx="65" cy="62" r="7" fill="#ffe14d" ${st(2.6)}/><circle cx="33" cy="68" r="5.5" fill="#7fd36a" ${st(2.6)}/><circle cx="50" cy="50" r="3.6" fill="#b48cff" ${st(2.2)}/>
-      ${shine(30, 26, -60, .8)}
-      ${o.crack ? `<path d="M17 56 l10 -6 l8 8 l10 -10 l8 8 l10 -8 l8 6 l11 -4" fill="none" ${st(3.4)}/>` : ''}`;
+      const c = o.color || '#FFF3DC';
+      return `${shadow(22)}
+      ${p('M50 7 C72 7 86 40 86 60 C86 81 70 93 50 93 C30 93 14 81 14 60 C14 40 28 7 50 7Z', c)}
+      ${el(34, 35, 6, 5.4, '#F49BB7', 0)}${el(61, 24, 5, 4.6, '#8EC5F6', 0)}${el(72, 48, 6.400, 6, '#FFD766', 0)}${el(26, 66, 5.200, 5, '#9CC46B', 0)}${el(68, 78, 5.600, 5, '#CDB7E8', 0)}${el(43, 84, 4, 3.600, '#EE7F6B', 0)}
+      ${face(50, 59, o.mood || 'happy', .9, 12)}
+      ${o.crack ? p('M16 50 l10 -6 l8 7 l10 -9 l8 7 l10 -7 l8 5 l13 -4', 'none', 2) : ''}`;
     }
   };
 })();

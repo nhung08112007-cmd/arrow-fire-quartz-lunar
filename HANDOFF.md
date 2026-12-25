@@ -59,6 +59,14 @@ App cá nhân tiếng Việt, viết bằng JS thuần, lưu dữ liệu bằng 
   - `js/lang*.js` — lớp học, sách › bài › phần, thẻ ôn lặp lại ngắt quãng (SRS).
   - `js/packs.js` — gói từ dựng sẵn, gồm Minna N5 và HSK 3.0 cấp 1–9 (`js/data/hsk3.js` cấp 1–4 + ngữ pháp; `js/data/hsk59.js` cấp 5–9, sinh bằng `tools/dao/build-cards.js`, chưa có ngữ pháp).
 
+## Phong cách giao diện (12/2026): mềm, ấm như Toasty
+
+Người dùng chê vẻ viền tím than dày, màu kẹo là thô; toàn app chính nay theo hai thẻ Toasty và Quán trà.
+- Bảng màu ở `:root` trong `css/style.css` (nâu ca cao `--ink`, viền thẻ lớn `--edge`, bóng `--edge2` luôn đổ thẳng xuống). `css/cozy.css` nạp sau cùng: thanh trên, thẻ lớn, ngôi nhà, chế độ đêm.
+- Tranh SVG: viết màu gốc rồi cho qua `Cozy.soft()` (đầu `js/art.js`) để hạ tông phấn và loang màu; `Cozy.wrap()` thêm bộ lọc sáp màu. `Cozy.tone()` cho một màu đơn. Nhân vật ở `js/art-tama.js`, phòng ở `js/rooms.js`.
+- `Art.ico(tên)` là biểu tượng thanh trên; `Art.badge(cờ)` thay cờ emoji (Windows không hiện cờ).
+- Màu do người dùng chọn (`--cc`…) vẫn lưu nguyên, CSS trộn kem bằng `color-mix` khi vẽ.
+
 ## Game "Đảo Gọi Tên" (thư mục `dao/`, bản chơi thử)
 
 Game nuôi thú + sinh tồn học từ HSK 3.0; vào từ thẻ ở khu Ngoại ngữ (`Lang.daoCard` trong `js/lang.js`), cạnh thẻ Kotoba. Nhân vật, tên, hình đều là bản gốc (Mầm, cô Bông, chú Cộc).

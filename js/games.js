@@ -7,10 +7,10 @@ const Games = {
   read(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (_) { return {}; } },
   card(o) {
     return `<a class="course-card" href="${o.href}" style="--cc:${o.color}">
-      <span class="cc-flag">${o.flag}</span><h3>${o.name}</h3>
+      <span class="cc-flag">${Art.badge(o.flag)}</span><h3>${o.name}</h3>
       <div class="cc-stats">${o.stats.map(s => `<span>${s}</span>`).join('')}<span class="${o.due ? 'hot' : ''}">⏰ ${o.dueText}</span></div>
       <div class="cc-bar"><i style="width:${o.pct}%"></i></div>
-      <span class="cc-cre">${Art.creature(o.cre, { size: 60, mood: 'joy' })}</span>
+      <span class="cc-cre">${Art.creature(o.cre, { size: 104, mood: 'joy' })}</span>
     </a>`;
   },
   /* Thư Chậm: phá án, HSK 3 */

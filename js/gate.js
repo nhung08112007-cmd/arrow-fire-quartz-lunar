@@ -63,7 +63,7 @@ const GATE_CALLOUTS = {
 
 /* cô bé chibi (nhân vật gốc của hành tinh) — khung 200×300 */
 function gateGirl() {
-  const skin = '#ffe6d2', hair = '#2c2a5e';
+  const skin = '#ffe6d2', hair = '#8A5A44';
   return `
   <path d="M60 262 q-6 26 -30 30 h52 q4 -16 2 -30z" fill="#ffb84d" stroke="${INK}" stroke-width="4.5"/>
   <path d="M140 262 q6 26 30 30 h-52 q-4 -16 -2 -30z" fill="#ffb84d" stroke="${INK}" stroke-width="4.5"/>
@@ -241,9 +241,9 @@ const Gate = {
       const m = innerWidth / innerHeight < .9 ? 'P' : 'W';
       if (m !== mode) {
         mode = m; L = GATE_LAYOUTS[m];
-        host.innerHTML = scene();
+        host.innerHTML = Cozy.soft(scene(), .66);
         const chain = $('#gChain', host), len = chain.getTotalLength();
-        $('#gBeads', host).innerHTML = Array.from({ length: Math.floor(len / 27) }, (_, i) => { const p = chain.getPointAtLength(i * 27); return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="12" fill="#e3e6ec" stroke="${INK}" stroke-width="3.5"/>`; }).join('');
+        $('#gBeads', host).innerHTML = Array.from({ length: Math.floor(len / 27) }, (_, i) => { const p = chain.getPointAtLength(i * 27); return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="12" fill="#F3E4CC" stroke="${INK}" stroke-width="2"/>`; }).join('');
       }
       place();
     };
@@ -258,8 +258,8 @@ const Gate = {
     const grid = () => Array.from({ length: Hh }, () => new Array(W).fill(0));
     const blit = (gr, spr, ox, oy) => spr.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#' && gr[oy + y] && ox + x >= 0 && ox + x < W) gr[oy + y][ox + x] = 1; }));
     const draw = gr => {
-      ctx.fillStyle = '#f6fbf2'; ctx.fillRect(0, 0, cv.width, cv.height);
-      for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { ctx.fillStyle = gr[y][x] ? '#1d1830' : 'rgba(42,35,70,.05)'; ctx.fillRect(x * cs + 1, y * cs + 1, cs - 2, cs - 2); }
+      ctx.fillStyle = '#F4F3E2'; ctx.fillRect(0, 0, cv.width, cv.height);
+      for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { ctx.fillStyle = gr[y][x] ? '#4A3728' : 'rgba(74,55,40,.05)'; ctx.fillRect(x * cs + 1, y * cs + 1, cs - 2, cs - 2); }
     };
     const SP = Art.SPR;
     const loop = ts => {
