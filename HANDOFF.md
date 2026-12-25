@@ -73,9 +73,12 @@ Game nuôi thú + sinh tồn học từ HSK 3.0; vào từ thẻ ở khu Ngoại
 ## Toasty — toàn bộ phần tiếng Anh (thư mục `ielts/`)
 
 Thay hẳn các khoá ngữ pháp, Writing và gói từ vựng tiếng Anh cũ (`js/ielts.js`, `js/gcourse.js` đã bỏ). Vào từ `Lang.toastyCard` ở khu Ngoại ngữ; link cũ `#/ngoai-ngu/ielts/…`, `#/ngoai-ngu/khoa/eng-…` tự chuyển sang (js/main.js). Nhân vật gốc: mèo đầu bếp Bơ.
-- `data.js` — bài luyện ngắn tự soạn. `art.js` — hình SVG, nhãn dán, mũ/khăn, đồ đạc và giá (`SHOP`). `app.js` — lõi `Toasty` + 6 trang kỹ năng, `quiz()`, `Rec` (IndexedDB `chutchi`/`acad`), `AIx` (dùng AI key trong Cài đặt app chính). `courses.js` — sách ngữ pháp, khoá Writing, từ vựng 4 trò, hũ lỗi, góc của Bơ, tra từ khi đọc, AI, hẹn giờ trà; nạp cuối và gọi `Toasty.boot()`.
+- `data.js` — bài luyện ngắn tự soạn. `art.js` — hình SVG, nhãn dán, mũ/khăn, đồ đạc và giá (`SHOP`). `app.js` — lõi `Toasty` + 6 trang kỹ năng, `quiz()`, `Rec` (IndexedDB `chutchi`/`acad`), `AIx` (dùng AI key trong Cài đặt app chính). `courses.js` — sách ngữ pháp, khoá Writing, từ vựng 4 trò, hũ lỗi, góc của Bơ, tra từ khi đọc, AI, hẹn giờ trà.
 - Nội dung khoá vẫn ở `js/data/` (eng-foundation, eng-b2c1, ielts-writing, awl, ielts-vocab, ielts-speaking, ielts-exam). Thêm unit/bài vào đó là trang tự hiện; riêng số bài trên bìa sách là `BOOKS[…].n` và `n` trong `wBook()` ở courses.js, và số ở `toastyCard()`.
 - Tiến độ: bản ghi cũ dùng lại nguyên (`GC:<gói>:<bài>`, `IW:ielts-writing:<bài>`, `IW:errors`), thêm bản ghi `TOASTY` (từ, nhãn dán, bơ, lỗi quiz); đều đồng bộ như dữ liệu khác. Bản dự phòng ở localStorage `toasty-ielts-v1`; tệp người dùng thêm ở IndexedDB `toasty-ielts` (chỉ trên máy).
+- `library.js` — góc văn chương (14 trang: 10 trích Dubliners 1914 đã hết bản quyền; 4 bài viết mới quanh Bataille, Brontë, Blake, Kafka). `nook.js` — trang `#library`, đọc .epub của người dùng (giải nén tại máy), lộ trình 12 tuần `#plan` ghép unit của 3 giáo trình Cambridge với bài trong app; nạp cuối và gọi `Toasty.boot()`. Bản ghi: `TS:lib:<id>`, `TS:plan`.
+- `js/data/eng-exam.js` (8 bài ngữ pháp phòng thi) và `js/data/eng-colloc.js` (144 cụm, 12 tuần) tự soạn. Không chép câu, bài tập hay bảng từ của sách Cambridge, cũng không đưa bản dịch Literature and Evil lên repo.
+- Font tiêu đề phải có bộ chữ tiếng Việt (đang dùng Baloo 2; Fredoka thiếu đ, ơ, ư). Trang văn dùng Lora.
 - 6 gói tiếng Anh vẫn khai báo trong packs.js (`toasty: true`, ẩn khỏi thư viện) để lớp cũ đã nạp vẫn chạy.
 - Người dùng sẽ gửi tài liệu sau: soạn thành gói .json (mẫu ở mục My materials). Tài liệu có bản quyền thì giao gói .json riêng, không đưa lên repo.
 - Sửa file trong `ielts/` thì nâng `?v=` ở `ielts/index.html`; đổi mèo thì dựng lại `ielts/cover.svg` (phải là XML hợp lệ).

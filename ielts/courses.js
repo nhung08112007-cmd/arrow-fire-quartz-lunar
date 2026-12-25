@@ -8,7 +8,7 @@ const mixBy = (a, key) => a.map((x, i) => [hash(key + '|' + x + '|' + i), x]).so
 
 /* ---------- tải dữ liệu ---------- */
 const DATA = {
-  'eng-foundation': () => ENG_FOUNDATION_PACK, 'eng-b2c1': () => ENG_B2C1_PACK, 'ielts-writing': () => IELTS_WRITING,
+  'eng-foundation': () => ENG_FOUNDATION_PACK, 'eng-b2c1': () => ENG_B2C1_PACK, 'eng-exam': () => ENG_EXAM_PACK, 'eng-colloc': () => ENG_COLLOC_PACK, 'ielts-writing': () => IELTS_WRITING,
   'awl': () => AWL_PACK, 'ielts-vocab': () => IELTS_VOCAB_PACK, 'ielts-speaking': () => IELTS_SPEAK_PACK, 'ielts-exam': () => IELTS_EXAM_PACK
 }, got = {};
 const load = id => got[id] = got[id] || new Promise((ok, no) => { const s = document.createElement('script'); s.src = (AIx.inApp ? '../js/data/' : '') + id + '.js'; s.onload = () => { try { ok(DATA[id]()); } catch (e) { no(e); } }; s.onerror = () => { delete got[id]; no(new Error('load')); }; document.head.append(s); });
@@ -17,7 +17,8 @@ const waiting = t => `<div class="wrap"><p class="hand" style="padding:46px 0">$
 /* ---------- sách bài học ---------- */
 const BOOKS = {
   foundation: { pack: 'eng-foundation', n: 4, title: 'Back to basics', sub: 'Lấy lại gốc, A2 đến B1', c: '#F5D0D5' },
-  b2c1: { pack: 'eng-b2c1', n: 10, title: 'Grammar for grown-ups', sub: 'Củng cố B2, vươn lên C1', c: '#C4D1BC' }
+  b2c1: { pack: 'eng-b2c1', n: 10, title: 'Grammar for grown-ups', sub: 'Củng cố B2, vươn lên C1', c: '#C4D1BC' },
+  exam: { pack: 'eng-exam', n: 8, title: 'Grammar in the exam', sub: 'Tả số liệu, câu học thuật, văn Joyce', c: '#F6CFA6' }
 };
 const doneIn = pre => [...Rec.map.values()].filter(r => r.id.startsWith(pre) && r.done).length;
 const nextIn = (pre, n) => { for (let i = 1; i <= n; i++) if (!Rec.get(pre + i)?.done) return i; return 0; };
@@ -26,7 +27,7 @@ function bookCard(o) {
   return `<div class="bk" style="--c:${o.c}"><a class="bk-c" href="#${o.href}" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 120 150"><g filter="url(#crayon)"><path d="M14 12 h88 q8 0 8 8 v110 q0 8 -8 8 h-88Z" fill="${o.c}" stroke="${INK}" stroke-width="3"/><path d="M14 12 h12 v126 h-12Z" fill="${INK}" opacity=".16"/><path d="M40 26 h56 v32 h-56Z" fill="#fffdf8" stroke="${INK}" stroke-width="2.4"/><path d="M48 38 h40 M48 47 h26" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(38 68) scale(.6)">${STICKERS[o.st][1]}</g></g></svg></a>
    <div><h3>${o.title}</h3><p class="small">${o.sub}</p><div class="bar" style="--c:${o.c};margin:10px 0 6px"><i style="width:${d / o.n * 100}%"></i></div><p class="hand">${d} of ${o.n} lessons done</p><p class="row" style="margin-top:8px">${nx ? `<a class="btn go" href="#${o.href}-${nx}">${d || Rec.get(o.pre + nx) ? 'Continue' : 'Open'} lesson ${nx}</a>` : ''}<a class="btn" href="#${o.href}">All lessons</a></p></div></div>`;
 }
-const gBook = k => bookCard({ ...BOOKS[k], pre: `GC:${BOOKS[k].pack}:`, href: 'grammar-' + k, st: k === 'b2c1' ? 7 : 0 });
+const gBook = k => bookCard({ ...BOOKS[k], pre: `GC:${BOOKS[k].pack}:`, href: 'grammar-' + k, st: { b2c1: 7, exam: 5 }[k] || 0 });
 const wBook = () => bookCard({ title: 'Writing, 6.5 to 7.5', sub: 'Bài giảng, bài mẫu, phòng viết có AI chấm', c: '#F5D0D5', n: 14, pre: 'IW:ielts-writing:', href: 'writing-course', st: 8 });
 const strip = h => $('.lead').insertAdjacentHTML('afterend', `<div class="wrap"><div class="bks">${h}</div></div>`);
 const listPage = (k, o) => { app.innerHTML = lead(k, o.desc) + `<div class="wrap" style="padding-bottom:60px"><p style="padding:22px 0 0"><a href="#${k}">Back to ${SK[k].name}</a></p><h2 style="margin:14px 0 20px"><span class="mark" style="--hl:${o.c}">${esc(o.title)}</span></h2>${o.groups.map(g => `${g.title ? `<h3 style="margin:26px 0 12px">${esc(g.title)}</h3>` : ''}<div class="recs">${g.items.map(x => { const r = Rec.get(o.pre + x.n), inner = `<span class="num">${x.n}</span><span><b>${esc(x.title)}</b><small>${esc(x.sub || '')}</small></span>${r?.done ? `<i class="ok">${sticker(x.n - 1)}</i>` : r ? '<em>in progress</em>' : ''}`; return x.off ? `<div class="rec off">${inner}<em>chưa soạn</em></div>` : `<a class="rec" style="--c:${o.c}" href="#${o.href}-${x.n}">${inner}</a>`; }).join('')}</div>`).join('')}</div>`; };
@@ -63,7 +64,7 @@ const mcqOf = (e, tip, key) => { const [a, b] = cut(e), o = mixBy([e.k, ...e.d],
 const fixOf = (e, tip) => { const [a, b] = cut(e); return { t: 'gap', q: `Sửa lỗi: “${a}[${e.d[0]}]${b}”. Thay phần trong ngoặc bằng: ___`, a: [e.k], why: `${e.t} ${tip || ''}`.trim() }; };
 const quick = PAGES.grammar;
 PAGES.grammar = async (b, n) => {
-  if (!BOOKS[b]) { quick(); strip(gBook('foundation') + gBook('b2c1')); const redraw = () => { if (!$('.bks')) strip(gBook('foundation') + gBook('b2c1')); }; new MutationObserver((_, o) => { if (!location.hash.startsWith('#grammar') || location.hash !== '#grammar') return o.disconnect(); if ($('.lead')) redraw(); }).observe(app, { childList: true }); return; }
+  if (!BOOKS[b]) { quick(); strip(gBook('foundation') + gBook('b2c1') + gBook('exam')); const redraw = () => { if (!$('.bks')) strip(gBook('foundation') + gBook('b2c1') + gBook('exam')); }; new MutationObserver((_, o) => { if (!location.hash.startsWith('#grammar') || location.hash !== '#grammar') return o.disconnect(); if ($('.lead')) redraw(); }).observe(app, { childList: true }); return; }
   const B = BOOKS[b]; app.innerHTML = lead('grammar', B.sub) + waiting('taking the book off the shelf…');
   let P; try { P = await load(B.pack); } catch (_) { app.innerHTML = lead('grammar', B.sub) + `<div class="wrap">${broken}</div>`; return; }
   if (!location.hash.startsWith('#grammar-' + b)) return;
@@ -148,7 +149,7 @@ PAGES.writing = async (a, n) => {
 };
 
 /* ---------- Từ vựng: 4 gói + từ của tôi ---------- */
-const VP = [['ielts-vocab', 'IELTS topics'], ['awl', 'Academic Word List'], ['ielts-speaking', 'Phrasal verbs and idioms'], ['ielts-exam', 'Exam language']];
+const VP = [['ielts-vocab', 'IELTS topics'], ['awl', 'Academic Word List'], ['ielts-speaking', 'Phrasal verbs and idioms'], ['ielts-exam', 'Exam language'], ['eng-colloc', 'Collocations, week by week']];
 let DECKS = null;
 async function decks() {
   if (!DECKS) { const ps = await Promise.all(VP.map(([id]) => load(id).catch(() => null))); DECKS = ps.flatMap((p, i) => p ? p.units.map((u, j) => ({ key: VP[i][0] + ':' + j, group: VP[i][1], title: clean(u.title), sub: u.sub, cards: u.cards })) : []); if (ps.some(p => !p)) { const d = DECKS; DECKS = null; return d; } }
@@ -158,7 +159,7 @@ const GAPS = [0, 1, 3, 7, 14, 30];
 const grade = (c, ok) => { const w = S.words[c.word] || { lv: 0 }; w.lv = ok ? Math.min(5, w.lv + 1) : 0; w.due = Date.now() + GAPS[w.lv] * DAY; w.at = Date.now(); S.words[c.word] = w; save(); };
 const blank = c => { const e = c.examples?.[0]?.s; if (!e) return null; const base = c.word.split(' / ')[0].replace(/^(a|an|the|to) /i, ''), m = e.match(new RegExp('\\b' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i')); return m ? [e.slice(0, m.index), m[0], e.slice(m.index + m[0].length), base] : null; };
 PAGES.vocabulary = async () => {
-  const D = 'Bốn hũ từ, bốn trò chơi. Từ nào chưa nhớ sẽ quay lại sớm hơn.'; app.innerHTML = lead('vocabulary', D) + '<div class="wrap" id="vw"><p class="hand" style="padding:40px 0">opening the word jars…</p></div>';
+  const D = 'Năm hũ từ, bốn trò chơi. Từ nào chưa nhớ sẽ quay lại sớm hơn.'; app.innerHTML = lead('vocabulary', D) + '<div class="wrap" id="vw"><p class="hand" style="padding:40px 0">opening the word jars…</p></div>';
   const box = $('#vw'); let T = await decks();
   const mine = [...(S.my.length ? [{ key: 'my', group: 'My words', title: 'Saved from reading', sub: 'Từ bạn nhặt trong bài đọc', cards: S.my }] : []), ...(await files()).filter(f => f.kind === 'words').map(f => ({ key: 'f' + f.id, group: 'My words', title: f.name.replace(/\.\w+$/, ''), sub: 'my words', cards: parseWords(f.text) })), ...(await files()).filter(f => f.kind === 'pack' && f.pack.module === 'vocabulary').flatMap(f => f.pack.items.map((x, i) => ({ key: `p${f.id}-${i}`, group: 'My words', title: x.title, sub: x.sub || '', cards: x.cards })))].filter(x => x.cards.length);
   T = [...mine, ...T]; if (!box.isConnected) return; if (!T.length) { box.innerHTML = broken; return; }
@@ -254,14 +255,11 @@ async function lookup(w) {
   if (!DICT) { DICT = new Map(); (await decks()).forEach(d => d.cards.forEach(c => { const k = norm(c.word); if (!DICT.has(k)) DICT.set(k, c); })); DICT.forEach(c => (c.family || '').split(/[,;]\s*/).forEach(f => { f = norm(f.replace(/\(.*?\)/g, '')); if (f && !DICT.has(f)) DICT.set(f, c); })); }
   w = norm(w).replace(/[()]/g, ''); for (const x of [w, w.replace(/s$/, ''), w.replace(/es$/, ''), w.replace(/ies$/, 'y'), w.replace(/ed$/, ''), w.replace(/ed$/, 'e'), w.replace(/ing$/, ''), w.replace(/ing$/, 'e'), w.replace(/ly$/, '')]) if (DICT.has(x)) return DICT.get(x); return null;
 }
-const read0 = PAGES.reading;
-PAGES.reading = async () => {
-  await read0(); const tune = () => {
-    const art = $('.passage'); if (!art || art.dataset.t) return; art.dataset.t = 1; const paint = art.onclick;
+function tapWords(art, paint) {
     art.onclick = async e => {
       if (e.target.closest('.pop')) return; $('.pop', art)?.remove(); const w = e.target.closest('w'); if (!w || getSelection().toString()) return;
-      const word = w.textContent.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ''); if (!word) return; const par = w.closest('p'), sent = (par.textContent.replace(/^[A-H](?=[A-Z])/, '').match(/[^.!?]+[.!?]*/g) || []).find(s => s.includes(w.textContent)) || '';
-      const c = await lookup(word).catch(() => null); if (!w.isConnected) return; $('.pop', art)?.remove();
+      const word = w.textContent.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''); if (!word) return; const par = w.closest('p'), sent = (par.textContent.replace(/^[A-H](?=[A-Z])/, '').match(/[^.!?]+[.!?]*/g) || []).find(s => s.includes(w.textContent)) || '';
+      const c = Toasty.kit.gl?.[norm(word)] || await lookup(word).catch(() => null); if (!w.isConnected) return; $('.pop', art)?.remove();
       const p = document.createElement('div'); p.className = 'pop'; p.innerHTML = `<b>${esc(word)}</b> ${c?.ipa ? `<span class="mute small">${norm(c.word) !== norm(word) ? esc(c.word) + ' ' : ''}${esc(c.ipa)}</span>` : ''}<p id="pmn">${c ? esc(c.meaning) : '<span class="mute">Chưa có trong hũ từ.</span>'}</p><div class="row"><button class="btn" data-hear="${esc(word)}">Hear</button><button class="btn" id="phl">${w.classList.contains('hl') ? 'Unmark' : 'Highlight'}</button><button class="btn sage" id="psv">Save word</button>${c ? '' : '<button class="btn go" id="pai">Ask Bơ (AI)</button>'}</div>`;
       art.append(p); const A = art.getBoundingClientRect(), W = w.getBoundingClientRect(); p.style.top = W.bottom - A.top + 6 + 'px'; p.style.left = Math.max(10, Math.min(W.left - A.left - 30, A.width - p.offsetWidth - 14)) + 'px';
       let mean = c?.meaning || '';
@@ -269,6 +267,11 @@ PAGES.reading = async () => {
       $('#psv', p).onclick = () => { if (!mean) { $('#pmn', p).innerHTML = '<input class="inp" id="pin" aria-label="Nghĩa của từ" placeholder="Gõ nghĩa rồi bấm Save">'; $('#pin', p).focus(); mean = ' '; return; } const m = $('#pin', p)?.value.trim() || mean.trim(); if (!m) return; if (!S.my.some(x => x.word === (c?.word || word))) S.my.push({ word: c?.word || word, ipa: c?.ipa || '', meaning: m, examples: [{ s: sent.trim() }] }); save(); p.remove(); toast(`${word} is in your word jar`); };
       $('#pai', p) && ($('#pai', p).onclick = e => AIx.run(e.target, async X => { const t = await X.ask({ system: 'Bạn là từ điển Anh–Việt. Chỉ trả về nghĩa tiếng Việt ngắn gọn (dưới 12 từ) của từ trong đúng ngữ cảnh, không giải thích thêm.', prompt: `Từ: ${word}\nCâu: ${sent}` }); mean = t.trim().slice(0, 120); if ($('#pmn', p)) $('#pmn', p).textContent = mean; }));
     };
+}
+const read0 = PAGES.reading;
+PAGES.reading = async () => {
+  await read0(); const tune = () => {
+    const art = $('.passage'); if (!art || art.dataset.t) return; art.dataset.t = 1; tapWords(art, art.onclick);
     const rd = $('#rd'); if (rd) {
       const i = [...$$('.pick button')].findIndex(b => b.getAttribute('aria-pressed') === 'true'), u = $$('.pick button')[i], paras = $$('p', art).slice(0, -1).map(p => p.textContent), id = 'bk' + hash(paras.join('')), qz = $('#qz');
       const show = () => { qz.innerHTML = ''; quiz(qz, id, S.baked[id], 'reading'); };
@@ -297,7 +300,7 @@ PAGES.speaking = () => {
 const home0 = PAGES.home;
 PAGES.home = () => {
   home0(); const due = jarItems().filter(x => x.due <= Date.now()).length;
-  $('.menu').closest('.sec').insertAdjacentHTML('afterend', `<section class="sec butterband"><div class="wrap"><div class="sec-h"><h2>On the bookshelf</h2><span class="hand">slow courses, one lesson at a time</span></div><div class="bks">${gBook('foundation')}${gBook('b2c1')}${wBook()}</div></div></section>`);
+  $('.menu').closest('.sec').insertAdjacentHTML('afterend', `<section class="sec butterband"><div class="wrap"><div class="sec-h"><h2>On the bookshelf</h2><span class="hand">slow courses, one lesson at a time</span></div><div class="bks">${gBook('foundation')}${gBook('b2c1')}${gBook('exam')}${wBook()}</div></div></section>`);
   $('.two').closest('.sec').insertAdjacentHTML('afterend', `<section class="sec"><div class="wrap duo"><a class="nook" href="#corner"><span class="room">${roomArt(S.own, S.wear)}</span><span class="nook-t"><b>Bơ’s corner</b><span>You have ${coins()} butter to spend on hats, lamps and tiny friends.</span></span></a><a class="nook" href="#jar" style="--c:#F6CFA6"><span class="nook-j">${cat({ ...SK.vocabulary.cat, neck: S.wear.neck })}</span><span class="nook-t"><b>The oops jar</b><span>${due ? `${due} little mistake${due > 1 ? 's' : ''} ready to review` : 'Câu sai sẽ vào đây rồi quay lại đúng lúc.'}</span></span></a></div></section>`);
 };
 
@@ -313,5 +316,5 @@ PAGES.home = () => {
   $('#rain').onclick = e => { if (src) { src.stop(); src = null; e.target.setAttribute('aria-pressed', false); e.target.classList.remove('sage'); return; }
     try { ctx = ctx || new AudioContext(); ctx.resume(); const n = ctx.sampleRate * 4, b = ctx.createBuffer(1, n, ctx.sampleRate), x = b.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { v = v * .97 + (Math.random() * 2 - 1) * .03; x[i] = v * 6 + (Math.random() < .0006 ? (Math.random() - .5) * .8 : 0); } for (let i = 0; i < 4000; i++) { const t = i / 4000; x[i] = x[i] * t + x[n - 4000 + i] * (1 - t); } src = ctx.createBufferSource(); src.buffer = b; src.loop = true; src.loopEnd = (n - 4000) / ctx.sampleRate; const g = ctx.createGain(), f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2600; g.gain.value = .22; src.connect(f).connect(g).connect(ctx.destination); src.start(); e.target.setAttribute('aria-pressed', true); e.target.classList.add('sage'); } catch (_) { src = null; toast('Trình duyệt này không phát được tiếng mưa'); } };
 }
-Toasty.boot();
+Toasty.kit = { load, inl, waiting, broken, party, hearBtn, tapWords, BOOKS, arr, gBook };
 })();

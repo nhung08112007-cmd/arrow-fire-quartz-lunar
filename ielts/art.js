@@ -12,7 +12,7 @@ const PROPS = {
   phones: `<path ${L} stroke-width="8" d="M24 112 C18 14 222 14 216 112"/><path fill="none" stroke="#C4D1BC" stroke-width="3" d="M24 112 C18 14 222 14 216 112"/><rect x="6" y="94" width="28" height="46" rx="13" ${F('#C4D1BC')}/><rect x="206" y="94" width="28" height="46" rx="13" ${F('#C4D1BC')}/>`,
   pencil: `<g transform="rotate(28 180 176)"><path ${F('#FBE18F')} d="M171 116 h20 v80 l-10 20 l-10 -20Z"/><path ${F('#F5D0D5')} d="M171 116 v-9 q10 -9 20 0 v9Z"/><path ${F('#fffdf8', 2.4)} d="M171 196 h20 l-10 20Z"/><path fill="${INK}" d="M178 209 h6 l-3 8Z"/></g>`,
   tea: `<path d="M106 176 q-8 -10 0 -18 q8 -8 0 -16 M130 176 q-8 -10 0 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/><path ${F('#C4D1BC')} d="M84 180 H152 C152 214 142 226 118 226 C94 226 84 214 84 180Z"/><path ${L} d="M152 190 c20 -4 20 22 -4 22"/><ellipse cx="118" cy="181" rx="33" ry="6" ${F('#B98352', 2.4)}/>`,
-  jar: `<rect x="86" y="172" width="68" height="56" rx="12" ${F('#fffdf8')}/><rect x="82" y="162" width="76" height="14" rx="6" ${F('#F5D0D5')}/><g font-family="Fredoka,sans-serif" font-weight="600" font-size="20" fill="${INK}"><text x="95" y="199" transform="rotate(-12 100 194)">a</text><text x="118" y="196">w</text><text x="101" y="220">z</text><text x="125" y="219" transform="rotate(14 130 214)">k</text></g>`,
+  jar: `<rect x="86" y="172" width="68" height="56" rx="12" ${F('#fffdf8')}/><rect x="82" y="162" width="76" height="14" rx="6" ${F('#F5D0D5')}/><g font-family="'Baloo 2',sans-serif" font-weight="600" font-size="20" fill="${INK}"><text x="95" y="199" transform="rotate(-12 100 194)">a</text><text x="118" y="196">w</text><text x="101" y="220">z</text><text x="125" y="219" transform="rotate(14 130 214)">k</text></g>`,
   sandwich: `<path ${F('#E8A87C')} d="M70 226 h100 v-9 h-100Z"/><path ${F('#F5D0D5')} d="M68 217 h104 v-9 h-104Z"/><path ${F('#C4D1BC')} d="M64 207 q8 9 16 0 q8 9 16 0 q8 9 16 0 q8 9 16 0 q8 9 16 0 q8 9 16 0 q8 9 16 0 l-6 -8 h-100Z"/><path ${F('#FBE18F')} d="M66 199 h108 l-14 9 l-16 -9Z"/><path ${F('#F3C98F')} d="M68 198 C66 172 174 172 172 198Z"/><path ${L} stroke-width="2.2" d="M100 186 l4 2 M122 182 l4 2 M142 188 l4 1"/>`
 };
 const PAWS = {
@@ -40,7 +40,7 @@ const cat = (o = {}) => `<svg class="cat" viewBox="${o.hat && o.hat !== 'none' ?
 
 /* cảnh bìa: Bơ nấu súp chữ cái */
 const jar = (x, c, h = 62) => `<rect x="${x}" y="${142 - h}" width="50" height="${h}" rx="10" ${F('#fffdf8')}/><path fill="${c}" d="M${x + 3} ${142 - h * .62} h44 v${h * .62 - 9} q0 6 -6 6 h-32 q-6 0 -6 -6Z"/><rect x="${x - 3}" y="${134 - h}" width="56" height="13" rx="5" ${F('#E8A87C')}/>`;
-const letter = (x, y, s, r, c, t) => `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" font-family="Fredoka,sans-serif" font-weight="600" font-size="${s}" fill="${c}" stroke="${INK}" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${t}</text>`;
+const letter = (x, y, s, r, c, t) => `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" font-family="'Baloo 2',sans-serif" font-weight="600" font-size="${s}" fill="${c}" stroke="${INK}" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${t}</text>`;
 const heroArt = (w = {}) => `<svg viewBox="0 0 680 560" role="img" aria-label="A round cat in a chef hat stirs a pot of alphabet soup">
  <g filter="url(#crayon)">
   <path ${F('#A67C5B')} d="M400 142 h262 v13 h-262Z"/>${jar(420, '#C4D1BC')}${jar(486, '#F5D0D5', 74)}${jar(552, '#FBE18F', 54)}

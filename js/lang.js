@@ -206,8 +206,8 @@ const Lang = {
     const g = ac.filter(r => r.kind === 'gclesson' && r.done).length, w = ac.filter(r => r.kind === 'iwlesson' && r.done).length;
     const days = Object.keys(s.days || {}).length, words = Object.keys(s.words || {}).length;
     return `<a class="toasty-card" href="ielts/index.html"><img src="ielts/cover.svg" alt="" width="200" height="190">
-      <span><b>Toasty · Bếp IELTS</b><small>Cả tiếng Anh ở một chỗ: 6 kỹ năng IELTS, ngữ pháp từ mất gốc đến C1, khoá Writing và gần 1.900 từ.</small>
-      <em>${g}/14 bài ngữ pháp</em><em>${w}/14 bài Writing</em><em>${words} từ đã gặp</em><em>${days} nhãn dán</em></span></a>`;
+      <span><b>Toasty · Bếp IELTS</b><small>Cả tiếng Anh ở một chỗ: 6 kỹ năng IELTS, ngữ pháp từ mất gốc đến C1, khoá Writing, hơn 2.000 từ và góc văn chương.</small>
+      <em>${g}/22 bài ngữ pháp</em><em>${w}/14 bài Writing</em><em>${words} từ đã gặp</em><em>${days} nhãn dán</em></span></a>`;
   },
   /* ---------- danh sách ngôn ngữ ---------- */
   home(view) {

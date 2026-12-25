@@ -88,7 +88,7 @@ const SK = {
   listening: { name: 'Listening', c: '#FBE18F', cat: { prop: 'phones', fur: 'milk', patch: '#8A6A52', wear: '#E8A87C', pat: 'stripe', eyes: 'shut' }, line: 'Forms, talks and dictation', say: 'ears open, shoulders soft~' },
   writing: { name: 'Writing', c: '#F5D0D5', cat: { prop: 'pencil', wear: '#C4D1BC', pat: 'stripe' }, line: 'A 14-lesson course and a desk', say: 'messy first drafts are welcome here' },
   speaking: { name: 'Speaking', c: '#E8A87C', cat: { prop: 'tea', fur: 'cocoa', wear: '#fffdf8' }, line: 'Cue cards, timers, your own voice', say: 'just tell me about it over tea~' },
-  vocabulary: { name: 'Vocabulary', c: '#F6CFA6', cat: { prop: 'jar', hat: false, fur: 'milk', patch: '#E8A87C', wear: '#C4D1BC' }, line: 'Nearly 1,900 words, four games', say: 'one word at a time~' },
+  vocabulary: { name: 'Vocabulary', c: '#F6CFA6', cat: { prop: 'jar', hat: false, fur: 'milk', patch: '#E8A87C', wear: '#C4D1BC' }, line: 'Over 2,000 words, four games', say: 'one word at a time~' },
   grammar: { name: 'Grammar', c: '#DDE3C8', cat: { prop: 'sandwich', wear: '#F5D0D5', eyes: 'shut' }, line: 'From the very basics up to C1', say: 'a good sentence has layers' }
 };
 $('#nav').innerHTML = Object.entries(SK).map(([k, s]) => `<a href="#${k}" style="--c:${s.c}">${s.name}</a>`).join('');
@@ -162,9 +162,9 @@ function today() { const k = Object.keys(SK), n = Math.floor(new Date().setHours
 function home() {
   const t = today(), d = S.days[dayKey()] || {}, next = t.find(k => !d[k]) || 'reading', all = studied(), idx = Object.fromEntries(all.map((k, i) => [k, i]));
   const mon = (new Date().getDay() + 6) % 7, n = streak();
-  const counts = { reading: `${READING.length} passages`, listening: `${LISTENING.length} recordings + dictation`, writing: `${WRITING.length} prompts`, speaking: `${SPEAKING.length} topics`, vocabulary: (n => `${n} word${n === 1 ? '' : 's'} met`)(Object.keys(S.words).length), grammar: `${GRAMMAR.length} quick bites, 14 lessons` };
+  const counts = { reading: `${READING.length} passages`, listening: `${LISTENING.length} recordings + dictation`, writing: `${WRITING.length} prompts`, speaking: `${SPEAKING.length} topics`, vocabulary: (n => `${n} word${n === 1 ? '' : 's'} met`)(Object.keys(S.words).length), grammar: `${GRAMMAR.length} quick bites, 22 lessons` };
   app.innerHTML = `
-  <section class="hero"><div class="wrap"><div class="hero-t"><h1>${(h => h < 5 ? 'Still up? Warm soup is here' : h < 12 ? 'Good morning, little chef' : h < 18 ? 'Good afternoon, little chef' : 'Good evening, little chef')(new Date().getHours())}</h1><p>Your cozy IELTS kitchen. Six skills, three slow courses, and butter to spend on Bơ’s corner.</p>
+  <section class="hero"><div class="wrap"><div class="hero-t"><h1>${(h => h < 5 ? 'Still up? Warm soup is here' : h < 12 ? 'Good morning, little chef' : h < 18 ? 'Good afternoon, little chef' : 'Good evening, little chef')(new Date().getHours())}</h1><p>Your cozy IELTS kitchen. Six skills, four slow courses, and butter to spend on Bơ’s corner.</p>
     <div class="row"><a class="btn go" href="#${next}">Start with ${SK[next].name.toLowerCase()}</a><a class="btn" href="#materials">Add my materials</a></div></div>
     <div class="hero-a"><span class="bub">cozy study mode!</span>${heroArt(S.wear)}</div></div></section>
   <section class="sec"><div class="wrap"><div class="sec-h"><h2><span class="mark">What shall we cook today?</span></h2><span class="hand">six little stations, no rush</span></div>
@@ -370,6 +370,7 @@ async function addFile(f) {
   if (['txt', 'md'].includes(ext)) Object.assign(o, { kind: 'text', text: await f.text() });
   else if (['csv', 'tsv'].includes(ext)) { o.kind = 'words'; o.text = await f.text(); if (!parseWords(o.text).length) throw 'không thấy dòng “từ, nghĩa” nào'; }
   else if (/^audio\//.test(f.type) || ['mp3', 'wav', 'm4a', 'ogg'].includes(ext)) Object.assign(o, { kind: 'audio', blob: f });
+  else if (ext === 'epub') Object.assign(o, await Toasty.kit.epub(f));
   else if (ext === 'pdf' || /^image\//.test(f.type)) Object.assign(o, { kind: 'doc', blob: f });
   else if (ext === 'json') { let p; try { p = JSON.parse(await f.text()); } catch (_) { throw 'tệp JSON bị lỗi cú pháp'; }
     if (!OKPACK[p?.module] || !Array.isArray(p.items) || !p.items.length) throw 'cần có "module" và "items"'; const bad = p.items.findIndex(x => !x || !OKPACK[p.module](x)); if (bad >= 0) throw `mục số ${bad + 1} thiếu trường bắt buộc`; Object.assign(o, { kind: 'pack', pack: p }); }
@@ -377,11 +378,11 @@ async function addFile(f) {
   try { await store('readwrite', s => s.add(o)); } catch (_) { throw 'trình duyệt không cho lưu, hoặc hết dung lượng'; }
 }
 async function materials() {
-  await files(); const WHERE = { text: ['Reading', 'reading'], words: ['Vocabulary', 'vocabulary'], audio: ['Listening', 'listening'] };
+  await files(); const WHERE = { text: ['Reading', 'reading'], words: ['Vocabulary', 'vocabulary'], audio: ['Listening', 'listening'], book: ['Reading nook', 'library'] };
   app.innerHTML = `<section class="lead" style="--c:#C4D1BC"><div class="wrap"><div class="lead-t"><h1>My materials</h1><p>Mỗi loại tệp tự vào đúng kỹ năng. Tệp chỉ lưu trong trình duyệt này, không gửi đi đâu.</p><span class="bub">what did you bring me?</span></div><div class="lead-a">${cat({ fur: 'cocoa', wear: '#FBE18F', prop: 'book' })}</div></div></section>
-  <div class="wrap work" style="padding-top:28px"><section class="stack"><div class="card"><div class="drop" id="dz"><h3>Drop files here</h3><label class="btn go" for="fi">Choose files</label><input type="file" id="fi" multiple accept=".txt,.md,.csv,.tsv,.mp3,.wav,.m4a,.ogg,.pdf,.json,image/*" style="position:absolute;opacity:0;width:1px;height:1px"><p class="small mute">.txt .md .csv .mp3 .pdf .json, ảnh</p></div><div id="ferr" role="alert"></div></div>
+  <div class="wrap work" style="padding-top:28px"><section class="stack"><div class="card"><div class="drop" id="dz"><h3>Drop files here</h3><label class="btn go" for="fi">Choose files</label><input type="file" id="fi" multiple accept=".txt,.md,.csv,.tsv,.mp3,.wav,.m4a,.ogg,.pdf,.epub,.json,image/*" style="position:absolute;opacity:0;width:1px;height:1px"><p class="small mute">.txt .md .csv .mp3 .pdf .epub .json, ảnh</p></div><div id="ferr" role="alert"></div></div>
    <div class="card"><h2>On the shelf</h2><div id="fl2"></div></div></section>
-   <section class="card dots"><h2>What goes where</h2><ul class="list"><li><b>.txt, .md</b> vào Reading. Cách đoạn bằng một dòng trống.</li><li><b>.csv, .tsv</b> vào Vocabulary. Mỗi dòng: từ, nghĩa, câu ví dụ.</li><li><b>.mp3, .wav</b> vào Listening, kèm chỗ ghi chú.</li><li><b>.pdf, ảnh</b> mở xem ngay tại trang này.</li><li><b>.json</b> là gói bài có câu hỏi và đáp án, cho cả 6 kỹ năng.</li></ul>
+   <section class="card dots"><h2>What goes where</h2><ul class="list"><li><b>.txt, .md</b> vào Reading. Cách đoạn bằng một dòng trống.</li><li><b>.csv, .tsv</b> vào Vocabulary. Mỗi dòng: từ, nghĩa, câu ví dụ.</li><li><b>.mp3, .wav</b> vào Listening, kèm chỗ ghi chú.</li><li><b>.epub</b> vào Reading nook, chia thành từng trang ngắn để đọc và tra từ.</li><li><b>.pdf, ảnh</b> mở xem ngay tại trang này.</li><li><b>.json</b> là gói bài có câu hỏi và đáp án, cho cả 6 kỹ năng.</li></ul>
    <details><summary>Mẫu gói .json</summary><pre>${esc(JSON.stringify({ module: 'reading', items: [{ title: 'My passage', min: 15, text: ['A First paragraph…', 'B Second paragraph…'], qs: [{ t: 'tfng', q: 'Statement', a: 'NG', why: 'Giải thích' }, { t: 'gap', q: 'Fill the ___', a: ['answer'], why: '' }, { t: 'mcq', q: 'Question?', o: ['one', 'two'], a: 0, why: '' }] }] }, null, 1))}</pre></details>
    <p class="hand" style="margin-top:14px">or send your files to Claude, and they come back as exercises~</p></section></div><div class="wrap" id="view" style="padding-bottom:50px"></div>`;
   const list = () => { $('#fl2').innerHTML = FILES.map(f => { const w = f.kind === 'pack' ? [SK[f.pack.module].name, f.pack.module] : WHERE[f.kind]; return `<div class="file"><b>${esc(f.name)}</b>${w ? `<a class="btn" href="#${w[1]}">Open in ${w[0]}</a>` : `<button class="btn" data-open="${f.id}">View</button>`}<button class="btn" data-del="${f.id}" aria-label="Remove ${esc(f.name)}">Remove</button></div>`; }).join('') || '<p style="margin-top:10px">Kệ còn trống. Tệp bạn thêm sẽ hiện ở đây.</p>'; };
