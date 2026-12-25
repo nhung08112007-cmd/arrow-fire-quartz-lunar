@@ -6,7 +6,7 @@ const view = $('#view'), pop = $('#pop'), dlg = $('#dlg');
 
 /* ---------- lưu tiến độ ---------- */
 const KEY = 'nyanko-chaya-v1';
-const S = { w: {}, quiz: {}, mn: {}, lu: {}, read: {}, seen: [], furi: true, slow: false, snd: true, last: '' };
+const S = { w: {}, quiz: {}, mn: {}, lu: {}, viet: {}, read: {}, seen: [], furi: true, slow: false, snd: true, last: '' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (_) {}
 const save = () => { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} Rec.put(); };
 /* mở trong Chữ-tchi thì chép tiến độ vào kho chung (IndexedDB 'chutchi', khoá 'acad', bản ghi 'CHAYA') để được sao lưu và đồng bộ cùng app */
@@ -33,9 +33,9 @@ addEventListener('pagehide', () => Rec.flush());
 /* gộp bản từ máy khác: con dấu lấy điểm cao, thẻ lấy lịch ôn xa hơn; bản cũ hơn lần xoá tiến độ thì bỏ qua */
 function merge(o) {
   if (!o || typeof o !== 'object' || (o.at || 0) < (S.reset || 0)) return;
-  if ((o.reset || 0) > (S.at || 0)) { S.w = {}; S.quiz = {}; S.mn = {}; S.lu = {}; S.read = {}; S.seen = []; S.reset = o.reset; }
+  if ((o.reset || 0) > (S.at || 0)) { S.w = {}; S.quiz = {}; S.mn = {}; S.lu = {}; S.viet = {}; S.read = {}; S.seen = []; S.reset = o.reset; }
   const both = (a, b = {}, f) => Object.entries(b).forEach(([k, v]) => a[k] = k in a ? f(a[k], v) : v);
-  both(S.w, o.w, (a, b) => (b.due || 0) > (a.due || 0) ? b : a); both(S.quiz, o.quiz, Math.max); both(S.mn, o.mn, Math.max); both(S.lu, o.lu, Math.max); both(S.read, o.read, a => a);
+  both(S.w, o.w, (a, b) => (b.due || 0) > (a.due || 0) ? b : a); both(S.quiz, o.quiz, Math.max); both(S.mn, o.mn, Math.max); both(S.lu, o.lu, Math.max); both(S.viet, o.viet, (a, b) => (b.at || 0) > (a.at || 0) ? b : a); both(S.read, o.read, a => a);
   S.seen = [...new Set([...S.seen, ...(o.seen || [])])]; if ((o.at || 0) > (S.at || 0) && o.last) S.last = o.last;
   S.at = Math.max(S.at || 0, o.at || 0); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {}
 }
@@ -345,7 +345,7 @@ function minna(n, sub) {
    <nav aria-label="Chuyển bài">${pr ? `<a class="btn" href="#minna-${pr.n}" aria-label="Về ${numVi(pr)}">← ${pr.n || 'Nhập môn'}</a>` : ''}${nx ? `<a class="btn" href="#minna-${nx.n}" aria-label="Sang ${numVi(nx)}">${nx.n} →</a>` : ''}</nav></header>
   <nav class="tabs" aria-label="Phần của bài">${T.map(([k, t]) => `<a href="#minna-${l.n}${k ? '-' + k : ''}" ${k === (sub || '') ? 'aria-current="true"' : ''}>${t}${S.lu[l.n + k] === 3 || (k === 'bai' && mpassed(l)) ? `<i class="paw">${Art.pawstamp()}</i>` : ''}</a>`).join('')}</nav><div id="mb"></div>`;
   ({ bunpou: mGram, kaiwa: mTalk, bai: mBai, kiku: mKiku, yomu: mYomu }[sub] || mWords)(l, $('#mb'));
-  if (IN_APP || window.KHO) Shelf.strip(l.n, sub || '', $('.mhead', view), { hush, box });
+  if (IN_APP || window.KHO) Shelf.strip(l.n, sub || '', $('.tabs', view), { hush, ruby, get: k => S.viet[k]?.t || [], set: (k, t) => { if (!t.length && !S.viet[k]) return; S.viet[k] = { at: Date.now(), t }; save(); } });
   const tb = $('.tabs', view), on = $('[aria-current]', tb); if (on) tb.scrollLeft = on.offsetLeft + on.offsetWidth - tb.offsetLeft - tb.clientWidth + 12;
 }
 
@@ -698,7 +698,7 @@ document.addEventListener('click', e => {
       case 'rnext': { rq.i++; const R = reading(rq.id); if (!rq.qs[rq.i] && !rq.bad && !S.read[R.id]) { S.read[R.id] = 1; save(); thunk(true); } return paintRQ(R); }
       case 'rredo': rq = null; return dokkai(location.hash.split('-')[1]), $('#rq').scrollIntoView({ block: 'nearest' });
       case 'reset': return box('<h2>Xoá hết tiến độ?</h2><p>Con dấu, sticker và mức nhớ của mọi thẻ sẽ mất, không lấy lại được.</p><button class="btn red" id="wipe">Xoá hết</button>');
-      case 'wipe': S.w = {}; S.quiz = {}; S.mn = {}; S.lu = {}; S.read = {}; S.seen = []; S.last = ''; LQ = {}; S.reset = Date.now(); Q = rq = null; deck.key = ''; save(); dlg.close(); tour(); return note('Đã xoá. Quán lại mở cửa ngày đầu tiên!');
+      case 'wipe': S.w = {}; S.quiz = {}; S.mn = {}; S.lu = {}; S.viet = {}; S.read = {}; S.seen = []; S.last = ''; LQ = {}; S.reset = Date.now(); Q = rq = null; deck.key = ''; save(); dlg.close(); tour(); return note('Đã xoá. Quán lại mở cửa ngày đầu tiên!');
     }
     return;
   }

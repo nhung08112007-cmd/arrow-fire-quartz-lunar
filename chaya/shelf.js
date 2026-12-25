@@ -95,53 +95,100 @@ async function cabinet(view, msg = '') {
 const DECK = `<svg class="art cass" viewBox="0 0 120 80" aria-hidden="true"><g stroke="#4A3728" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="5" width="112" height="70" rx="13" fill="#F3C4B2"/><rect x="14" y="12" width="92" height="42" rx="9" fill="#FFFDF6"/><path d="M22,20 H98" stroke="#DE9282"/><rect x="28" y="26" width="64" height="23" rx="11" fill="#F8E2B0"/><g class="reel"><circle cx="41" cy="37.5" r="7.5" fill="#FFFDF6"/><path d="M41,30 V45 M33.5,37.5 H48.5" stroke-width="1.8"/></g><g class="reel"><circle cx="79" cy="37.5" r="7.5" fill="#FFFDF6"/><path d="M79,30 V45 M71.5,37.5 H86.5" stroke-width="1.8"/></g><path d="M56,36 q2,3 4,0 q2,3 4,0" fill="none" stroke-width="2"/><path d="M32,75 L37,61 H83 L88,75Z" fill="#E3A08F"/></g></svg>`;
 const au = new Audio(); let url = '', st = { rate: 1, loop: false };
 const stop = () => { if (!au.paused) au.pause(); };
-const PART = { '': [0, 1, 'sgk', 0], bunpou: [1, 6, 'sgk', 0], kaiwa: [6, 7, 'sgk', 1], kiku: [0, 0, 'nghe', 0], yomu: [0, 0, 'doc', 0], bai: [0, 0, 'bt', 0] };
 const mmss = t => isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '0:00';
+/* trang sách của từng tab: [tên, sách, từ trang, tới trang] */
+function pages(n, sub) {
+  if (!n) return sub ? [] : [['Nhập môn', 'sgk', 18, 21]];
+  const p = SGK[n], m = MON[n], end = (SGK[n + 1] || 240) - 1;
+  return ({
+    bunpou: [['Mẫu câu và ví dụ', 'sgk', p, p], ['Luyện A', 'sgk', p + 2, p + 2]],
+    kaiwa: [['Hội thoại', 'sgk', p + 1, p + 1], ['Luyện C', 'sgk', m - 1, m - 1]],
+    kiku: [['Sách nghe', 'nghe', 8 + 2 * n, 9 + 2 * n], ['Nghe cuối bài', 'sgk', m, m], ['Lời băng', 'nghe', LOI[n], LOI[n + 1] || 120]],
+    yomu: [['Bài đọc', 'doc', DOC[n], (DOC[n + 1] || 87) - 1]],
+    bai: [['Luyện B', 'sgk', p + 3, m - 2], ['Luyện C', 'sgk', m - 1, m - 1], ['Bài tập cuối bài', 'sgk', m, end], ['Vở bài tập', 'bt', BT[n], n === 1 ? 3 : (BT[n + 1] || 66) - 1]],
+  })[sub] || [];
+}
+function tapesOf(n, sub) {
+  const G = tapes(n); if (!n) return sub ? [] : G[0][1];
+  const main = G[0][1], end = G[1][1].map(x => [x[0], 'Cuối bài ' + x[1].slice(4), x[2], x[3]]);
+  return { '': main.slice(0, 1), bunpou: main.slice(1, 3), kaiwa: [main[6], ...main.slice(3, 6)], kiku: [...G.slice(2).flatMap(g => g[1]), ...end], bai: [...main.slice(3, 6), ...end] }[sub] || [];
+}
+/* ui: { hush, ruby, get(trang), set(trang, chữ) } */
 async function strip(n, sub, host, ui) {
   const K = await keys(); if (!host.isConnected || !K.size) return;
-  const P = PART[sub], G = tapes(n), T = (!n ? G[0][1] : sub === 'kiku' ? G.slice(1).flatMap(g => g[1].map(x => [x[0], (g[0] === 'Bài tập nghe cuối bài' ? 'Cuối bài · ' : '') + x[1], x[2], x[3]])) : G[0][1].slice(P[0], P[1])).filter(x => K.has('tape:' + x[0]));
-  const at = BOOKS[P[2]].at(n) + P[3], hasB = K.has('book:' + P[2]) && BOOKS[P[2]].at(n); if (!T.length && !hasB) return;
-  const e = document.createElement('section'); e.className = 'cassette'; e.setAttribute('aria-label', 'Băng và sách của bạn');
-  e.innerHTML = `${DECK}<div class="cbody">${T.length ? `<div class="tl">${T.map((x, i) => `<button data-tp="${i}">${x[1]}</button>`).join('')}</div><div class="ctl"><button class="btn red" data-c="play">Phát</button><button class="btn" data-c="back" aria-label="Lùi 5 giây">↺ 5</button><input type="range" min="0" max="100" value="0" step=".1" aria-label="Vị trí băng"><span class="tm">0:00</span><button class="btn" data-c="rate">×${st.rate}</button><button class="btn" data-c="loop" aria-pressed="${st.loop}"><i class="dot"></i>Lặp</button></div>` : '<p>Cuốn sách của bạn có trang cho phần này.</p>'}</div>${hasB ? `<button class="btn y" data-c="page">Trang sách</button>` : ''}`;
+  const T = tapesOf(n, sub).filter(x => K.has('tape:' + x[0])), B = pages(n, sub).filter(x => K.has('book:' + x[1])); if (!T.length && !B.length) return;
+  const e = document.createElement('section'); e.className = B.length ? 'collage sachin' : 'cassette'; e.setAttribute('aria-label', 'Giáo trình của bài');
+  const deck = T.length ? `${DECK}<div class="cbody"><div class="tl">${T.map((x, i) => `<button data-tp="${i}">${x[1]}</button>`).join('')}</div><div class="ctl"><button class="btn red" data-c="play">Phát</button><button class="btn" data-c="back" aria-label="Lùi 5 giây">↺ 5</button><button class="btn" data-c="rate">×${st.rate}</button><button class="btn" data-c="loop" aria-pressed="${st.loop}"><i class="dot"></i>Lặp</button><input type="range" id="tua" min="0" max="100" value="0" step=".1" aria-label="Vị trí băng"><span class="tm">0:00</span></div></div>` : '';
+  e.innerHTML = !B.length ? deck : `<div class="cell kraft pgc"><div class="tl sec">${B.map((x, i) => `<button data-s="${i}">${x[0]}</button>`).join('')}</div><div class="pgv"><div class="pgw"><p class="wait">Đang mở sách…</p></div></div>
+    <div class="row pgn"><button class="btn" data-g="-1" aria-label="Trang trước">←</button><b id="pn"></b><button class="btn" data-g="1" aria-label="Trang sau">→</button><button class="btn" data-z aria-pressed="false">Phóng to</button></div></div>
+    <div class="cell ging-y side"><div class="stick">${deck ? `<div class="cassette in">${deck}</div>` : ''}<div class="slip how"><b>Viết thẳng lên trang</b><p>Bấm vào chỗ trống trên trang sách rồi gõ đáp án. Chữ bạn viết được giữ lại cho lần sau.</p><button class="btn" data-wipe hidden>Xoá chữ ở trang này</button></div>
+    <div class="slip tra"><label for="tra"><b>Tra từ của bài</b></label><input id="tra" type="search" placeholder="Gõ kana, chữ Hán hoặc nghĩa" autocomplete="off"><ul></ul></div></div></div>`;
   host.after(e);
-  const $ = s => e.querySelector(s), sl = $('input'); let cur = -1;
-  const paint = () => { if (!e.isConnected) return; const on = !au.paused; e.classList.toggle('on', on); if (!sl) return; $('[data-c=play]').textContent = on ? 'Dừng' : 'Phát'; };
+  const $ = s => e.querySelector(s), $$ = s => [...e.querySelectorAll(s)], sl = $('#tua'); let cur = -1, turn = () => {};
   if (sl) {
-    au.onplay = au.onpause = au.onended = paint; au.ontimeupdate = () => { if (cur < 0) return; sl.value = au.duration ? au.currentTime / au.duration * 100 : 0; $('.tm').textContent = mmss(au.currentTime) + ' / ' + mmss(au.duration); };
+    au.onplay = au.onpause = au.onended = () => { const on = !au.paused; ($('.cassette') || e).classList.toggle('on', on); $('[data-c=play]').textContent = on ? 'Dừng' : 'Phát'; };
+    au.ontimeupdate = () => { if (cur < 0) return; sl.value = au.duration ? au.currentTime / au.duration * 100 : 0; $('.tm').textContent = mmss(au.currentTime) + ' / ' + mmss(au.duration); };
     sl.oninput = () => { if (cur >= 0 && au.duration) au.currentTime = sl.value / 100 * au.duration; };
   }
   const play = async i => {
-    $('.tm').textContent = 'Đang mở…'; let b; try { b = await read('tape:' + T[i][0]); } catch (_) { return $('.tm').textContent = 'Chưa mở được, bấm lại nhé'; } if (!e.isConnected) return; ui.hush(); cur = i; if (url) URL.revokeObjectURL(url);
-    au.src = url = URL.createObjectURL(b.type ? b : new Blob([b], { type: 'audio/mpeg' })); au.playbackRate = au.defaultPlaybackRate = st.rate; au.loop = st.loop;
-    e.querySelectorAll('[data-tp]').forEach((t, k) => t.toggleAttribute('data-on', k === i)); au.play().catch(() => {});
+    cur = i; $$('[data-tp]').forEach((t, k) => t.toggleAttribute('data-on', k === i)); turn(T[i][2], T[i][3]); $('.tm').textContent = 'Đang mở…'; let b;
+    try { b = await read('tape:' + T[i][0]); } catch (_) { return $('.tm').textContent = 'Chưa mở được, bấm lại nhé'; }
+    if (!e.isConnected || cur !== i) return; ui.hush(); if (url) URL.revokeObjectURL(url);
+    au.src = url = URL.createObjectURL(b.type ? b : new Blob([b], { type: 'audio/mpeg' })); au.playbackRate = au.defaultPlaybackRate = st.rate; au.loop = st.loop; au.play().catch(() => {});
   };
-  e.onclick = ev => {
-    const b = ev.target.closest('button'); if (!b) return; const d = b.dataset; ev.stopPropagation();
+  e.addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return; const d = b.dataset; if (!d.tp && !d.c) return; ev.stopPropagation();
     if (d.tp) return play(+d.tp);
-    if (d.c === 'play') return cur < 0 ? play(0) : au.paused ? (ui.hush(), au.play()) : au.pause();
+    if (d.c === 'play') return cur < 0 ? play(0) : au.paused ? (ui.hush(), au.play().catch(() => {})) : au.pause();
     if (d.c === 'back') au.currentTime = Math.max(0, au.currentTime - 5);
     if (d.c === 'rate') { st.rate = { 1: .75, .75: .6, .6: 1.25, 1.25: 1 }[st.rate]; b.textContent = '×' + st.rate; au.playbackRate = au.defaultPlaybackRate = st.rate; }
     if (d.c === 'loop') { st.loop = au.loop = !st.loop; b.setAttribute('aria-pressed', st.loop); }
-    if (d.c === 'page') { const x = T[cur]; page(P[2], x && x[2] === P[2] ? x[3] : at, n, ui); }
-  };
+  });
+  if (B.length) turn = bookIn(e, B, n, ui);
 }
-/* một trang sách trong khung của quán */
-function page(k, p, n, ui) {
-  const first = p; ui.box(`<h2>${BOOKS[k].t}</h2><div class="row"><button class="btn" data-g="-1" aria-label="Trang trước">←</button><span id="pn">Đang mở…</span><button class="btn" data-g="1" aria-label="Trang sau">→</button><button class="btn" data-z aria-pressed="false">Phóng to</button>${k === 'nghe' ? '<button class="btn" data-loi>Lời băng</button>' : ''}</div><div class="pgv" id="sheet"></div>`);
-  const dlg = document.querySelector('#dlg'), $ = s => dlg.querySelector(s), sh = $('#sheet'); let seq = 0, z = 1;
-  const draw = async () => {
-    const me = ++seq;
-    try {
-      const d = await book(k); p = Math.min(d.numPages, Math.max(1, p)); const g = await d.getPage(p); if (me !== seq || !sh.isConnected) return;
-      const w = sh.clientWidth * z, dpr = Math.min(2, devicePixelRatio || 1), v = g.getViewport({ scale: w / g.getViewport({ scale: 1 }).width * dpr }), c = document.createElement('canvas');
-      c.width = v.width; c.height = v.height; c.style.width = w + 'px'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${BOOKS[k].t}, trang ${p}`);
-      const x = c.getContext('2d'); await g.render({ canvasContext: x, viewport: v }).promise;
-      /* nhuộm trang scan cho hợp quán: mực nâu trên giấy kem */
-      [['lighten', '#4A3728'], ['multiply', '#FFFBF1']].forEach(([m, f]) => { x.globalCompositeOperation = m; x.fillStyle = f; x.fillRect(0, 0, c.width, c.height); }); if (me === seq && sh.isConnected) { sh.replaceChildren(c); $('#pn').textContent = `Trang ${p}/${d.numPages}`; }
-    } catch (_) { if (me === seq && $('#pn')) $('#pn').textContent = 'Không mở được cuốn này. Bạn thử cất lại tệp nhé.'; }
+/* phần sách trong trang: cắt lề, nhuộm giấy, gõ chữ lên trang, tra từ */
+function bookIn(e, B, n, ui) {
+  const $ = s => e.querySelector(s), $$ = s => [...e.querySelectorAll(s)], w = $('.pgw'); let s = 0, p = B[0][2], z = 1, seq = 0, crop = null;
+  const id = () => B[s][1] + '-' + p, keep = () => { ui.set(id(), [...w.querySelectorAll('input')].filter(i => i.value.trim()).map(i => [+i.dataset.x, +i.dataset.y, i.value.trim()])); $('[data-wipe]').hidden = !ui.get(id()).length; };
+  const pen = (x, y, t = '') => {
+    const i = document.createElement('input'); i.className = 'pen'; i.lang = 'ja'; i.value = t; i.dataset.x = x; i.dataset.y = y; i.setAttribute('aria-label', 'Chữ viết trên trang'); i.autocomplete = 'off';
+    i.style.left = (x - crop.x) / crop.w * 100 + '%'; i.style.top = (y - crop.y) / crop.h * 100 + '%';
+    const fit = () => i.style.width = Math.max(2.5, [...i.value].reduce((a, c) => a + (c.charCodeAt(0) > 0x2E7F ? 1.05 : .62), 0) + .6) + 'em'; fit();
+    i.oninput = () => { fit(); keep(); }; i.onblur = () => { if (!i.value.trim()) i.remove(); keep(); }; i.onkeydown = k => { k.stopPropagation(); if (k.key === 'Enter' && !k.isComposing || k.key === 'Escape') i.blur(); };
+    w.append(i); return i;
   };
-  dlg.firstElementChild.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.g) p += +b.dataset.g; else if ('z' in b.dataset) { z = z > 1 ? 1 : 1.8; b.setAttribute('aria-pressed', z > 1); } else if ('loi' in b.dataset) { const l = p >= 65; p = l ? first : LOI[n]; b.textContent = l ? 'Lời băng' : 'Về trang bài'; } else return; draw(); });
-  draw();
+  const draw = async () => {
+    const me = ++seq, at = id(), R = B[s]; $$('[data-s]').forEach((b, k) => b.toggleAttribute('data-on', k === s)); $('#pn').textContent = R[3] > R[2] ? `${p - R[2] + 1}/${R[3] - R[2] + 1}` : '';
+    $('[data-g="-1"]').disabled = s === 0 && p === R[2]; $('[data-g="1"]').disabled = s === B.length - 1 && p === R[3];
+    try {
+      const d = await book(R[1]), g = await d.getPage(Math.min(p, d.numPages)); if (me !== seq || !e.isConnected) return;
+      const cw = Math.max(300, $('.pgv').clientWidth) * z, v0 = g.getViewport({ scale: 1 }), v = g.getViewport({ scale: Math.min(2600, cw * 1.25 * Math.min(2, devicePixelRatio || 1)) / v0.width }), c = document.createElement('canvas');
+      c.width = v.width; c.height = v.height; await g.render({ canvasContext: c.getContext('2d'), viewport: v }).promise; if (me !== seq || !e.isConnected) return;
+      crop = trim(c); const o = document.createElement('canvas'); o.width = crop.w * c.width; o.height = crop.h * c.height; const x = o.getContext('2d'); x.drawImage(c, -crop.x * c.width, -crop.y * c.height);
+      [['lighten', '#4A3728'], ['multiply', '#FFFBF1']].forEach(([m, f]) => { x.globalCompositeOperation = m; x.fillStyle = f; x.fillRect(0, 0, o.width, o.height); });
+      o.setAttribute('role', 'img'); o.setAttribute('aria-label', `${BOOKS[R[1]].t}, trang ${p}`); w.style.width = z * 100 + '%'; w.style.setProperty('--k', z); w.replaceChildren(o); w.dataset.p = at;
+      ui.get(at).forEach(t => pen(...t)); $('[data-wipe]').hidden = !ui.get(at).length;
+    } catch (_) { if (me === seq && e.isConnected) w.innerHTML = '<p class="wait">Chưa mở được trang này. Bạn bấm lại giúp mình nhé.</p>'; }
+  };
+  w.addEventListener('click', ev => { if (ev.target.tagName !== 'CANVAS' || !crop) return; const r = ev.target.getBoundingClientRect(); pen(+(crop.x + (ev.clientX - r.left) / r.width * crop.w).toFixed(4), +(crop.y + (ev.clientY - r.top) / r.height * crop.h).toFixed(4)).focus({ preventScroll: true }); });
+  e.addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.s) { s = +d.s; p = B[s][2]; } else if (d.g) { p += +d.g; if (p > B[s][3]) p = B[++s][2]; else if (p < B[s][2]) p = B[--s][3]; }
+    else if ('z' in d) { z = z > 1 ? 1 : 1.6; b.setAttribute('aria-pressed', z > 1); b.textContent = z > 1 ? 'Thu nhỏ' : 'Phóng to'; }
+    else if ('wipe' in d) { if (!d.sure) { d.sure = 1; b.textContent = 'Bấm lần nữa để xoá'; return; } delete d.sure; b.textContent = 'Xoá chữ ở trang này'; w.querySelectorAll('input').forEach(i => i.remove()); keep(); return; } else return;
+    ev.stopPropagation(); $('.pgv').scrollTo(0, 0); draw();
+  });
+  const W = MN.lessons[n].words, bare = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'), q = $('#tra');
+  q.oninput = () => { const t = bare(q.value.trim()); $('.tra ul').innerHTML = !t ? '' : W.filter(x => bare(x.kana + ' ' + (x.kj || '') + ' ' + x.ro + ' ' + x.vi).includes(t)).slice(0, 6).map(x => `<li><b lang="ja">${ui.ruby(x.jp)}</b><span>${x.vi}</span></li>`).join('') || '<li>Không có trong bài này.</li>'; };
+  q.onkeydown = k => k.stopPropagation(); draw();
+  return (k, at) => { const i = B.findIndex(x => x[1] === k && at >= x[2] && at <= x[3]); if (i >= 0 && (i !== s || p !== at)) { s = i; p = at; draw(); } };
+}
+/* khung chữ thật trên trang scan (tỉ lệ 0–1), bỏ lề trắng và hạt bụi */
+function trim(c) {
+  const W = 240, H = Math.round(W * c.height / c.width), t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, W, H);
+  const D = x.getImageData(0, 0, W, H).data, C = Array(W).fill(0), R = Array(H).fill(0); for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) if (D[(y * W + i) * 4] < 200) { C[i]++; R[y]++; }
+  const f = a => a.findIndex(v => v > 1), l = a => a.length - 1 - [...a].reverse().findIndex(v => v > 1), x0 = f(C), y0 = f(R); if (x0 < 0 || y0 < 0) return { x: 0, y: 0, w: 1, h: 1 };
+  const a = Math.max(0, x0 - 6) / W, b = Math.max(0, y0 - 6) / H; return { x: a, y: b, w: Math.min(W, l(C) + 7) / W - a, h: Math.min(H, l(R) + 7) / H - b };
 }
 window.Shelf = { cabinet, strip, stop, tapes };
 }
