@@ -10,7 +10,7 @@
 (() => {
   const K = '#2a2346';
   const FL = 212;                 // vạch chân tường / bắt đầu sàn
-  const S = (w = 3.4) => `stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const S = (w = 3.4) => `stroke="${K}" stroke-width="${+(w * .62).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round"`;
   const g = (x, y, inner, sc = 1) => `<g transform="translate(${x} ${y}) scale(${sc})">${inner}</g>`;
   /* nhân vật đặt theo điểm chân (x giữa, y mặt sàn) */
   const who = (name, x, y, sc = .82, mood = 'joy', flip = false) => {
@@ -77,7 +77,7 @@
       <rect x="0" y="0" width="480" height="${FL}" fill="${wall}"/><rect x="0" y="0" width="480" height="${FL}" fill="url(#${id}s)"/>
       <rect x="0" y="${FL}" width="480" height="${300 - FL}" fill="${floor}"/>
       ${[FL + 20, FL + 44, FL + 70].map(y => `<path d="M0 ${y} h480" stroke="${K}" stroke-width="1.6" opacity=".14"/>`).join('')}
-      <rect x="0" y="${FL - 10}" width="480" height="12" fill="#fff" opacity=".55"/><path d="M0 ${FL - 10} h480 M0 ${FL + 2} h480" stroke="${K}" stroke-width="3"/>
+      <rect x="0" y="${FL - 10}" width="480" height="12" fill="#fff" opacity=".55"/><path d="M0 ${FL - 10} h480 M0 ${FL + 2} h480" stroke="${K}" stroke-width="1.8"/>
       ${rugC ? rug(250, 230, rugC) : ''}${inner}</svg>`;
     return `<svg class="art scene-svg" viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round">
       <defs><clipPath id="${id}"><rect x="14" y="14" width="452" height="272" rx="40"/></clipPath>
@@ -86,11 +86,11 @@
         <rect x="0" y="0" width="480" height="${FL}" fill="${wall}"/><rect x="0" y="0" width="480" height="${FL}" fill="url(#${id}s)"/>
         <rect x="0" y="${FL}" width="480" height="${300 - FL}" fill="${floor}"/>
         ${[FL + 20, FL + 44, FL + 70].map((y, i) => `<path d="M0 ${y} h480" stroke="${K}" stroke-width="1.6" opacity=".14"/>${[0, 1, 2, 3, 4, 5].map(j => `<path d="M${(j * 96 + i * 40) % 480} ${y - (i ? 24 : 20)} v${i ? 24 : 20}" stroke="${K}" stroke-width="1.6" opacity=".12"/>`).join('')}`).join('')}
-        <rect x="0" y="${FL - 10}" width="480" height="12" fill="#fff" opacity=".55"/><path d="M0 ${FL - 10} h480 M0 ${FL + 2} h480" stroke="${K}" stroke-width="3"/>
+        <rect x="0" y="${FL - 10}" width="480" height="12" fill="#fff" opacity=".55"/><path d="M0 ${FL - 10} h480 M0 ${FL + 2} h480" stroke="${K}" stroke-width="1.8"/>
         ${rugC ? rug(250, 230, rugC) : ''}
         ${inner}
       </g>
-      <rect x="14" y="14" width="452" height="272" rx="40" fill="none" stroke="${K}" stroke-width="6"/>
+      <rect x="14" y="14" width="452" height="272" rx="40" fill="none" stroke="${K}" stroke-width="3"/>
     </svg>`;
   }
 
@@ -235,5 +235,7 @@
       <path d="M374 ${FL - 50} l-4 -4 M394 ${FL - 50} l4 -4 M376 ${FL - 24} l-3 3 M392 ${FL - 24} l3 3" ${S(3)}/>`)}
     ${who('star', 150, FL + 44, .78, 'joy')}`, '#fff3c4');
 
-  Art.scene = (kind, o = {}) => { BARE = !!(o && o.bare); try { return (ROOMS[kind] || ROOMS.write)(); } finally { BARE = false; } };
+  /* màu phấn + bộ lọc sáp phủ cả cảnh, như bìa Toasty */
+  const crayon = s => Cozy.soft(s).replace(/^(<svg[^>]*>)([\s\S]*)<\/svg>$/, (m, a, b) => a + Cozy.wrap(b, 'l') + '</svg>');
+  Art.scene = (kind, o = {}) => { BARE = !!(o && o.bare); try { return crayon((ROOMS[kind] || ROOMS.write)()); } finally { BARE = false; } };
 })();

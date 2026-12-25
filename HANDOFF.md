@@ -59,6 +59,21 @@ App cá nhân tiếng Việt, viết bằng JS thuần, lưu dữ liệu bằng 
   - `js/lang*.js` — lớp học, sách › bài › phần, thẻ ôn lặp lại ngắt quãng (SRS).
   - `js/packs.js` — gói từ dựng sẵn, gồm Minna N5 và HSK 3.0 cấp 1–9 (`js/data/hsk3.js` cấp 1–4 + ngữ pháp; `js/data/hsk59.js` cấp 5–9, sinh bằng `tools/dao/build-cards.js`, chưa có ngữ pháp).
 
+## Phong cách giao diện (12/2026): màu kẹo gốc, nét vẽ mềm
+
+Người dùng thích **màu cũ** của app (tím than, vàng, hồng, xanh kẹo), chỉ chê nét vẽ và đồ họa thô. Đã thử đổi sang nâu và màu phấn: họ không chọn. Vậy giữ màu, làm mềm hình: viền mảnh 2px, bóng đổ thẳng xuống, nhân vật mặt bè kiểu Toasty, nét sáp mịn.
+- Màu ở `:root` trong `css/style.css`; `--edge`, `--edge2` là bóng. `css/cozy.css` nạp sau cùng, chỉ chỉnh hình khối.
+- Tranh SVG đi qua `Cozy.soft()` (đầu `js/art.js`): loang nhẹ trên chính màu gốc; `Cozy.wrap()` thêm bộ lọc sáp (độ gồ và hạt chỉnh ở ba dòng `crayon(...)`). Nhân vật ở `js/art-tama.js`, phòng ở `js/rooms.js`.
+- `Art.ico(tên)` là biểu tượng thanh trên; `Art.badge(cờ)` thay cờ emoji (Windows không hiện cờ).
+
+### Lễ hội (đầu trang Sảnh)
+
+Người dùng đã chê bản "theme mùa" (đổi màu trời, rải icon nhỏ, hoa lá rơi) là xấu và chọn hướng này: **mỗi lễ một cảnh lớn vẽ kỹ**, nhân vật to, có đất đứng, có ánh sáng. Lễ mới cũng phải làm ở mức đó.
+- `js/fest-kit.js` (FK): đồ vẽ chung, đồ mặc `W`, `FK.draw(cảnh)`. `js/fest-scenes.js`: 8 cảnh 1600×640 và chân dung `FACES`. `js/fest.js` (Fest): ngày lễ, `settings.fest` = `auto | tên lễ | off`, mục Lễ hội trong Cài đặt.
+- Khung chào che vùng x 190–900, y 50–410 của tranh: để điểm nhấn bên phải. Điện thoại chỉ hiện x 660–1600.
+- `ground` trong `Fest.LIST` là màu mép dưới tranh, nối xuống nền sau ngôi nhà.
+- `TAMA.mascot` có `bare` (bỏ mũ), `free` (không cầm bút), `coat` (màu áo) để mặc đồ khác.
+
 ## Game "Đảo Gọi Tên" (thư mục `dao/`, bản chơi thử)
 
 Game nuôi thú + sinh tồn học từ HSK 3.0; vào từ thẻ ở khu Ngoại ngữ (`Lang.daoCard` trong `js/lang.js`), cạnh thẻ Kotoba. Nhân vật, tên, hình đều là bản gốc (Mầm, cô Bông, chú Cộc).
@@ -219,7 +234,7 @@ Người dùng yếu nhất Writing và Speaking, đã quên ngữ pháp → là
 - `js/games.js`: thẻ của mọi game (Thư Chậm, Đảo Gọi Tên, Kotoba). Thêm game thì thêm thẻ vào `Games.section()`; thêm vụ hay từ cho Thư Chậm thì sửa `CASES`, `WORDS` trong `thu()`.
 
 ## Game Thư Chậm (`thu/`)
-- Game phá án học từ HSK 3, đã có 5 vụ (60 từ chính). Tệp: `art.js` (vẽ bằng lệnh), `case1.js` đến `case5.js` (từ, lời thoại, vụ án), `game.js` (máy chơi, không chứa nội dung riêng của vụ nào), `gloss.js` và `font.css` (sinh bằng `tools/thu/build.py`, chạy lại mỗi khi sửa lời thoại hay chữ trong `game.js`).
+- Game phá án học từ HSK 3, đã có 7 vụ (84 từ chính). Tệp: `art.js` (vẽ bằng lệnh), `case1.js` đến `case7.js` (từ, lời thoại, vụ án), `game.js` (máy chơi, không chứa nội dung riêng của vụ nào), `gloss.js` và `font.css` (sinh bằng `tools/thu/build.py`, chạy lại mỗi khi sửa lời thoại hay chữ trong `game.js`).
 - Thêm vụ: tạo `caseN.js` gán `CASES[N]` theo mẫu `case3.js`, nạp trong `index.html` trước `game.js`, sửa `CASES` và `WORDS` trong `js/games.js`; cảnh mới thêm vào `SCENE` và `HOT` (khoá của `HOT` phải khớp `look`), nhân vật mới thêm vào `CAST` (bán thân) và `FULL` (toàn thân).
 - Cảnh thường: nhân vật toàn thân; cắt cảnh: bán thân (cờ `near`).
 - Thử: `node tools/thu/test.js [thư mục ảnh | -] [rộng] [cao] [vụ]` tự chơi hết vụ và ba thư ôn. Tiến độ ở `localStorage['thu-cham-v1']`.

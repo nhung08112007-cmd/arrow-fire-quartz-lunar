@@ -443,3 +443,5 @@ footer>span{width:44px;color:var(--ink)}
 .vr,.vend{grid-column:1/-1}.vr>div{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}.vend .row{margin:0;justify-content:center}.vend .credit{text-align:center}
 @media(max-width:700px){.vr>div{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:901px){.ystk{position:sticky;top:14px}.collage.yo{overflow:visible}.yo>.kraft{border-radius:0 0 0 24px}.yo>.ging-b{border-radius:0 24px 24px 0}.vo>.dots>.vsheet{position:sticky;top:14px}.collage.vo{overflow:visible}.vo .vr{border-radius:24px 24px 0 0}.vo .vend{border-radius:0 0 24px 24px}}
+/* chỗ trộn tiếng Việt với tiếng Nhật: Nunito trước (font Nhật thiếu ư ơ ệ…), chữ Nhật tự rơi về Zen Maru Gothic */
+.g h2,.g li [lang=ja],.find input,.ty input{font-family:var(--f)}.g h2{font-weight:800}

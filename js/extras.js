@@ -126,10 +126,10 @@ const Pet = {
   },
   page(view) {
     const p = this.tick(); const st = this.stage(); const next = STAGES[STAGES.indexOf(st) + 1];
-    const meter = (l, v, c, ic) => `<div class="meter"><span>${ic} ${l}</span><div class="m-bar"><i style="width:${v}%;background:${c}"></i></div><b>${Math.round(v)}</b></div>`;
+    const meter = (l, v, c, ic) => `<div class="meter"><span>${ic} ${l}</span><div class="m-bar"><i style="width:${v}%;background:${Cozy.tone(c)}"></i></div><b>${Math.round(v)}</b></div>`;
     view.innerHTML = `<div class="page pet-page">
       <div class="pet-room">
-        <div class="pr-wall"><span class="pr-win">${Art.deco.sparkle(20)}${Art.deco.star(18)}</span><span class="pr-clock">${Art.pixel('clock', { w: 50 })}</span><span class="pr-plant">${Art.deco.flower(50, '#ff8fc8')}</span></div>
+        <div class="pr-wall"><span class="pr-win">${Art.deco.sparkle(20)}${Art.deco.star(18)}</span><span class="pr-clock">${Art.ico('timer', 56)}</span><span class="pr-plant">${Art.deco.flower(50, '#ff8fc8')}</span></div>
         <div class="pr-floor"></div>
         <div class="pr-pet bob" id="prPet">${Art.creature(st[2], { size: 190, mood: this.mood() })}</div>
         <div class="pr-poops">${'<button class="poop">💩</button>'.repeat(p.poop)}</div>
@@ -340,6 +340,7 @@ const Settings = {
         <div class="ph-txt"><div class="kicker">Phòng máy</div><h1>Cài đặt</h1><p>Dữ liệu được lưu ngay trong trình duyệt của bạn. Bật ☁️ Đồng bộ để dùng chung giữa máy tính và điện thoại, hoặc xuất bản sao lưu thường xuyên.</p></div></header>
       <section class="set-sec"><h2>👤 Bạn</h2><label class="lbl">Tên gọi</label><input class="inp" id="sName" value="${esc(S.name)}">
         <label class="row"><input type="checkbox" id="sGate" ${S.showGate ? 'checked' : ''}> Hiện cảnh “máy trứng” mỗi lần mở trang</label></section>
+      ${Fest.section()}
       <section class="set-sec"><h2>✦ Trợ lý AI</h2>
         <p class="muted">Thêm key của một hoặc nhiều nơi. Khi một nơi lỗi, hết hạn mức hay quá tải, app <b>tự chuyển sang nơi tiếp theo</b> trong danh sách. Key chỉ lưu trên máy này.</p>
         <div class="ai-tip">${Art.creature('prof', { size: 54 })}<div><b>Gợi ý miễn phí:</b> tạo key <b>Gemini</b> và <b>Groq</b> (đều không cần thẻ), thêm <b>OpenRouter</b> làm dự phòng. Gói ChatGPT Plus <b>không</b> kèm tiền dùng API nên không dùng được ở đây.</div></div>
@@ -356,6 +357,7 @@ const Settings = {
       ${Sync.section()}
       <section class="set-sec"><h2>⌨️ Phím tắt</h2><ul class="tips"><li><kbd>Ctrl</kbd>+<kbd>K</kbd> tìm kiếm</li><li><kbd>Ctrl</kbd>+<kbd>S</kbd> lưu khi viết · <kbd>Ctrl</kbd>+<kbd>H</kbd> tìm & thay</li><li>Chế độ đọc: <kbd>N</kbd> ghi chú · <kbd>F</kbd> tập trung · <kbd>+</kbd>/<kbd>-</kbd> cỡ chữ</li><li>Ôn thẻ: <kbd>Space</kbd> lật · <kbd>1</kbd>–<kbd>4</kbd> chấm điểm</li><li>Lật thẻ: <kbd>←</kbd> <kbd>→</kbd> · <kbd>S</kbd> đọc to</li></ul></section>
     </div>`;
+    Fest.bind($('#fsOpts'));
     AI.cfg();
     const KEYLINK = { gemini: 'https://aistudio.google.com/apikey', openrouter: 'https://openrouter.ai/keys', groq: 'https://console.groq.com/keys', claude: 'https://console.anthropic.com/settings/keys', openai: 'https://platform.openai.com/api-keys' };
     const NOTE = { gemini: 'Miễn phí có hạn mức theo ngày. Ưu tiên model Flash.', openrouter: 'Chỉ dùng các model đuôi :free. Hạn mức theo ngày, đôi khi chậm.', groq: 'Miễn phí, rất nhanh, giới hạn theo phút. Model Llama/Qwen/GPT-OSS.', claude: 'Trả phí theo token. Haiku rất rẻ.', openai: 'Trả phí theo token (không dùng gói ChatGPT Plus được).' };

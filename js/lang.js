@@ -196,7 +196,7 @@ const Lang = {
   scope: {},  // {courseId: {bookId, unitId, part}}
   /* ---------- kệ khoá học (giáo trình riêng + khoá ngữ pháp dựng sẵn) ---------- */
   shelfHtml() {
-    const tbs = Store.list('tbdata').map(b => { const B = b.data, done = B.lessons.filter(l => Store.find('acad', `G:${B.id}:${l.n}`)?.done).length, next = B.lessons.find(l => l.texts?.length && !Store.find('acad', `G:${B.id}:${l.n}`)?.done); return `<a class="tb-shelf-card" href="#/ngoai-ngu/giao-trinh/${esc(B.id)}${next ? '/' + next.n : ''}"><b>${esc(B.flag || '📘')} ${esc(B.title)}</b><small>${done}/${B.lessons.length} bài${next ? ` · tiếp: 第${next.n}课 ${esc(next.zh)}` : ''}</small></a>`; });
+    const tbs = Store.list('tbdata').map(b => { const B = b.data, done = B.lessons.filter(l => Store.find('acad', `G:${B.id}:${l.n}`)?.done).length, next = B.lessons.find(l => l.texts?.length && !Store.find('acad', `G:${B.id}:${l.n}`)?.done); return `<a class="tb-shelf-card" href="#/ngoai-ngu/giao-trinh/${esc(B.id)}${next ? '/' + next.n : ''}">${Art.badge(B.flag, 50)}<span><b>${esc(B.title)}</b><small>${done}/${B.lessons.length} bài${next ? ` · tiếp: 第${next.n}课 ${esc(next.zh)}` : ''}</small></span></a>`; });
     return `<section class="tb-shelf"><h2>📘 Khoá học &amp; giáo trình</h2>${this.toastyCard()}${this.pandaCard()}${this.chayaCard()}${tbs.length ? `<div class="tb-shelf-row">${tbs.join('')}</div>` : ''}</section>`;
   },
   /* Toasty (thư mục ielts/): thay cho các khoá tiếng Anh cũ — ngữ pháp Tầng 0 & Tầng 1, IELTS Writing, 4 gói từ vựng.
@@ -242,10 +242,10 @@ const Lang = {
       <section class="lang-sec"><h2>🏫 Lớp học</h2><div class="course-grid">${courses.map(c => {
         const cs = Store.list('cards').filter(x => x.courseId === c.id); const due = cs.filter(x => x.seen && (x.due || 0) <= Date.now()).length;
         return `<a class="course-card" href="#/ngoai-ngu/${c.id}" style="--cc:${c.color}">
-          <span class="cc-flag">${c.flag}</span><h3>${esc(c.name)}</h3>
+          <span class="cc-flag">${Art.badge(c.flag)}</span><h3>${esc(c.name)}</h3>
           <div class="cc-stats"><span>🃏 ${cs.length} thẻ</span><span class="${due ? 'hot' : ''}">⏰ ${due} đến hạn</span><span>📚 ${Store.list('tbooks').filter(b => b.courseId === c.id).length} sách</span></div>
           <div class="cc-bar"><i style="width:${cs.length ? cs.filter(x => SRS.state(x) === 'mature').length / cs.length * 100 : 0}%"></i></div>
-          <span class="cc-cre">${Art.creature(['prof', 'fish', 'note', 'booky', 'tomato'][hashStr(c.id) % 5], { size: 60, mood: 'joy' })}</span>
+          <span class="cc-cre">${Art.creature(['prof', 'fish', 'note', 'booky', 'tomato'][hashStr(c.id) % 5], { size: 104, mood: 'joy' })}</span>
         </a>`;
       }).join('')}${courses.length ? '' : `<div class="empty big">${Art.creature('prof', { size: 110 })}<p>Chưa có lớp nào. Mở lớp đầu tiên nhé!</p></div>`}</div></section>
     </div>`;
@@ -282,7 +282,7 @@ const Lang = {
     view.innerHTML = `
     <div class="lang-ws" style="--cc:${c.color}">
       <aside class="ws-tree">
-        <div class="wt-head"><a href="#/ngoai-ngu" class="back">‹</a><span class="flag">${c.flag}</span><b>${esc(c.name)}</b><button class="mini-btn" id="cEdit">⚙</button></div>
+        <div class="wt-head"><a href="#/ngoai-ngu" class="back">‹</a><span class="flag">${Art.badge(c.flag, 34)}</span><b>${esc(c.name)}</b><button class="mini-btn" id="cEdit">⚙</button></div>
         <div class="wt-body" id="tree"></div>
         <button class="btn sm wide" id="addTb">＋ Thêm sách / giáo trình</button>
         <button class="btn sm wide" id="addPack">📚 Thư viện giáo trình</button>

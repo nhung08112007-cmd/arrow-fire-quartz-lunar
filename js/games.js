@@ -7,15 +7,15 @@ const Games = {
   read(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (_) { return {}; } },
   card(o) {
     return `<a class="course-card" href="${o.href}" style="--cc:${o.color}">
-      <span class="cc-flag">${o.flag}</span><h3>${o.name}</h3>
+      <span class="cc-flag">${Art.badge(o.flag)}</span><h3>${o.name}</h3>
       <div class="cc-stats">${o.stats.map(s => `<span>${s}</span>`).join('')}<span class="${o.due ? 'hot' : ''}">⏰ ${o.dueText}</span></div>
       <div class="cc-bar"><i style="width:${o.pct}%"></i></div>
-      <span class="cc-cre">${Art.creature(o.cre, { size: 60, mood: 'joy' })}</span>
+      <span class="cc-cre">${Art.creature(o.cre, { size: 104, mood: 'joy' })}</span>
     </a>`;
   },
   /* Thư Chậm: phá án, HSK 3 */
   thu() {
-    const CASES = 5, WORDS = 60, S = this.read('thu-cham-v1'), DAYS = [1, 3, 7], fin = S.fin || {}, n = Object.keys(S.w || {}).length;
+    const CASES = 7, WORDS = 84, S = this.read('thu-cham-v1'), DAYS = [1, 3, 7], fin = S.fin || {}, n = Object.keys(S.w || {}).length;
     const due = Object.values(fin).filter(r => r.mail < DAYS.length && Date.now() >= r.end + DAYS[r.mail] * DAY).length;
     return this.card({ href: 'thu/index.html', color: '#ffd1dc', flag: '🇨🇳', name: 'Thư Chậm · Thám tử bưu cục', stats: [`🔎 ${Object.keys(fin).length}/${CASES} vụ`, `🃏 ${n}/${WORDS} từ HSK 3`], due, dueText: `${due} thư ôn`, pct: n / WORDS * 100, cre: 'booky' });
   },
