@@ -224,3 +224,11 @@ Người dùng yếu nhất Writing và Speaking, đã quên ngữ pháp → là
 - Cảnh thường: nhân vật toàn thân; cắt cảnh: bán thân (cờ `near`).
 - Thử: `node tools/thu/test.js [thư mục ảnh | -] [rộng] [cao] [vụ]` tự chơi hết vụ và ba thư ôn. Tiến độ ở `localStorage['thu-cham-v1']`.
 - Font: Fusion Pixel 12px, VT323 (đều OFL 1.1).
+
+## Quán trà tiếng Nhật (thư mục `chaya/`)
+
+Trang riêng `chaya/index.html`, học N5–N4 theo kiểu quán trà / sổ tay Heisei. Chưa có thẻ vào từ khu Ngoại ngữ.
+- `data.js` — 8 bài (48 từ, 24 chữ Hán, 8 mẫu ngữ pháp), 3 bài đọc chữ dọc; cách ghi furigana nằm ở đầu tệp. Thêm từ thì phải có hình cùng `id` trong `I` của `art.js`.
+- `art.js` — toàn bộ tranh SVG gốc. Người dùng chê bản nét cứng, muốn **mềm như Toasty**: viền sáp màu (`#crayon` trong index.html), màu phấn loang, mặt bè, má ửng. Màu viết trong tranh là màu gốc đậm, `soft()` tự hạ tông.
+- `app.js` — địa chỉ `#chaya`, `#tango-<bài>`, `#tango-on` (thẻ cần ôn), `#dokkai-<bài đọc>`, `#renshuu-<bài>`, `#tour`. Lưu ở localStorage `nyanko-chaya-v1` (chưa đồng bộ, chưa vào tệp sao lưu của app chính).
+- Đúng 6/8 câu thì được đóng dấu và nhận sticker. Sửa tệp thì nâng `?v=` ở `chaya/index.html`.
