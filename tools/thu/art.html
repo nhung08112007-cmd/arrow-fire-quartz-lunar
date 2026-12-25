@@ -1,7 +1,7 @@
 <body style="margin:0;background:#888"><canvas id=c></canvas><script src="../../thu/art.js"></script><script>
 const c=document.getElementById('c'),W=195,H=422;c.width=1580;c.height=880;const x=c.getContext('2d');x.imageSmoothingEnabled=false;let t=performance.now();
-['library','flower','park2','stage','shop','clock','post','title'].forEach((k,i)=>{x.drawImage(scenery(k,W,H),i*197,0)});
-x.drawImage(full('mian','worry'),63,178);x.drawImage(full('qing','happy'),197+60,178);x.drawImage(full('mian','happy'),591-25,178);x.drawImage(full('hei','happy'),591+90,178);x.drawImage(full('qing','happy',true),591+34,178);
-['idle','happy','sad','shock'].forEach((m,j)=>['mian','qing'].forEach((k,i)=>{x.drawImage(bust(k,m,j==3),(j*2+i)*126,430);x.drawImage(full(k,m,j==3),(j*2+i)*126,582)}));
+['noodle','river','clock2','river2','library','flower','clock','stage'].forEach((k,i)=>{x.drawImage(scenery(k,W,H),i*197,0)});
+x.drawImage(full('nai','happy'),63,178);x.drawImage(full('gui','idle'),197+60,178);[['gao',-25],['nai',90],['gui',34]].forEach(([k,d])=>x.drawImage(full(k,'happy'),591+d,178));
+['idle','happy','sad','shock'].forEach((m,j)=>['nai','gui'].forEach((k,i)=>{x.drawImage(bust(k,m,j==3),(j*2+i)*126,430);x.drawImage(full(k,m,j==3),(j*2+i)*126,582)}));
 Object.keys(THING).forEach((k,i)=>x.drawImage(thing(k),1020+i%12*44,440+Math.floor(i/12)*44));Object.keys(ICON).forEach((k,i)=>x.drawImage(icon(k),i*30+1020,700));document.title=Math.round(performance.now()-t)+'ms'
 </script>
