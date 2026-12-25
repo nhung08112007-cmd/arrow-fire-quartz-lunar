@@ -224,7 +224,7 @@ sup.fn:hover::before { content: attr(data-note); position: absolute; transform: 
 /* =========================================================
    CHẾ ĐỘ ĐỌC
    ========================================================= */
-.rd { --rbg: #fffdf6; --rtx: #2a2346; height: calc(100vh - 66px); display: flex; flex-direction: column; background: var(--rbg); color: var(--rtx); }
+.rd { --rbg: #fffdf6; --rtx: #4A3728; height: calc(100vh - 66px); display: flex; flex-direction: column; background: var(--rbg); color: var(--rtx); }
 .rd:fullscreen { height: 100vh; }
 .rd.theme-sepia { --rbg: #f3e6c8; --rtx: #4a3720; }
 .rd.theme-mint { --rbg: #e7f7ee; --rtx: #1f3a30; }
