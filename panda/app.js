@@ -4,6 +4,7 @@ const PLACES = [
   ['ban-hoc', '书桌', 'Bàn học', () => at(80, 76, 1.9, O.book) + at(128, 118, .7, O.pencil), v => Desk.page(v)],
   ['bang-den', '教室', 'Lớp học', () => at(80, 78, 1.5, O.board), v => Board.page(v)],
   ['hanh-lang', '走廊', 'Hành lang', () => P(rc(22, 22, 116, 118, 6), '#EFA3B4') + [0, 1, 2, 3].map(i => P(rc(32 + (i % 2) * 50, 32 + (i >> 1) * 52, 44, 46, 4), '#F6C8C8') + `<circle cx="${68 + (i % 2) * 50}" cy="${56 + (i >> 1) * 52}" r="3" fill="${INK}"/>` + at(52 + (i % 2) * 50, 56 + (i >> 1) * 52, .4, [O.lantern, O.book, O.brush, O.flower()][i])).join(''), v => Hall.page(v)],
+  ['le-hoi', '庙会', 'Phố hội', () => at(80, 92, 1.55, O.lion) + at(24, 44, .62, O.lantern) + at(138, 44, .62, O.lantern), v => Hoi.page(v)],
   ['ban-do', '贴纸地图', 'Bản đồ sticker', () => P('M14 36L58 22L102 36L146 22V122L102 138L58 122L14 138Z', '#F7E3A8') + W('M14 36L58 22V122L14 138Z', '#A9C987', .6) + W('M102 36L146 22V122L102 138Z', '#8FC7E0', .6) + K('M58 22V122M102 36V138', 1.6) + K('M34 104q20 -30 44 -14t42 -34', 3, '#D9584E') + at(122, 52, .7, O.flower()), v => Game.page(v)],
 ];
 let CUR = '';
@@ -23,7 +24,7 @@ function inScope(sc = S.sc) { if (/^L\d$/.test(sc)) return LS.filter(l => l.leve
 const wordsIn = (sc = S.sc) => { const m = new Map(); inScope(sc).forEach(l => l.words.forEach(w => m.has(w.zh) || m.set(w.zh, w))); return [...m.values()]; };
 function scopeSel(need) {
   const ok = l => !need || need.some(k => l[k].length), has = LS.filter(ok), lv = [...new Set(has.map(l => l.level))].sort(), o = (v, t) => `<option value="${esc(v)}"${S.sc === v ? ' selected' : ''}>${esc(t)}</option>`; if (S.sc && !/^L\d$|^toi$/.test(S.sc) && !lesson(S.sc)) S.sc = '';
-  return `<label class="scope"><span>Học từ</span><select class="inp" id="scope">${o('', 'Tất cả các bài')}${has.some(l => l.src === 'toi') ? o('toi', 'Tài liệu mình nhập') : ''}${lv.map(n => `<optgroup label="HSK ${n}">${o('L' + n, `Cả cấp HSK ${n}`)}${has.filter(l => l.level === n).map(l => o(l.id, `第${l.no}课 ${l.zh || l.vi}`)).join('')}</optgroup>`).join('')}</select></label>`;
+  return `<label class="scope"><span>Học từ</span><select class="inp" id="scope">${o('', 'Tất cả các bài')}${has.some(l => l.src === 'toi') ? o('toi', 'Tài liệu mình nhập') : ''}${lv.map(n => `<optgroup label="HSK ${n}">${o('L' + n, `Cả cấp HSK ${n}`)}${has.filter(l => l.level === n).map(l => o(l.id, `${bai(l)} ${l.zh || l.vi}`)).join('')}</optgroup>`).join('')}</select></label>`;
 }
 const bindScope = f => { const s = $('#scope'); if (s) s.onchange = () => { S.sc = s.value; save(); f(); }; };
 
@@ -31,7 +32,7 @@ const bindScope = f => { const s = $('#scope'); if (s) s.onchange = () => { S.sc
 function closePop() { const p = $('#pop'); if (p) p.hidden = true; $$('.w.on').forEach(x => x.classList.remove('on')); }
 async function popWord(node) {
   const z = node.dataset.w, p = $('#pop'); closePop(); node.classList.add('on'); const show = () => {
-    const w = Dict.get(z), each = !w?.vi && [...z].length > 0 ? [...z].map(c => Dict.get(c)).filter(Boolean) : []; p.innerHTML = `<button class="x" aria-label="Đóng">${ic('x')}</button><div class="pop-h">${rb(z, w?.py)}${sayB(z)}</div><p class="hv">${esc(Dict.hv(z))}</p>${w?.vi ? `<p class="mean">${w.pos ? `<i>${esc(w.pos)}</i> ` : ''}${esc(w.vi)}</p>${w.ex ? `<p class="px" lang="zh-CN">${esc(w.ex)}</p><p class="sm">${esc(w.exVi)}</p>` : ''}` : each.length ? each.map(c => `<p class="mean"><b lang="zh-CN">${c.zh}</b> ${esc(c.vi)}</p>`).join('') : '<p class="sm">Từ này chưa có trong kho. Bạn có thể thêm nghĩa ở mục Sửa bài.</p>'}${!Srs.get({ zh: z }) && w?.vi && wordsIn('').some(x => x.zh === z) ? `<button class="btn s" data-learn>Đưa vào ôn</button>` : ''}`;
+    const w = Dict.get(z), each = !w?.vi && [...z].length > 0 ? [...z].map(c => Dict.get(c)).filter(Boolean) : []; p.innerHTML = `<button class="x" aria-label="Đóng">${ic('x')}</button><div class="pop-h">${rb(z, w?.py)}${sayB(z)}</div><p class="hv">${esc(Dict.hv(z))}</p>${w?.vi ? `<p class="mean">${w.pos ? `<i>${esc(w.pos)}</i> ` : ''}${esc(w.vi)}</p>${w.ex ? `<p class="px" lang="zh-CN">${esc(w.ex)}</p><p class="sm">${esc(w.exVi)}</p>` : ''}` : each.length ? each.map(c => `<p class="mean"><b lang="zh-CN">${c.zh}</b> ${esc(c.vi)}</p>`).join('') : '<p class="sm">Từ này chưa có trong kho. Bạn có thể thêm nghĩa ở mục Sửa bài.</p>'}${chuyen(z)}${!Srs.get({ zh: z }) && w?.vi && wordsIn('').some(x => x.zh === z) ? `<button class="btn s" data-learn>Đưa vào ôn</button>` : ''}`;
     p.hidden = false; const r = node.getBoundingClientRect(), W = Math.min(300, innerWidth - 20); p.style.width = W + 'px'; p.style.left = Math.max(10, Math.min(innerWidth - W - 10, r.left + r.width / 2 - W / 2)) + scrollX + 'px'; const ph = p.offsetHeight, up = r.bottom + ph + 90 > innerHeight && r.top > ph + 10; p.style.top = (up ? r.top - ph - 8 : r.bottom + 8) + scrollY + 'px'; $('.x', p).onclick = closePop; const b = $('[data-learn]', p); if (b) b.onclick = () => { S.srs[z] = { i: 0, n: 0, l: 1, r: 0, d: Date.now(), t: Date.now() }; save(); toast('Đã đưa vào chồng thẻ cần ôn.'); closePop(); };
   }; show(); if (!Dict.get(z)?.vi || !Dict.hv(z)) { await Dict.load(); if (node.classList.contains('on')) show(); if (!Dict.get(z)?.vi) { await Dict.load(true); if (node.classList.contains('on')) show(); } }
 }
@@ -42,5 +43,5 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
 (async () => {
   document.body.insertAdjacentHTML('afterbegin', DEFS); $('#face').innerHTML = svg('0 0 160 160', at(80, 228, 1.2, kid({ patch: 1, nobody: 1, arms: [] })));
   $('#nav').innerHTML = PLACES.map(p => `<a href="#${p[0]}" data-id="${p[0]}">${svg('0 0 160 160', p[3]())}<span><b lang="zh-CN">${p[1]}</b><i>${p[2]}</i></span></a>`).join('');
-  await DB.load(); sortLS(); caseBar(); chips(); if (/\/panda\//.test(location.pathname)) $('#back').hidden = false; addEventListener('hashchange', () => route()); route(1);
+  await DB.load(); sortLS(); caseBar(); chips(); await Hoi.boot(); if (/\/panda\//.test(location.pathname)) $('#back').hidden = false; addEventListener('hashchange', () => route()); route(1);
 })();

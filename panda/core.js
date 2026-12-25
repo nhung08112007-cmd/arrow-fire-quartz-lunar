@@ -41,7 +41,7 @@ const DB = {
 const save = () => { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) { } clearTimeout(DB._t); DB._t = setTimeout(() => DB.flush(), 500); };
 addEventListener('pagehide', () => DB._t && DB.flush());
 const lesson = id => LS.find(l => l.id === id);
-const lname = l => `HSK ${l.level} · 第${l.no}课 ${l.zh || l.vi || ''}`;
+const lname = l => `HSK ${l.level} · ${bai(l)} ${l.zh || l.vi || ''}`;
 const sortLS = () => LS.sort((a, b) => a.level - b.level || (a.src === 'goi') - (b.src === 'goi') || a.no - b.no);
 
 /* ---------- từ điển tra khi đọc ---------- */
