@@ -1,31 +1,25 @@
 /* =========================================================
    ART — toàn bộ minh hoạ vẽ bằng SVG (nhân vật gốc, kiểu Toasty:
-   viền sáp màu nâu ca cao, màu phấn loang, má ửng)
+   viền sáp màu mảnh, màu kẹo loang nhẹ, má ửng)
    ========================================================= */
-const INK = '#4A3728';
-/* Cozy: hạ màu gốc xuống tông phấn + bộ lọc sáp màu. Mọi hình đi qua soft() nên cứ viết màu gốc trong tranh.
+const INK = '#2a2346';
+/* Cozy: loang nhẹ trên chính màu gốc + bộ lọc sáp màu. Mọi hình đi qua soft() nên cứ viết màu gốc trong tranh.
    Bộ lọc và dải màu nằm trong một <svg> dùng chung ở đầu trang (#cz-defs). */
 const Cozy = (() => {
   const crayon = (id, f, d, sp) => `<filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="${d}" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 .97  0 0 0 0 .9  0 0 0 -5 2.45" result="s"/><feComposite in="s" in2="d" operator="in" result="p"/><feComponentTransfer in="p" result="q"><feFuncA type="linear" slope="${sp}"/></feComponentTransfer><feMerge><feMergeNode in="d"/><feMergeNode in="q"/></feMerge></filter>`;
   /* cz-m: khung ~100 đơn vị (nhân vật) · cz-l: cảnh phòng 480 · cz-x: bản đồ, mái nhà 1000 */
-  document.body.insertAdjacentHTML('afterbegin', `<svg id="cz-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${crayon('cz-m', 1.15, 1.7, .34)}${crayon('cz-l', .6, 2.8, .26)}${crayon('cz-x', .4, 5, .3)}
-    <radialGradient id="cz-blush"><stop offset=".25" stop-color="#EE9C98" stop-opacity=".75"/><stop offset="1" stop-color="#EE9C98" stop-opacity=".2"/></radialGradient></defs></svg>`);
+  document.body.insertAdjacentHTML('afterbegin', `<svg id="cz-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${crayon('cz-m', 1.1, 1.2, .2)}${crayon('cz-l', .6, 1.8, .16)}${crayon('cz-x', .4, 3.2, .18)}
+    <radialGradient id="cz-blush"><stop offset=".25" stop-color="#ff8fbe" stop-opacity=".75"/><stop offset="1" stop-color="#ff8fbe" stop-opacity=".2"/></radialGradient></defs></svg>`);
   const host = document.querySelector('#cz-defs defs'), made = {};
   const full = h => h.length === 4 ? '#' + [...h.slice(1)].map(c => c + c).join('') : h;
   const hsl = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), M = Math.max(r, g, b), m = Math.min(r, g, b), l = (M + m) / 2, d = M - m, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0, a = !d ? 0 : M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; return [a * 60, s, l]; };
   const css = (h, s, l) => `hsl(${h.toFixed(0)} ${(s * 100).toFixed(0)}% ${(l * 100).toFixed(0)}%)`;
-  function tone(hex) {
-    let [h, s, l] = hsl(hex);
-    if (h > 290) h = Math.min(h + 14, 364);
-    const warm = h > 14 && h < 62;
-    if (l > .9) return [h, s * .8, l];
-    return [h, s * (warm ? .84 : h > 62 && h < 170 ? .74 : .84), l + (.83 - l) * (l > .83 ? 0 : warm ? .34 : .4)];
-  }
+  const tone = hex => hsl(hex);           // giữ nguyên màu gốc của app
   const keep = h => hsl(h)[2] < .27;      // nét mực, mắt: giữ nguyên
   function shade(hex) {
     const id = 'cz' + hex.slice(1).toLowerCase();
     if (!made[id]) {
-      made[id] = 1; const [h, s, l] = tone(hex), a = l > .96 ? ['#FFFDF8', '#F9EBDD'] : [css(h - 4, s, l - .035), css(h + 4, s, Math.min(l + .08, .95))];
+      made[id] = 1; const [h, s, l] = tone(hex), a = l > .96 ? ['#FFFFFF', '#F6F1FB'] : [css(h, s, l - .015), css(h, s, Math.min(l + .07, .96))];
       host.insertAdjacentHTML('beforeend', `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset=".08" stop-color="${a[0]}"/><stop offset="1" stop-color="${a[1]}"/></linearGradient>`);
     }
     return `url(#${id}) ${css(...tone(hex))}`;
@@ -264,25 +258,25 @@ const Art = (() => {
 
   /* ---- biểu tượng thanh trên (khung 40), cùng nét với nhân vật ---- */
   const IC = {
-    home: '<path d="M8 20 V32 Q8 35 11 35 H29 Q32 35 32 32 V20" fill="#FFF3DC"/><path d="M4 21 Q3 19 5 17.500 L17.500 6.500 Q20 4.500 22.500 6.500 L35 17.500 Q37 19 36 21 Q35 22 33 21 L20 11 L7 21 Q5 22 4 21Z" fill="#EE7F6B"/><path d="M16 35 V27 Q16 23.500 20 23.500 Q24 23.500 24 27 V35" fill="#E2B48A"/>',
-    pen: '<path d="M8 32 L10.500 23 L26 7 Q29 4 32.500 7.500 Q36 11 33 14 L17 29.500Z" fill="#FFD766"/><path d="M8 32 L10.500 23 Q15 24 17 29.500Z" fill="#FFEBD0"/><path d="M22.500 10.500 Q28 12 29.500 17.500" fill="none"/><path d="M6 36 q7 -2.500 14 0 t14 -1" fill="none" stroke="#F49BB7"/>',
-    box: '<path d="M7 16 H33 L32 32 Q32 35 29 35 H11 Q8 35 8 32Z" fill="#E2B48A"/><path d="M5 9 Q5 7 7 7 H33 Q35 7 35 9 V15 Q35 17 33 17 H7 Q5 17 5 15Z" fill="#8EC5F6"/><path d="M15 23 H25" fill="none"/>',
-    book: '<path d="M20 11 C15 7 9 7 5 8.500 V30 C10 28.500 15 29 20 33 C25 29 30 28.500 35 30 V8.500 C31 7 25 7 20 11Z" fill="#FFF3DC"/><path d="M20 11 V33 M9.500 15 q3 -.5 6 1 M9.500 21 q3 -.5 6 1 M24.500 16 q3 -1.500 6 -1 M24.500 22 q3 -1.500 6 -1" fill="none"/>',
-    abc: '<path d="M8 6 H27 Q32 6 32 11 V19 Q32 24 27 24 H17 L10 30 V24 H8 Q4 24 4 19 V11 Q4 6 8 6Z" fill="#9CC46B"/><text x="18" y="20.500" text-anchor="middle" font-family="Baloo 2" font-weight="700" font-size="14" fill="#4A3728" stroke="none">Aあ</text><path d="M22 28 H33 Q37 28 37 31 Q37 35 33 35 H32 V38 L28 35 H22 Q19 35 19 31.500 Q19 28 22 28Z" fill="#FFD766"/>',
-    col: '<path d="M5 15 Q4 14 6 13 L19 6 Q20 5.500 21 6 L34 13 Q36 14 35 15 Q34 16.500 32 16.500 H8 Q6 16.500 5 15Z" fill="#CDB7E8"/><path d="M10 17 V30 M17 17 V30 M23 17 V30 M30 17 V30" fill="none" stroke-width="3"/><rect x="5" y="30" width="30" height="5" rx="2.500" fill="#E2B48A"/>',
-    cal: '<rect x="5" y="8" width="30" height="27" rx="5" fill="#FFFDF8"/><path d="M5 16 V13 Q5 8 10 8 H30 Q35 8 35 13 V16Z" fill="#EE7F6B"/><path d="M13 5 V11 M27 5 V11" fill="none"/><path d="M20 31 C13 26.500 14 20.500 17.500 20.500 Q19.500 20.500 20 23 Q20.500 20.500 22.500 20.500 C26 20.500 27 26.500 20 31Z" fill="#F49BB7"/>',
-    mail: '<rect x="4" y="9" width="32" height="24" rx="5" fill="#FFF3DC"/><path d="M5.500 12 L18 22 Q20 23.500 22 22 L34.500 12" fill="none"/><path d="M20 29 C15.500 26 16 21.500 18.200 21.500 Q19.700 21.500 20 23 Q20.300 21.500 21.800 21.500 C24 21.500 24.500 26 20 29Z" fill="#EE7F6B"/>',
-    star: '<path d="M20 4 C23 4 24 12 26.500 14 C29 16 36.500 15 37.500 18 C38 21 31.500 24 30.500 27 C30 30 33.500 35 31 37 C28 39 23 33.500 20 33.500 C17 33.500 12 39 9 37 C6.500 35 10 30 9.500 27 C8.500 24 2 21 2.500 18 C3.500 15 11 16 13.500 14 C16 12 17 4 20 4Z" fill="#FFD766"/><path d="M15.500 20.500 v.1 M24.500 20.500 v.1" stroke-width="3" fill="none"/><path d="M18 24 q2 2 4 0" fill="none"/>',
-    pet: '<path d="M7 17 C5 9 7 5 9.500 5.500 Q13 7 15 10 Q20 8.500 25 10 Q27 7 30.500 5.500 C33 5 35 9 33 17 C36 26 30 34 20 34 C10 34 4 26 7 17Z" fill="#F0B184"/><path d="M13.500 20.500 v.1 M26.500 20.500 v.1" stroke-width="3.400" fill="none"/><path d="M16.500 24 q.5 2.500 2 2.300 q1.500 -.2 1.500 -2 q0 1.800 1.500 2 q1.500 .2 2 -2.300 M2 22 h5 M33 22 h5" fill="none" stroke-width="1.800"/>',
-    search: '<circle cx="17" cy="17" r="11" fill="#CFE6F2"/><path d="M25.500 25.500 L34 34" fill="none" stroke-width="5"/><path d="M11 16 q1 -5 6 -6" fill="none" stroke="#fff"/>',
-    music: '<path d="M14 29 V10 Q14 8 16 7.500 L30 5 Q32 5 32 7 V25" fill="none" stroke-width="2.800"/><ellipse cx="10" cy="30" rx="5.500" ry="4.500" fill="#F49BB7"/><ellipse cx="28" cy="26" rx="5.500" ry="4.500" fill="#CDB7E8"/>',
-    timer: '<path d="M16 4 H24 M20 4 V8 M32 9 L30 11" fill="none"/><circle cx="20" cy="22" r="14" fill="#EE7F6B"/><circle cx="20" cy="22" r="9.500" fill="#FFFDF8"/><path d="M20 16 V22 L24 24.500" fill="none"/>',
-    lamp: '<path d="M20 4 C29 4 33 10 32 17 C31 22 26 24 26 29 H14 C14 24 9 22 8 17 C7 10 11 4 20 4Z" fill="#FFD766"/><path d="M15 33 H25 M17 37 H23 M17 17 q3 4 6 0" fill="none"/>',
-    gear: '<path d="M17 4 H23 L24 9 L28 11 L32.500 8.500 L36 13.500 L32.500 17.500 V22.500 L36 26.500 L32.500 31.500 L28 29 L24 31 L23 36 H17 L16 31 L12 29 L7.500 31.500 L4 26.500 L7.500 22.500 V17.500 L4 13.500 L7.500 8.500 L12 11 L16 9Z" fill="#B9C9BE"/><circle cx="20" cy="20" r="5" fill="#FFFDF8"/>'
+    home: '<path d="M8 20 V32 Q8 35 11 35 H29 Q32 35 32 32 V20" fill="#fff6d8"/><path d="M4 21 Q3 19 5 17.500 L17.500 6.500 Q20 4.500 22.500 6.500 L35 17.500 Q37 19 36 21 Q35 22 33 21 L20 11 L7 21 Q5 22 4 21Z" fill="#ff6b6b"/><path d="M16 35 V27 Q16 23.500 20 23.500 Q24 23.500 24 27 V35" fill="#ffbe6b"/>',
+    pen: '<path d="M8 32 L10.500 23 L26 7 Q29 4 32.500 7.500 Q36 11 33 14 L17 29.500Z" fill="#ffd84d"/><path d="M8 32 L10.500 23 Q15 24 17 29.500Z" fill="#FFEBD0"/><path d="M22.500 10.500 Q28 12 29.500 17.500" fill="none"/><path d="M6 36 q7 -2.500 14 0 t14 -1" fill="none" stroke="#ff9fce"/>',
+    box: '<path d="M7 16 H33 L32 32 Q32 35 29 35 H11 Q8 35 8 32Z" fill="#ffbe6b"/><path d="M5 9 Q5 7 7 7 H33 Q35 7 35 9 V15 Q35 17 33 17 H7 Q5 17 5 15Z" fill="#7ec8ff"/><path d="M15 23 H25" fill="none"/>',
+    book: '<path d="M20 11 C15 7 9 7 5 8.500 V30 C10 28.500 15 29 20 33 C25 29 30 28.500 35 30 V8.500 C31 7 25 7 20 11Z" fill="#fff6d8"/><path d="M20 11 V33 M9.500 15 q3 -.5 6 1 M9.500 21 q3 -.5 6 1 M24.500 16 q3 -1.500 6 -1 M24.500 22 q3 -1.500 6 -1" fill="none"/>',
+    abc: '<path d="M8 6 H27 Q32 6 32 11 V19 Q32 24 27 24 H17 L10 30 V24 H8 Q4 24 4 19 V11 Q4 6 8 6Z" fill="#8fd16a"/><text x="18" y="20.500" text-anchor="middle" font-family="Baloo 2" font-weight="700" font-size="14" fill="#2a2346" stroke="none">Aあ</text><path d="M22 28 H33 Q37 28 37 31 Q37 35 33 35 H32 V38 L28 35 H22 Q19 35 19 31.500 Q19 28 22 28Z" fill="#ffd84d"/>',
+    col: '<path d="M5 15 Q4 14 6 13 L19 6 Q20 5.500 21 6 L34 13 Q36 14 35 15 Q34 16.500 32 16.500 H8 Q6 16.500 5 15Z" fill="#b9a2ff"/><path d="M10 17 V30 M17 17 V30 M23 17 V30 M30 17 V30" fill="none" stroke-width="3"/><rect x="5" y="30" width="30" height="5" rx="2.500" fill="#ffbe6b"/>',
+    cal: '<rect x="5" y="8" width="30" height="27" rx="5" fill="#FFFDF8"/><path d="M5 16 V13 Q5 8 10 8 H30 Q35 8 35 13 V16Z" fill="#ff6b6b"/><path d="M13 5 V11 M27 5 V11" fill="none"/><path d="M20 31 C13 26.500 14 20.500 17.500 20.500 Q19.500 20.500 20 23 Q20.500 20.500 22.500 20.500 C26 20.500 27 26.500 20 31Z" fill="#ff9fce"/>',
+    mail: '<rect x="4" y="9" width="32" height="24" rx="5" fill="#fff6d8"/><path d="M5.500 12 L18 22 Q20 23.500 22 22 L34.500 12" fill="none"/><path d="M20 29 C15.500 26 16 21.500 18.200 21.500 Q19.700 21.500 20 23 Q20.300 21.500 21.800 21.500 C24 21.500 24.500 26 20 29Z" fill="#ff6b6b"/>',
+    star: '<path d="M20 4 C23 4 24 12 26.500 14 C29 16 36.500 15 37.500 18 C38 21 31.500 24 30.500 27 C30 30 33.500 35 31 37 C28 39 23 33.500 20 33.500 C17 33.500 12 39 9 37 C6.500 35 10 30 9.500 27 C8.500 24 2 21 2.500 18 C3.500 15 11 16 13.500 14 C16 12 17 4 20 4Z" fill="#ffd84d"/><path d="M15.500 20.500 v.1 M24.500 20.500 v.1" stroke-width="3" fill="none"/><path d="M18 24 q2 2 4 0" fill="none"/>',
+    pet: '<path d="M7 17 C5 9 7 5 9.500 5.500 Q13 7 15 10 Q20 8.500 25 10 Q27 7 30.500 5.500 C33 5 35 9 33 17 C36 26 30 34 20 34 C10 34 4 26 7 17Z" fill="#ffb866"/><path d="M13.500 20.500 v.1 M26.500 20.500 v.1" stroke-width="3.400" fill="none"/><path d="M16.500 24 q.5 2.500 2 2.300 q1.500 -.2 1.500 -2 q0 1.800 1.500 2 q1.500 .2 2 -2.300 M2 22 h5 M33 22 h5" fill="none" stroke-width="1.800"/>',
+    search: '<circle cx="17" cy="17" r="11" fill="#cdeeff"/><path d="M25.500 25.500 L34 34" fill="none" stroke-width="5"/><path d="M11 16 q1 -5 6 -6" fill="none" stroke="#fff"/>',
+    music: '<path d="M14 29 V10 Q14 8 16 7.500 L30 5 Q32 5 32 7 V25" fill="none" stroke-width="2.800"/><ellipse cx="10" cy="30" rx="5.500" ry="4.500" fill="#ff9fce"/><ellipse cx="28" cy="26" rx="5.500" ry="4.500" fill="#b9a2ff"/>',
+    timer: '<path d="M16 4 H24 M20 4 V8 M32 9 L30 11" fill="none"/><circle cx="20" cy="22" r="14" fill="#ff6b6b"/><circle cx="20" cy="22" r="9.500" fill="#FFFDF8"/><path d="M20 16 V22 L24 24.500" fill="none"/>',
+    lamp: '<path d="M20 4 C29 4 33 10 32 17 C31 22 26 24 26 29 H14 C14 24 9 22 8 17 C7 10 11 4 20 4Z" fill="#ffd84d"/><path d="M15 33 H25 M17 37 H23 M17 17 q3 4 6 0" fill="none"/>',
+    gear: '<path d="M17 4 H23 L24 9 L28 11 L32.500 8.500 L36 13.500 L32.500 17.500 V22.500 L36 26.500 L32.500 31.500 L28 29 L24 31 L23 36 H17 L16 31 L12 29 L7.500 31.500 L4 26.500 L7.500 22.500 V17.500 L4 13.500 L7.500 8.500 L12 11 L16 9Z" fill="#9fdcff"/><circle cx="20" cy="20" r="5" fill="#FFFDF8"/>'
   };
   const ico = (n, size = 28) => `<svg class="art ico" viewBox="0 0 40 40" width="${size}" height="${size}" stroke="${INK}" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${Cozy.soft(IC[n] || IC.star)}</svg>`;
   /* huy hiệu ngôn ngữ thay cờ emoji (Windows không có cờ, chỉ hiện "CN", "JP") */
-  const BADGE = { '🇨🇳': ['中', '#EE7F6B'], '🇹🇼': ['繁', '#8EC5F6'], '🇯🇵': ['あ', '#F49BB7'], '🇰🇷': ['한', '#8EC5F6'], '🇬🇧': ['Aa', '#9CC46B'], '🇺🇸': ['Aa', '#8EC5F6'], '🇫🇷': ['Ça', '#8EC5F6'], '🇩🇪': ['Ä', '#FFD766'], '🇪🇸': ['Ñ', '#FFB066'], '🇮🇹': ['Ciao', '#9CC46B'], '🇷🇺': ['Я', '#CDB7E8'], '🇻🇳': ['Ơ', '#FFD766'], '🇹🇭': ['ก', '#CDB7E8'], '🇵🇹': ['Ã', '#9CC46B'], '🇧🇷': ['Ã', '#9CC46B'], '🇸🇦': ['ع', '#9CC46B'] };
+  const BADGE = { '🇨🇳': ['中', '#ff6b6b'], '🇹🇼': ['繁', '#7ec8ff'], '🇯🇵': ['あ', '#ff9fce'], '🇰🇷': ['한', '#7ec8ff'], '🇬🇧': ['Aa', '#8fd16a'], '🇺🇸': ['Aa', '#7ec8ff'], '🇫🇷': ['Ça', '#7ec8ff'], '🇩🇪': ['Ä', '#ffd84d'], '🇪🇸': ['Ñ', '#ffad4d'], '🇮🇹': ['Ciao', '#8fd16a'], '🇷🇺': ['Я', '#b9a2ff'], '🇻🇳': ['Ơ', '#ffd84d'], '🇹🇭': ['ก', '#b9a2ff'], '🇵🇹': ['Ã', '#8fd16a'], '🇧🇷': ['Ã', '#8fd16a'], '🇸🇦': ['ع', '#8fd16a'] };
   const badge = (flag, size = 46) => {
     const b = BADGE[flag]; if (!b) return `<span class="cc-emo" style="font-size:${Math.round(size * .8)}px">${String(flag || '📘').replace(/[<>&"]/g, '')}</span>`;
     return `<svg class="art badge" viewBox="0 0 60 60" width="${size}" height="${size}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${Cozy.wrap(Cozy.soft(`<path d="M30 4 C48 3 57 14 56 30 C57 47 47 57 30 56 C13 57 3 47 4 30 C3 13 13 3 30 4Z" fill="${b[1]}" stroke="${INK}" stroke-width="2.200"/>`))}<text x="30" y="${b[0].length > 1 ? 38 : 41}" text-anchor="middle" font-family="'Baloo 2','Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif" font-weight="700" font-size="${b[0].length > 2 ? 20 : b[0].length > 1 ? 25 : 31}" fill="${INK}">${b[0]}</text></svg>`;

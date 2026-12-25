@@ -58,8 +58,8 @@ const Books = {
       <div class="map-wrap">
         <svg class="wmap" id="wmap" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg">
           <defs><pattern id="wave" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0 10 q10 -8 20 0 t20 0" fill="none" stroke="#fff" stroke-width="2" opacity=".55"/></pattern></defs>
-          <rect width="1000" height="520" rx="26" fill="#CFE2E6"/><rect width="1000" height="520" rx="26" fill="url(#wave)"/>
-          <g class="compass" transform="translate(70 450)"><circle r="32" fill="#FFF3DC" stroke="${INK}" stroke-width="2"/><path d="M0 -26 l7 26 l-7 26 l-7 -26z" fill="#E58A7B" stroke="${INK}" stroke-width="1.6"/><text y="-34" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="14" fill="${INK}">B</text></g>
+          <rect width="1000" height="520" rx="26" fill="#9fdcff"/><rect width="1000" height="520" rx="26" fill="url(#wave)"/>
+          <g class="compass" transform="translate(70 450)"><circle r="32" fill="#fff6d8" stroke="${INK}" stroke-width="2"/><path d="M0 -26 l7 26 l-7 26 l-7 -26z" fill="#ff5a5a" stroke="${INK}" stroke-width="1.6"/><text y="-34" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="14" fill="${INK}">B</text></g>
           <g transform="translate(380 240) scale(.55)">${Art.creature('fish', { size: 100 }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>
           <g transform="translate(130 300) scale(.5)">${Art.creature('fish', { size: 100, color: '#ff8fc8' }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>
           ${REGIONS.map((r, i) => `<g class="reg" data-r="${r.id}">

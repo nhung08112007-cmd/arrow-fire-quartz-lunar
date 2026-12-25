@@ -59,13 +59,12 @@ App cá nhân tiếng Việt, viết bằng JS thuần, lưu dữ liệu bằng 
   - `js/lang*.js` — lớp học, sách › bài › phần, thẻ ôn lặp lại ngắt quãng (SRS).
   - `js/packs.js` — gói từ dựng sẵn, gồm Minna N5 và HSK 3.0 cấp 1–9 (`js/data/hsk3.js` cấp 1–4 + ngữ pháp; `js/data/hsk59.js` cấp 5–9, sinh bằng `tools/dao/build-cards.js`, chưa có ngữ pháp).
 
-## Phong cách giao diện (12/2026): mềm, ấm như Toasty
+## Phong cách giao diện (12/2026): màu kẹo gốc, nét vẽ mềm
 
-Người dùng chê vẻ viền tím than dày, màu kẹo là thô; toàn app chính nay theo hai thẻ Toasty và Quán trà.
-- Bảng màu ở `:root` trong `css/style.css` (nâu ca cao `--ink`, viền thẻ lớn `--edge`, bóng `--edge2` luôn đổ thẳng xuống). `css/cozy.css` nạp sau cùng: thanh trên, thẻ lớn, ngôi nhà, chế độ đêm.
-- Tranh SVG: viết màu gốc rồi cho qua `Cozy.soft()` (đầu `js/art.js`) để hạ tông phấn và loang màu; `Cozy.wrap()` thêm bộ lọc sáp màu. `Cozy.tone()` cho một màu đơn. Nhân vật ở `js/art-tama.js`, phòng ở `js/rooms.js`.
+Người dùng thích **màu cũ** của app (tím than, vàng, hồng, xanh kẹo), chỉ chê nét vẽ và đồ họa thô. Đã thử đổi sang nâu và màu phấn: họ không chọn. Vậy giữ màu, làm mềm hình: viền mảnh 2px, bóng đổ thẳng xuống, nhân vật mặt bè kiểu Toasty, nét sáp mịn.
+- Màu ở `:root` trong `css/style.css`; `--edge`, `--edge2` là bóng. `css/cozy.css` nạp sau cùng, chỉ chỉnh hình khối.
+- Tranh SVG đi qua `Cozy.soft()` (đầu `js/art.js`): loang nhẹ trên chính màu gốc; `Cozy.wrap()` thêm bộ lọc sáp (độ gồ và hạt chỉnh ở ba dòng `crayon(...)`). Nhân vật ở `js/art-tama.js`, phòng ở `js/rooms.js`.
 - `Art.ico(tên)` là biểu tượng thanh trên; `Art.badge(cờ)` thay cờ emoji (Windows không hiện cờ).
-- Màu do người dùng chọn (`--cc`…) vẫn lưu nguyên, CSS trộn kem bằng `color-mix` khi vẽ.
 
 ## Game "Đảo Gọi Tên" (thư mục `dao/`, bản chơi thử)
 

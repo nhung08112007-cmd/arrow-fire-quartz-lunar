@@ -122,7 +122,7 @@ const Pet = {
   dock() {
     const el = $('#pet'); if (!el) return; const p = this.tick();
     el.innerHTML = `<a href="#/thu-cung" class="pd-cre walk" title="${esc(p.name)} · ${this.stageName()}">${Art.creature(this.form(), { size: 58, mood: this.mood() })}${p.poop ? '<span class="pd-poop">💩</span>' : ''}</a>
-      <div class="pd-bars"><i title="No" style="--v:${p.hunger}%;--c:#F0BE8C"></i><i title="Vui" style="--v:${p.happy}%;--c:#EFA9A6"></i><i title="Khôn" style="--v:${p.smart}%;--c:#A9C7DA"></i></div>`;
+      <div class="pd-bars"><i title="No" style="--v:${p.hunger}%;--c:#ff8a3d"></i><i title="Vui" style="--v:${p.happy}%;--c:#ff6fae"></i><i title="Khôn" style="--v:${p.smart}%;--c:#4aa8ff"></i></div>`;
   },
   page(view) {
     const p = this.tick(); const st = this.stage(); const next = STAGES[STAGES.indexOf(st) + 1];

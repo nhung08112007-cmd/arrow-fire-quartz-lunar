@@ -8,7 +8,7 @@
    Thay thế Art.scene cũ.
    ========================================================= */
 (() => {
-  const K = '#4A3728';
+  const K = '#2a2346';
   const FL = 212;                 // vạch chân tường / bắt đầu sàn
   const S = (w = 3.4) => `stroke="${K}" stroke-width="${+(w * .62).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round"`;
   const g = (x, y, inner, sc = 1) => `<g transform="translate(${x} ${y}) scale(${sc})">${inner}</g>`;
