@@ -12,7 +12,8 @@ const LUYEN = (t => {
     else if (c === '!') { const [q, a] = b.split(' | '); L.q.push([q, a === 'o']); }
     else L.s.push(r.split(' | '));
   });
-  const num = s => MN.kanji(s).replace(/(\d)習慣\[しゅうかん\]/g, '$1週間[しゅうかん]').replace(/(\d)じはん/g, '$1時[じ]半[はん]').replace(/(\d)じ(?!かん)/g, '$1時[じ]').replace(/(\d)えん/g, '$1円[えん]').replace(/(\d)さい/g, '$1歳[さい]').replace(/(\d)にん/g, '$1人[にん]').replace(/(\d)がつ/g, '$1月[がつ]').replace(/にほんじん/g, '日本人[にほんじん]').replace(/ベトナムじん/g, 'ベトナム人[じん]').replace(/ひまだよ/g, '暇[ひま]だよ').replace(/いちにち/g, '一日[いちにち]').replace(/なつやすみ/g, '夏休[なつやす]み').replace(/ふゆやすみ/g, '冬休[ふゆやす]み');
+  const num = s => MN.kanji(s).replace(/やまださん/g, '山田[やまだ]さん').replace(/(\d)習慣\[しゅうかん\]/g, '$1週間[しゅうかん]').replace(/(\d)じはん/g, '$1時[じ]半[はん]').replace(/(\d)じ(?!かん)/g, '$1時[じ]').replace(/(\d)えん/g, '$1円[えん]').replace(/(\d)さい/g, '$1歳[さい]').replace(/(\d)にん/g, '$1人[にん]').replace(/(\d)がつ/g, '$1月[がつ]').replace(/にほんじん/g, '日本人[にほんじん]').replace(/ベトナムじん/g, 'ベトナム人[じん]').replace(/ひまだよ/g, '暇[ひま]だよ').replace(/いちにち/g, '一日[いちにち]').replace(/なつやすみ/g, '夏休[なつやす]み').replace(/ふゆやすみ/g, '冬休[ふゆやす]み');
+  MN.num = num;
   Object.values(out).forEach(l => { l.ng.forEach(e => e.d.forEach(d => d[1] = num(d[1]))); l.t[0] = num(l.t[0]); l.s.forEach(s => s[0] = num(s[0])); });
   return out;
 })(`

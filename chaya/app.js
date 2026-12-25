@@ -388,11 +388,11 @@ const table = (t, h, rows) => `<section class="cell kraft"><h2>${t}</h2><div cla
 
 /* ---- hội thoại ---- */
 const WHOVI = { hana: 'Hana', me: 'Bạn', sensei: 'Cô Yamada', clerk: 'Nhân viên' };
-const talkOf = l => VO[l.n] ? VO[l.n].d.map(d => [d[0], d[1], d[2], d[3], MN.kanji(d[1])]).concat(l.talk) : l.talk;
+const talkOf = l => VO[l.n] ? VO[l.n].d.map(d => [d[0], d[1], d[2], d[3], MN.num(d[1])]).concat(l.talk) : l.talk;
 function mTalk(l, box) {
   const V = VO[l.n], D = talkOf(l), ln = (d, i) => `<div class="ln ${d[0] === 'me' ? 'me' : ''}" data-l="${i}"><span class="wh">${Art.who(d[0])}<small>${d[3] || WHOVI[d[0]]}</small></span><div class="bb"><p lang="ja">${ruby(d[4] || MN.kfuri(d[1]))}</p><p class="vi">${d[2]}</p>${spk(d[1], 'Nghe câu này')}</div></div>`;
   const cap = (a, b) => `<div class="tcap slip"><h2 ${b ? 'lang="ja"' : ''}>${a}</h2>${b ? `<p>${b}</p>` : ''}</div>`;
-  box.innerHTML = `<div class="collage" style="grid-template-columns:1fr"><section class="cell ging-y"><div class="talk" id="talk">${V ? cap(ruby(MN.kanji(V.t[0])), V.t[1]) : ''}${D.map((d, i) => (V && i === V.d.length ? cap('Thêm một đoạn ngắn') : '') + ln(d, i)).join('')}</div>
+  box.innerHTML = `<div class="collage" style="grid-template-columns:1fr"><section class="cell ging-y"><div class="talk" id="talk">${V ? cap(ruby(MN.num(V.t[0])), V.t[1]) : ''}${D.map((d, i) => (V && i === V.d.length ? cap('Thêm một đoạn ngắn') : '') + ln(d, i)).join('')}</div>
    <div class="row" style="margin-top:18px"><button class="btn red" id="talkall">${Art.speaker()}<span>Nghe cả đoạn</span></button><button class="btn y" id="talkvi" aria-pressed="false">Giấu bản dịch</button><a class="btn" href="#minna-${l.n}-bai">Sang bài tập</a></div></section></div>`;
 }
 function talkAll(b, l) {
@@ -407,16 +407,17 @@ let LQ = {};
 const lqOf = (l, k, n) => LQ[l.n + k] = LQ[l.n + k] || { a: Array(n).fill(null) };
 function lqSet(l, k, i, ok, v) {
   const q = LQ[l.n + k]; if (q.a[i]) return; q.a[i] = { v, ok }; thunk(ok);
-  if (q.a.every(Boolean)) { const n = q.a.filter(x => x.ok).length; S.lu[l.n + k] = Math.max(S.lu[l.n + k] || 0, n); save(); }
+  if (q.a.every(Boolean)) { const n = q.a.filter(x => x.ok).length; S.lu[l.n + k] = Math.max(S.lu[l.n + k] || 0, n === q.a.length ? 3 : Math.min(n, 2)); save(); }
 }
-const lqEnd = (l, k, next, tx) => { const q = LQ[l.n + k]; if (!q.a.every(Boolean)) return ''; const n = q.a.filter(x => x.ok).length;
-  return `<div class="lend slip">${n === 3 ? `<div class="stamp">${seal()}</div>` : Art.steamer()}<div><h2>${n === 3 ? 'Đúng cả ba câu!' : `Đúng ${n}/3 câu`}</h2><div class="row"><button class="btn" data-lre="${k}">Làm lại</button><a class="btn red" href="#minna-${l.n}-${next}">${tx}</a></div></div></div>`; };
+const lqEnd = (l, k, next, tx) => { const q = LQ[l.n + k], N = q.a.length; if (!q.a.every(Boolean)) return ''; const n = q.a.filter(x => x.ok).length;
+  return `<div class="lend slip">${n === N ? `<div class="stamp">${seal()}</div>` : Art.steamer()}<div><h2>${n === N ? `Đúng cả ${N} câu!` : `Đúng ${n}/${N} câu`}</h2><div class="row"><button class="btn" data-lre="${k}">Làm lại</button><a class="btn red" href="#minna-${l.n}-${next}">${tx}</a></div></div></div>`; };
+const ops = (a, o, ok, at) => `<div class="lops">${o.map((x, k) => `<button class="op ${a ? k === ok ? 'good' : k === a.v ? 'bad' : 'dim' : ''}" lang="ja" ${at}.${k}" ${a ? 'disabled' : ''}>${ruby(x)}</button>`).join('')}</div>`;
 function mKiku(l, box) {
   const L = LUYEN[l.n].ng, q = lqOf(l, 'kiku', 3), bg = ['ging-y', 'dots', 'ging-b'];
   box.innerHTML = `<div class="collage lu">${L.map((e, i) => { const a = q.a[i], W = [...new Set(e.d.map(d => d[0]))];
     return `<section class="cell ${bg[i]}"><div class="lcard slip"><h2><b>${i + 1}</b>Nghe và trả lời</h2><div class="duet" data-duet="${i}">${W.map(w => `<span class="wh" data-w="${w}">${Art.who(w)}<small>${WHOVI[w]}</small></span>`).join('')}</div>
-     <button class="btn red" data-lp="${i}">${Art.speaker()}<span>Nghe đoạn ${i + 1}</span></button><p class="lq">${e.q}</p>
-     <div class="lops">${e.o.map((o, k) => `<button class="op ${a ? k === e.ok ? 'good' : k === a.v ? 'bad' : 'dim' : ''}" data-la="${i}.${k}" ${a ? 'disabled' : ''}>${o}</button>`).join('')}</div>
+     <button class="btn red" data-lp="${i}">${Art.speaker()}<span>Nghe đoạn ${i + 1}</span></button><div class="lq"><p lang="ja">${ruby(e.q)}</p>${a ? `<small>${e.vi[0]} ${e.vi[1][e.ok]}.</small>` : ''}</div>
+     ${ops(a, e.o, e.ok, `data-la="${i}`)}
      ${a ? `<ul class="ltx">${e.d.map(d => `<li><b>${WHOVI[d[0]]}</b><span lang="ja">${ruby(d[1])}</span>${spk(d[1], 'Nghe câu này')}</li>`).join('')}</ul>` : ''}</div></section>`; }).join('')}</div>
    ${lqEnd(l, 'kiku', 'yomu', 'Sang bài đọc')}${IN_APP ? '<p class="credit">Có băng Minna của riêng bạn? <a href="#tusach">Cất vào quán một lần</a>, máy cassette sẽ hiện ngay trong từng bài.</p>' : ''}`;
 }
@@ -427,11 +428,11 @@ function playLines(b, D, on) {
   const step = () => { if (me !== run) return; if (i >= D.length) return off(); on(i); if (!speak(D[i++], () => setTimeout(step, 350))) off(); }; step();
 }
 function mYomu(l, box) {
-  const R = LUYEN[l.n], q = lqOf(l, 'yomu', 3);
-  box.innerHTML = `<div class="collage yo"><section class="cell kraft"><article class="ysheet slip"><div class="ytop">${Art.food(l.food)}<div><h2 lang="ja">${ruby(R.t[0])}</h2><p>${R.t[1]}</p></div></div>
+  const R = LUYEN[l.n], q = lqOf(l, 'yomu', 3 + LUYEN[l.n].m.length);
+  box.innerHTML = `<div class="collage yo"><section class="cell kraft"><div class="ystk"><article class="ysheet slip"><div class="ytop">${Art.food(l.food)}<div><h2 lang="ja">${ruby(R.t[0])}</h2><p>${R.t[1]}</p></div></div>
     ${R.s.map((s, i) => `<button class="ys" data-ys="${i}" aria-expanded="false"><span lang="ja">${ruby(s[0])}</span><i hidden>${s[1]}</i></button>`).join('')}</article>
-    <div class="row"><button class="btn red" data-lp="y">${Art.speaker()}<span>Nghe cả bài</span></button><button class="btn y" id="yall" aria-pressed="false">Xem bản dịch</button></div><p class="credit">Bấm vào từng câu để xem nghĩa.</p></section>
-   <section class="cell ging-b"><h2>Đúng hay sai?</h2>${R.q.map(([t, ok], i) => { const a = q.a[i]; return `<div class="slip tf"><p>${t}</p><div>${[['◯', true, 'Đúng'], ['✕', false, 'Sai']].map(([c, v, n]) => `<button class="${a ? v === ok ? 'good' : v === a.v ? 'bad' : 'dim' : ''}" data-tf="${i}.${v ? 1 : 0}" aria-label="${n}" ${a ? 'disabled' : ''}>${c}</button>`).join('')}</div></div>`; }).join('')}${lqEnd(l, 'yomu', 'bai', 'Làm bài tập')}</section></div>`;
+    <div class="row"><button class="btn red" data-lp="y">${Art.speaker()}<span>Nghe cả bài</span></button><button class="btn y" id="yall" aria-pressed="false">Xem bản dịch</button></div><p class="credit">Bấm vào từng câu để xem nghĩa.</p></div></section>
+   <section class="cell ging-b"><h2>Đúng hay sai?</h2>${R.q.map(([t, ok, vi], i) => { const a = q.a[i]; return `<div class="slip tf"><p lang="ja">${ruby(t)}${a ? `<small>${vi}</small>` : ''}</p><div>${[['◯', true, 'Đúng'], ['✕', false, 'Sai']].map(([c, v, n]) => `<button class="${a ? v === ok ? 'good' : v === a.v ? 'bad' : 'dim' : ''}" data-tf="${i}.${v ? 1 : 0}" aria-label="${n}" ${a ? 'disabled' : ''}>${c}</button>`).join('')}</div></div>`; }).join('')}<h2>Trả lời câu hỏi</h2>${R.m.map((e, i) => `<div class="slip ymc"><p lang="ja">${ruby(e.q)}</p>${ops(q.a[3 + i], e.o, e.ok, `data-ym="${i}`)}</div>`).join('')}${lqEnd(l, 'yomu', 'bai', 'Làm bài tập')}</section></div>`;
 }
 function luyenClick(b, d) {
   const l = mless(location.hash.split('-')[1]), R = l && LUYEN[l.n]; if (!R) return;
@@ -439,7 +440,11 @@ function luyenClick(b, d) {
   if (d.lp === 'y') return playLines(b, R.s.map(s => s[0]), i => $$('.ys').forEach((x, k) => x.classList.toggle('now', k === i))), 1;
   if (d.lp) { const D = R.ng[+d.lp].d; return playLines(b, D.map(x => x[1]), i => $$('.wh', $(`[data-duet="${d.lp}"]`)).forEach(x => x.classList.toggle('now', i >= 0 && x.dataset.w === D[i][0]))), 1; }
   if (d.la) { const [i, k] = d.la.split('.').map(Number); hush(); lqSet(l, 'kiku', i, k === R.ng[i].ok, k); re(mKiku); return 1; }
-  if (d.tf) { const [i, v] = d.tf.split('.').map(Number); lqSet(l, 'yomu', i, !!v === R.q[i][1], !!v); const op = $$('.ys').map(x => x.getAttribute('aria-expanded') === 'true'); hush(); re(mYomu); op.forEach((o, k) => o && yOpen($$('.ys')[k], true)); return 1; }
+  if (d.tf || d.ym) {
+    const [i, v] = (d.tf || d.ym).split('.').map(Number), op = $$('.ys').map(x => x.getAttribute('aria-expanded') === 'true'); hush();
+    if (d.tf) lqSet(l, 'yomu', i, !!v === R.q[i][1], !!v); else lqSet(l, 'yomu', 3 + i, v === R.m[i].ok, v);
+    re(mYomu); op.forEach((o, k) => o && yOpen($$('.ys')[k], true)); return 1;
+  }
   if (d.ys) { yOpen(b, b.getAttribute('aria-expanded') !== 'true'); return 1; }
   if (b.id === 'yall') { const o = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', o); b.textContent = o ? 'Giấu bản dịch' : 'Xem bản dịch'; $$('.ys').forEach(x => yOpen(x, o)); return 1; }
   if (d.lre) { delete LQ[l.n + d.lre]; hush(); (d.lre === 'kiku' ? mKiku : mYomu)(l, $('#mb')); $('.tabs', view).scrollIntoView({ block: 'start' }); return 1; }
@@ -457,20 +462,23 @@ function mBai(l, box) {
 }
 /* vở bài tập (vo-data.js): gõ kana, chữ Hán hay romaji đều được */
 const VB = /(\{[^}]*\})/, noFuri = t => t.replace(/([一-龯々]+)\[[^\]]*\]/g, '$1'), normV = t => normR(t.normalize('NFKC')).replace(/[、,!?！？…「」()（）~～]/g, '');
-const same = (v, A) => A.some(a => [a, noFuri(MN.kanji(a + '。')), MN.romaji(a), MN.romaji(a.replace(/は(?= |$)/g, 'わ').replace(/を/g, 'お').replace(/へ(?= |$)/g, 'え'))].some(x => normV(x) === normV(v)));
+/* trợ từ は を へ gõ romaji kiểu nào cũng nhận, kể cả trộn */
+const roma = a => [[/は(?= |$)/g, 'わ'], [/を/g, 'お'], [/へ(?= |$)/g, 'え']].reduce((L, [r, x]) => L.concat(L.map(t => t.replace(r, x))), [a]).map(t => MN.romaji(t));
+const same = (v, A) => A.some(a => [a, noFuri(MN.num(a + '。')), noFuri(MN.kanji(a + '。')), ...roma(a)].some(x => normV(x) === normV(v)));
 const voOf = l => S.vo[l.n] = S.vo[l.n] || { at: 0, a: {} };
 function mVo(l) {
   const V = VO[l.n]; if (!V) return ''; const a = voOf(l).a, st = k => ['bad', 'good'][a[k]?.[1]] || '';
   const inp = (k, w, lab) => `<input data-vo="${k}" class="${st(k)}" lang="ja" style="${w}" value="${(a[k]?.[0] || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" aria-label="${lab}" autocomplete="off" autocapitalize="off" spellcheck="false">`;
-  const f = V.f.map(([j, vi], i) => { let b = 0; const m = j.match(/^(.*?)(?: \(([^)]*)\))?$/), P = m[1].split(VB); return `<li><p lang="ja">${P.map((x, k) => k % 2 ? inp(`f${i}.${b++}`, `width:${Math.max(3.2, Math.max(...x.slice(1, -1).split('/').map(t => t.length)) + 1.8)}em`, `Câu ${i + 1}, chỗ trống ${b}`) : ruby(MN.kanji(x))).join('')}${m[2] ? `<small>${m[2]}</small>` : ''}</p><p class="vi">${vi}</p><p class="key" data-key="f${i}" hidden></p></li>`; }).join('');
+  const f = V.f.map(([j, vi], i) => { let b = 0; const m = j.match(/^(.*?)(?: \(([^)]*)\))?$/), P = m[1].split(VB); return `<li><p lang="ja">${P.map((x, k) => k % 2 ? inp(`f${i}.${b++}`, `width:${Math.max(3.2, Math.max(...x.slice(1, -1).split('/').map(t => t.length)) + 1.8)}em`, `Câu ${i + 1}, chỗ trống ${b}`) : ruby(MN.num(x))).join('')}${m[2] ? `<small>${m[2]}</small>` : ''}</p><p class="vi">${vi}</p><p class="key" data-key="f${i}" hidden></p></li>`; }).join('');
   const w = V.w.map(([vi], i) => `<li><p class="vi b">${vi}</p>${inp(`w${i}`, 'width:100%', `Câu ${i + 1} viết tiếng Nhật`)}<p class="key" data-key="w${i}" hidden></p></li>`).join('');
-  return `<div class="collage vo" id="vo"><section class="cell kraft"><div class="slip vsheet"><h2>Điền vào chỗ trống</h2><ol>${f}</ol></div></section><section class="cell dots"><div class="slip vsheet"><h2>Viết bằng tiếng Nhật</h2><ol>${w}</ol></div>
-   <div class="row"><button class="btn red" id="vochk">Chấm bài</button><button class="btn y" id="vokey" aria-pressed="false">Xem đáp án</button><button class="btn" id="vore">Làm lại</button></div><p class="vsay" role="status"></p><p class="credit">Gõ kana, chữ Hán hay romaji đều được. Bài làm được giữ lại cho lần sau.</p></section></div>`;
+  const r = V.r.map((e, i) => `<div class="slip ymc"><p lang="ja">${ruby(e.q)}</p>${ops(a['r' + i] && { v: a['r' + i][0] }, e.o, e.ok, `data-vr="${i}`)}</div>`).join('');
+  return `<div class="collage vo" id="vo"><section class="cell ging-b vr"><h2>Chọn câu đáp</h2><div>${r}</div></section><section class="cell kraft"><div class="slip vsheet"><h2>Điền vào chỗ trống</h2><ol>${f}</ol></div></section><section class="cell dots"><div class="slip vsheet"><h2>Viết bằng tiếng Nhật</h2><ol>${w}</ol></div></section>
+   <section class="cell ging-y vend"><div class="row"><button class="btn red" id="vochk">Chấm bài</button><button class="btn y" id="vokey" aria-pressed="false">Xem đáp án</button><button class="btn" id="vore">Làm lại</button></div><p class="vsay" role="status"></p><p class="credit">Gõ kana, chữ Hán hay romaji đều được. Bài làm được giữ lại cho lần sau.</p></section></div>`;
 }
-const voAns = (l, k) => { const [, t, i, b] = k.match(/(\w)(\d)(?:\.(\d))?/), V = VO[l.n]; return t === 'w' ? V.w[i][1] : V.f[i][0].match(/\{[^}]*\}/g)[b].slice(1, -1).split('/'); };
+const voAns = (l, k) => { const [, t, i, b] = k.match(/(\w)(\d+)(?:\.(\d))?/), V = VO[l.n]; return t === 'w' ? V.w[i][1] : V.f[i][0].match(/\{[^}]*\}/g)[b].slice(1, -1).split('/'); };
 function voKeys(l, ks, on) {
-  ks.forEach(k => { const p = $(`[data-key="${k}"]`); p.hidden = !on; if (!on) return; const V = VO[l.n], i = +k[1];
-    p.innerHTML = k[0] === 'w' ? `<span lang="ja">${ruby(MN.kanji(V.w[i][1][0] + '。'))}</span>${spk(V.w[i][1][0], 'Nghe câu mẫu')}${S.vo[l.n].a[k]?.[1] === 0 ? `<button class="btn" data-vok="${k}">Mình viết đúng ý</button>` : ''}` : `<span lang="ja">${V.f[i][0].match(/\{[^}]*\}/g).map(x => x.slice(1, -1).split('/').join(' / ')).join('、 ')}</span>`; });
+  ks.forEach(k => { const p = $(`[data-key="${k}"]`); p.hidden = !on; if (!on) return; const V = VO[l.n], i = +k.slice(1);
+    p.innerHTML = k[0] === 'w' ? `<span lang="ja">${ruby(MN.num(V.w[i][1][0] + '。'))}</span>${spk(V.w[i][1][0], 'Nghe câu mẫu')}${S.vo[l.n].a[k]?.[1] === 0 ? `<button class="btn" data-vok="${k}">Mình viết đúng ý</button>` : ''}` : `<span lang="ja">${V.f[i][0].match(/\{[^}]*\}/g).map(x => x.slice(1, -1).split('/').join(' / ')).join('、 ')}</span>`; });
 }
 function voSay(l) { const n = $$('[data-vo]').length, g = $$('[data-vo].good').length, e = $$('[data-vo]').filter(x => !x.value.trim()).length; $('.vsay').textContent = g === n ? `Đúng hết ${n} chỗ. Giỏi quá!` : `Đúng ${g}/${n} chỗ${e ? `, còn trống ${e}` : ''}.`; }
 function voClick(b, d) {
@@ -481,7 +489,8 @@ function voClick(b, d) {
     const bad = [...new Set(I.filter(x => x.classList.contains('bad')).map(x => x.dataset.vo.split('.')[0]))]; voKeys(l, all, false); voKeys(l, bad, true); $('#vokey').setAttribute('aria-pressed', false); $('#vokey').textContent = 'Xem đáp án'; thunk(!bad.length); voSay(l); put(); return 1;
   }
   if (b.id === 'vokey') { const o = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', o); b.textContent = o ? 'Giấu đáp án' : 'Xem đáp án'; voKeys(l, all, o); return 1; }
-  if (b.id === 'vore') { a.a = {}; I.forEach(x => { x.value = ''; x.classList.remove('good', 'bad'); }); voKeys(l, all, false); $('.vsay').textContent = ''; $('#vokey').setAttribute('aria-pressed', false); $('#vokey').textContent = 'Xem đáp án'; put(); I[0].focus(); return 1; }
+  if (b.id === 'vore') { a.a = {}; put(); $('#vo').outerHTML = mVo(l); $('#vo').scrollIntoView({ block: 'start' }); return 1; }
+  if (d.vr) { const [i, v] = d.vr.split('.').map(Number), ok = v === VO[l.n].r[i].ok; a.a['r' + i] = [v, ok ? 1 : 0]; put(); thunk(ok); $$('button', b.parentNode).forEach((x, k) => { x.disabled = true; x.classList.add(k === VO[l.n].r[i].ok ? 'good' : k === v ? 'bad' : 'dim'); }); return 1; }
   if (d.vok) { const x = $(`[data-vo="${d.vok}"]`); a.a[d.vok] = [x.value.trim(), 1]; x.classList.replace('bad', 'good'); b.remove(); voSay(l); put(); return 1; }
 }
 document.addEventListener('input', e => { const x = e.target, k = x.dataset?.vo; if (!k) return; x.classList.remove('good', 'bad'); const l = mless(location.hash.split('-')[1]), a = voOf(l); if (x.value.trim()) a.a[k] = [x.value]; else delete a.a[k]; a.at = Date.now(); clearTimeout(voOf.t); voOf.t = setTimeout(save, 500); });
