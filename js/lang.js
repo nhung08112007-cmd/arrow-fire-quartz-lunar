@@ -215,7 +215,7 @@ const Lang = {
     s = s || Store.find('acad', 'CHAYA')?.s || {};
     const w = Object.values(s.w || {}), due = w.filter(x => x.due <= Date.now()).length;
     return `<a class="toasty-card chaya-card" href="chaya/index.html"><img src="chaya/cover.svg" alt="" width="200" height="190">
-      <span><b>にゃんこ茶屋 · Quán trà tiếng Nhật</b><small>26 bài Minna N5: từ vựng, ngữ pháp, hội thoại, bài tập. Có tủ giáo trình để nghe băng và xem sách của bạn theo từng bài.</small>
+      <span><b>にゃんこ茶屋 · Quán trà tiếng Nhật</b><small>26 bài Minna N5: từ vựng, ngữ pháp, hội thoại, nghe, đọc và bài tập trong từng bài.</small>
       <em>${Object.values(s.mn || {}).filter(n => n >= 9).length}/26 bài đóng dấu</em><em>${w.filter(x => x.r === 2).length} từ thuộc làu</em><em>${due} thẻ cần ôn</em></span></a>`;
   },
   /* ---------- danh sách ngôn ngữ ---------- */

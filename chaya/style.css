@@ -345,13 +345,26 @@ footer>span{width:44px;color:var(--ink)}
 .cab{display:grid;grid-template-columns:1fr 1fr;gap:18px}.cab section{background:#FBF1DC;border:var(--bd);border-radius:28px;box-shadow:var(--sh2);padding:18px}.cab h2{font-size:22px;margin-bottom:10px}
 .cab ul{list-style:none;display:grid;gap:8px;padding:0;margin:0}.cab li{display:flex;gap:10px;align-items:baseline;background:var(--paper);border:2px dashed #C9AE94;border-radius:16px;padding:8px 14px}.cab li span{flex:1;font-size:15px}.cab li em{font-style:normal;font-weight:800;font-size:15px}
 .cab li.ok{border:2px solid var(--line)}.cab li.ok em{background:#CFE3B8;border-radius:10px;padding:0 9px}.cab li.half em{background:#FCE7A6;border-radius:10px;padding:0 9px}
-.sach{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start;background:#E9D3B4;border:var(--bd);border-radius:0 28px 28px 28px;padding:18px}
-.deckt,.sach .page{background:var(--paper);border:var(--bd);border-radius:24px;padding:16px;min-width:0}.sach .page:only-child{grid-column:1/-1}
-.deckt .now{display:grid;gap:10px;text-align:center}.deckt .now b{font-size:19px}.deckt audio{width:100%}.sach .btn{padding:5px 14px;font-size:15px}.sach .row{gap:8px;align-items:center}
-.deckt h3{font-size:17px;margin:16px 0 8px}.tl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.tl button{border:2px solid var(--line);border-radius:14px;background:#FBF1DC;padding:8px 6px;font-weight:800;font-size:15px;min-height:44px}.tl button:hover{background:#FFF1C2}.tl button[data-on]{background:#F6CFCB}
-.sach .btn[aria-pressed=true]{--b:#FCE7A6}.sach .pg{margin:12px 0}#pn{font-weight:800}.sheet{overflow:auto;border:2px solid #C9AE94;border-radius:16px;background:#fff;min-height:420px}.sheet canvas{display:block}.sheet+.row,.result+.row{margin-top:12px}
-@media(min-width:901px){.deckt{position:sticky;top:12px}}
-@media(max-width:900px){.sach,.cab{grid-template-columns:1fr}.sach{padding:10px}.deckt,.sach .page{padding:12px}}
+.box .pgv{width:min(620px,78vw);align-self:center;justify-self:center;overflow:auto;border:2px solid var(--line);border-radius:18px;background:#fff;min-height:300px;margin:12px 0}.pgv canvas{display:block}#pn{font-weight:800}
+.cassette{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:18px;align-items:center;background:linear-gradient(#FFFEFA,#FFF1DE);border:var(--bd);border-radius:26px;box-shadow:var(--sh);padding:14px 20px;margin:0 0 22px}
+.cass{width:118px;display:block;filter:url(#crayon-s)}.reel{transform-box:fill-box;transform-origin:center}.cassette.on .reel{animation:reel 2.4s linear infinite}@keyframes reel{to{transform:rotate(360deg)}}
+.cbody{display:grid;gap:10px}.tl{display:flex;flex-wrap:wrap;gap:8px}.tl button{border:2px solid var(--line);border-radius:14px;background:var(--paper);padding:4px 13px;font-weight:800;font-size:15px;min-height:40px}.tl button:hover{background:#FFF1C2}.tl button[data-on]{background:var(--pink)}
+.ctl{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.ctl .btn,.cassette>.btn{padding:4px 14px;font-size:15px}.ctl input{flex:1 1 120px;min-width:100px;accent-color:var(--red);height:32px}.tm{font-weight:800;font-size:14px;min-width:78px}.ctl .btn[aria-pressed=true]{--b:#FCE7A6}
+@media(prefers-reduced-motion:reduce){.cassette.on .reel,.duet .now .art{animation:none!important}}
+/* ===== NGHE, ĐỌC ===== */
+.tabs .paw{width:22px;display:inline-block;margin:-4px -4px -4px 0}.tabs .paw .art{display:block;width:100%}
+.collage.lu{grid-template-columns:repeat(3,minmax(0,1fr))}.lcard{max-width:none;height:100%;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;padding:16px}
+.lcard h2{display:flex;gap:9px;align-items:center;font-size:19px}.lcard h2 b{width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:800 15px/1 var(--f)}
+.duet{display:flex;justify-content:center;gap:14px}.duet .wh{width:104px}.duet .now .art{animation:wob .6s ease-in-out infinite}.duet .now small{background:var(--butter)}
+.ys,.ltx [lang]{word-break:keep-all;overflow-wrap:anywhere}
+.lq{font-weight:800;font-size:17px;line-height:1.4;min-height:2.8em;display:grid;place-items:center;text-wrap:balance}.lops{display:grid;gap:11px;width:100%}.lops .op{min-height:50px;font-size:16.5px;padding:6px 12px;border-radius:17px;transform:none}
+.ltx{list-style:none;margin:4px 0 0;padding:0;width:100%;text-align:left}.ltx li{position:relative;border-top:2px dashed var(--pinkd);padding:7px 44px 7px 0}.ltx b{display:block;font-size:13px;color:var(--red)}.ltx [lang]{font-size:18px;font-weight:700;line-height:1.85}.ltx .spk{position:absolute;right:0;top:12px}
+.lend{max-width:520px;margin:22px auto 0;display:grid;grid-template-columns:110px 1fr;gap:18px;align-items:center;padding:16px 22px}.lend .stamp,.lend>.art{position:static;width:110px}.lend .row{justify-content:flex-start;margin-top:10px}
+.collage.yo{grid-template-columns:7fr 5fr}.ysheet{max-width:none;padding:18px 22px}.ytop{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;margin-bottom:10px}.ytop h2{font-size:26px;line-height:1.6}
+.ys{display:block;width:100%;text-align:left;background:none;border:0;border-top:2px dashed var(--pinkd);padding:8px 6px;border-radius:0}.ys span{font-size:21px;font-weight:700;line-height:1.9}.ys i{display:block;font-style:normal;color:#7A5A46}.ys i[hidden]{display:none}.ys:hover,.ys.now{background:#FFF1C2}.yo .kraft .row{margin-top:18px}
+.tf{max-width:none;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;margin-bottom:14px;font-weight:800}.tf div{display:flex;gap:8px}.tf button{width:52px;height:52px;border:var(--bd);border-radius:50%;background:var(--paper);font:800 24px/1 var(--f);box-shadow:0 3px 0 var(--ink)}.tf button:first-child{color:#5F8250}.tf button:last-child{color:var(--red)}.tf button:hover:enabled{background:#FFF1C2}.tf .good{background:#CFE3B8}.tf .bad{background:#F6CFCB}.tf .dim{opacity:.4}
+@media(max-width:900px){.collage.lu,.collage.yo{grid-template-columns:minmax(0,1fr)}.cassette{grid-template-columns:76px minmax(0,1fr);padding:12px;gap:12px}.cass{width:76px}.cassette>.btn{grid-column:1/-1}.lq{min-height:0}.lend{grid-template-columns:84px 1fr}.lend .stamp,.lend>.art{width:84px}}
+@media(max-width:600px){.ysheet{padding:12px 14px}.ytop{grid-template-columns:84px 1fr}.ytop h2{font-size:21px}.ys span{font-size:18.5px}.cbody{grid-column:1/-1}.cassette{grid-template-columns:1fr}.cass{margin:0 auto -4px}}
 
 /* ===== KỆ MÓN: nhãn cùng bề rộng, nằm ngay dưới đĩa; biển gỗ đứng riêng một cột, chân chạm ván; ván chạy liền cả tầng ===== */
 .dish{display:grid;grid-template-columns:minmax(0,1fr) 56px;grid-template-rows:1fr auto auto;column-gap:10px;padding:30px 12px 0}

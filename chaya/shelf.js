@@ -72,12 +72,12 @@ async function take(files, say) {
 const esc = s => s.replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;');
 async function cabinet(view, msg = '') {
   const K = await keys(), cnt = c => [...K].filter(k => k.startsWith('tape:' + c + '_')).length;
-  view.innerHTML = `<div class="head">${Art.master()}<div><h1>Tủ giáo trình</h1><p>Bỏ băng nghe và sách Minna của bạn vào đây. Quán tự xếp từng băng, từng trang về đúng bài.</p></div></div>
+  view.innerHTML = `<div class="head">${Art.master()}<div><h1>Tủ giáo trình</h1><p>Bỏ băng nghe và sách Minna của bạn vào đây. Trong mỗi bài sẽ hiện máy cassette với đúng băng, đúng trang của phần đang học.</p></div></div>
   <label class="drop" id="drop"><input type="file" id="files" multiple accept=".zip,.mp3,.pdf,application/zip,audio/mpeg,application/pdf"><b>Chọn tệp để cất vào tủ</b><span>Nhận tệp .zip băng nghe, .mp3 và .pdf. Chọn nhiều tệp một lúc cũng được.</span></label>
   <p class="said" id="said" role="status">${esc(msg)}</p>
   <div class="cab"><section><h2>Băng nghe</h2><ul>${SETS.map(([c, t, n, d]) => { const h = cnt(c); return `<li class="${h >= n ? 'ok' : h ? 'half' : ''}"><b>${t}</b><span>${d}</span><em>${h >= n ? 'Đủ' : h ? `${h}/${n}` : 'Chưa có'}</em></li>`; }).join('')}</ul></section>
   <section><h2>Sách</h2><ul>${Object.entries(BOOKS).map(([k, b]) => { const h = K.has('book:' + k); return `<li class="${h ? 'ok' : ''}"><b>${b.t}</b><span>${b.n} trang</span><em>${h ? 'Có rồi' : 'Chưa có'}</em></li>`; }).join('')}</ul></section></div>
-  <p class="row" style="margin-top:20px"><a class="btn y" href="#minna-1-sach">Mở bài 1</a>${K.size ? '<button class="btn" id="empty">Dọn sạch tủ</button>' : ''}</p>
+  <p class="row" style="margin-top:20px"><a class="btn y" href="#minna-1">Mở bài 1</a>${K.size ? '<button class="btn" id="empty">Dọn sạch tủ</button>' : ''}</p>
   <p class="credit">Tệp nằm trong trình duyệt của máy này, không gửi đi đâu và không đồng bộ sang máy khác. Đổi máy thì cất lại một lần.</p>`;
   const $ = s => view.querySelector(s), go = async fs => { if (!fs.length) return; $('#files').disabled = true; $('#drop').classList.add('busy'); const m = await take([...fs], t => { const s = $('#said'); if (s) s.textContent = t; }); if (location.hash === '#tusach') cabinet(view, m); };
   $('#files').onchange = e => go(e.target.files);
@@ -86,48 +86,55 @@ async function cabinet(view, msg = '') {
   if ($('#empty')) $('#empty').onclick = e => { const b = e.target; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Bấm lần nữa để dọn hết'; return; } run('readwrite', s => { s.clear(); }).then(() => { open = {}; cabinet(view, 'Tủ đã trống.'); }); };
 }
 
-/* ---------- phần "Giáo trình" của một bài ---------- */
-let url = '', st = { rate: 1, loop: false, chain: false, wide: false };
-async function lesson(l, box) {
-  const K = await keys(); if (!box.isConnected) return;
-  const T = tapes(l.n).map(([t, a]) => [t, a.filter(x => K.has('tape:' + x[0]))]).filter(x => x[1].length), all = T.flatMap(x => x[1]);
-  const B = Object.keys(BOOKS).filter(k => K.has('book:' + k) && BOOKS[k].at(l.n));
-  if (!all.length && !B.length) { box.innerHTML = `<div class="collage" style="grid-template-columns:1fr"><section class="cell kraft"><div class="result">${Art.master()}<h2>Tủ giáo trình còn trống</h2><p>Bỏ băng nghe và sách Minna của bạn vào tủ một lần, bài nào cũng tự mở đúng băng, đúng trang.</p><a class="btn y" href="#tusach">Mở tủ giáo trình</a></div></section></div>`; return; }
-  box.innerHTML = `<div class="sach">${all.length ? `<section class="deckt"><div class="now"><b id="tn">Chọn một băng để nghe</b><audio id="au" controls preload="metadata"></audio>
-    <div class="row"><button class="btn" data-k="rate">Tốc độ ×${st.rate}</button><button class="btn" data-k="loop" aria-pressed="${st.loop}"><i class="dot"></i>Lặp lại</button><button class="btn" data-k="chain" aria-pressed="${st.chain}"><i class="dot"></i>Nghe liền</button></div></div>
-    ${T.map(([t, a]) => `<h3>${t}</h3><div class="tl">${a.map(x => `<button data-tp="${x[0]}">${x[1]}</button>`).join('')}</div>`).join('')}</section>` : ''}
-    <section class="page">${B.length ? `<div class="row bk">${B.map(k => `<button class="btn" data-b="${k}">${BOOKS[k].t}</button>`).join('')}</div><div class="row pg"><button class="btn" data-g="-1" aria-label="Trang trước">←</button><span id="pn"></span><button class="btn" data-g="1" aria-label="Trang sau">→</button><button class="btn" data-k="wide" aria-pressed="${st.wide}">Phóng to</button><button class="btn" id="loi" hidden>Lời băng</button></div><div class="sheet" id="sheet"><canvas></canvas></div>` : `<div class="result"><p>Có băng rồi, chưa có sách. Bỏ tệp PDF vào tủ để vừa nghe vừa nhìn trang.</p></div>`}<p class="row"><a class="btn" href="#tusach">Tủ giáo trình</a></p></section></div>`;
-  const $ = s => box.querySelector(s), $$ = s => [...box.querySelectorAll(s)];
-  let cur = B[0], pg = {}, seq = 0, playing = '';
-  B.forEach(k => pg[k] = BOOKS[k].at(l.n));
-  async function draw() {
-    if (!cur) return; const me = ++seq;
-    $$('[data-b]').forEach(b => b.setAttribute('aria-pressed', b.dataset.b === cur)); $('#loi').hidden = cur !== 'nghe'; $('#loi').textContent = pg.nghe >= 65 ? 'Về trang bài' : 'Lời băng';
-    try {
-      const d = await book(cur); pg[cur] = Math.min(d.numPages, Math.max(1, pg[cur])); const p = await d.getPage(pg[cur]); if (me !== seq || !box.isConnected) return;
-      const sh = $('#sheet'), v0 = p.getViewport({ scale: 1 }), w = sh.clientWidth * (st.wide ? 1.8 : 1), dpr = Math.min(2, devicePixelRatio || 1), v = p.getViewport({ scale: w / v0.width * dpr });
-      const c = document.createElement('canvas'); c.width = v.width; c.height = v.height; c.style.width = w + 'px'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${BOOKS[cur].t}, trang ${pg[cur]}`);
-      $('#pn').textContent = `Trang ${pg[cur]}/${d.numPages}`; await p.render({ canvasContext: c.getContext('2d'), viewport: v }).promise;
-      if (me === seq && box.isConnected) sh.replaceChildren(c);
-    } catch (e) { if (me === seq && $('#pn')) $('#pn').textContent = 'Không mở được cuốn này. Bạn thử cất lại tệp nhé.'; }
+/* ---------- máy cassette trong từng phần của bài: chỉ hiện khi tủ có băng hoặc sách hợp với phần đó ---------- */
+const DECK = `<svg class="art cass" viewBox="0 0 120 80" aria-hidden="true"><g stroke="#4A3728" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="5" width="112" height="70" rx="13" fill="#F3C4B2"/><rect x="14" y="12" width="92" height="42" rx="9" fill="#FFFDF6"/><path d="M22,20 H98" stroke="#DE9282"/><rect x="28" y="26" width="64" height="23" rx="11" fill="#F8E2B0"/><g class="reel"><circle cx="41" cy="37.5" r="7.5" fill="#FFFDF6"/><path d="M41,30 V45 M33.5,37.5 H48.5" stroke-width="1.8"/></g><g class="reel"><circle cx="79" cy="37.5" r="7.5" fill="#FFFDF6"/><path d="M79,30 V45 M71.5,37.5 H86.5" stroke-width="1.8"/></g><path d="M56,36 q2,3 4,0 q2,3 4,0" fill="none" stroke-width="2"/><path d="M32,75 L37,61 H83 L88,75Z" fill="#E3A08F"/></g></svg>`;
+const au = new Audio(); let url = '', st = { rate: 1, loop: false };
+const stop = () => { if (!au.paused) au.pause(); };
+const PART = { '': [0, 1, 'sgk', 0], bunpou: [1, 6, 'sgk', 0], kaiwa: [6, 7, 'sgk', 1], kiku: [0, 0, 'nghe', 0], yomu: [0, 0, 'doc', 0], bai: [0, 0, 'bt', 0] };
+const mmss = t => isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '0:00';
+async function strip(n, sub, host, ui) {
+  const K = await keys(); if (!host.isConnected || !K.size) return;
+  const P = PART[sub], G = tapes(n), T = (!n ? G[0][1] : sub === 'kiku' ? G.slice(1).flatMap(g => g[1].map(x => [x[0], (g[0] === 'Bài tập nghe cuối bài' ? 'Cuối bài · ' : '') + x[1], x[2], x[3]])) : G[0][1].slice(P[0], P[1])).filter(x => K.has('tape:' + x[0]));
+  const at = BOOKS[P[2]].at(n) + P[3], hasB = K.has('book:' + P[2]) && BOOKS[P[2]].at(n); if (!T.length && !hasB) return;
+  const e = document.createElement('section'); e.className = 'cassette'; e.setAttribute('aria-label', 'Băng và sách của bạn');
+  e.innerHTML = `${DECK}<div class="cbody">${T.length ? `<div class="tl">${T.map((x, i) => `<button data-tp="${i}">${x[1]}</button>`).join('')}</div><div class="ctl"><button class="btn red" data-c="play">Phát</button><button class="btn" data-c="back" aria-label="Lùi 5 giây">↺ 5</button><input type="range" min="0" max="100" value="0" step=".1" aria-label="Vị trí băng"><span class="tm">0:00</span><button class="btn" data-c="rate">×${st.rate}</button><button class="btn" data-c="loop" aria-pressed="${st.loop}"><i class="dot"></i>Lặp</button></div>` : '<p>Cuốn sách của bạn có trang cho phần này.</p>'}</div>${hasB ? `<button class="btn y" data-c="page">Trang sách</button>` : ''}`;
+  host.after(e);
+  const $ = s => e.querySelector(s), sl = $('input'); let cur = -1;
+  const paint = () => { if (!e.isConnected) return; const on = !au.paused; e.classList.toggle('on', on); if (!sl) return; $('[data-c=play]').textContent = on ? 'Dừng' : 'Phát'; };
+  if (sl) {
+    au.onplay = au.onpause = au.onended = paint; au.ontimeupdate = () => { if (cur < 0) return; sl.value = au.duration ? au.currentTime / au.duration * 100 : 0; $('.tm').textContent = mmss(au.currentTime) + ' / ' + mmss(au.duration); };
+    sl.oninput = () => { if (cur >= 0 && au.duration) au.currentTime = sl.value / 100 * au.duration; };
   }
-  async function play(k) {
-    const x = all.find(a => a[0] === k), b = await read('tape:' + k), au = $('#au'); if (!au) return; playing = k;
-    if (url) URL.revokeObjectURL(url); au.src = url = URL.createObjectURL(b.type ? b : new Blob([b], { type: 'audio/mpeg' })); au.playbackRate = st.rate; au.loop = st.loop;
-    $('#tn').textContent = x[1]; $$('[data-tp]').forEach(t => t.toggleAttribute('data-on', t.dataset.tp === k)); au.play().catch(() => {});
-    if (pg[x[2]] && (cur !== x[2] || pg[cur] !== x[3])) { cur = x[2]; pg[cur] = x[3]; draw(); }
-  }
-  box.onclick = e => {
-    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.tp) return play(d.tp);
-    if (d.b) { cur = d.b; return draw(); }
-    if (d.g) { pg[cur] += +d.g; return draw(); }
-    if (b.id === 'loi') { pg.nghe = pg.nghe >= 65 ? BOOKS.nghe.at(l.n) : LOI[l.n]; return draw(); }
-    if (d.k === 'rate') { st.rate = { 1: .75, .75: .6, .6: 1.25, 1.25: 1 }[st.rate]; b.textContent = 'Tốc độ ×' + st.rate; $('#au').playbackRate = st.rate; }
-    else if (d.k) { st[d.k] = !st[d.k]; b.setAttribute('aria-pressed', st[d.k]); if (d.k === 'loop') $('#au').loop = st.loop; if (d.k === 'wide') draw(); }
+  const play = async i => {
+    const b = await read('tape:' + T[i][0]); if (!e.isConnected) return; ui.hush(); cur = i; if (url) URL.revokeObjectURL(url);
+    au.src = url = URL.createObjectURL(b.type ? b : new Blob([b], { type: 'audio/mpeg' })); au.playbackRate = au.defaultPlaybackRate = st.rate; au.loop = st.loop;
+    e.querySelectorAll('[data-tp]').forEach((t, k) => t.toggleAttribute('data-on', k === i)); au.play().catch(() => {});
   };
-  if ($('#au')) $('#au').onended = () => { if (!st.chain) return; const i = all.findIndex(a => a[0] === playing); if (all[i + 1]) play(all[i + 1][0]); };
+  e.onclick = ev => {
+    const b = ev.target.closest('button'); if (!b) return; const d = b.dataset; ev.stopPropagation();
+    if (d.tp) return play(+d.tp);
+    if (d.c === 'play') return cur < 0 ? play(0) : au.paused ? (ui.hush(), au.play()) : au.pause();
+    if (d.c === 'back') au.currentTime = Math.max(0, au.currentTime - 5);
+    if (d.c === 'rate') { st.rate = { 1: .75, .75: .6, .6: 1.25, 1.25: 1 }[st.rate]; b.textContent = '×' + st.rate; au.playbackRate = au.defaultPlaybackRate = st.rate; }
+    if (d.c === 'loop') { st.loop = au.loop = !st.loop; b.setAttribute('aria-pressed', st.loop); }
+    if (d.c === 'page') { const x = T[cur]; page(P[2], x && x[2] === P[2] ? x[3] : at, n, ui); }
+  };
+}
+/* một trang sách trong khung của quán */
+function page(k, p, n, ui) {
+  const first = p; ui.box(`<h2>${BOOKS[k].t}</h2><div class="row"><button class="btn" data-g="-1" aria-label="Trang trước">←</button><span id="pn">Đang mở…</span><button class="btn" data-g="1" aria-label="Trang sau">→</button><button class="btn" data-z aria-pressed="false">Phóng to</button>${k === 'nghe' ? '<button class="btn" data-loi>Lời băng</button>' : ''}</div><div class="pgv" id="sheet"></div>`);
+  const dlg = document.querySelector('#dlg'), $ = s => dlg.querySelector(s), sh = $('#sheet'); let seq = 0, z = 1;
+  const draw = async () => {
+    const me = ++seq;
+    try {
+      const d = await book(k); p = Math.min(d.numPages, Math.max(1, p)); const g = await d.getPage(p); if (me !== seq || !sh.isConnected) return;
+      const w = sh.clientWidth * z, dpr = Math.min(2, devicePixelRatio || 1), v = g.getViewport({ scale: w / g.getViewport({ scale: 1 }).width * dpr }), c = document.createElement('canvas');
+      c.width = v.width; c.height = v.height; c.style.width = w + 'px'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${BOOKS[k].t}, trang ${p}`);
+      await g.render({ canvasContext: c.getContext('2d'), viewport: v }).promise; if (me === seq && sh.isConnected) { sh.replaceChildren(c); $('#pn').textContent = `Trang ${p}/${d.numPages}`; }
+    } catch (_) { if (me === seq && $('#pn')) $('#pn').textContent = 'Không mở được cuốn này. Bạn thử cất lại tệp nhé.'; }
+  };
+  dlg.firstElementChild.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.g) p += +b.dataset.g; else if ('z' in b.dataset) { z = z > 1 ? 1 : 1.8; b.setAttribute('aria-pressed', z > 1); } else if ('loi' in b.dataset) { const l = p >= 65; p = l ? first : LOI[n]; b.textContent = l ? 'Lời băng' : 'Về trang bài'; } else return; draw(); });
   draw();
 }
-window.Shelf = { cabinet, lesson, tapes };
+window.Shelf = { cabinet, strip, stop, tapes };
 }
