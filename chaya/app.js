@@ -6,7 +6,7 @@ const view = $('#view'), pop = $('#pop'), dlg = $('#dlg');
 
 /* ---------- lưu tiến độ ---------- */
 const KEY = 'nyanko-chaya-v1';
-const S = { w: {}, quiz: {}, mn: {}, read: {}, fresh: [], furi: true, slow: false, snd: true, last: '' };
+const S = { w: {}, quiz: {}, mn: {}, read: {}, seen: [], furi: true, slow: false, snd: true, last: '' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (_) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
 
@@ -18,7 +18,16 @@ const ALLW = [...WORDS, ...MWORDS], WMAP = new Map(ALLW.map(w => [w.id, w])), pi
 const MPASS = 9, mpassed = l => (S.mn[l.n] || 0) >= MPASS;
 const wordOf = id => WMAP.get(id), lesson = id => LESSONS.find(l => l.id === id), reading = id => READINGS.find(r => r.id === id);
 const PASS = 6, passed = l => (S.quiz[l.id] || 0) >= PASS;
-const STICKERS = [...LESSONS.map(l => ({ ...l.sticker, on: () => passed(l), from: `Bài “${l.vi}”`, href: '#renshuu-' + l.id })), ...READINGS.map(r => ({ ...r.sticker, key: 'r-' + r.id, on: () => !!S.read[r.id], from: `Bài đọc “${r.vi}”`, href: '#dokkai-' + r.id }))].map(s => ({ key: s.art, ...s }));
+/* mỗi tỉnh một sticker: 8 bài chủ đề + 3 bài đọc + 26 bài Minna + 10 mốc từ thuộc làu = 47 */
+const known = () => ALLW.filter(w => S.w[w.id]?.r === 2).length;
+const STICKERS = [
+  ...LESSONS.map(l => ({ ...l.sticker, on: () => passed(l), how: `Đạt bài kiểm tra chủ đề “${l.vi}”`, href: '#renshuu-' + l.id })),
+  ...READINGS.map(r => ({ ...r.sticker, on: () => !!S.read[r.id], how: `Trả lời đúng hết câu hỏi của bài đọc “${r.vi}”`, href: '#dokkai-' + r.id })),
+  ...Object.entries(SPEC).map(([k, x]) => ({ art: k, jp: x.jp, vi: JP[k].vi, info: x.info, ...(x.k
+    ? { on: () => known() >= x.k, how: `Thuộc làu ${x.k} từ trong sổ thẻ`, href: '#tango' }
+    : { on: () => mpassed(MN.lessons[x.m]), how: x.m ? `Đạt bài kiểm tra Minna bài ${x.m}` : 'Đạt bài kiểm tra nhập môn', href: `#minna-${x.m}-bai` }) })),
+].map(s => ({ ...s, p: s.vi.toLowerCase() }));
+const BYP = Object.fromEntries(STICKERS.map(s => [s.p, s]));
 
 /* ---------- chữ ---------- */
 const HAN = '[\\u4e00-\\u9fff々]+', RB = new RegExp(`(${HAN})\\[([^\\]]+)\\]`, 'g');
@@ -190,7 +199,7 @@ const glossList = R => { const m = new Map(); R.s.forEach(s => { for (const x of
 function paintRQ(R) {
   const box = $('#rq'), c = rq.qs[rq.i];
   if (!c) {
-    const ok = !rq.bad, s = STICKERS.find(s => s.key === 'r-' + R.id);
+    const ok = !rq.bad, s = STICKERS.find(s => s.href === '#dokkai-' + R.id);
     box.innerHTML = `<div class="result">${ok ? `<div class="stamp">${seal()}</div><h2>Đọc hiểu trọn bài!</h2><p>Sticker ${s.vi} đã lên bản đồ.</p><a class="btn y" href="#tour">Xem bản đồ</a>` : `<h2>Gần được rồi</h2><p>Cần đúng cả hai câu ngay lần đầu để nhận sticker ${s.vi}.</p>`}<button class="btn" id="rredo">Trả lời lại</button></div>`; return;
   }
   box.innerHTML = `<h2>Hiểu bài chưa? (${rq.i + 1}/${rq.qs.length})</h2><div class="slip" style="max-width:none"><p lang="ja" style="font-size:19px;line-height:1.9">${ruby(c.q[0])}</p></div><div class="ops">${c.ops.map((o, i) => `<button class="op" data-rq="${i}" lang="ja" style="font-size:17px">${ruby(o)}</button>`).join('')}</div><div id="rqa"></div>`;
@@ -273,7 +282,7 @@ function mark(ok, q) {
 }
 function finish(card) {
   const { L, res } = Q, n = res.filter(Boolean).length, had = passed(L), ok = n >= PASS;
-  if (!Q.saved) { Q.saved = true; S.quiz[L.id] = Math.max(S.quiz[L.id] || 0, n); if (ok && !had) S.fresh.push(L.sticker.art); save(); if (ok) thunk(true); }
+  if (!Q.saved) { Q.saved = true; S.quiz[L.id] = Math.max(S.quiz[L.id] || 0, n); save(); if (ok) thunk(true); }
   const nx = LESSONS[LESSONS.indexOf(L) + 1];
   view.innerHTML = `<div class="quiz kraft">${card}<div class="result">${ok ? `<div class="stamp">${seal()}</div><h2>${n}/8 câu đúng</h2>${had ? '<p>Con dấu của bài này vẫn nằm trong sổ của bạn.</p>' : `${Art.sticker(L.sticker.art)}<p>Bạn nhận được sticker ${J(L.sticker.jp)} của ${L.sticker.vi}!</p>`}<div class="row"><a class="btn red" href="#tour">Dán lên bản đồ</a>${nx ? `<a class="btn" href="#tango-${nx.id}">Bài tiếp: ${nx.vi}</a>` : ''}</div>`
     : `${Art.onigiri(0)}<h2>${n}/8 câu đúng</h2><p>Cần ${PASS} câu để được đóng dấu. Lật lại vài thẻ rồi thử tiếp nhé.</p><div class="row"><a class="btn red" href="#tango-${L.id}">Ôn lại thẻ</a></div>`}<button class="btn" id="redo">Làm lại bài kiểm tra</button></div></div>`;
@@ -502,17 +511,73 @@ function wordbook() {
 }
 
 /* ---------- 日本ツアー ---------- */
-function tour() {
-  const on = STICKERS.filter(s => s.on()).length, known = ALLW.filter(w => S.w[w.id]?.r === 2).length, st = LESSONS.filter(passed).length + Object.keys(S.read).length;
-  view.innerHTML = `<h1 style="position:absolute;clip-path:inset(50%)">Bản đồ tiến độ 日本ツアー</h1><div class="map"><div class="sky">${Art.fuji()}</div><div class="sand">${STICKERS.map((s, i) => `<button class="st ${s.on() ? '' : 'off'} ${S.fresh.includes(s.key) ? 'new' : ''}" data-st="${i}" aria-label="${s.on() ? s.vi : 'Chưa mở: ' + s.vi}">${Art.sticker(s.art)}<span>${s.vi}</span></button>`).join('')}</div></div>
-  <section class="card26 ging-y"><h2 class="board">Sổ món đã nếm: ${MN.lessons.filter(mpassed).length}/26</h2><div>${MN.lessons.map(l => `<a href="#minna-${l.n}" class="${mpassed(l) ? '' : 'off'}" aria-label="${l.n ? 'Bài ' + l.n : 'Nhập môn'}: ${l.foodVi}${mpassed(l) ? ', đã nếm' : ', chưa nếm'}">${Art.food(l.food)}<span>${l.n || 'Nhập môn'}</span></a>`).join('')}</div></section>
-  <div class="stats"><div class="stat ging-y"><div><b>${on}/${STICKERS.length}</b>sticker đã dán<div class="bar"><i style="width:${on / STICKERS.length * 100}%"></i></div></div></div><div class="stat dots"><div><b>${known}/${ALLW.length}</b>từ thuộc làu<div class="bar"><i style="width:${known / ALLW.length * 100}%"></i></div></div></div><div class="stat ging-b"><div><b>${due().length}</b>thẻ cần ôn hôm nay<br><a href="#tango-on" style="font-weight:900">Mở xấp thẻ ôn</a></div></div></div>
-  <p class="reset"><button class="btn" id="reset">Xoá tiến độ, học lại từ đầu</button></p>`;
-  if (S.fresh.length) { S.fresh = []; save(); thunk(true); }
+/* Bản đồ vẽ từ japan.js. Khung nhìn (viewBox) đổi theo vùng; Okinawa nằm trong ô riêng như bản đồ in của Nhật. */
+const RCOL = { hokkaido: '#BFDCEB', tohoku: '#CBDDB4', kanto: '#F8DC94', chubu: '#F6C9A4', kansai: '#F3BFC4', chugoku: '#D9C8E8', shikoku: '#BFE0D2', kyushu: '#F2B9A6' };
+const RVIEW = { all: [88, -6, 354, 400], hokkaido: [303, -8, 142, 128], tohoku: [272, 100, 142, 128], kanto: [270, 208, 80, 72], chubu: [222, 180, 124, 112], kansai: [206, 246, 72, 65], chugoku: [140, 246, 88, 79], shikoku: [158, 278, 68, 61], kyushu: [90, 290, 116, 105] };
+const POS = { fukuoka: [143, 304.5], saga: [122, 311], shimane: [170, 268.5], hiroshima: [182, 284], yamanashi: [295, 254.5], shizuoka: [289, 275.5], ishikawa: [255, 236], saitama: [308, 246.5], kanagawa: [309, 263], osaka: [233, 280], aomori: [335, 132], nagasaki: [118, 322], tokyo: [310, 254], kumamoto: [142, 326] };
+const map = { r: 'all', sel: '' };
+const at = k => POS[k] || JP[k].c;
+function mapSvg() {
+  const [vx, vy, vw, vh] = RVIEW[map.r], z = 354 / vw, all = map.r === 'all', open = new Set(STICKERS.filter(s => s.on()).map(s => s.p));
+  /* ô Okinawa: góc trái trên của bản đồ lớn, góc phải dưới khi phóng vùng Kyushu */
+  const [ix, iy, iw] = map.r === 'kyushu' ? [159, 353, 45] : [96, 4, 118], k = iw / 100, ih = 70 * k;
+  const ids = Object.keys(JP), land = id => `<path d="${JP[id].d}" data-p="${id}" class="pf ${open.has(id) ? 'on' : ''} ${map.sel === id ? 'sel' : ''} ${!all && JP[id].r !== map.r ? 'far' : ''}" fill="${RCOL[JP[id].r]}"/>`;
+  const stk = [], txt = [];
+  ids.forEach(id => {
+    if (id === 'okinawa' ? !all && map.r !== 'kyushu' : !all && JP[id].r !== map.r) return;
+    const oki = id === 'okinawa', on = open.has(id), f = all ? 5.6 : 11 / z;
+    let [x, y] = at(id), size = Math.min(34, Math.max(13, Math.sqrt(JP[id].a) * .92));
+    if (oki) { x = ix + iw * .52; y = iy + ih * .5; size = ih * .5; } else if (!all) size = Math.min(size * .85, 40 / z);
+    /* tỉnh nhỏ: hình bên trái, tên bên phải, cho khỏi đè sang tỉnh trên dưới */
+    const side = on && !all && !oki && JP[id].a < 190, tw = f * Math.max(plain(JP[id].jp).length, JP[id].vi.length * .4), tx = side ? x + size * .46 : x;
+    if (side) { size = Math.min(size, 27 / z); x -= tw / 2; }
+    if (on) { const top = all || side ? y - size * .56 : y - size * .85; stk.push(`<g class="mk ${S.seen.includes(id) ? '' : 'new'}" style="transform-origin:${x}px ${y}px"><g transform="translate(${(x - size / 2).toFixed(1)} ${top.toFixed(1)}) scale(${(size / 120).toFixed(3)})" class="stkg" stroke="#4A3728" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none">${Art.stickerG(BYP[id].art)}</g></g>`); }
+    if (!on || !all) { const ty = y + (on && !side ? size * .23 + f * .8 : f * .36); txt.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" font-size="${f.toFixed(2)}" lang="ja">${plain(JP[id].jp)}</text>${all ? '' : `<text x="${tx.toFixed(1)}" y="${(ty + f * .85).toFixed(1)}" font-size="${(f * .68).toFixed(2)}" class="vi">${JP[id].vi}</text>`}`); }
+  });
+  return `<svg viewBox="${vx} ${vy} ${vw} ${vh}" class="jp ${all ? 'all' : ''}" aria-hidden="true"><defs><pattern id="nami" width="${26 / z}" height="${16 / z}" patternUnits="userSpaceOnUse"><path d="M${3 / z},${8 / z} q${3 / z},${-4 / z} ${6 / z},0 t${6 / z},0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="${1.3 / z}" stroke-linecap="round"/></pattern></defs><rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="url(#nami)"/>
+  <g class="land"><g class="shade" transform="translate(0 ${3.4 / z})">${ids.filter(i => i !== 'okinawa').map(i => `<path d="${JP[i].d}"/>`).join('')}</g>${ids.filter(i => i !== 'okinawa' && i !== map.sel).map(land).join('')}${map.sel && map.sel !== 'okinawa' ? land(map.sel) : ''}
+  ${all || map.r === 'kyushu' ? `<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="${7 * k}" class="inset"/><g transform="translate(${ix} ${iy}) scale(${k}) translate(0 -449)"><rect x="0" y="449" width="100" height="70" fill="transparent" data-p="okinawa"/>${land('okinawa')}</g>` : ''}</g>
+  <g pointer-events="none">${stk.join('')}${txt.join('')}</g></svg>`;
 }
+const cond = s => `<p>${s.how} để dán sticker này.</p><a class="btn red" href="${s.href}" data-close>Đi tới đó</a>`;
+function mapPanel() {
+  const n = STICKERS.filter(s => s.on()).length;
+  if (!map.sel) return `<div class="card0">${Art.fuji()}</div><h2>${n ? `Đã đi ${n}/47 tỉnh` : 'Chuyến đi 47 tỉnh'}</h2><div class="bar"><i style="width:${n / 47 * 100}%"></i></div><p>Bấm vào một tỉnh để xem đặc sản và cách mở. Đạt bài kiểm tra Minna đi từ Kagoshima ngược lên phía bắc, còn 10 tỉnh miền đông mở dần theo số từ bạn thuộc.</p>`;
+  const s = BYP[map.sel], q = JP[map.sel], on = s.on();
+  return `<div class="pic ${on ? '' : 'off'}">${Art.sticker(s.art)}</div><h2 lang="ja">${ruby(q.jp)}</h2><p><b>${q.vi}</b>, vùng ${REGIONS.find(r => r[0] === q.r)[2]}</p><p class="sp">${J(s.jp)} ${spk(s.jp)}</p><p>${s.info}</p>${on ? '' : cond(s)}`;
+}
+function paintMap() {
+  $('#jpmap').innerHTML = mapSvg(); $('#jpinfo').innerHTML = mapPanel();
+  $$('#jpreg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.reg === map.r));
+}
+function tour() {
+  const on = STICKERS.filter(s => s.on()), kn = known(), cnt = r => { const a = STICKERS.filter(s => JP[s.p].r === r); return `${a.filter(s => s.on()).length}/${a.length}`; };
+  view.innerHTML = `<h1 class="board">Bản đồ 47 tỉnh Nhật Bản</h1>
+  <div class="jpreg" id="jpreg"><button class="btn" data-reg="all">Cả nước</button>${REGIONS.map(([k, , vi]) => `<button class="btn" data-reg="${k}"><i style="background:${RCOL[k]}"></i>${vi}</button>`).join('')}</div>
+  <div class="jpwrap"><div class="jpsea" id="jpmap"></div><aside class="jpinfo" id="jpinfo" aria-live="polite"></aside></div>
+  <h2 class="board">Sổ sticker: ${on.length}/47</h2><div class="album">${REGIONS.map(([k, jp, vi]) => `<section><h3><i style="background:${RCOL[k]}"></i>${J(jp)} ${vi} <small>${cnt(k)}</small></h3><div class="sand">${Object.keys(JP).filter(p => JP[p].r === k).map(p => { const s = BYP[p], o = s.on(); return `<button class="st ${o ? '' : 'off'}" data-st="${p}" aria-label="${o ? s.vi : 'Chưa mở: ' + s.vi}">${Art.sticker(s.art)}<span>${s.vi}</span></button>`; }).join('')}</div></section>`).join('')}</div>
+  <section class="card26 ging-y"><h2 class="board">Sổ món đã nếm: ${MN.lessons.filter(mpassed).length}/26</h2><div>${MN.lessons.map(l => `<a href="#minna-${l.n}" class="${mpassed(l) ? '' : 'off'}" aria-label="${l.n ? 'Bài ' + l.n : 'Nhập môn'}: ${l.foodVi}${mpassed(l) ? ', đã nếm' : ', chưa nếm'}">${Art.food(l.food)}<span>${l.n || 'Nhập môn'}</span></a>`).join('')}</div></section>
+  <div class="stats"><div class="stat ging-y"><div><b>${on.length}/47</b>tỉnh đã ghé<div class="bar"><i style="width:${on.length / 47 * 100}%"></i></div></div></div><div class="stat dots"><div><b>${kn}/${ALLW.length}</b>từ thuộc làu<div class="bar"><i style="width:${kn / ALLW.length * 100}%"></i></div></div></div><div class="stat ging-b"><div><b>${due().length}</b>thẻ cần ôn hôm nay<br><a href="#tango-on" style="font-weight:900">Mở xấp thẻ ôn</a></div></div></div>
+  <p class="reset"><button class="btn" id="reset">Xoá tiến độ, học lại từ đầu</button></p><p class="credit">Đường biên tỉnh: <a href="https://github.com/VictorCazanave/svg-maps" target="_blank" rel="noopener">svg-maps của Victor Cazanave</a>, giấy phép CC BY 4.0, đã giản lược.</p>`;
+  paintMap();
+  if (on.some(s => !S.seen.includes(s.p))) { S.seen = on.map(s => s.p); save(); thunk(true); }
+}
+/* bấm trượt ra biển thì lấy tỉnh gần nhất, vì trên điện thoại nhiều tỉnh chỉ to bằng hạt đậu */
+$('#view').addEventListener('click', e => {
+  const sv = e.target.closest?.('#jpmap svg'); if (!sv) return;
+  let id = e.target.dataset.p;
+  if (!id) {
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(sv.getScreenCTM().inverse()), lim = 26 * RVIEW[map.r][2] / sv.clientWidth;
+    const near = Object.keys(JP).filter(k => k !== 'okinawa' && (map.r === 'all' || JP[k].r === map.r)).map(k => [k, Math.hypot(at(k)[0] - p.x, at(k)[1] - p.y)]).sort((a, b) => a[1] - b[1])[0];
+    if (near[1] < lim) id = near[0];
+  }
+  map.sel = !id || map.sel === id ? '' : id; paintMap();
+  if (map.sel) $('#jpinfo').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
 function box(html) { dlg.innerHTML = `<div class="box woodb"><div>${html}<button class="btn" data-close>Đóng</button></div></div>`; if (!dlg.open) dlg.showModal(); }
 function stInfo(s) {
-  box(s.on() ? `${Art.sticker(s.art)}<h2>${J(s.jp)}</h2><p>${J(s.pref)} · ${s.vi}</p><p>${s.info}</p>${spk(s.jp)}` : `<h2>Sticker ${s.vi} còn đang giấu</h2><p>Hoàn thành ${s.from[0].toLowerCase() + s.from.slice(1)} để dán nó lên bản đồ.</p><a class="btn red" href="${s.href}" data-close>Đi tới đó</a>`);
+  const q = JP[s.p], on = s.on();
+  box(`<div class="pic ${on ? '' : 'off'}">${Art.sticker(s.art)}</div><h2>${J(s.jp)}</h2><p>${J(q.jp)} · ${q.vi}</p><p>${s.info}</p>${on ? spk(s.jp) : cond(s)}`);
 }
 const ROWS = { h: ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'や　ゆ　よ', 'らりるれろ', 'わ　　　を', 'ん', 'がぎぐげご', 'ざじずぜぞ', 'だぢづでど', 'ばびぶべぼ', 'ぱぴぷぺぽ'] };
 const RO = 'a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya - yu - yo ra ri ru re ro wa - - - o n ga gi gu ge go za ji zu ze zo da ji zu de do ba bi bu be bo pa pi pu pe po'.split(' ');
@@ -538,7 +603,8 @@ document.addEventListener('click', e => {
     if (d.go && !$('#deck')) { const id = wordOf(d.go).l.id; startDeck(id); deck.q = [d.go, ...deck.q.filter(x => x !== d.go)]; return location.hash = 'tango-' + id; }
     if (d.go) { if (deck.key === 'on') { startDeck(wordOf(d.go).l.id); return location.hash = 'tango-' + deck.key; } if (!deck.q.length) startDeck(deck.key); deck.q = [d.go, ...deck.q.filter(x => x !== d.go)]; deck.n = Math.min(deck.n, deck.tot - deck.q.length < 0 ? 0 : deck.tot - deck.q.length); paintCard(); return $('#deck').scrollIntoView({ block: 'start' }); }
     if (d.op) return answer(+d.op);
-    if (d.st) return stInfo(STICKERS[d.st]);
+    if (d.st) return stInfo(BYP[d.st]);
+    if (d.reg) { map.r = d.reg; if (map.sel && d.reg !== 'all' && JP[map.sel].r !== d.reg) map.sel = ''; return paintMap(); }
     if (d.rq) {
       const R = reading(rq.id), c = rq.qs[rq.i], ok = c.ops[d.rq] === c.q[1][0]; if (!ok) rq.bad++; thunk(ok);
       $$('#rq .op').forEach((x, j) => { x.disabled = true; x.classList.add(c.ops[j] === c.q[1][0] ? 'good' : j == d.rq ? 'bad' : 'dim'); });
@@ -552,10 +618,10 @@ document.addEventListener('click', e => {
       case 'noear': return b.outerHTML = `<p class="t" lang="ja">${Q.m ? Q.qs[Q.i].say : WORDS.find(w => w.jp === Q.qs[Q.i].say).kana}</p>`;
       case 'playall': return playAll(b);
       case 'tr': { const x = $('#trans'); x.hidden = !x.hidden; b.setAttribute('aria-expanded', !x.hidden); b.textContent = x.hidden ? 'Xem bản dịch' : 'Ẩn bản dịch'; if (!x.hidden) x.scrollIntoView({ block: 'nearest' }); return; }
-      case 'rnext': { rq.i++; const R = reading(rq.id); if (!rq.qs[rq.i] && !rq.bad && !S.read[R.id]) { S.read[R.id] = 1; S.fresh.push('r-' + R.id); save(); thunk(true); } return paintRQ(R); }
+      case 'rnext': { rq.i++; const R = reading(rq.id); if (!rq.qs[rq.i] && !rq.bad && !S.read[R.id]) { S.read[R.id] = 1; save(); thunk(true); } return paintRQ(R); }
       case 'rredo': rq = null; return dokkai(location.hash.split('-')[1]), $('#rq').scrollIntoView({ block: 'nearest' });
       case 'reset': return box('<h2>Xoá hết tiến độ?</h2><p>Con dấu, sticker và mức nhớ của mọi thẻ sẽ mất, không lấy lại được.</p><button class="btn red" id="wipe">Xoá hết</button>');
-      case 'wipe': S.w = {}; S.quiz = {}; S.mn = {}; S.read = {}; S.fresh = []; S.last = ''; Q = rq = null; deck.key = ''; save(); dlg.close(); tour(); return note('Đã xoá. Quán lại mở cửa ngày đầu tiên!');
+      case 'wipe': S.w = {}; S.quiz = {}; S.mn = {}; S.read = {}; S.seen = []; S.last = ''; Q = rq = null; deck.key = ''; save(); dlg.close(); tour(); return note('Đã xoá. Quán lại mở cửa ngày đầu tiên!');
     }
     return;
   }
