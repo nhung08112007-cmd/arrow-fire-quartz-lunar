@@ -6,7 +6,7 @@ const view = $('#view'), pop = $('#pop'), dlg = $('#dlg');
 
 /* ---------- lưu tiến độ ---------- */
 const KEY = 'nyanko-chaya-v1';
-const S = { w: {}, quiz: {}, mn: {}, lu: {}, viet: {}, read: {}, seen: [], furi: true, slow: false, snd: true, last: '' };
+const S = { w: {}, quiz: {}, mn: {}, lu: {}, viet: {}, vo: {}, read: {}, seen: [], furi: true, slow: false, snd: true, last: '' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (_) {}
 const save = () => { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} Rec.put(); };
 /* mở trong Chữ-tchi thì chép tiến độ vào kho chung (IndexedDB 'chutchi', khoá 'acad', bản ghi 'CHAYA') để được sao lưu và đồng bộ cùng app */
@@ -33,9 +33,9 @@ addEventListener('pagehide', () => Rec.flush());
 /* gộp bản từ máy khác: con dấu lấy điểm cao, thẻ lấy lịch ôn xa hơn; bản cũ hơn lần xoá tiến độ thì bỏ qua */
 function merge(o) {
   if (!o || typeof o !== 'object' || (o.at || 0) < (S.reset || 0)) return;
-  if ((o.reset || 0) > (S.at || 0)) { S.w = {}; S.quiz = {}; S.mn = {}; S.lu = {}; S.viet = {}; S.read = {}; S.seen = []; S.reset = o.reset; }
+  if ((o.reset || 0) > (S.at || 0)) { S.w = {}; S.quiz = {}; S.mn = {}; S.lu = {}; S.viet = {}; S.vo = {}; S.read = {}; S.seen = []; S.reset = o.reset; }
   const both = (a, b = {}, f) => Object.entries(b).forEach(([k, v]) => a[k] = k in a ? f(a[k], v) : v);
-  both(S.w, o.w, (a, b) => (b.due || 0) > (a.due || 0) ? b : a); both(S.quiz, o.quiz, Math.max); both(S.mn, o.mn, Math.max); both(S.lu, o.lu, Math.max); both(S.viet, o.viet, (a, b) => (b.at || 0) > (a.at || 0) ? b : a); both(S.read, o.read, a => a);
+  both(S.w, o.w, (a, b) => (b.due || 0) > (a.due || 0) ? b : a); both(S.quiz, o.quiz, Math.max); both(S.mn, o.mn, Math.max); both(S.lu, o.lu, Math.max); both(S.viet, o.viet, (a, b) => (b.at || 0) > (a.at || 0) ? b : a); both(S.vo, o.vo, (a, b) => (b.at || 0) > (a.at || 0) ? b : a); both(S.read, o.read, a => a);
   S.seen = [...new Set([...S.seen, ...(o.seen || [])])]; if ((o.at || 0) > (S.at || 0) && o.last) S.last = o.last;
   S.at = Math.max(S.at || 0, o.at || 0); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {}
 }
@@ -345,7 +345,7 @@ function minna(n, sub) {
    <nav aria-label="Chuyển bài">${pr ? `<a class="btn" href="#minna-${pr.n}" aria-label="Về ${numVi(pr)}">← ${pr.n || 'Nhập môn'}</a>` : ''}${nx ? `<a class="btn" href="#minna-${nx.n}" aria-label="Sang ${numVi(nx)}">${nx.n} →</a>` : ''}</nav></header>
   <nav class="tabs" aria-label="Phần của bài">${T.map(([k, t]) => `<a href="#minna-${l.n}${k ? '-' + k : ''}" ${k === (sub || '') ? 'aria-current="true"' : ''}>${t}${S.lu[l.n + k] === 3 || (k === 'bai' && mpassed(l)) ? `<i class="paw">${Art.pawstamp()}</i>` : ''}</a>`).join('')}</nav><div id="mb"></div>`;
   ({ bunpou: mGram, kaiwa: mTalk, bai: mBai, kiku: mKiku, yomu: mYomu }[sub] || mWords)(l, $('#mb'));
-  if (IN_APP || window.KHO) Shelf.strip(l.n, sub || '', $('.tabs', view), { hush, ruby, get: k => S.viet[k]?.t || [], set: (k, t) => { if (!t.length && !S.viet[k]) return; S.viet[k] = { at: Date.now(), t }; save(); } });
+  if (IN_APP || window.KHO) Shelf.strip(l.n, sub || '', [$('.mhead', view), $('.tabs', view)], { hush, ruby, get: k => S.viet[k]?.t || [], set: (k, t) => { if (!t.length && !S.viet[k]) return; S.viet[k] = { at: Date.now(), t }; save(); } });
   const tb = $('.tabs', view), on = $('[aria-current]', tb); if (on) tb.scrollLeft = on.offsetLeft + on.offsetWidth - tb.offsetLeft - tb.clientWidth + 12;
 }
 
@@ -388,15 +388,18 @@ const table = (t, h, rows) => `<section class="cell kraft"><h2>${t}</h2><div cla
 
 /* ---- hội thoại ---- */
 const WHOVI = { hana: 'Hana', me: 'Bạn', sensei: 'Cô Yamada', clerk: 'Nhân viên' };
+const talkOf = l => VO[l.n] ? VO[l.n].d.map(d => [d[0], d[1], d[2], d[3], MN.kanji(d[1])]).concat(l.talk) : l.talk;
 function mTalk(l, box) {
-  box.innerHTML = `<div class="collage" style="grid-template-columns:1fr"><section class="cell ging-y"><div class="talk" id="talk">${l.talk.map((d, i) => `<div class="ln ${d[0] === 'me' ? 'me' : ''}" data-l="${i}"><span class="wh">${Art.who(d[0])}<small>${WHOVI[d[0]]}</small></span><div class="bb"><p lang="ja">${ruby(MN.kfuri(d[1]))}</p><p class="vi">${d[2]}</p>${spk(d[1], 'Nghe câu này')}</div></div>`).join('')}</div>
+  const V = VO[l.n], D = talkOf(l), ln = (d, i) => `<div class="ln ${d[0] === 'me' ? 'me' : ''}" data-l="${i}"><span class="wh">${Art.who(d[0])}<small>${d[3] || WHOVI[d[0]]}</small></span><div class="bb"><p lang="ja">${ruby(d[4] || MN.kfuri(d[1]))}</p><p class="vi">${d[2]}</p>${spk(d[1], 'Nghe câu này')}</div></div>`;
+  const cap = (a, b) => `<div class="tcap slip"><h2 ${b ? 'lang="ja"' : ''}>${a}</h2>${b ? `<p>${b}</p>` : ''}</div>`;
+  box.innerHTML = `<div class="collage" style="grid-template-columns:1fr"><section class="cell ging-y"><div class="talk" id="talk">${V ? cap(ruby(MN.kanji(V.t[0])), V.t[1]) : ''}${D.map((d, i) => (V && i === V.d.length ? cap('Thêm một đoạn ngắn') : '') + ln(d, i)).join('')}</div>
    <div class="row" style="margin-top:18px"><button class="btn red" id="talkall">${Art.speaker()}<span>Nghe cả đoạn</span></button><button class="btn y" id="talkvi" aria-pressed="false">Giấu bản dịch</button><a class="btn" href="#minna-${l.n}-bai">Sang bài tập</a></div></section></div>`;
 }
 function talkAll(b, l) {
   if (b.dataset.on) { hush(); delete b.dataset.on; $('span', b).textContent = 'Nghe cả đoạn'; return $$('.ln.now').forEach(x => x.classList.remove('now')); }
-  hush(); const me = run; let i = 0; b.dataset.on = 1; $('span', b).textContent = 'Dừng đọc';
+  hush(); const me = run; const T = talkOf(l); let i = 0; b.dataset.on = 1; $('span', b).textContent = 'Dừng đọc';
   const stop = () => { delete b.dataset.on; const s = $('span', b); if (s) s.textContent = 'Nghe cả đoạn'; $$('.ln.now').forEach(x => x.classList.remove('now')); };
-  const step = () => { if (me !== run) return; $$('.ln.now').forEach(x => x.classList.remove('now')); if (i >= l.talk.length) return stop(); $(`[data-l="${i}"]`)?.classList.add('now'); if (!speak(l.talk[i++][1], () => setTimeout(step, 320))) stop(); }; step();
+  const step = () => { if (me !== run) return; $$('.ln.now').forEach(x => x.classList.remove('now')); if (i >= T.length) return stop(); $(`[data-l="${i}"]`)?.classList.add('now'); if (!speak(T[i++][1], () => setTimeout(step, 320))) stop(); }; step();
 }
 
 /* ---- nghe và đọc (luyen-data.js) ---- */
@@ -450,8 +453,39 @@ const DRILLS = {
 };
 const drillsOf = l => Object.keys(DRILLS).filter(k => k === 'gram' || k === 'xep' ? l.gram.length : k === 'chia' ? FORMS[l.n] : true);
 function mBai(l, box) {
-  box.innerHTML = `<div class="collage" style="grid-template-columns:1fr"><section class="cell ging-b"><div class="drl"><a class="ticket exam" href="#minna-${l.n}-test">${Art.food(l.food)}<div><b>Bài kiểm tra ${l.n ? 'bài ' + l.n : 'nhập môn'}</b><span>12 câu trộn mọi dạng, đúng từ ${MPASS} câu là được đóng dấu.</span><span>${S.mn[l.n] != null ? `Điểm cao nhất: ${S.mn[l.n]}/12` : 'Chưa làm lần nào'}</span></div>${mpassed(l) ? seal() : ''}</a>${drillsOf(l).map(k => `<a class="ticket" href="#minna-${l.n}-${k}">${Art.tab(DRILLS[k][2])}<b>${DRILLS[k][0]}</b><span>${DRILLS[k][1]}</span></a>`).join('')}</div></section></div>`;
+  box.innerHTML = `<div class="collage" style="grid-template-columns:1fr"><section class="cell ging-b"><div class="drl"><a class="ticket exam" href="#minna-${l.n}-test">${Art.food(l.food)}<div><b>Bài kiểm tra ${l.n ? 'bài ' + l.n : 'nhập môn'}</b><span>12 câu trộn mọi dạng, đúng từ ${MPASS} câu là được đóng dấu.</span><span>${S.mn[l.n] != null ? `Điểm cao nhất: ${S.mn[l.n]}/12` : 'Chưa làm lần nào'}</span></div>${mpassed(l) ? seal() : ''}</a>${drillsOf(l).map(k => `<a class="ticket" href="#minna-${l.n}-${k}">${Art.tab(DRILLS[k][2])}<b>${DRILLS[k][0]}</b><span>${DRILLS[k][1]}</span></a>`).join('')}</div></section></div>${mVo(l)}`;
 }
+/* vở bài tập (vo-data.js): gõ kana, chữ Hán hay romaji đều được */
+const VB = /(\{[^}]*\})/, noFuri = t => t.replace(/([一-龯々]+)\[[^\]]*\]/g, '$1'), normV = t => normR(t.normalize('NFKC')).replace(/[、,!?！？…「」()（）~～]/g, '');
+const same = (v, A) => A.some(a => [a, noFuri(MN.kanji(a + '。')), MN.romaji(a), MN.romaji(a.replace(/は(?= |$)/g, 'わ').replace(/を/g, 'お').replace(/へ(?= |$)/g, 'え'))].some(x => normV(x) === normV(v)));
+const voOf = l => S.vo[l.n] = S.vo[l.n] || { at: 0, a: {} };
+function mVo(l) {
+  const V = VO[l.n]; if (!V) return ''; const a = voOf(l).a, st = k => ['bad', 'good'][a[k]?.[1]] || '';
+  const inp = (k, w, lab) => `<input data-vo="${k}" class="${st(k)}" lang="ja" style="${w}" value="${(a[k]?.[0] || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" aria-label="${lab}" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+  const f = V.f.map(([j, vi], i) => { let b = 0; const m = j.match(/^(.*?)(?: \(([^)]*)\))?$/), P = m[1].split(VB); return `<li><p lang="ja">${P.map((x, k) => k % 2 ? inp(`f${i}.${b++}`, `width:${Math.max(3.2, Math.max(...x.slice(1, -1).split('/').map(t => t.length)) + 1.8)}em`, `Câu ${i + 1}, chỗ trống ${b}`) : ruby(MN.kanji(x))).join('')}${m[2] ? `<small>${m[2]}</small>` : ''}</p><p class="vi">${vi}</p><p class="key" data-key="f${i}" hidden></p></li>`; }).join('');
+  const w = V.w.map(([vi], i) => `<li><p class="vi b">${vi}</p>${inp(`w${i}`, 'width:100%', `Câu ${i + 1} viết tiếng Nhật`)}<p class="key" data-key="w${i}" hidden></p></li>`).join('');
+  return `<div class="collage vo" id="vo"><section class="cell kraft"><div class="slip vsheet"><h2>Điền vào chỗ trống</h2><ol>${f}</ol></div></section><section class="cell dots"><div class="slip vsheet"><h2>Viết bằng tiếng Nhật</h2><ol>${w}</ol></div>
+   <div class="row"><button class="btn red" id="vochk">Chấm bài</button><button class="btn y" id="vokey" aria-pressed="false">Xem đáp án</button><button class="btn" id="vore">Làm lại</button></div><p class="vsay" role="status"></p><p class="credit">Gõ kana, chữ Hán hay romaji đều được. Bài làm được giữ lại cho lần sau.</p></section></div>`;
+}
+const voAns = (l, k) => { const [, t, i, b] = k.match(/(\w)(\d)(?:\.(\d))?/), V = VO[l.n]; return t === 'w' ? V.w[i][1] : V.f[i][0].match(/\{[^}]*\}/g)[b].slice(1, -1).split('/'); };
+function voKeys(l, ks, on) {
+  ks.forEach(k => { const p = $(`[data-key="${k}"]`); p.hidden = !on; if (!on) return; const V = VO[l.n], i = +k[1];
+    p.innerHTML = k[0] === 'w' ? `<span lang="ja">${ruby(MN.kanji(V.w[i][1][0] + '。'))}</span>${spk(V.w[i][1][0], 'Nghe câu mẫu')}${S.vo[l.n].a[k]?.[1] === 0 ? `<button class="btn" data-vok="${k}">Mình viết đúng ý</button>` : ''}` : `<span lang="ja">${V.f[i][0].match(/\{[^}]*\}/g).map(x => x.slice(1, -1).split('/').join(' / ')).join('、 ')}</span>`; });
+}
+function voSay(l) { const n = $$('[data-vo]').length, g = $$('[data-vo].good').length, e = $$('[data-vo]').filter(x => !x.value.trim()).length; $('.vsay').textContent = g === n ? `Đúng hết ${n} chỗ. Giỏi quá!` : `Đúng ${g}/${n} chỗ${e ? `, còn trống ${e}` : ''}.`; }
+function voClick(b, d) {
+  const l = mless(location.hash.split('-')[1]); if (!l || !VO[l.n] || !$('#vo')) return; const a = voOf(l), I = $$('[data-vo]'), all = [...$$('[data-key]')].map(x => x.dataset.key);
+  const put = () => { a.at = Date.now(); save(); };
+  if (b.id === 'vochk') {
+    I.forEach(x => { const k = x.dataset.vo, v = x.value.trim(); x.classList.remove('good', 'bad'); if (!v) { delete a.a[k]; return; } const ok = same(v, voAns(l, k)) || (a.a[k]?.[1] === 1 && a.a[k][0] === v); a.a[k] = [v, ok ? 1 : 0]; x.classList.add(ok ? 'good' : 'bad'); });
+    const bad = [...new Set(I.filter(x => x.classList.contains('bad')).map(x => x.dataset.vo.split('.')[0]))]; voKeys(l, all, false); voKeys(l, bad, true); $('#vokey').setAttribute('aria-pressed', false); $('#vokey').textContent = 'Xem đáp án'; thunk(!bad.length); voSay(l); put(); return 1;
+  }
+  if (b.id === 'vokey') { const o = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', o); b.textContent = o ? 'Giấu đáp án' : 'Xem đáp án'; voKeys(l, all, o); return 1; }
+  if (b.id === 'vore') { a.a = {}; I.forEach(x => { x.value = ''; x.classList.remove('good', 'bad'); }); voKeys(l, all, false); $('.vsay').textContent = ''; $('#vokey').setAttribute('aria-pressed', false); $('#vokey').textContent = 'Xem đáp án'; put(); I[0].focus(); return 1; }
+  if (d.vok) { const x = $(`[data-vo="${d.vok}"]`); a.a[d.vok] = [x.value.trim(), 1]; x.classList.replace('bad', 'good'); b.remove(); voSay(l); put(); return 1; }
+}
+document.addEventListener('input', e => { const x = e.target, k = x.dataset?.vo; if (!k) return; x.classList.remove('good', 'bad'); const l = mless(location.hash.split('-')[1]), a = voOf(l); if (x.value.trim()) a.a[k] = [x.value]; else delete a.a[k]; a.at = Date.now(); clearTimeout(voOf.t); voOf.t = setTimeout(save, 500); });
+document.addEventListener('keydown', e => { if (e.target.dataset?.vo && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); const I = $$('[data-vo]'), n = I[I.indexOf(e.target) + 1]; n ? n.focus() : $('#vochk').click(); } }, true);
 /* các thể được luyện ở từng bài */
 const VF = { masen: 'phủ định', mashita: 'quá khứ', masendeshita: 'quá khứ phủ định', tai: 'muốn làm (たい)', te: 'thể て', nai: 'thể ない', dic: 'thể từ điển', ta: 'thể た' }, AF = { neg: 'phủ định', past: 'quá khứ', pneg: 'quá khứ phủ định', te: 'nối câu (て)' };
 const FORMS = { 4: ['masen', 'mashita', 'masendeshita'], 5: ['masen', 'mashita', 'masendeshita'], 6: ['masen', 'mashita', 'masendeshita'], 7: ['masen', 'mashita', 'masendeshita'], 8: ['a:neg'], 9: ['a:neg'], 12: ['a:neg', 'a:past', 'a:pneg'], 13: ['tai'], 14: ['te'], 15: ['te'], 16: ['te', 'a:te'], 17: ['nai', 'nai', 'te'], 18: ['dic', 'dic', 'nai'], 19: ['ta', 'ta', 'te'], 20: ['dic', 'nai', 'ta'], 21: ['dic', 'nai', 'ta'], 22: ['dic', 'nai', 'ta', 'te'], 23: ['dic', 'nai', 'ta'], 24: ['te'], 25: ['ta', 'te', 'nai'] };
@@ -550,7 +584,7 @@ function finishM(card, back) {
   const a = $('.result>.art', view); if (a) a.style.maxWidth = a.classList.contains('food') ? '220px' : '150px';
 }
 function minnaClick(b, d) {
-  if (luyenClick(b, d)) return 1;
+  if (luyenClick(b, d) || voClick(b, d)) return 1;
   const q = Q?.m && Q.qs[Q.i];
   if (d.stk) { startDeck(d.stk); paintCard(); paintStacks(stackOf(d.stk).words[0].ml); if (innerWidth < 900) $('#deck').scrollIntoView({ block: 'start' }); return 1; }
   if (d.gr) { $('#g' + d.gr).scrollIntoView({ block: 'start' }); return 1; }
@@ -698,7 +732,7 @@ document.addEventListener('click', e => {
       case 'rnext': { rq.i++; const R = reading(rq.id); if (!rq.qs[rq.i] && !rq.bad && !S.read[R.id]) { S.read[R.id] = 1; save(); thunk(true); } return paintRQ(R); }
       case 'rredo': rq = null; return dokkai(location.hash.split('-')[1]), $('#rq').scrollIntoView({ block: 'nearest' });
       case 'reset': return box('<h2>Xoá hết tiến độ?</h2><p>Con dấu, sticker và mức nhớ của mọi thẻ sẽ mất, không lấy lại được.</p><button class="btn red" id="wipe">Xoá hết</button>');
-      case 'wipe': S.w = {}; S.quiz = {}; S.mn = {}; S.lu = {}; S.viet = {}; S.read = {}; S.seen = []; S.last = ''; LQ = {}; S.reset = Date.now(); Q = rq = null; deck.key = ''; save(); dlg.close(); tour(); return note('Đã xoá. Quán lại mở cửa ngày đầu tiên!');
+      case 'wipe': S.w = {}; S.quiz = {}; S.mn = {}; S.lu = {}; S.viet = {}; S.vo = {}; S.read = {}; S.seen = []; S.last = ''; LQ = {}; S.reset = Date.now(); Q = rq = null; deck.key = ''; save(); dlg.close(); tour(); return note('Đã xoá. Quán lại mở cửa ngày đầu tiên!');
     }
     return;
   }

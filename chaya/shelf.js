@@ -114,19 +114,24 @@ function tapesOf(n, sub) {
   return { '': main.slice(0, 1), bunpou: main.slice(1, 3), kaiwa: [main[6], ...main.slice(3, 6)], kiku: [...G.slice(2).flatMap(g => g[1]), ...end], bai: [...main.slice(3, 6), ...end] }[sub] || [];
 }
 /* ui: { hush, ruby, get(trang), set(trang, chữ) } */
-async function strip(n, sub, host, ui) {
+async function strip(n, sub, [host, tabs], ui) {
   const K = await keys(); if (!host.isConnected || !K.size) return;
   const T = tapesOf(n, sub).filter(x => K.has('tape:' + x[0])), B = pages(n, sub).filter(x => K.has('book:' + x[1])); if (!T.length && !B.length) return;
-  const e = document.createElement('section'); e.className = B.length ? 'collage sachin' : 'cassette'; e.setAttribute('aria-label', 'Giáo trình của bài');
-  const deck = T.length ? `${DECK}<div class="cbody"><div class="tl">${T.map((x, i) => `<button data-tp="${i}">${x[1]}</button>`).join('')}</div><div class="ctl"><button class="btn red" data-c="play">Phát</button><button class="btn" data-c="back" aria-label="Lùi 5 giây">↺ 5</button><button class="btn" data-c="rate">×${st.rate}</button><button class="btn" data-c="loop" aria-pressed="${st.loop}"><i class="dot"></i>Lặp</button><input type="range" id="tua" min="0" max="100" value="0" step=".1" aria-label="Vị trí băng"><span class="tm">0:00</span></div></div>` : '';
-  e.innerHTML = !B.length ? deck : `<div class="cell kraft pgc"><div class="tl sec">${B.map((x, i) => `<button data-s="${i}">${x[0]}</button>`).join('')}</div><div class="pgv"><div class="pgw"><p class="wait">Đang mở sách…</p></div></div>
+  const more = B.length ? `<button class="btn y" data-c="book" aria-pressed="false">Xem trang gốc</button>` : '';
+  const e = document.createElement('section'); e.className = 'cassette' + (T.length ? '' : ' only'); e.setAttribute('aria-label', 'Băng nghe của bài');
+  e.innerHTML = T.length ? `${DECK}<div class="cbody"><div class="tl">${T.map((x, i) => `<button data-tp="${i}">${x[1]}</button>`).join('')}</div><div class="ctl"><button class="btn red" data-c="play">Phát</button><button class="btn" data-c="back" aria-label="Lùi 5 giây">↺ 5</button><button class="btn" data-c="rate">×${st.rate}</button><button class="btn" data-c="loop" aria-pressed="${st.loop}"><i class="dot"></i>Lặp</button><input type="range" id="tua" min="0" max="100" value="0" step=".1" aria-label="Vị trí băng"><span class="tm">0:00</span></div></div>${more}` : more; host.after(e); let bk = null;
+  const showBook = on => {
+    st.book = on; const b = $('[data-c=book]'); if (!b) return; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Cất trang gốc' : 'Xem trang gốc'; bk?.remove(); bk = null; turn = () => {}; if (!on) return;
+    bk = document.createElement('section'); bk.className = 'collage sachin'; bk.setAttribute('aria-label', 'Trang giáo trình gốc');
+    bk.innerHTML = `<div class="cell kraft pgc"><div class="tl sec">${B.map((x, i) => `<button data-s="${i}">${x[0]}</button>`).join('')}</div><div class="pgv"><div class="pgw"><p class="wait">Đang mở sách…</p></div></div>
     <div class="row pgn"><button class="btn" data-g="-1" aria-label="Trang trước">←</button><b id="pn"></b><button class="btn" data-g="1" aria-label="Trang sau">→</button><button class="btn" data-z aria-pressed="false">Phóng to</button></div></div>
-    <div class="cell ging-y side"><div class="stick">${deck ? `<div class="cassette in">${deck}</div>` : ''}<div class="slip how"><b>Viết thẳng lên trang</b><p>Bấm vào chỗ trống trên trang sách rồi gõ đáp án. Chữ bạn viết được giữ lại cho lần sau.</p><button class="btn" data-wipe hidden>Xoá chữ ở trang này</button></div>
+    <div class="cell ging-y side"><div class="stick"><div class="slip how"><b>Viết thẳng lên trang</b><p>Bấm vào chỗ trống trên trang sách rồi gõ đáp án. Chữ bạn viết được giữ lại cho lần sau.</p><button class="btn" data-wipe hidden>Xoá chữ ở trang này</button></div>
     <div class="slip tra"><label for="tra"><b>Tra từ của bài</b></label><input id="tra" type="search" placeholder="Gõ kana, chữ Hán hoặc nghĩa" autocomplete="off"><ul></ul></div></div></div>`;
-  host.after(e);
+    tabs.after(bk); turn = bookIn(bk, B, n, ui); if (cur >= 0) turn(T[cur][2], T[cur][3]);
+  };
   const $ = s => e.querySelector(s), $$ = s => [...e.querySelectorAll(s)], sl = $('#tua'); let cur = -1, turn = () => {};
   if (sl) {
-    au.onplay = au.onpause = au.onended = () => { const on = !au.paused; ($('.cassette') || e).classList.toggle('on', on); $('[data-c=play]').textContent = on ? 'Dừng' : 'Phát'; };
+    au.onplay = au.onpause = au.onended = () => { const on = !au.paused; e.classList.toggle('on', on); $('[data-c=play]').textContent = on ? 'Dừng' : 'Phát'; };
     au.ontimeupdate = () => { if (cur < 0) return; sl.value = au.duration ? au.currentTime / au.duration * 100 : 0; $('.tm').textContent = mmss(au.currentTime) + ' / ' + mmss(au.duration); };
     sl.oninput = () => { if (cur >= 0 && au.duration) au.currentTime = sl.value / 100 * au.duration; };
   }
@@ -140,11 +145,12 @@ async function strip(n, sub, host, ui) {
     const b = ev.target.closest('button'); if (!b) return; const d = b.dataset; if (!d.tp && !d.c) return; ev.stopPropagation();
     if (d.tp) return play(+d.tp);
     if (d.c === 'play') return cur < 0 ? play(0) : au.paused ? (ui.hush(), au.play().catch(() => {})) : au.pause();
+    if (d.c === 'book') return showBook(!st.book);
     if (d.c === 'back') au.currentTime = Math.max(0, au.currentTime - 5);
     if (d.c === 'rate') { st.rate = { 1: .75, .75: .6, .6: 1.25, 1.25: 1 }[st.rate]; b.textContent = '×' + st.rate; au.playbackRate = au.defaultPlaybackRate = st.rate; }
     if (d.c === 'loop') { st.loop = au.loop = !st.loop; b.setAttribute('aria-pressed', st.loop); }
   });
-  if (B.length) turn = bookIn(e, B, n, ui);
+  if (B.length && st.book) showBook(true);
 }
 /* phần sách trong trang: cắt lề, nhuộm giấy, gõ chữ lên trang, tra từ */
 function bookIn(e, B, n, ui) {
