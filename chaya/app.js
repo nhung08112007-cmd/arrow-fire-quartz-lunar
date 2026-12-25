@@ -1,5 +1,5 @@
 /* にゃんこ日本語茶屋 — điều hướng, sổ từ, đọc dọc, kiểm tra, bản đồ.
-   Địa chỉ: #chaya · #tango[-bài] · #dokkai[-bài đọc] · #renshuu[-bài] · #tour · #minna-<bài 0–25>[-bunpou|-kaiwa|-bai|-<dạng bài>] */
+   Địa chỉ: #chaya · #tango[-bài] · #dokkai[-bài đọc] · #renshuu[-bài] · #tour · #minna-<bài 0–25>[-bunpou|-kaiwa|-bai|-sach|-<dạng bài>] · #tusach */
 {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const view = $('#view'), pop = $('#pop'), dlg = $('#dlg');
@@ -8,7 +8,37 @@ const view = $('#view'), pop = $('#pop'), dlg = $('#dlg');
 const KEY = 'nyanko-chaya-v1';
 const S = { w: {}, quiz: {}, mn: {}, read: {}, seen: [], furi: true, slow: false, snd: true, last: '' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (_) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
+const save = () => { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} Rec.put(); };
+/* mở trong Chữ-tchi thì chép tiến độ vào kho chung (IndexedDB 'chutchi', khoá 'acad', bản ghi 'CHAYA') để được sao lưu và đồng bộ cùng app */
+const IN_APP = /\/chaya\//.test(location.pathname);
+const Rec = {
+  db: null, _t: 0, dirty: false,
+  tx(mode, fn) { return new Promise((ok, no) => { const t = this.db.transaction('kv', mode); let out; fn(t.objectStore('kv'), v => out = v); t.oncomplete = () => ok(out); t.onerror = t.onabort = () => no(t.error); }); },
+  async load() {
+    if (!IN_APP) return;
+    try {
+      this.db = await new Promise((ok, no) => { const r = indexedDB.open('chutchi', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => no(r.error); });
+      const a = await this.tx('readonly', (st, set) => { const q = st.get('acad'); q.onsuccess = () => set(q.result); });
+      merge((Array.isArray(a) ? a : []).find(x => x.id === 'CHAYA')?.s);
+    } catch (_) { this.db = null; }
+  },
+  put() { if (!IN_APP) return; this.dirty = true; clearTimeout(this._t); this._t = setTimeout(() => this.flush(), 300); },
+  flush() {
+    clearTimeout(this._t); if (!this.db || !this.dirty) return; this.dirty = false; try { sessionStorage.setItem('toasty', '1'); } catch (_) {}
+    const r = { id: 'CHAYA', kind: 'chaya', updated: Date.now(), s: JSON.parse(JSON.stringify(S)) };
+    this.tx('readwrite', st => { const g = st.get('acad'); g.onsuccess = () => { const a = Array.isArray(g.result) ? g.result : [], i = a.findIndex(x => x.id === r.id); i < 0 ? a.push(r) : a[i] = r; st.put(a, 'acad'); }; }).catch(() => {});
+  },
+};
+addEventListener('pagehide', () => Rec.flush());
+/* gộp bản từ máy khác: con dấu lấy điểm cao, thẻ lấy lịch ôn xa hơn; bản cũ hơn lần xoá tiến độ thì bỏ qua */
+function merge(o) {
+  if (!o || typeof o !== 'object' || (o.at || 0) < (S.reset || 0)) return;
+  if ((o.reset || 0) > (S.at || 0)) { S.w = {}; S.quiz = {}; S.mn = {}; S.read = {}; S.seen = []; S.reset = o.reset; }
+  const both = (a, b = {}, f) => Object.entries(b).forEach(([k, v]) => a[k] = k in a ? f(a[k], v) : v);
+  both(S.w, o.w, (a, b) => (b.due || 0) > (a.due || 0) ? b : a); both(S.quiz, o.quiz, Math.max); both(S.mn, o.mn, Math.max); both(S.read, o.read, a => a);
+  S.seen = [...new Set([...S.seen, ...(o.seen || [])])]; if ((o.at || 0) > (S.at || 0) && o.last) S.last = o.last;
+  S.at = Math.max(S.at || 0, o.at || 0); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {}
+}
 
 const WORDS = LESSONS.flatMap(l => l.words.map(w => ({ id: w[0], jp: w[1], kana: w[2], ro: w[3], vi: w[4], ex: w[5], exVi: w[6], l })));
 /* từ của 26 bài Minna đi chung bộ thẻ, chung lịch ôn; tranh dùng lại khi trùng cách đọc */
@@ -82,7 +112,7 @@ const TABS = [['chaya', '茶屋', 'Quầy bài', 'tea'], ['tango', '単語', 'S�
 $('#noren').innerHTML = TABS.map(([h, j, v, a]) => `<a href="#${h}" data-t="${h}">${cloth}${Art.tab(a)}<b lang="ja">${j}</b><i>${v}</i></a>`).join('');
 
 function tools() {
-  $('#tools').innerHTML = `<button class="btn" id="t-furi" aria-pressed="${S.furi}"><i class="dot"></i>Furigana</button><button class="btn" id="t-slow" aria-pressed="${S.slow}"><i class="dot"></i>Đọc chậm</button><button class="btn" id="t-snd" aria-pressed="${S.snd}"><i class="dot"></i>Tiếng dấu</button><button class="btn" id="t-kana"><span lang="ja">あ</span>Bảng chữ cái</button>`;
+  $('#tools').innerHTML = `<button class="btn" id="t-furi" aria-pressed="${S.furi}"><i class="dot"></i>Furigana</button><button class="btn" id="t-slow" aria-pressed="${S.slow}"><i class="dot"></i>Đọc chậm</button><button class="btn" id="t-snd" aria-pressed="${S.snd}"><i class="dot"></i>Tiếng dấu</button><button class="btn" id="t-kana"><span lang="ja">あ</span>Bảng chữ cái</button>${IN_APP ? '<a class="btn" href="#tusach">Tủ giáo trình</a><a class="btn" href="../index.html#/ngoai-ngu">Về Chữ-tchi</a>' : ''}`;
   document.body.classList.toggle('nofuri', !S.furi);
 }
 $('#tools').addEventListener('click', e => {
@@ -309,12 +339,13 @@ function minna(n, sub) {
   const l = mless(n); if (!l) return chaya();
   const DR = ['test', ...Object.keys(DRILLS)];
   if (DR.includes(sub)) { if (sub !== 'test' && !drillsOf(l).includes(sub)) sub = 'bai'; else { if (!Q || Q.m !== l || Q.kind !== sub || Q.i >= Q.qs.length) Q = makeM(l, sub); return paintM(); } }
-  const T = [['', 'Từ vựng'], ...(l.gram.length ? [['bunpou', 'Ngữ pháp']] : []), ...(l.talk.length ? [['kaiwa', 'Hội thoại']] : []), ['bai', 'Bài tập']]; if (!T.some(t => t[0] === (sub || ''))) sub = '';
+  const T = [['', 'Từ vựng'], ...(l.gram.length ? [['bunpou', 'Ngữ pháp']] : []), ...(l.talk.length ? [['kaiwa', 'Hội thoại']] : []), ['bai', 'Bài tập'], ...(IN_APP ? [['sach', 'Giáo trình']] : [])]; if (!T.some(t => t[0] === (sub || ''))) sub = '';
   const pr = mless(l.n - 1), nx = mless(l.n + 1);
   view.innerHTML = `<header class="mhead kraft"><div class="pic">${Art.food(l.food)}</div><div class="slip"><p class="no">${numVi(l)} · N5${mpassed(l) ? ` <span>${Art.pawstamp()}</span>` : ''}</p><h1>${l.vi}</h1><p>${md(l.sub)}</p><p class="fd">Món hôm nay: ${l.foodVi}</p></div>
    <nav aria-label="Chuyển bài">${pr ? `<a class="btn" href="#minna-${pr.n}" aria-label="Về ${numVi(pr)}">← ${pr.n || 'Nhập môn'}</a>` : ''}${nx ? `<a class="btn" href="#minna-${nx.n}" aria-label="Sang ${numVi(nx)}">${nx.n} →</a>` : ''}</nav></header>
   <nav class="tabs" aria-label="Phần của bài">${T.map(([k, t]) => `<a href="#minna-${l.n}${k ? '-' + k : ''}" ${k === (sub || '') ? 'aria-current="true"' : ''}>${t}</a>`).join('')}</nav><div id="mb"></div>`;
-  ({ bunpou: mGram, kaiwa: mTalk, bai: mBai }[sub] || mWords)(l, $('#mb'));
+  ({ bunpou: mGram, kaiwa: mTalk, bai: mBai, sach: Shelf.lesson }[sub] || mWords)(l, $('#mb'));
+  const tb = $('.tabs', view), on = $('[aria-current]', tb); if (on) tb.scrollLeft = on.offsetLeft + on.offsetWidth - tb.offsetLeft - tb.clientWidth + 12;
 }
 
 /* ---- từ vựng ---- */
@@ -621,7 +652,7 @@ document.addEventListener('click', e => {
       case 'rnext': { rq.i++; const R = reading(rq.id); if (!rq.qs[rq.i] && !rq.bad && !S.read[R.id]) { S.read[R.id] = 1; save(); thunk(true); } return paintRQ(R); }
       case 'rredo': rq = null; return dokkai(location.hash.split('-')[1]), $('#rq').scrollIntoView({ block: 'nearest' });
       case 'reset': return box('<h2>Xoá hết tiến độ?</h2><p>Con dấu, sticker và mức nhớ của mọi thẻ sẽ mất, không lấy lại được.</p><button class="btn red" id="wipe">Xoá hết</button>');
-      case 'wipe': S.w = {}; S.quiz = {}; S.mn = {}; S.read = {}; S.seen = []; S.last = ''; Q = rq = null; deck.key = ''; save(); dlg.close(); tour(); return note('Đã xoá. Quán lại mở cửa ngày đầu tiên!');
+      case 'wipe': S.w = {}; S.quiz = {}; S.mn = {}; S.read = {}; S.seen = []; S.last = ''; S.reset = Date.now(); Q = rq = null; deck.key = ''; save(); dlg.close(); tour(); return note('Đã xoá. Quán lại mở cửa ngày đầu tiên!');
     }
     return;
   }
@@ -641,15 +672,16 @@ document.addEventListener('keydown', e => {
 document.addEventListener('keyup', e => { if (e.key === ' ' && e.target.closest?.('[data-flip]')) e.preventDefault(); });
 
 /* ---------- định tuyến ---------- */
-const PAGES = { chaya, tango, dokkai, renshuu, tour, minna };
+const PAGES = { chaya, tango, dokkai, renshuu, tour, minna, tusach: () => { view.innerHTML = ''; Shelf.cabinet(view); } };
 function go(first) {
   hush(); closePop(); if (dlg.open) dlg.close();
   const [p, a, sub] = location.hash.slice(1).split('-'), t = PAGES[p] ? p : 'chaya';
-  $$('#noren a').forEach(x => x.dataset.t === (t === 'minna' ? (sub && !['bunpou', 'kaiwa'].includes(sub) ? 'renshuu' : 'chaya') : t) ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
+  $$('#noren a').forEach(x => x.dataset.t === (t === 'minna' ? (sub && !['bunpou', 'kaiwa', 'sach'].includes(sub) ? 'renshuu' : 'chaya') : t) ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
   ro.disconnect(); PAGES[t](a, sub);
   if (first !== true) { view.focus({ preventScroll: true }); const y = $('#tools').offsetTop - 6; if (scrollY > y || a) scrollTo({ top: a ? y : 0, behavior: 'instant' }); }
 }
 addEventListener('hashchange', go);
 addEventListener('pagehide', hush);
 tools(); go(true);
+Rec.load().then(() => { if (!Rec.db) return; const t = (location.hash.slice(1).split('-')[0] || 'chaya'); if (['chaya', 'tour'].includes(t)) PAGES[t](); if (S.at) Rec.put(); });
 }

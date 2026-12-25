@@ -227,10 +227,11 @@ Người dùng yếu nhất Writing và Speaking, đã quên ngữ pháp → là
 
 ## Quán trà tiếng Nhật (thư mục `chaya/`)
 
-Trang riêng `chaya/index.html`, học N5–N4 theo kiểu quán trà / sổ tay Heisei. Chưa có thẻ vào từ khu Ngoại ngữ.
+Trang riêng `chaya/index.html`, học N5–N4 theo kiểu quán trà / sổ tay Heisei. Vào từ `Lang.chayaCard` ở khu Ngoại ngữ, ngay dưới Toasty.
 - `data.js` — 8 bài (48 từ, 24 chữ Hán, 8 mẫu ngữ pháp), 3 bài đọc chữ dọc; cách ghi furigana nằm ở đầu tệp. Thêm từ thì phải có hình cùng `id` trong `I` của `art.js`.
 - `art.js` — toàn bộ tranh SVG gốc. Người dùng chê bản nét cứng, muốn **mềm như Toasty**: viền sáp màu (`#crayon` trong index.html), màu phấn loang, mặt bè, má ửng. Màu viết trong tranh là màu gốc đậm, `soft()` tự hạ tông.
-- `app.js` — địa chỉ `#chaya`, `#tango-<bài>`, `#tango-on` (thẻ cần ôn), `#dokkai-<bài đọc>`, `#renshuu-<bài>`, `#tour`. Lưu ở localStorage `nyanko-chaya-v1` (chưa đồng bộ, chưa vào tệp sao lưu của app chính).
+- `app.js` — địa chỉ `#chaya`, `#tango-<bài>`, `#tango-on` (thẻ cần ôn), `#dokkai-<bài đọc>`, `#renshuu-<bài>`, `#tour`. Lưu ở localStorage `nyanko-chaya-v1` và bản ghi `CHAYA` trong `acad` (IndexedDB `chutchi`) nên được đồng bộ, sao lưu cùng app.
+- `shelf.js` — tủ giáo trình (`#tusach`) và tab Giáo trình của từng bài (`#minna-<n>-sach`). Người dùng tự cất tệp zip băng nghe và PDF của mình vào IndexedDB `nyanko-sach`; repo CHỈ có bảng băng/trang, không đưa tệp hay link tệp lên. Đọc PDF bằng `vendor/pdf.min.mjs` (pdf.js 4.10, Apache-2.0), chỉ tải khi mở sách.
 - `japan.js` — bản đồ 47 tỉnh ở `#tour`: đường biên lấy từ `@svg-maps/japan` (CC BY 4.0, phải giữ dòng ghi nguồn cuối trang), kèm `SPEC` là đặc sản và điều kiện mở của 36 tỉnh. 47 sticker = 8 bài chủ đề + 3 bài đọc + 26 bài Minna + 10 mốc từ thuộc làu; hình ở `S` trong `art.js`, khoá là mã tỉnh.
 - Đúng 6/8 câu thì được đóng dấu và nhận sticker. Sửa tệp thì nâng `?v=` ở `chaya/index.html`.
 
