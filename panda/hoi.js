@@ -29,7 +29,7 @@ const Hoi = {
     let ch = 0; const put = (k, ls) => { if (S[k]) return; ls.forEach(l => { if (!LS.some(x => x.id === l.id)) LS.push(JSON.parse(JSON.stringify(l))); }); S[k] = 1; ch = 1; }; put('vh1', VHOA);
     /* bản riêng có thể kèm nhiều cuốn: window.BOOKS = [{ id, title, lessons }]. Bài đã xoá không tự mọc lại; ảnh trang và băng nghe luôn theo bản mới */
     const B = [...(window.BOOKS || []), window.PRIVATE_BOOK].filter(Boolean);
-    B.forEach(b => { put('bk_' + b.id, b.lessons); if (b.v && S['bv_' + b.id] !== b.v) { b.lessons.forEach(l => { const o = LS.find(x => x.id === l.id); if (o) l.words.forEach(w => { if (!o.words.some(x => x.zh === w.zh)) o.words.push(w); }); }); S['bv_' + b.id] = b.v; ch = 1; } /* v mới: thêm từ còn sót vào bài đã có trên kệ */ b.lessons.forEach(l => { const o = LS.find(x => x.id === l.id); if (o) ['pages', 'track', 'pack', 'wb'].forEach(k => { if (l[k] && JSON.stringify(o[k]) !== JSON.stringify(l[k])) { o[k] = l[k]; ch = 1; } }); }); });
+    B.forEach(b => { put('bk_' + b.id, b.lessons); if (b.v && S['bv_' + b.id] !== b.v) { b.lessons.forEach(l => { const o = LS.find(x => x.id === l.id); if (o) l.words.forEach(w => { if (!o.words.some(x => x.zh === w.zh)) o.words.push(w); }); }); S['bv_' + b.id] = b.v; ch = 1; } /* v mới: thêm từ còn sót vào bài đã có trên kệ */ b.lessons.forEach(l => { const o = LS.find(x => x.id === l.id); if (o) ['pages', 'track', 'pack', 'wb', 'kt'].forEach(k => { if (l[k] && JSON.stringify(o[k]) !== JSON.stringify(l[k])) { o[k] = l[k]; ch = 1; } }); }); });
     if (B.length) { Gate.lv = lesson(S.sc)?.level || Math.min(...B.map(b => b.lessons[0].level)); const m = LS.filter(l => l.src === 'toi' && l.words.some(w => !w.hv)); if (m.length && await Dict.load().catch(() => 0)) m.forEach(l => l.words.forEach(w => { const h = !w.hv && Dict.hv(w.zh); if (h) { w.hv = h; ch = 1; } })); }
     if (ch) { sortLS(); await DB.lessons(); save(); }
   },
@@ -89,7 +89,7 @@ const Sach = {
   /* sách bài tập: l.wb = { pages, pack, track, qs: [{ n, p: trang, o: 'ABC' hoặc '' nếu tự viết, a, tr: lời băng/lời giải }] }. Đang xem quyển nào thì trả về trang, băng của quyển đó */
   wb: false, v: l => Sach.wb && l.wb ? { ...l, ...l.wb, id: l.id, isWb: 1 } : l,
   sw: l => l.wb ? `<div class="sw" role="group" aria-label="Chọn sách">${[[0, 'Giáo trình'], [1, 'Sách bài tập']].map(([k, n]) => `<button class="btn s${!!k === Sach.wb ? ' on' : ''}" data-book="${k}" aria-pressed="${!!k === Sach.wb}">${n}</button>`).join('')}</div>` : '',
-  goWb(l, last) { S.sc = l.id; this.wb = true; this.i = last ? (l.wb.test || 0) : 0; Hall.tk = ''; save(); location.hash = 'hanh-lang--doc'; },
+  goWb(l, last) { S.sc = l.id; this.wb = true; this.i = last ? (l.wb.test || 0) : 0; Ke.pg = false; Ke.test = !!last; Ke.wid = l.id + '|' + !!last; Ke.s = -1; Hall.tk = ''; save(); location.hash = 'hanh-lang--doc'; },
   book: l => (window.BOOKS || []).find(b => b.lessons.some(x => x.id === l.id))?.title || '',
   /* bài khoá đang mở: đoạn băng cuối cùng bắt đầu trước hoặc đúng ở trang này */
   cur(l) { return (l.track || []).filter(t => t.p <= this.i).at(-1); },
@@ -130,7 +130,7 @@ const Sach = {
     const d = mine && a ? a.duration || 0 : 0, k = $('[data-seek]'), t = $('.tape-t'); if (k && !k.matches(':active')) k.value = d ? a.currentTime / d * 1000 : 0; if (t) t.textContent = d ? `${f(a.currentTime)} / ${f(d)}` : '0:00';
   },
   bind(root, l, again) {
-    $$('[data-book]', root).forEach(b => b.onclick = () => { this.wb = b.dataset.book === '1'; this.i = 0; this.stop(); again(); });
+    $$('[data-book]', root).forEach(b => b.onclick = () => { this.wb = b.dataset.book === '1'; this.i = 0; this.stop(); Ke.stop(); again(); });
     if (l.isWb) setTimeout(() => {
       const st = S.wb[l.id] ||= { a: {}, d: {} }, r = $('#rq'); if (!r) return; const re = () => { r.innerHTML = this.sheet(l); this.bind(root, l, again); };
       $$('[data-q]', r).forEach(b => { if (b.dataset.o) b.onclick = () => { st.a[b.dataset.q] = b.dataset.o; $$(`[data-q="${b.dataset.q}"]`, r).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); save(); }; else b.oninput = () => { st.a[b.dataset.q] = b.value.trim(); save(); }; });
