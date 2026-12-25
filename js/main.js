@@ -44,7 +44,6 @@ ${Blocks.divider('eggs')}
   const S = Store.settings();
   document.body.dataset.theme = S.theme || 'day';
   document.body.classList.toggle('reduce-fx', !!S.lowFx || matchMedia('(prefers-reduced-motion: reduce)').matches);
-  Season.apply();
   Seed.run();
   try { Packs.migrate(); } catch (e) { }
   try { Minna.migrate(); } catch (e) { }

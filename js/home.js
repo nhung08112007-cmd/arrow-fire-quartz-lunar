@@ -88,7 +88,6 @@ const Home = {
               ${due ? `<a href="#/ngoai-ngu" class="todo">🃏 ${due} thẻ đến hạn ôn</a>` : '<span class="todo ok">🃏 Không có thẻ đến hạn</span>'}
               ${reading.length ? `<a href="#/sach/${reading[0].id}" class="todo">📖 Đang đọc: ${esc(reading[0].title)}</a>` : ''}
               ${posts[0] ? `<a href="#/viet/sua/${posts[0].id}" class="todo">✎ Viết tiếp: ${esc(posts[0].title || 'bài nháp')}</a>` : '<a href="#/viet" class="todo">✎ Viết bài đầu tiên</a>'}
-              ${Season.chip()}
             </div>
           </div>
         </div>
@@ -99,10 +98,9 @@ const Home = {
         <div class="house" id="house">
           <div class="roof">
             <svg class="roof-shape" viewBox="0 0 1000 150" preserveAspectRatio="none"><path d="M10 150 L120 8 H880 L990 150Z" fill="#ff7a6b" stroke="#2a2346" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-              ${[34, 62, 90, 118].map((y, i) => `<path d="M${120 - y * .78 + 4} ${y + 8} H${880 + y * .78 - 4}" stroke="#2a2346" stroke-width="2" opacity=".35" vector-effect="non-scaling-stroke"/>`).join('')}${Season.roofTop()}</svg>
+              ${[34, 62, 90, 118].map((y, i) => `<path d="M${120 - y * .78 + 4} ${y + 8} H${880 + y * .78 - 4}" stroke="#2a2346" stroke-width="2" opacity=".35" vector-effect="non-scaling-stroke"/>`).join('')}</svg>
             <div class="chimney"></div>
             <div class="antenna">${Art.deco.heart(22)}</div>
-            ${Season.roof()}
             <div class="roof-sign"><span>Chữ-tchi</span><small>nhà của những con chữ</small></div>
             <div class="roof-cre">${Art.creature('cloud', { size: 64, mood: 'joy' })}</div>
           </div>
@@ -111,7 +109,7 @@ const Home = {
             ${floorRow(2, [R.archive, R.books], R.quotes)}
             ${floorRow(1, [R.write, R.music], R.plan)}
           </div>
-          <div class="ground"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="M0 40 V14 ${[...Array(40)].map((_, i) => `q12.5 -14 25 0`).join(' ')} V40Z" fill="var(--sn-ground, #8fd16a)" stroke="#2a2346" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+          <div class="ground"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="M0 40 V14 ${[...Array(40)].map((_, i) => `q12.5 -14 25 0`).join(' ')} V40Z" fill="#8fd16a" stroke="#2a2346" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
             ${[6, 22, 41, 63, 80, 94].map((x, i) => `<span class="flower" style="left:${x}%">${Art.deco.flower(30, ['#ffd23f', '#ff8fc8', '#fff', '#9fdcff'][i % 4])}</span>`).join('')}</div>
           <div class="hfloor basement" data-f="0">
             <span class="hf-no">B1</span>

@@ -22,7 +22,7 @@
   const windowW = (x, y, w = 96, h = 78, out = '') => `
     <rect x="${x - 6}" y="${y - 6}" width="${w + 12}" height="${h + 12}" rx="6" fill="#fff" ${S()}/>
     <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#bfe6ff" ${S(2.6)}/>
-    ${(!out && Season.win(x, y, w, h)) || `<path d="M${x + 10} ${y + h - 18} q10 -12 22 -4 q8 -10 18 0 q10 -2 10 6z" fill="#fff" opacity=".9"/>`}
+    <path d="M${x + 10} ${y + h - 18} q10 -12 22 -4 q8 -10 18 0 q10 -2 10 6z" fill="#fff" opacity=".9"/>
     ${out}
     <path d="M${x + w / 2} ${y} v${h} M${x} ${y + h / 2} h${w}" ${S(3)}/>
     <path d="M${x - 14} ${y - 10} q10 ${h / 2} -2 ${h + 18} h18 q-8 ${-h / 2} 4 ${-h - 18}z" fill="#ff9fc8" ${S(3)}/>
