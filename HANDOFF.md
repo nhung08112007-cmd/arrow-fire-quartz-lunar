@@ -219,7 +219,7 @@ Người dùng yếu nhất Writing và Speaking, đã quên ngữ pháp → là
 - `js/games.js`: thẻ của mọi game (Thư Chậm, Đảo Gọi Tên, Kotoba). Thêm game thì thêm thẻ vào `Games.section()`; thêm vụ hay từ cho Thư Chậm thì sửa `CASES`, `WORDS` trong `thu()`.
 
 ## Game Thư Chậm (`thu/`)
-- Game phá án học từ HSK 3, đã có 6 vụ (72 từ chính). Tệp: `art.js` (vẽ bằng lệnh), `case1.js` đến `case6.js` (từ, lời thoại, vụ án), `game.js` (máy chơi, không chứa nội dung riêng của vụ nào), `gloss.js` và `font.css` (sinh bằng `tools/thu/build.py`, chạy lại mỗi khi sửa lời thoại hay chữ trong `game.js`).
+- Game phá án học từ HSK 3, đã có 7 vụ (84 từ chính). Tệp: `art.js` (vẽ bằng lệnh), `case1.js` đến `case7.js` (từ, lời thoại, vụ án), `game.js` (máy chơi, không chứa nội dung riêng của vụ nào), `gloss.js` và `font.css` (sinh bằng `tools/thu/build.py`, chạy lại mỗi khi sửa lời thoại hay chữ trong `game.js`).
 - Thêm vụ: tạo `caseN.js` gán `CASES[N]` theo mẫu `case3.js`, nạp trong `index.html` trước `game.js`, sửa `CASES` và `WORDS` trong `js/games.js`; cảnh mới thêm vào `SCENE` và `HOT` (khoá của `HOT` phải khớp `look`), nhân vật mới thêm vào `CAST` (bán thân) và `FULL` (toàn thân).
 - Cảnh thường: nhân vật toàn thân; cắt cảnh: bán thân (cờ `near`).
 - Thử: `node tools/thu/test.js [thư mục ảnh | -] [rộng] [cao] [vụ]` tự chơi hết vụ và ba thư ôn. Tiến độ ở `localStorage['thu-cham-v1']`.

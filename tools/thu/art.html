@@ -1,7 +1,7 @@
 <body style="margin:0;background:#888"><canvas id=c></canvas><script src="../../thu/art.js"></script><script>
 const c=document.getElementById('c'),W=195,H=422;c.width=1580;c.height=880;const x=c.getContext('2d');x.imageSmoothingEnabled=false;let t=performance.now();
-['class','class2','gate','flower2','station','park3','hosp','street'].forEach((k,i)=>{x.drawImage(scenery(k,W,H),i*197,0)});
-[['song',-25],['qing',90],['dian',34]].forEach(([k,d])=>x.drawImage(full(k,'happy'),197+d,178));x.drawImage(full('dian','worry'),394+60,178);
-['idle','happy','sad','shock'].forEach((m,j)=>['song','dian'].forEach((k,i)=>{x.drawImage(bust(k,m,j==3),(j*2+i)*126,430);x.drawImage(full(k,m,j==3),(j*2+i)*126,582)}));
+['hotel','hall','gift','post2','class','gate','station','hosp'].forEach((k,i)=>{x.drawImage(scenery(k,W,H),i*197,0)});
+[['xiong',-25],['lu',90]].forEach(([k,d])=>x.drawImage(full(k,'happy'),197+d,178));
+['idle','happy','sad','shock'].forEach((m,j)=>['xiong','lu'].forEach((k,i)=>{x.drawImage(bust(k,m,j==3),(j*2+i)*126,430);x.drawImage(full(k,m,j==3),(j*2+i)*126,582)}));
 Object.keys(THING).forEach((k,i)=>x.drawImage(thing(k),1020+i%12*44,440+Math.floor(i/12)*44));Object.keys(ICON).forEach((k,i)=>x.drawImage(icon(k),i*30+1020,840));document.title=Math.round(performance.now()-t)+'ms'
 </script>
