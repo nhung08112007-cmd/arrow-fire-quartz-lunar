@@ -18,7 +18,7 @@ const has = w => !!S.w[w], note = (w, ok) => { const r = S.w[w] = S.w[w] || { n:
 /* ---------- âm thanh ---------- */
 let AC; const beep = (ns, d = .07, v = .035) => { if (!S.snd) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); ns.forEach((n, i) => { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * d; o.type = 'square'; o.frequency.value = n; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d * 1.6); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d * 1.7); }); } catch (_) { } };
 const tick = () => beep([660]), yay = () => beep([523, 659, 784, 1047]), nope = () => beep([200, 150], .1);
-const PITCH = { xin: 1.35, yuan: 1.2, mian: .95, qing: 1.3, nai: .85, gui: .6, bai: 1.12, liang: .8, wang: 1.05, gao: .75, hei: 1, ni: 1.05 };
+const PITCH = { xin: 1.35, yuan: 1.2, mian: .95, qing: 1.3, nai: .85, gui: .6, bai: 1.12, liang: .8, wang: 1.05, song: 1.1, dian: 1.5, gao: .75, hei: 1, ni: 1.05 };
 function say(t, who = 'xin', rate = .85) { if (!('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[{}…]/g, '')), v = speechSynthesis.getVoices().find(v => /^(zh|cmn)/i.test(v.lang) && !/HK|yue/i.test(v.lang)); u.lang = 'zh-CN'; u.rate = rate; u.pitch = PITCH[who] || 1; if (v) u.voice = v; speechSynthesis.speak(u); } catch (_) { } }
 
 /* ---------- khung hình tràn màn ---------- */
@@ -39,6 +39,7 @@ let T0 = 0; function frame(t) {
   requestAnimationFrame(frame); if (t - T0 < 100) return; T0 = t; const f = Math.floor(t / 420) % 2; X.imageSmoothingEnabled = false; X.drawImage(scenery(bg, W, H), 0, 0);
   const low = $('#low').hidden ? 0 : Math.round($('#bar').offsetHeight / U);
   if (bg === 'title') body('xin', Math.round(W / 2 - 62), Math.round(H * .7) + 34, f, t, 'happy');
+  if (bg === 'gate') { X.fillStyle = '#ffffff'; for (let i = 0, n = W * H / 1100; i < n; i++) { const k = calm ? 0 : t / 1000, z = i % 5 ? 1 : 2, y = (i * 137 + k * (9 + i % 4 * 4)) % H, x = (i * 71 + Math.sin(k * .7 + i) * 5 + W) % W; X.fillRect(Math.round(x), Math.round(y), z, z); } }
   if (wet[bg]) { X.fillStyle = bg === 'park' ? '#dcefff' : '#ffffff'; const g = gnd(H), c = W >> 1, box = bg === 'park' ? [0, 0, W, H] : [c - 86, g - 72, 38, 44]; for (let i = 0; i < (bg === 'park' ? W * H / 900 : 8); i++) { const x = box[0] + (i * 71 + (calm ? 0 : Math.floor(t / 100) * 3)) % box[2], y = box[1] + (i * 137 + (calm ? 0 : Math.floor(t / 100) * 13)) % (box[3] - 4); X.fillRect(x, y, 1, 4); } }
   if (night) { X.globalAlpha = .55; X.fillStyle = '#151a5a'; X.fillRect(0, 0, W, H); X.globalAlpha = 1; }
   if (who && close()) { const m = mood === 'idle' && t % 3800 < 180 ? 'blink' : mood, o = talk > performance.now() && f; X.drawImage(bust(who, m, !!o), Math.round(W / 2 - 62 - (prop ? 24 : 0)), H - low - 150 + (o ? -1 : 0) + (calm ? 0 : f)); }
