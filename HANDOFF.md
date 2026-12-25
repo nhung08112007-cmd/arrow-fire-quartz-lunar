@@ -77,7 +77,7 @@ Người dùng đã chê bản "theme mùa" (đổi màu trời, rải icon nh�
 ### Đầu trang, bản đồ sách, màn mở đầu
 - `js/heads.js` (Heads): mỗi trang một căn phòng tràn ngang 1600×320, tựa đề là chữ HTML nằm trên tường bên trái. Gọi `Heads.html({ id, title, text, acts })` TRƯỚC `<div class="page">`. Vật vẽ đặt ở x ≥ 880; dưới 1000px tranh nằm trên, chữ nằm dưới. Đồ đạc dùng lại từ `RoomKit` (`js/rooms.js`).
 - Bản đồ trang Sách: `js/atlas.js` (hình từng vùng, nhãn) + `js/world-data.js` (bờ biển thật, SINH TỰ ĐỘNG bằng `tools/world/build.js`, đừng sửa tay; cách chạy ghi đầu tệp).
-- `js/gate.js` (Gate): cảnh hành tinh vẽ bằng FK, trời theo giờ thật, có bản ngang và bản dọc. Màn LCD là canvas đặt khớp lên quả trứng; khung tranh co giãn theo tỉ lệ màn.
+- `js/gate.js` (Gate): bìa tạp chí vẽ tay (người dùng chọn kiểu này, đã bỏ bản cảnh hành tinh). Trứng khổng lồ vỡ vỏ, mỗi phòng app nằm trong một lỗ vỡ; chú thích ở `GATE_NOTES`, vị trí ở `GATE_LAY` (W ngang, P dọc). Bấm chú thích hay phòng là vào thẳng trang ấy. Màn LCD là canvas đặt khớp lên trứng. Nhân vật là của tchi, không chép nhân vật Tamagotchi.
 
 ### Thẻ game (trang Ngoại ngữ)
 
