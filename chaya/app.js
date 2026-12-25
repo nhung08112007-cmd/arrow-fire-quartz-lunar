@@ -1,17 +1,22 @@
 /* にゃんこ日本語茶屋 — điều hướng, sổ từ, đọc dọc, kiểm tra, bản đồ.
-   Địa chỉ: #chaya · #tango[-bài] · #dokkai[-bài đọc] · #renshuu[-bài] · #tour */
+   Địa chỉ: #chaya · #tango[-bài] · #dokkai[-bài đọc] · #renshuu[-bài] · #tour · #minna-<bài 0–25>[-bunpou|-kaiwa|-bai|-<dạng bài>] */
 {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const view = $('#view'), pop = $('#pop'), dlg = $('#dlg');
 
 /* ---------- lưu tiến độ ---------- */
 const KEY = 'nyanko-chaya-v1';
-const S = { w: {}, quiz: {}, read: {}, fresh: [], furi: true, slow: false, snd: true, last: '' };
+const S = { w: {}, quiz: {}, mn: {}, read: {}, fresh: [], furi: true, slow: false, snd: true, last: '' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (_) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
 
 const WORDS = LESSONS.flatMap(l => l.words.map(w => ({ id: w[0], jp: w[1], kana: w[2], ro: w[3], vi: w[4], ex: w[5], exVi: w[6], l })));
-const wordOf = id => WORDS.find(w => w.id === id), lesson = id => LESSONS.find(l => l.id === id), reading = id => READINGS.find(r => r.id === id);
+/* từ của 26 bài Minna đi chung bộ thẻ, chung lịch ôn; tranh dùng lại khi trùng cách đọc */
+const MWORDS = MN.lessons.flatMap(l => [...l.words, ...l.ref].map(w => Object.assign(w, { ml: l }))), PIC = {};
+WORDS.forEach(w => { if (Art.keys.I[w.id]) PIC[w.kana] = PIC[w.kana] || w.id; });
+const ALLW = [...WORDS, ...MWORDS], WMAP = new Map(ALLW.map(w => [w.id, w])), pic = w => w.ml ? PIC[w.kana] : w.id;
+const MPASS = 9, mpassed = l => (S.mn[l.n] || 0) >= MPASS;
+const wordOf = id => WMAP.get(id), lesson = id => LESSONS.find(l => l.id === id), reading = id => READINGS.find(r => r.id === id);
 const PASS = 6, passed = l => (S.quiz[l.id] || 0) >= PASS;
 const STICKERS = [...LESSONS.map(l => ({ ...l.sticker, on: () => passed(l), from: `Bài “${l.vi}”`, href: '#renshuu-' + l.id })), ...READINGS.map(r => ({ ...r.sticker, key: 'r-' + r.id, on: () => !!S.read[r.id], from: `Bài đọc “${r.vi}”`, href: '#dokkai-' + r.id }))].map(s => ({ key: s.art, ...s }));
 
@@ -34,7 +39,7 @@ function speak(text, end, slow = S.slow) {
   if (!TTS || !window.SpeechSynthesisUtterance) { note('Trình duyệt này không có giọng đọc. Bạn thử Chrome, Edge hoặc Safari nhé.'); return false; }
   if (!voice) pick();
   if (!voice && TTS.getVoices().length && !warned) { warned = true; note('Máy chưa có giọng tiếng Nhật. Hãy thêm giọng 日本語 trong phần cài đặt ngôn ngữ của máy.'); }
-  const u = new SpeechSynthesisUtterance(plain(text));
+  const u = new SpeechSynthesisUtterance(plain(text).replace(/(?<=[^\x00-\x7f]) (?=[^\x00-\x7f])/g, ''));
   u.lang = 'ja-JP'; u.rate = slow ? .55 : .92; if (voice) u.voice = voice;
   if (end) { u.onend = end; u.onerror = end; }
   TTS.speak(u); speak.u = u; return true;
@@ -77,27 +82,31 @@ $('#tools').addEventListener('click', e => {
 
 /* ---------- 茶屋: tủ bánh ---------- */
 function chaya() {
-  const n = LESSONS.filter(passed).length, next = LESSONS.find(l => !passed(l)), NY = ['にゃ', 'にゃー', 'もぐもぐ', 'にゃ', 'にゃ', 'もぐもぐ', 'にゃー', 'にゃ'];
-  const dish = (l, i) => `<a class="dish" href="#tango-${l.id}" aria-label="Bài ${l.vi}, trình độ ${l.lv}${passed(l) ? ', đã đạt' : ''}"><span class="bub" lang="ja" aria-hidden="true">にゃ!</span><span class="nya" lang="ja" aria-hidden="true">${NY[i]}</span>
-    <span class="set">${Art.food(l.food)}<span class="tate" lang="ja">${ruby(l.jp)}</span></span>${passed(l) ? `<span class="done">${Art.pawstamp()}</span>` : ''}<span class="name"><small>${l.lv}</small>${l.vi}</span></a>`;
-  view.innerHTML = `<section class="greet">${Art.master()}<div><h1><span lang="ja">いらっしゃいませ!</span> Hôm nay bạn dùng món nào?</h1><p>Mỗi đĩa trên kệ là một bài học. Đã thưởng thức ${n}/${LESSONS.length} đĩa.</p>${next ? `<a class="btn y" href="#tango-${next.id}">${n ? 'Học tiếp' : 'Bắt đầu'}: ${next.vi}</a>` : `<a class="btn y" href="#tour">Bạn đã nếm hết thực đơn! Xem bản đồ</a>`}</div></section>
-  <section class="case" aria-label="Tủ bánh bài học"><div class="tier">${LESSONS.slice(0, 4).map(dish).join('')}</div><div class="tier">${LESSONS.slice(4).map((l, i) => dish(l, i + 4)).join('')}</div></section>`;
+  const ML = MN.lessons, done = ML.filter(mpassed).length, next = ML.find(l => !mpassed(l)), NY = ['にゃ', 'にゃー', 'もぐもぐ', 'にゃ', 'にゃ', 'もぐもぐ', 'にゃー'];
+  const dish = (o, i) => `<a class="dish" href="${o.href}" aria-label="${o.aria}${o.ok ? ', đã đạt' : ''}"><span class="bub" lang="ja" aria-hidden="true">にゃ!</span><span class="nya" lang="ja" aria-hidden="true">${NY[i % 7]}</span>
+    <span class="set">${Art.food(o.food)}<span class="tate ${plain(o.jp).length > 4 ? 'long' : ''}" lang="ja">${ruby(o.jp)}</span></span>${o.ok ? `<span class="done">${Art.pawstamp()}</span>` : ''}<span class="name"><small>${o.tag}</small>${o.vi}</span></a>`;
+  const shelf = (os, label, end = '') => `<section class="case" aria-label="${label}">${Array.from({ length: Math.ceil(os.length / 4) }, (_, k) => { const row = os.slice(k * 4, k * 4 + 4); return `<div class="tier">${row.map((o, i) => dish(o, k * 4 + i)).join('')}${row.length < 4 ? end : ''}</div>`; }).join('')}</section>`;
+  view.innerHTML = `<section class="greet">${Art.master()}<div><h1><span lang="ja">いらっしゃいませ!</span> Hôm nay bạn dùng món nào?</h1><p>Thực đơn chính có 26 đĩa theo đúng thứ tự Minna no Nihongo I. Bạn đã thưởng thức ${done}/26 đĩa.</p>${next ? `<a class="btn y" href="#minna-${next.n}">${done ? 'Học tiếp' : 'Bắt đầu'}: ${next.n ? `Bài ${next.n}, ` : ''}${next.vi}</a>` : '<a class="btn y" href="#tour">Bạn đã nếm hết thực đơn! Xem bản đồ</a>'}</div></section>
+  ${shelf(ML.map(l => ({ href: '#minna-' + l.n, aria: `${l.n ? 'Bài ' + l.n : 'Bài nhập môn'}: ${l.vi}`, ok: mpassed(l), food: l.food, jp: l.tate, tag: l.n || '始', vi: l.vi })), 'Thực đơn chính: 26 bài Minna', `<div class="rest" aria-hidden="true">${Art.who('hana')}${Art.who('me')}${Art.who('sensei')}</div>`)}
+  <h2 class="board">Món gọi thêm theo chủ đề</h2>
+  ${shelf(LESSONS.map(l => ({ href: '#tango-' + l.id, aria: `Bài ${l.vi}, trình độ ${l.lv}`, ok: passed(l), food: l.food, jp: l.jp, tag: l.lv, vi: l.vi })), 'Món gọi thêm theo chủ đề')}`;
 }
 
 /* ---------- 単語: sổ ghi chú ---------- */
 const DAY = 864e5, STEP = [1, 3, 7, 14, 30];
-const due = () => WORDS.filter(w => S.w[w.id] && S.w[w.id].due <= Date.now());
+const due = () => ALLW.filter(w => S.w[w.id] && S.w[w.id].due <= Date.now());
 let deck = { key: '', q: [], tot: 0, n: 0 };
-function startDeck(key) { const ws = key === 'on' ? due() : lesson(key).words.map(w => wordOf(w[0])); deck = { key, q: ws.map(w => w.id), tot: ws.length, n: 0 }; }
+function startDeck(key) { const ws = key === 'on' ? due() : /^m\d/.test(key) ? stackOf(key).words : lesson(key).words.map(w => wordOf(w[0])); deck = { key, q: ws.map(w => w.id), tot: ws.length, n: 0 }; }
 function tango(id) {
-  if (id !== 'on' && !lesson(id)) id = lesson(S.last) ? S.last : LESSONS[0].id;
+  if (id !== 'on' && !lesson(id)) return wordbook();
   if (id !== 'on') { S.last = id; save(); }
   if (deck.key !== id || !deck.q.length) startDeck(id);
   paintMemo();
 }
 function paintMemo() {
-  const id = deck.key, cur = wordOf(deck.q[0]), L = id === 'on' ? (cur ? cur.l : null) : lesson(id), nDue = due().length;
-  const tabs = `<nav class="tabs" aria-label="Chọn bài">${LESSONS.map(l => `<a href="#tango-${l.id}" ${l.id === id ? 'aria-current="true"' : ''}>${passed(l) ? Art.pawstamp() : ''}${l.vi}</a>`).join('')}<a href="#tango-on" ${id === 'on' ? 'aria-current="true"' : ''}>Cần ôn (${nDue})</a></nav>`;
+  const id = deck.key, cur = wordOf(deck.q[0]), L = id === 'on' ? null : lesson(id), nDue = due().length;
+  const tabs = `<nav class="tabs" aria-label="Chọn bài"><a href="#tango">Tìm từ</a>${LESSONS.map(l => `<a href="#tango-${l.id}" ${l.id === id ? 'aria-current="true"' : ''}>${passed(l) ? Art.pawstamp() : ''}${l.vi}</a>`).join('')}<a href="#tango-on" ${id === 'on' ? 'aria-current="true"' : ''}>Cần ôn (${nDue})</a></nav>`;
+  if (!L && cur) { view.innerHTML = tabs + `<div class="collage" style="grid-template-columns:1fr"><section class="cell kraft" id="deck"></section></div>`; paintCard(); return fixTabs(); }
   if (!L) {
     view.innerHTML = tabs + `<div class="collage" style="grid-template-columns:1fr"><section class="cell kraft intro">${Art.steamer()}<div class="slip"><h2>Chưa có thẻ nào cần ôn</h2><p>Khi học thẻ, bấm một bé onigiri để quán nhớ lúc nào nên mời bạn ôn lại.</p></div><a class="btn y" href="#chaya">Chọn món mới</a></section></div>`;
     $('.steam', view); $('.intro>.art', view).style.maxWidth = '260px'; return fixTabs();
@@ -117,6 +126,7 @@ function paintMemo() {
 function fixTabs() { const a = $('.tabs [aria-current]'); if (a) a.parentNode.scrollLeft = a.offsetLeft - 40; }
 function paintCard() {
   const box = $('#deck'), w = wordOf(deck.q[0]); if (!box) return;
+  if (!w && /^m\d/.test(deck.key)) return stackDone(box);
   if (!w) {
     const L = lesson(deck.key);
     box.innerHTML = `<div class="result" style="margin:20px auto;max-width:560px">${Art.steamer()}<h2>Hết xấp thẻ rồi!</h2><p>${L ? 'Bạn đã đi qua cả bài. Giờ xin con dấu nhé?' : 'Bạn đã ôn xong các thẻ tới hạn.'}</p><div class="row">${L ? `<a class="btn red" href="#renshuu-${L.id}">Làm bài kiểm tra</a>` : '<a class="btn red" href="#chaya">Về quầy</a>'}<button class="btn" id="again">Học lại xấp này</button></div></div>`;
@@ -125,8 +135,8 @@ function paintCard() {
   const d = new Date();
   const top = `<div class="top"><span>Thẻ ${Math.min(deck.n + 1, deck.tot)}/${deck.tot}</span><span class="date" lang="ja"><b>${d.getMonth() + 1}</b>月<b>${d.getDate()}</b>日</span></div>`;
   box.innerHTML = `<div class="flip" id="flip"><div class="inner">
-   <div class="face fr"><div class="sheet">${top}${Art.icon(w.id)}<div class="big" lang="ja">${ruby(w.jp)}</div><div class="acts"><button class="btn" data-say="${w.jp}">${Art.speaker()}Nghe</button><button class="btn y" data-flip>Lật thẻ</button></div></div></div>
-   <div class="face bk" inert><div class="sheet">${top}<p class="m">${w.vi}</p><p class="rd"><span lang="ja">${w.kana}</span> · ${w.ro}</p><div class="ex"><p lang="ja">${ruby(w.ex)}</p><p>${w.exVi}</p></div><div class="acts"><button class="btn" data-say="${w.ex}">${Art.speaker()}Nghe câu</button><button class="btn y" data-flip>Lật lại</button></div></div></div></div></div>
+   <div class="face fr"><div class="sheet">${top}${pic(w) ? Art.icon(pic(w)) : `<div class="deco">${Art.food(w.ml.food)}</div>`}<div class="big ${w.jp.length > 26 ? 'xs' : w.kana.length > 6 ? 's' : ''}" lang="ja">${ruby(w.jp)}</div>${w.ctx ? `<p class="ctx" lang="ja">${ruby(MN.kanji(w.ctx))}</p>` : ''}<div class="acts"><button class="btn" data-say="${w.ml ? w.kana.replace(/～/g, '') : w.jp}">${Art.speaker()}Nghe</button><button class="btn y" data-flip>Lật thẻ</button></div></div></div>
+   <div class="face bk" inert><div class="sheet">${top}<p class="m">${w.vi}</p><p class="rd"><span lang="ja">${w.kana}</span> · ${w.ro}</p>${w.ml ? `<p class="chips">${w.hv ? `<span>Hán Việt: <b>${w.hv}</b></span>` : ''}${w.kind ? `<span>${w.kind}</span>` : ''}</p>` : ''}<div class="ex"><p lang="ja">${ruby(w.ex)}</p><p>${w.exVi}</p>${w.note ? `<p class="nt">${w.note}</p>` : ''}</div><div class="acts"><button class="btn" data-say="${w.exRaw || w.ex}">${Art.speaker()}Nghe câu</button><button class="btn y" data-flip>Lật lại</button></div></div></div></div></div>
   <div class="rate" role="group" aria-label="Bạn nhớ từ này tới đâu?">${['Chưa nhớ', 'Hơi nhớ', 'Thuộc làu'].map((t, i) => `<button data-r="${i}">${Art.onigiri(i)}<span>${t}</span></button>`).join('')}</div><p class="hint">Bàn phím: phím cách để lật, 1 2 3 để chấm.</p>`;
 }
 const flip = () => { const f = $('#flip'); if (!f) return; const on = f.classList.toggle('on'); $('.fr', f).inert = on; $('.bk', f).inert = !on; };
@@ -138,6 +148,7 @@ function rate(r) {
   hush();
   if (deck.key === 'on' && deck.q[0]) { const y = scrollY; paintMemo(); scrollTo({ top: y, behavior: 'instant' }); } else {
     paintCard();
+    if (wordOf(id).ml) paintStacks(wordOf(id).ml);
     const li = $(`[data-go="${id}"]`)?.parentNode; if (li) { let s = $('.lv', li); if (!s) { s = document.createElement('span'); s.className = 'lv'; $('.spk', li).before(s); } s.innerHTML = Art.onigiri(r); }
   }
   $('.fr [data-flip]')?.focus({ preventScroll: true });
@@ -224,14 +235,16 @@ function makeQuiz(L) {
   return { L, qs, i: 0, res: [], ans: null };
 }
 function renshuu(id) {
+  if (Q?.m) Q = null;
   const L = lesson(id);
   if (!L) {
-    view.innerHTML = `<div class="head">${Art.master()}<div><h1>Đóng dấu kiểm tra</h1><p>Mỗi bài 8 câu. Đúng từ ${PASS} câu là được đóng dấu và nhận một sticker đặc sản.</p></div></div><div class="menu">${LESSONS.map(l => `<a class="ticket" href="#renshuu-${l.id}">${Art.food(l.food)}<span class="jp" lang="ja">${ruby(l.jp)}</span><span>${l.vi} · ${l.lv}</span><span style="font-size:15px">${S.quiz[l.id] != null ? `Cao nhất: ${S.quiz[l.id]}/8` : 'Chưa làm'}</span>${passed(l) ? seal() : ''}</a>`).join('')}</div>`; return;
+    view.innerHTML = `<div class="head">${Art.master()}<div><h1>Đóng dấu kiểm tra</h1><p>Bài Minna 12 câu, đúng từ ${MPASS} câu là được đóng dấu. Bài chủ đề 8 câu, đúng từ ${PASS} câu thì nhận thêm sticker đặc sản.</p></div></div><h2 class="board">26 bài Minna</h2><div class="menu six">${MN.lessons.map(l => `<a class="ticket" href="#minna-${l.n}-bai">${Art.food(l.food)}<b>${l.n ? 'Bài ' + l.n : 'Nhập môn'}</b><span>${l.vi}</span><span style="font-size:15px">${S.mn[l.n] != null ? `Cao nhất: ${S.mn[l.n]}/12` : 'Chưa làm'}</span>${mpassed(l) ? seal() : ''}</a>`).join('')}</div><h2 class="board">Bài chủ đề</h2><div class="menu">${LESSONS.map(l => `<a class="ticket" href="#renshuu-${l.id}">${Art.food(l.food)}<span class="jp" lang="ja">${ruby(l.jp)}</span><span>${l.vi} · ${l.lv}</span><span style="font-size:15px">${S.quiz[l.id] != null ? `Cao nhất: ${S.quiz[l.id]}/8` : 'Chưa làm'}</span>${passed(l) ? seal() : ''}</a>`).join('')}</div>`; return;
   }
   if (!Q || Q.L !== L || Q.i >= Q.qs.length) Q = makeQuiz(L);
   paintQ();
 }
 function paintQ() {
+  if (Q.m) return paintM();
   const { L, qs, i, res } = Q, q = qs[i];
   const card = `<div class="card8" aria-label="Phiếu đóng dấu: ${res.filter(Boolean).length} câu đúng">${qs.map((_, k) => k < res.length ? (res[k] ? `<span class="ok">${Art.pawstamp()}</span>` : '<span class="no">×</span>') : `<span class="${k === i ? 'cur' : ''}">${k + 1}</span>`).join('')}</div>`;
   if (!q) return finish(card);
@@ -241,9 +254,13 @@ function paintQ() {
   if (q.type === 'ls') setTimeout(() => { if (Q && Q.qs[Q.i] === q && Q.ans === null) talk(q.say); }, 350);
 }
 function answer(k) {
-  const q = Q.qs[Q.i]; if (!q || Q.ans !== null) return;
+  const q = Q.qs[Q.i]; if (!q || Q.ans !== null || !q.ops) return;
   const ok = q.ops[k] === q.a; Q.ans = k; Q.res.push(ok); thunk(ok);
   $$('.op').forEach((b, j) => { b.disabled = true; b.classList.add(q.ops[j] === q.a ? 'good' : j === k ? 'bad' : 'dim'); });
+  mark(ok, q);
+}
+/* dập dấu + lời giải, dùng cho mọi dạng bài */
+function mark(ok, q) {
   const box = $('#q'); box.classList.add(ok ? 'thud' : 'shake');
   if (ok) box.insertAdjacentHTML('beforeend', `<div class="stamp">${Q.res.filter(Boolean).length % 2 ? seal() : Art.pawstamp()}</div>`);
   const c = $$('.card8 span')[Q.i]; c.className = ok ? 'ok' : 'no'; c.innerHTML = ok ? Art.pawstamp() : '×';
@@ -260,11 +277,233 @@ function finish(card) {
   const a = $('.result>.art:not(.stk)', view); if (a) a.style.maxWidth = '150px';
 }
 
+/* ================= 26 BÀI MINNA =================
+   Từ vựng · Ngữ pháp · Hội thoại · Bài tập. Dữ liệu dựng ở minna-data.js. */
+const PART_ORD = ['Động từ', 'Tính từ', 'Danh từ', 'Từ khác', 'Câu nói'];
+const mless = n => MN.lessons[+n], numVi = l => l.n ? 'Bài ' + l.n : 'Bài nhập môn';
+const md = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+/* xấp thẻ khoảng 10 từ, xếp theo loại từ */
+function stacks(l) {
+  if (l.st) return l.st;
+  const cut = (ws, name) => { const k = Math.max(1, Math.ceil(ws.length / 11)), out = []; for (let i = 0; i < k; i++) { const w = ws.slice(Math.round(i * ws.length / k), Math.round((i + 1) * ws.length / k)); out.push({ words: w, name: name || PART_ORD.filter(p => w.some(x => x.part === p)).join(', ').replace(/, (\S)/g, (_, c) => ', ' + c.toLowerCase()) }); } return out; };
+  const ord = PART_ORD.flatMap(p => l.words.filter(w => w.part === p));
+  l.st = [...(l.n ? cut(ord) : cut(l.words)), ...(l.ref.length ? cut(l.ref, l.refTitle || 'Từ tham khảo') : [])];
+  l.st.forEach((s, i) => { s.key = `m${l.n}.${i}`; s.i = i; }); return l.st;
+}
+const stackOf = key => { const [n, i] = key.slice(1).split('.'); return stacks(mless(n))[+i]; };
+const knownIn = ws => ws.filter(w => S.w[w.id]?.r === 2).length;
+
+function minna(n, sub) {
+  const l = mless(n); if (!l) return chaya();
+  const DR = ['test', ...Object.keys(DRILLS)];
+  if (DR.includes(sub)) { if (sub !== 'test' && !drillsOf(l).includes(sub)) sub = 'bai'; else { if (!Q || Q.m !== l || Q.kind !== sub || Q.i >= Q.qs.length) Q = makeM(l, sub); return paintM(); } }
+  const T = [['', 'Từ vựng'], ...(l.gram.length ? [['bunpou', 'Ngữ pháp']] : []), ...(l.talk.length ? [['kaiwa', 'Hội thoại']] : []), ['bai', 'Bài tập']]; if (!T.some(t => t[0] === (sub || ''))) sub = '';
+  const pr = mless(l.n - 1), nx = mless(l.n + 1);
+  view.innerHTML = `<header class="mhead kraft"><div class="pic">${Art.food(l.food)}</div><div class="slip"><p class="no">${numVi(l)} · N5${mpassed(l) ? ` <span>${Art.pawstamp()}</span>` : ''}</p><h1>${l.vi}</h1><p>${md(l.sub)}</p><p class="fd">Món hôm nay: ${l.foodVi}</p></div>
+   <nav aria-label="Chuyển bài">${pr ? `<a class="btn" href="#minna-${pr.n}" aria-label="Về ${numVi(pr)}">← ${pr.n || 'Nhập môn'}</a>` : ''}${nx ? `<a class="btn" href="#minna-${nx.n}" aria-label="Sang ${numVi(nx)}">${nx.n} →</a>` : ''}</nav></header>
+  <nav class="tabs" aria-label="Phần của bài">${T.map(([k, t]) => `<a href="#minna-${l.n}${k ? '-' + k : ''}" ${k === (sub || '') ? 'aria-current="true"' : ''}>${t}</a>`).join('')}</nav><div id="mb"></div>`;
+  ({ bunpou: mGram, kaiwa: mTalk, bai: mBai }[sub] || mWords)(l, $('#mb'));
+}
+
+/* ---- từ vựng ---- */
+function mWords(l, box) {
+  const st = stacks(l);
+  if (!deck.key.startsWith(`m${l.n}.`)) startDeck((st.find(s => knownIn(s.words) < s.words.length) || st[0]).key);
+  const li = w => { const s = S.w[w.id]; return `<li><button class="go" data-go="${w.id}"><span class="jp" lang="ja">${ruby(w.jp)}${w.ctx ? `<small>［${ruby(MN.kanji(w.ctx))}］</small>` : ''}</span><span>${w.vi}</span></button>${s ? `<span class="lv" title="Mức nhớ">${Art.onigiri(s.r)}</span>` : ''}${spk(w.kana.replace(/～/g, ''), 'Nghe ' + w.kana)}</li>`; };
+  const groups = l.n ? PART_ORD.map(p => [p, l.words.filter(w => w.part === p)]).filter(g => g[1].length) : [['Câu dùng trong lớp, lời chào và chữ số', l.words]];
+  box.innerHTML = `<div class="collage"><section class="cell kraft"><h2>Các xấp thẻ</h2><div class="stk-l" id="stl"></div></section><section class="cell dots" id="deck"></section>
+   <section class="cell ging-b" style="grid-column:1/-1">${[...groups, ...(l.ref.length ? [['Tham khảo: ' + (l.refTitle || ''), l.ref]] : [])].map(([t, ws]) => `<h2>${t} (${ws.length})</h2><ul class="wl txt">${ws.map(li).join('')}</ul>`).join('')}</section></div>`;
+  paintStacks(l); paintCard();
+}
+const paintStacks = l => { const b = $('#stl'); if (b) b.innerHTML = stacks(l).map(s => { const k = knownIn(s.words), t = s.words.length; return `<button data-stk="${s.key}" ${s.key === deck.key ? 'aria-current="true"' : ''}><b>${s.i + 1}</b><span>${s.name}<i class="bar"><i style="width:${k / t * 100}%"></i></i></span><em>${k}/${t}</em></button>`; }).join(''); };
+function stackDone(box) {
+  const s = stackOf(deck.key), l = s.words[0].ml, nx = stacks(l)[s.i + 1];
+  box.innerHTML = `<div class="result" style="margin:20px auto;max-width:560px">${Art.steamer()}<h2>Hết xấp ${s.i + 1} rồi!</h2><p>Bạn thuộc ${knownIn(s.words)}/${s.words.length} từ của xấp này.</p><div class="row">${nx ? `<button class="btn red" data-stk="${nx.key}">Mở xấp ${nx.i + 1}</button>` : `<a class="btn red" href="#minna-${l.n}-bai">Làm bài tập</a>`}<button class="btn" id="again">Học lại xấp này</button></div></div>`;
+  $('.result>.art', box).style.maxWidth = '230px';
+}
+function goCard(id) {
+  const l = wordOf(id).ml, s = stacks(l).find(s => s.words.some(w => w.id === id));
+  if (!$('#stl')) { startDeck(s.key); deck.q = [id, ...deck.q.filter(x => x !== id)]; return location.hash = 'minna-' + l.n; }
+  if (deck.key !== s.key || !deck.q.length) startDeck(s.key);
+  deck.q = [id, ...deck.q.filter(x => x !== id)]; deck.n = Math.max(0, deck.tot - deck.q.length); paintCard(); paintStacks(l); $('#deck').scrollIntoView({ block: 'start' });
+}
+
+/* ---- ngữ pháp ---- */
+function mGram(l, box) {
+  const bg = ['kraft', 'ging-y', 'dots', 'ging-b'];
+  const vb = l.words.filter(w => /^v/.test(w.pos) && !/\s/.test(w.kana)), aj = l.words.filter(w => /^a(i|na)$/.test(w.pos));
+  const cj = (w, f) => ruby(w.kj ? MN.form(w.kana, w.kj, f) : f);
+  let tb = '';
+  if (l.n >= 14 && vb.length) tb += table('Bảng chia động từ của bài', ['thể ます', 'từ điển', 'thể て', 'thể た', 'thể ない'], vb.map(w => { const c = MN.conj(w.kana, w.pos); return c && [cj(w, w.kana), cj(w, c.dic), cj(w, c.te), cj(w, c.ta), cj(w, c.nai), w.vi]; }));
+  if ((l.n === 8 || l.n === 12 || l.n === 16) && aj.length) tb += table('Bảng chia tính từ của bài', ['hiện tại', 'phủ định', 'quá khứ', 'quá khứ phủ định', 'nối câu て'], aj.map(w => { const c = MN.conjA(w.kana, w.pos); return [cj(w, w.kana) + 'です', cj(w, c.neg), cj(w, c.past), cj(w, c.pneg), cj(w, c.te), w.vi]; }));
+  box.innerHTML = `<div class="gr"><nav class="gix cell kraft" aria-label="Mẫu ngữ pháp">${l.gram.map((g, i) => `<button data-gr="${i}"><b>${i + 1}</b>${md(g.title.split(' – ')[0])}</button>`).join('')}</nav>
+  ${l.gram.map((g, i) => { const [t, m] = g.title.split(' – '); return `<section class="cell ${bg[i % 4]}" id="g${i}"><article class="slip g"><h2><b>${i + 1}</b><span>${md(t)}</span></h2>${m ? `<p class="mean">${md(m)}</p>` : ''}${g.form ? `<p class="pat">${md(g.form)}</p>` : ''}${(g.explain || '').split(/\n{2,}/).filter(Boolean).map(x => `<p>${md(x)}</p>`).join('')}${g.examples?.length ? `<ul>${g.examples.map(e => `<li><p lang="ja">${ruby(MN.kanji(e.s))}</p>${e.t ? `<p>${md(e.t)}</p>` : ''}${/[a-zà-ỹ]{2}/i.test(e.s) ? '' : spk(e.s.replace(/→.*/, ''), 'Nghe câu ví dụ')}</li>`).join('')}</ul>` : ''}${g.tip ? `<div class="gtip">${Art.breadcat()}<p>${md(g.tip)}</p></div>` : ''}</article></section>`; }).join('')}${tb}</div>
+  <p class="row" style="margin-top:22px"><a class="btn red" href="#minna-${l.n}-gram">Luyện trợ từ và mẫu câu</a>${l.talk.length ? `<a class="btn" href="#minna-${l.n}-kaiwa">Xem hội thoại</a>` : ''}</p>`;
+}
+const table = (t, h, rows) => `<section class="cell kraft"><h2>${t}</h2><div class="tbl" tabindex="0" role="region" aria-label="${t}"><table><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}<th>nghĩa</th></tr></thead><tbody>${rows.filter(Boolean).map(r => `<tr>${r.map((c, i) => i < h.length ? `<td lang="ja">${c}</td>` : `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+
+/* ---- hội thoại ---- */
+const WHOVI = { hana: 'Hana', me: 'Bạn', sensei: 'Cô Yamada', clerk: 'Nhân viên' };
+function mTalk(l, box) {
+  box.innerHTML = `<div class="collage" style="grid-template-columns:1fr"><section class="cell ging-y"><div class="talk" id="talk">${l.talk.map((d, i) => `<div class="ln ${d[0] === 'me' ? 'me' : ''}" data-l="${i}"><span class="wh">${Art.who(d[0])}<small>${WHOVI[d[0]]}</small></span><div class="bb"><p lang="ja">${ruby(MN.kfuri(d[1]))}</p><p class="vi">${d[2]}</p>${spk(d[1], 'Nghe câu này')}</div></div>`).join('')}</div>
+   <div class="row" style="margin-top:18px"><button class="btn red" id="talkall">${Art.speaker()}<span>Nghe cả đoạn</span></button><button class="btn y" id="talkvi" aria-pressed="false">Giấu bản dịch</button><a class="btn" href="#minna-${l.n}-bai">Sang bài tập</a></div></section></div>`;
+}
+function talkAll(b, l) {
+  if (b.dataset.on) { hush(); delete b.dataset.on; $('span', b).textContent = 'Nghe cả đoạn'; return $$('.ln.now').forEach(x => x.classList.remove('now')); }
+  hush(); const me = run; let i = 0; b.dataset.on = 1; $('span', b).textContent = 'Dừng đọc';
+  const stop = () => { delete b.dataset.on; const s = $('span', b); if (s) s.textContent = 'Nghe cả đoạn'; $$('.ln.now').forEach(x => x.classList.remove('now')); };
+  const step = () => { if (me !== run) return; $$('.ln.now').forEach(x => x.classList.remove('now')); if (i >= l.talk.length) return stop(); $(`[data-l="${i}"]`)?.classList.add('now'); if (!speak(l.talk[i++][1], () => setTimeout(step, 320))) stop(); }; step();
+}
+
+/* ---- bài tập ---- */
+const DRILLS = {
+  tuvung: ['Từ vựng', 'Chọn nghĩa, chọn chữ, gõ cách đọc', 'memo'], nghe: ['Nghe', 'Nghe từ rồi chọn nghĩa', 'read'], noi: ['Nối cặp', 'Ghép từ với nghĩa', 'tea'],
+  gram: ['Trợ từ và mẫu câu', 'Điền vào chỗ trống', 'quiz'], xep: ['Xếp câu', 'Ghép các mảnh thành câu', 'tour'], chia: ['Chia từ', 'Đổi động từ, tính từ sang thể khác', 'memo'],
+};
+const drillsOf = l => Object.keys(DRILLS).filter(k => k === 'gram' || k === 'xep' ? l.gram.length : k === 'chia' ? FORMS[l.n] : true);
+function mBai(l, box) {
+  box.innerHTML = `<div class="collage" style="grid-template-columns:1fr"><section class="cell ging-b"><div class="drl"><a class="ticket exam" href="#minna-${l.n}-test">${Art.food(l.food)}<div><b>Bài kiểm tra ${l.n ? 'bài ' + l.n : 'nhập môn'}</b><span>12 câu trộn mọi dạng, đúng từ ${MPASS} câu là được đóng dấu.</span><span>${S.mn[l.n] != null ? `Điểm cao nhất: ${S.mn[l.n]}/12` : 'Chưa làm lần nào'}</span></div>${mpassed(l) ? seal() : ''}</a>${drillsOf(l).map(k => `<a class="ticket" href="#minna-${l.n}-${k}">${Art.tab(DRILLS[k][2])}<b>${DRILLS[k][0]}</b><span>${DRILLS[k][1]}</span></a>`).join('')}</div></section></div>`;
+}
+/* các thể được luyện ở từng bài */
+const VF = { masen: 'phủ định', mashita: 'quá khứ', masendeshita: 'quá khứ phủ định', tai: 'muốn làm (たい)', te: 'thể て', nai: 'thể ない', dic: 'thể từ điển', ta: 'thể た' }, AF = { neg: 'phủ định', past: 'quá khứ', pneg: 'quá khứ phủ định', te: 'nối câu (て)' };
+const FORMS = { 4: ['masen', 'mashita', 'masendeshita'], 5: ['masen', 'mashita', 'masendeshita'], 6: ['masen', 'mashita', 'masendeshita'], 7: ['masen', 'mashita', 'masendeshita'], 8: ['a:neg'], 9: ['a:neg'], 12: ['a:neg', 'a:past', 'a:pneg'], 13: ['tai'], 14: ['te'], 15: ['te'], 16: ['te', 'a:te'], 17: ['nai', 'nai', 'te'], 18: ['dic', 'dic', 'nai'], 19: ['ta', 'ta', 'te'], 20: ['dic', 'nai', 'ta'], 21: ['dic', 'nai', 'ta'], 22: ['dic', 'nai', 'ta', 'te'], 23: ['dic', 'nai', 'ta'], 24: ['te'], 25: ['ta', 'te', 'nai'] };
+const upto = (l, f) => { const out = []; for (let n = l.n; n >= 0 && out.length < 24; n--) out.push(...MN.lessons[n].words.filter(f)); return out; };
+function wrongForms(w, f) {
+  const k = w.kana;
+  if (/^a/.test(w.pos)) { const i = w.pos === 'ai', r0 = k.slice(0, -1); return ({ neg: i ? [k + 'じゃ ありません', k + 'くないです', r0 + 'じゃないです'] : [k + 'くないです', k + 'くありません', k + 'な ありません'], past: i ? [k + 'でした', k + 'かったです', r0 + 'くでした'] : [k + 'かったです', k + 'くなかったです', k + 'だったでした'], pneg: i ? [k + 'じゃ ありませんでした', r0 + 'くないでした', k + 'くなかったです'] : [k + 'くなかったです', k + 'かったないです', k + 'くないでした'], te: i ? [k + 'で', k + 'て', r0 + 'て'] : [k + 'くて', k + 'なで', k + 'て'] })[f]; }
+  const c = MN.conj(k, w.pos), s = c.st, b = s.slice(0, -1);
+  if (['masen', 'mashita', 'masendeshita'].includes(f)) return ['masen', 'mashita', 'masendeshita'].filter(x => x !== f).map(x => c[x]).concat(s + 'ましたない', k);
+  if (f === 'tai') return [c.dic + 'たいです', c.te + 'たいです', k + 'たいです'];
+  if (f === 'te' || f === 'ta') { const e = f === 'te' ? ['て', 'で'] : ['た', 'だ']; return (w.pos === 'v1' ? shuffle([b + 'っ' + e[0], b + 'ん' + e[1], b + 'い' + e[0], b + 'い' + e[1], b + 'し' + e[0], s + e[0]]) : w.pos === 'v2' ? [s + 'っ' + e[0], s + 'ん' + e[1], s + 'い' + e[0]] : [b + (/き$/.test(s) ? 'いて' : 'って').slice(0, 1) + e[0], s + 'っ' + e[0], b + 'ん' + e[1]]); }
+  if (f === 'nai') return w.pos === 'v1' ? [s + 'ない', c.dic + 'ない', b + c.dic.slice(-1).replace(/./, x => ({ 'う': 'え', 'く': 'け', 'ぐ': 'げ', 'す': 'せ', 'つ': 'て', 'ぬ': 'ね', 'ぶ': 'べ', 'む': 'め', 'る': 'れ' })[x] || x) + 'ない'] : w.pos === 'v2' ? [s + 'らない', c.dic + 'ない', s + 'わない'] : [c.dic + 'ない', s + 'らない', b + (/き$/.test(s) ? 'きない' : 'さない')];
+  return w.pos === 'v1' ? [s + 'る', s + 'う', s].filter(x => x !== c.dic).concat(b + 'える') : w.pos === 'v2' ? [s + 'う', s + 'す', s + 'く'] : [s + 'る', b + 'う', s + 'す'];
+}
+/* câu để luyện: lấy từ ví dụ của bài, bỏ câu đối đáp và câu có ký hiệu */
+function sents(l) {
+  if (l.sen) return l.sen; const seen = new Set(), out = [], add = (raw, jp, vi, w = 0) => { raw = raw.trim(); if (!vi || seen.has(raw) || !/^[^（(→：「…？／～\[［]+。$/.test(raw) || /。./.test(raw)) return; const a = raw.slice(0, -1).split(' '), b = jp.trim().slice(0, -1).split(' '); if (a.length !== b.length) return; seen.add(raw); out.push({ raw, a, b, vi, w }); };
+  l.gram.forEach(g => (g.examples || []).forEach(e => add(e.s, MN.kanji(e.s), e.t, 1))); l.kex.forEach(e => add(e[0], MN.kfuri(e[0]), e[1], 1)); l.words.forEach(w => add(w.exRaw, w.ex, w.exVi));
+  return l.sen = out;
+}
+const NOUNS = new Set(MWORDS.filter(w => ['n', 'pr'].includes(w.pos)).map(w => w.kana)), isN = t => NOUNS.has(t) || /さん$/.test(t) || (/^[ァ-ヶー]{2,}$/.test(t));
+const PDIS = { 'を': ['に', 'で', 'へ'], 'へ': ['を', 'が', 'と'], 'に': ['を', 'が', 'と'], 'で': ['を', 'が', 'へ'], 'は': ['を', 'に', 'で'], 'が': ['を', 'に', 'で'], 'と': ['を', 'で', 'へ'], 'も': ['を', 'に', 'で'] };
+function mkQ(type, o) { return { type, ...o, ops: o.a && o.bad ? shuffle([o.a, ...o.bad]) : undefined }; }
+const uniq3 = (a, xs) => [...new Set(xs)].filter(x => x !== a).slice(0, 3);
+const GEN = {
+  /* từ */
+  vocab(l, n, types) {
+    const ws = shuffle(l.words), pool = [...l.words, ...upto(l, () => 1)], same = (w, k) => uniq3(w[k], [...shuffle(pool.filter(x => x.part === w.part)), ...shuffle(pool)].filter(x => x.vi !== w.vi && x.kana !== w.kana).map(x => x[k]));
+    const why = w => `${w.jp} (${w.kana}) = ${w.vi}`, say = w => w.kana.replace(/～/g, '');
+    return ws.slice(0, n).map((w, i) => {
+      let t = types[i % types.length]; const typ = /^[ぁ-ゖァ-ヶ]{2,7}$/.test(w.kana);
+      if (t === 'rd' && !(/[一-鿿]/.test(w.kj) && !/[／～]/.test(w.jp))) t = 'jv'; if (t === 'ty' && !typ) t = 'vj';
+      if (t === 'vj') return mkQ('vj', { ask: 'Tiếng Nhật nói thế nào?', t: w.vi, a: w.jp, bad: same(w, 'jp'), why: why(w), say: say(w) });
+      if (t === 'rd') return mkQ('rd', { ask: 'Chữ này đọc là gì?', t: plain(w.jp), a: w.kana, bad: near(w, pool), why: why(w), say: say(w) });
+      if (t === 'ls') return mkQ('ls', { ask: 'Nghe rồi chọn nghĩa đúng', t: '', a: w.vi, bad: same(w, 'vi'), why: why(w), say: say(w) });
+      if (t === 'ty') return mkQ('ty', { ask: 'Gõ từ này bằng hiragana hoặc romaji', t: w.vi, a: w.kana, why: why(w), say: say(w) });
+      return mkQ('jv', { ask: 'Từ này nghĩa là gì?', t: w.jp, a: w.vi, bad: same(w, 'vi'), why: why(w), say: say(w) });
+    });
+  },
+  noi(l, n) { const ws = shuffle(l.words.filter(w => w.kana.length < 12)), out = []; for (let i = 0; i < n; i++) { const p = [], v = new Set(); while (p.length < 5 && ws.length) { const w = ws.pop(); if (!v.has(w.vi) && !v.has(w.kana)) { v.add(w.vi); v.add(w.kana); p.push(w); } } if (p.length === 5) out.push({ type: 'pr', ask: 'Nối từ với nghĩa', pairs: p, R: shuffle(p), why: 'Nối sai không quá một lần thì được tính là đúng.' }); } return out; },
+  gram(l, n) {
+    const own = shuffle(l.gaps).map(q => { const [s, d, vi] = q.split('|'), a = s.match(/【(.+?)】/)[1]; return mkQ('gp', { ask: 'Điền vào chỗ trống', t: MN.kfuri(s.replace(/【.+?】/, '＿＿')).replace('＿＿', '（　　）'), vi, a, bad: d.split(','), why: `${ruby(MN.kfuri(s.replace(/[【】]/g, '')))}`, say: s.replace(/[【】]/g, '') }); });
+    const auto = shuffle(sents(l)).sort((x, y) => y.w - x.w).flatMap(s => { const c = shuffle(s.a.map((t, i) => [t, i]).filter(([t, i]) => i < s.a.length - 1 && PDIS[t.slice(-1)] && isN(t.slice(0, -1)) && !(/[にと]$/.test(t) && /あ[いっう]|はな|けっこん|そうだん/.test(s.a[i + 1])))); if (!c.length) return []; const [t, i] = c[0], a = t.slice(-1), b = [...s.b]; b[i] = b[i].slice(0, -1) + '（　　）'; return [mkQ('gp', { ask: 'Chọn trợ từ đúng', t: b.join(' ') + '。', vi: s.vi, a, bad: PDIS[a], why: s.b.join(' ') + '。', say: s.raw })]; });
+    const seen = new Set(); return [...own, ...auto].filter(q => { const k = q.say.replace(/\s/g, ''); return !seen.has(k) && seen.add(k); }).slice(0, n);
+  },
+  xep(l, n) { return shuffle(sents(l).filter(s => s.a.length >= 3 && s.a.length <= 7)).sort((x, y) => y.w - x.w).slice(0, n).map(s => { let o; do o = shuffle(s.a.map((_, i) => i)); while (o.every((x, i) => x === i)); return { type: 'od', ask: 'Xếp các mảnh thành câu', t: s.vi, s, o, got: [], why: s.b.join(' ') + '。', say: s.raw }; }); },
+  chia(l, n) {
+    const F = FORMS[l.n]; if (!F) return []; const V = shuffle(upto(l, w => /^v/.test(w.pos) && !/[\s／～]/.test(w.kana) && MN.conj(w.kana, w.pos))), A = shuffle(upto(l, w => /^a(i|na)$/.test(w.pos) && !/[\s／～]/.test(w.kana)));
+    return Array.from({ length: n }, (_, i) => { const f = F[i % F.length], adj = f.startsWith('a:'), k = f.replace('a:', ''), w = (adj ? A : V).pop(); if (!w) return; const c = adj ? MN.conjA(w.kana, w.pos) : MN.conj(w.kana, w.pos); return mkQ('cj', { ask: `Chọn dạng đúng: ${(adj ? AF : VF)[k]}`, t: w.jp, vi: `${w.vi} · ${w.kind}`, a: c[k], bad: uniq3(c[k], wrongForms(w, k)), why: `${w.kana} → ${c[k]}`, say: c[k] }); }).filter(Boolean);
+  },
+};
+const near = (w, pool) => uniq3(w.kana, [...pool].filter(x => x.kana !== w.kana && !/[～／\s]/.test(x.kana)).map(x => [x, Math.abs(x.kana.length - w.kana.length) * 2 - (x.kana[0] === w.kana[0] ? 2 : 0) - (x.kana.slice(-1) === w.kana.slice(-1) ? 1.5 : 0) + Math.random()]).sort((a, b) => a[1] - b[1]).map(x => x[0].kana));
+function makeM(l, kind) {
+  let qs;
+  if (kind === 'test') {
+    const g = GEN.gram(l, 3), x = GEN.xep(l, 2), c = GEN.chia(l, 2);
+    qs = [...g, ...x, ...c]; qs = [...GEN.vocab(l, 12 - qs.length, ['jv', 'ls', 'vj', 'rd', 'ty']), ...qs];
+  } else qs = kind === 'tuvung' ? GEN.vocab(l, 10, ['jv', 'vj', 'rd', 'ty', 'jv']) : kind === 'nghe' ? GEN.vocab(l, 8, ['ls']) : kind === 'noi' ? GEN.noi(l, 3) : GEN[kind](l, 8);
+  return { m: l, kind, qs, i: 0, res: [], ans: null };
+}
+function paintM() {
+  const { m: l, kind, qs, i, res } = Q, q = qs[i], back = `<p class="row" style="margin-top:18px"><a class="btn" href="#minna-${l.n}-bai">Về bài tập ${l.n ? 'bài ' + l.n : 'nhập môn'}</a></p>`;
+  const card = `<div class="card8 n${qs.length}" style="--n:${qs.length}" aria-label="Phiếu: ${res.filter(Boolean).length} câu đúng">${qs.map((_, k) => k < res.length ? (res[k] ? `<span class="ok">${Art.pawstamp()}</span>` : '<span class="no">×</span>') : `<span class="${k === i ? 'cur' : ''}">${k + 1}</span>`).join('')}</div>`;
+  if (!q) return finishM(card, back);
+  const jpT = ['jv', 'rd', 'gp', 'cj'].includes(q.type);
+  const head = q.type === 'ls' ? `<button class="btn y" data-say="${q.say}" style="font-size:20px;min-height:62px">${Art.speaker()}Bấm để nghe</button><button class="btn" id="noear" style="font-size:14px;padding:3px 12px">Không nghe được? Hiện chữ kana</button>` : `${q.t ? `<p class="t ${q.t.length > 34 ? 'sm' : ''}" ${jpT ? 'lang="ja"' : ''}>${ruby(q.t)}</p>` : ''}${q.vi ? `<p>${q.vi}</p>` : ''}`;
+  const body = q.type === 'pr' ? `<div class="prs">${[0, 1].map(c => `<div>${(c ? q.R : q.pairs).map(w => `<button class="tile" data-pr="${c}" data-id="${w.id}" ${c ? '' : 'lang="ja"'}>${c ? w.vi : ruby(w.jp)}</button>`).join('')}</div>`).join('')}</div>`
+    : q.type === 'od' ? `<div class="ans" id="ans" aria-label="Câu của bạn"></div><div class="bank" id="bank"></div><div class="row"><button class="btn red" id="odok">Xong câu này</button></div>`
+    : q.type === 'ty' ? `<form class="ty" id="ty"><input id="tyi" lang="ja" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Cách đọc" placeholder="たべます / tabemasu"><button class="btn red">Kiểm tra</button></form>`
+    : `<div class="ops">${q.ops.map((o, k) => `<button class="op" data-op="${k}" ${['vj', 'rd', 'gp', 'cj'].includes(q.type) ? 'lang="ja"' : ''}>${ruby(o)}</button>`).join('')}</div>`;
+  view.innerHTML = `<div class="quiz kraft">${card}<div class="q woodb ${q.type === 'pr' ? 'low' : ''}" id="q"><div><p class="ask">${q.ask}</p>${head}</div></div>${body}<div id="after" aria-live="polite"></div></div>${back}`;
+  if (q.type === 'od') paintOd(q); if (q.type === 'pr') { q.bad = 0; q.done = 0; q.sel = null; }
+  if (q.type === 'ls') setTimeout(() => { if (Q && Q.qs?.[Q.i] === q && Q.ans === null) talk(q.say); }, 350);
+}
+const settle = (ok, q) => { Q.ans = 0; Q.res.push(ok); thunk(ok); mark(ok, q); };
+function paintOd(q) {
+  $('#ans').innerHTML = q.got.map((x, k) => `<button class="tile" data-un="${k}" lang="ja">${ruby(q.s.b[x])}</button>`).join('') || '<span>Bấm các mảnh bên dưới theo thứ tự</span>';
+  $('#bank').innerHTML = q.o.map(x => `<button class="tile" data-od="${x}" lang="ja" ${q.got.includes(x) ? 'disabled' : ''}>${ruby(q.s.b[x])}</button>`).join('');
+  $('#odok').disabled = q.got.length < q.s.a.length;
+}
+/* tiếng Nhật cho đổi chỗ các cụm có trợ từ: chỉ cần vị ngữ ở cuối và từ bổ nghĩa đứng ngay trước từ của nó */
+function orderOk(s, got) {
+  const a = s.a, w = got.map(x => a[x]), n = a.length; if (w.join(' ') === a.join(' ')) return true;
+  if (a.some((t, i) => i < n - 1 && /、$|(とき|と|ら|から|が、|て|で)、?$/.test(t) && /[るたいすてで]と$|とき|たら|、$/.test(t))) return false;
+  if (w[n - 1] !== a[n - 1]) return false; const free = t => t.length > 1 && /(は|が|を|に|で|へ|も|から|まで)$/.test(t) && isN(t.replace(/(は|が|を|に|で|へ|も|から|まで)$/, ''));
+  for (let i = 0; i < n - 1; i++) if (!free(a[i]) && w[w.indexOf(a[i]) + 1] !== a[i + 1]) return false;
+  return true;
+}
+const normR = t => kata2hira(t.trim().toLowerCase()).replace(/[\s'’\-・。.]/g, '').replace(/ā/g, 'aa').replace(/ī/g, 'ii').replace(/ū/g, 'uu').replace(/ē/g, 'ee').replace(/ō/g, 'ou').replace(/si/g, 'shi').replace(/ti/g, 'chi').replace(/tu/g, 'tsu').replace(/hu/g, 'fu').replace(/zi|di/g, 'ji').replace(/([zj])y/g, 'j').replace(/sy/g, 'sh').replace(/ty/g, 'ch').replace(/nn(?![aiueoy])/g, 'n').replace(/oo/g, 'ou');
+function finishM(card, back) {
+  const { m: l, kind, res, qs } = Q, n = res.filter(Boolean).length, test = kind === 'test', ok = n >= (test ? MPASS : Math.ceil(qs.length * .75)), had = mpassed(l), nx = mless(l.n + 1);
+  if (test && !Q.saved) { Q.saved = true; S.mn[l.n] = Math.max(S.mn[l.n] || 0, n); save(); if (ok) thunk(true); }
+  const ds = drillsOf(l), nd = ds[ds.indexOf(kind) + 1];
+  view.innerHTML = `<div class="quiz kraft">${card}<div class="result">${test && ok ? `<div class="stamp">${seal()}</div>` : Art.onigiri(ok ? 2 : n * 2 >= qs.length ? 1 : 0)}<h2>${n}/${qs.length} câu đúng</h2>${test ? (ok ? `${had ? '' : Art.food(l.food)}<p>${had ? 'Con dấu của bài này vẫn nằm trong sổ của bạn.' : `${l.foodVi} đã vào sổ món của bạn!`}</p>` : `<p>Cần ${MPASS} câu để được đóng dấu. Luyện thêm vài dạng rồi thử lại nhé.</p>`) : `<p>${ok ? 'Tốt lắm, bạn nắm phần này rồi.' : 'Xem lại bài một chút rồi làm lại nhé.'}</p>`}
+   <div class="row">${test ? (ok && nx ? `<a class="btn red" href="#minna-${nx.n}">Bài tiếp: ${nx.vi}</a>` : `<a class="btn red" href="#minna-${l.n}">Ôn lại thẻ</a>`) : `<a class="btn red" href="#minna-${l.n}-${nd || 'test'}">${nd ? 'Luyện tiếp: ' + DRILLS[nd][0] : 'Làm bài kiểm tra'}</a>`}<button class="btn" id="redo">Làm lại, đổi câu khác</button></div></div></div>${back}`;
+  const a = $('.result>.art', view); if (a) a.style.maxWidth = a.classList.contains('food') ? '220px' : '150px';
+}
+function minnaClick(b, d) {
+  const q = Q?.m && Q.qs[Q.i];
+  if (d.stk) { startDeck(d.stk); paintCard(); paintStacks(stackOf(d.stk).words[0].ml); if (innerWidth < 900) $('#deck').scrollIntoView({ block: 'start' }); return 1; }
+  if (d.gr) { $('#g' + d.gr).scrollIntoView({ block: 'start' }); return 1; }
+  if (b.id === 'talkall') { talkAll(b, mless(location.hash.split('-')[1])); return 1; }
+  if (b.id === 'talkvi') { const o = $('#talk').classList.toggle('novi'); b.setAttribute('aria-pressed', o); b.textContent = o ? 'Hiện bản dịch' : 'Giấu bản dịch'; return 1; }
+  if (!q || Q.ans !== null) return;
+  if (d.od) { q.got.push(+d.od); paintOd(q); return 1; }
+  if (d.un) { q.got.splice(+d.un, 1); paintOd(q); return 1; }
+  if (b.id === 'odok') { const ok = orderOk(q.s, q.got); $$('#ans .tile,#bank .tile,#odok').forEach(x => x.disabled = true); $('#ans').classList.add(ok ? 'good' : 'bad'); settle(ok, q); return 1; }
+  if (d.pr) {
+    if (d.pr === '0' || !q.sel) { $$('.tile.sel').forEach(x => x.classList.remove('sel')); if (d.pr === '1') return note('Chọn một từ tiếng Nhật ở cột trái trước nhé.'), 1; q.sel = d.id; b.classList.add('sel'); talk(wordOf(d.id).kana); return 1; }
+    const L = $(`[data-pr="0"][data-id="${q.sel}"]`); L.classList.remove('sel');
+    if (q.sel === d.id) { [L, b].forEach(x => { x.disabled = true; x.classList.add('hit'); }); if (++q.done === 5) settle(q.bad < 2, q); } else { q.bad++; b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); }
+    q.sel = null; return 1;
+  }
+}
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'ty') return; e.preventDefault(); const q = Q.qs[Q.i], v = $('#tyi').value; if (Q.ans !== null || !v.trim()) return;
+  const ok = [q.a, MN.romaji(q.a)].some(x => normR(x) === normR(v)); $('#tyi').disabled = true; $('#ty .btn').disabled = true; $('#tyi').classList.add(ok ? 'good' : 'bad'); settle(ok, q);
+});
+
+/* ---- 単語: tra từ trong cả quán ---- */
+function wordbook() {
+  const n = due().length;
+  view.innerHTML = `<div class="head">${Art.master()}<div><h1>Sổ từ của quán</h1><p>Có ${ALLW.length} từ. Gõ tiếng Việt, kana, chữ Hán hoặc romaji để tìm.</p></div></div>
+  <div class="collage" style="grid-template-columns:1fr;border-radius:26px"><section class="cell kraft"><div class="find"><input id="find" type="search" aria-label="Tìm từ" placeholder="ví dụ: ăn, 食べます, tabemasu" autocomplete="off" spellcheck="false"><a class="btn ${n ? 'red' : ''}" href="#tango-on">Thẻ cần ôn (${n})</a></div></section><section class="cell ging-b" id="found"></section></div>`;
+  const nz = t => t.toLowerCase().normalize('NFC'), flat = t => nz(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  const show = () => {
+    const raw = nz($('#find').value.trim()), plainQ = flat(raw) === raw; if (!raw) return $('#found').innerHTML = `<h2>Mở từ theo bài</h2><div class="chipsl">${MN.lessons.map(l => `<a class="btn" href="#minna-${l.n}">${l.n || 'Nhập môn'}</a>`).join('')}${LESSONS.map(l => `<a class="btn y" href="#tango-${l.id}">${l.vi}</a>`).join('')}</div>`;
+    const ro = raw.replace(/\s/g, ''), sc = w => { const v = plainQ ? flat(w.vi) : nz(w.vi), i = v.split(/[^\p{L}]+/u).join(' '); return (' ' + i + ' ').includes(' ' + raw + ' ') ? (i.startsWith(raw) ? 0 : 1) : w.kana.startsWith(raw) || plain(w.jp).startsWith(raw) ? 0 : w.kana.includes(raw) || plain(w.jp).includes(raw) ? 2 : /^[a-zāīūēō]+$/.test(ro) && normR(w.ml ? w.ro : MN.romaji(w.kana)).startsWith(normR(ro)) ? 1 : 9; };
+    const seen = new Set(), hit = ALLW.map(w => [w, sc(w)]).filter(x => x[1] < 9).sort((a, b) => a[1] - b[1] || a[0].kana.length - b[0].kana.length).map(x => x[0]).filter(w => { const k = w.kana + w.vi.toLowerCase(); return !seen.has(k) && seen.add(k); });
+    $('#found').innerHTML = hit.length ? `<h2>${hit.length} từ</h2><ul class="wl txt">${hit.slice(0, 40).map(w => `<li><button class="go" data-go="${w.id}"><span class="jp" lang="ja">${ruby(w.jp)}</span><span>${w.vi}<small>${w.ml ? numVi(w.ml) : w.l.vi}</small></span></button>${spk(w.kana.replace(/～/g, ''), 'Nghe ' + w.kana)}</li>`).join('')}</ul>${hit.length > 40 ? '<p>Đang hiện 40 từ đầu. Gõ thêm để thu hẹp.</p>' : ''}` : '<h2>Không thấy từ này</h2><p>Thử gõ ngắn hơn, hoặc gõ bằng kana.</p>';
+  };
+  $('#find').addEventListener('input', show); show();
+}
+
 /* ---------- 日本ツアー ---------- */
 function tour() {
-  const on = STICKERS.filter(s => s.on()).length, known = WORDS.filter(w => S.w[w.id]?.r === 2).length, st = LESSONS.filter(passed).length + Object.keys(S.read).length;
+  const on = STICKERS.filter(s => s.on()).length, known = ALLW.filter(w => S.w[w.id]?.r === 2).length, st = LESSONS.filter(passed).length + Object.keys(S.read).length;
   view.innerHTML = `<h1 style="position:absolute;clip-path:inset(50%)">Bản đồ tiến độ 日本ツアー</h1><div class="map"><div class="sky">${Art.fuji()}</div><div class="sand">${STICKERS.map((s, i) => `<button class="st ${s.on() ? '' : 'off'} ${S.fresh.includes(s.key) ? 'new' : ''}" data-st="${i}" aria-label="${s.on() ? s.vi : 'Chưa mở: ' + s.vi}">${Art.sticker(s.art)}<span>${s.vi}</span></button>`).join('')}</div></div>
-  <div class="stats"><div class="stat ging-y"><div><b>${on}/${STICKERS.length}</b>sticker đã dán<div class="bar"><i style="width:${on / STICKERS.length * 100}%"></i></div></div></div><div class="stat dots"><div><b>${known}/${WORDS.length}</b>từ thuộc làu<div class="bar"><i style="width:${known / WORDS.length * 100}%"></i></div></div></div><div class="stat ging-b"><div><b>${due().length}</b>thẻ cần ôn hôm nay<br><a href="#tango-on" style="font-weight:900">Mở xấp thẻ ôn</a></div></div></div>
+  <section class="card26 ging-y"><h2 class="board">Sổ món đã nếm: ${MN.lessons.filter(mpassed).length}/26</h2><div>${MN.lessons.map(l => `<a href="#minna-${l.n}" class="${mpassed(l) ? '' : 'off'}" aria-label="${l.n ? 'Bài ' + l.n : 'Nhập môn'}: ${l.foodVi}${mpassed(l) ? ', đã nếm' : ', chưa nếm'}">${Art.food(l.food)}<span>${l.n || 'Nhập môn'}</span></a>`).join('')}</div></section>
+  <div class="stats"><div class="stat ging-y"><div><b>${on}/${STICKERS.length}</b>sticker đã dán<div class="bar"><i style="width:${on / STICKERS.length * 100}%"></i></div></div></div><div class="stat dots"><div><b>${known}/${ALLW.length}</b>từ thuộc làu<div class="bar"><i style="width:${known / ALLW.length * 100}%"></i></div></div></div><div class="stat ging-b"><div><b>${due().length}</b>thẻ cần ôn hôm nay<br><a href="#tango-on" style="font-weight:900">Mở xấp thẻ ôn</a></div></div></div>
   <p class="reset"><button class="btn" id="reset">Xoá tiến độ, học lại từ đầu</button></p>`;
   if (S.fresh.length) { S.fresh = []; save(); thunk(true); }
 }
@@ -292,6 +531,8 @@ document.addEventListener('click', e => {
     if (d.close != null) return dlg.close();
     if (d.flip != null) { flip(); return $(`.face:not([inert]) [data-flip]`)?.focus({ preventScroll: true }); }
     if (d.r) return rate(+d.r);
+    if (d.go && wordOf(d.go).ml) return goCard(d.go);
+    if (d.go && !$('#deck')) { const id = wordOf(d.go).l.id; startDeck(id); deck.q = [d.go, ...deck.q.filter(x => x !== d.go)]; return location.hash = 'tango-' + id; }
     if (d.go) { if (deck.key === 'on') { startDeck(wordOf(d.go).l.id); return location.hash = 'tango-' + deck.key; } if (!deck.q.length) startDeck(deck.key); deck.q = [d.go, ...deck.q.filter(x => x !== d.go)]; deck.n = Math.min(deck.n, deck.tot - deck.q.length < 0 ? 0 : deck.tot - deck.q.length); paintCard(); return $('#deck').scrollIntoView({ block: 'start' }); }
     if (d.op) return answer(+d.op);
     if (d.st) return stInfo(STICKERS[d.st]);
@@ -300,17 +541,18 @@ document.addEventListener('click', e => {
       $$('#rq .op').forEach((x, j) => { x.disabled = true; x.classList.add(c.ops[j] === c.q[1][0] ? 'good' : j == d.rq ? 'bad' : 'dim'); });
       $('#rqa').innerHTML = `<div class="after"><p><b>${ok ? 'Đúng rồi!' : 'Chưa đúng.'}</b> ${ruby(c.q[2])}</p><button class="btn red" id="rnext">Tiếp</button></div>`; return $('#rnext').focus({ preventScroll: true });
     }
+    if (minnaClick(b, d)) return;
     switch (b.id) {
       case 'again': startDeck(deck.key); return paintMemo();
       case 'next': Q.i++; Q.ans = null; hush(); paintQ(); return scrollTo({ top: view.offsetTop - 12 });
-      case 'redo': Q = makeQuiz(Q.L); return paintQ();
-      case 'noear': return b.outerHTML = `<p class="t">${wordOf(WORDS.find(w => w.jp === Q.qs[Q.i].say).id).kana}</p>`;
+      case 'redo': Q = Q.m ? makeM(Q.m, Q.kind) : makeQuiz(Q.L); scrollTo({ top: view.offsetTop - 12 }); return paintQ();
+      case 'noear': return b.outerHTML = `<p class="t" lang="ja">${Q.m ? Q.qs[Q.i].say : WORDS.find(w => w.jp === Q.qs[Q.i].say).kana}</p>`;
       case 'playall': return playAll(b);
       case 'tr': { const x = $('#trans'); x.hidden = !x.hidden; b.setAttribute('aria-expanded', !x.hidden); b.textContent = x.hidden ? 'Xem bản dịch' : 'Ẩn bản dịch'; if (!x.hidden) x.scrollIntoView({ block: 'nearest' }); return; }
       case 'rnext': { rq.i++; const R = reading(rq.id); if (!rq.qs[rq.i] && !rq.bad && !S.read[R.id]) { S.read[R.id] = 1; S.fresh.push('r-' + R.id); save(); thunk(true); } return paintRQ(R); }
       case 'rredo': rq = null; return dokkai(location.hash.split('-')[1]), $('#rq').scrollIntoView({ block: 'nearest' });
       case 'reset': return box('<h2>Xoá hết tiến độ?</h2><p>Con dấu, sticker và mức nhớ của mọi thẻ sẽ mất, không lấy lại được.</p><button class="btn red" id="wipe">Xoá hết</button>');
-      case 'wipe': S.w = {}; S.quiz = {}; S.read = {}; S.fresh = []; S.last = ''; Q = rq = null; deck.key = ''; save(); dlg.close(); tour(); return note('Đã xoá. Quán lại mở cửa ngày đầu tiên!');
+      case 'wipe': S.w = {}; S.quiz = {}; S.mn = {}; S.read = {}; S.fresh = []; S.last = ''; Q = rq = null; deck.key = ''; save(); dlg.close(); tour(); return note('Đã xoá. Quán lại mở cửa ngày đầu tiên!');
     }
     return;
   }
@@ -324,18 +566,18 @@ document.addEventListener('keydown', e => {
   if (dlg.open || e.ctrlKey || e.metaKey || e.altKey) return;
   if ($('#flip')) {
     if (e.key === ' ' && (!e.target.closest('button,a') || e.target.closest('[data-flip]'))) { e.preventDefault(); flip(); $('.face:not([inert]) [data-flip]')?.focus({ preventScroll: true }); }
-    else if ('123'.includes(e.key)) rate(+e.key - 1);
-  } else if ($('[data-op]') && '1234'.includes(e.key)) answer(+e.key - 1);
+    else if (!e.target.closest('input') && '123'.includes(e.key)) rate(+e.key - 1);
+  } else if ($('[data-op]') && !e.target.closest('input') && '1234'.includes(e.key)) answer(+e.key - 1);
 });
 document.addEventListener('keyup', e => { if (e.key === ' ' && e.target.closest?.('[data-flip]')) e.preventDefault(); });
 
 /* ---------- định tuyến ---------- */
-const PAGES = { chaya, tango, dokkai, renshuu, tour };
+const PAGES = { chaya, tango, dokkai, renshuu, tour, minna };
 function go(first) {
   hush(); closePop(); if (dlg.open) dlg.close();
-  const [p, a] = location.hash.slice(1).split('-'), t = PAGES[p] ? p : 'chaya';
-  $$('#noren a').forEach(x => x.dataset.t === t ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
-  ro.disconnect(); PAGES[t](a);
+  const [p, a, sub] = location.hash.slice(1).split('-'), t = PAGES[p] ? p : 'chaya';
+  $$('#noren a').forEach(x => x.dataset.t === (t === 'minna' ? (sub && !['bunpou', 'kaiwa'].includes(sub) ? 'renshuu' : 'chaya') : t) ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
+  ro.disconnect(); PAGES[t](a, sub);
   if (first !== true) { view.focus({ preventScroll: true }); const y = $('#tools').offsetTop - 6; if (scrollY > y || a) scrollTo({ top: a ? y : 0, behavior: 'instant' }); }
 }
 addEventListener('hashchange', go);

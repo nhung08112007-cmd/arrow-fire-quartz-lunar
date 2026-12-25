@@ -232,3 +232,9 @@ Trang riêng `chaya/index.html`, học N5–N4 theo kiểu quán trà / sổ tay
 - `art.js` — toàn bộ tranh SVG gốc. Người dùng chê bản nét cứng, muốn **mềm như Toasty**: viền sáp màu (`#crayon` trong index.html), màu phấn loang, mặt bè, má ửng. Màu viết trong tranh là màu gốc đậm, `soft()` tự hạ tông.
 - `app.js` — địa chỉ `#chaya`, `#tango-<bài>`, `#tango-on` (thẻ cần ôn), `#dokkai-<bài đọc>`, `#renshuu-<bài>`, `#tour`. Lưu ở localStorage `nyanko-chaya-v1` (chưa đồng bộ, chưa vào tệp sao lưu của app chính).
 - Đúng 6/8 câu thì được đóng dấu và nhận sticker. Sửa tệp thì nâng `?v=` ở `chaya/index.html`.
+
+**26 bài Minna trong quán trà (12/2026).** Kệ chính của `chaya/` là 26 bài theo thứ tự Minna no Nihongo I, 8 bài chủ đề cũ xuống kệ phụ.
+- `minna-data.js` không chứa nội dung bài: nó ghép `js/data/minna-n5.js` (từ, từ tham khảo, ngữ pháp) với `kotoba/n5-grammar.js` (hội thoại, câu điền), dùng thêm `n5-hanviet.js`, `furigana.js`. Sửa nội dung thì sửa ở các tệp gốc đó. `chaya/index.html` nạp chúng bằng đường dẫn `../`.
+- `MN.kanji()` đổi câu kana sang chữ Hán kèm furigana. Kana nào có nhiều cách viết (かいて, なか, かぜ…) thì nằm trong danh sách `null`, để nguyên kana; thấy câu ra sai chữ Hán thì thêm vào đó.
+- Địa chỉ: `#minna-<0–25>` (từ vựng), `-bunpou`, `-kaiwa`, `-bai`, và từng dạng bài `-test -tuvung -nghe -noi -gram -xep -chia`. Câu hỏi sinh tự động trong `GEN` ở `app.js`; đạt 9/12 câu `-test` thì đóng dấu, lưu ở `S.mn`.
+- `#tango` không kèm bài là ô tra từ toàn quán.
