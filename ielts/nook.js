@@ -22,7 +22,7 @@ const PIC = {
   letter: ['#DDE3C8', `<path ${P('#fffdf8')} d="M20 34h72v50H20Z"/><path ${W} d="M20 36l36 28l36 -28"/><path ${P('#E8A87C')} d="M88 100c-22 -6 -14 -28 -4 -44c2 9 6 10 9 13c13 14 10 27 -5 31Z"/><path ${P('#FBE18F')} d="M88 98c-9 -5 -5 -13 0 -19c7 7 9 14 0 19Z"/>`],
   book: ['#FBE18F', `<path ${P('#fffdf8')} d="M12 34q24 -12 48 0q24 -12 48 0v56q-24 -12 -48 0q-24 -12 -48 0Z"/><path ${W} d="M60 34v56M24 46q12 -4 24 0M24 58q12 -4 24 0M72 46q12 -4 24 0M72 58q12 -4 24 0"/>`]
 };
-const pic = k => { const [bg, g] = PIC[k] || PIC.book; return `<svg viewBox="0 0 120 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="112" fill="${bg}"/><g filter="url(#crayon)">${g}</g></svg>`; };
+const pic = k => { const [bg, g] = PIC[k] || PIC.book; return `<svg viewBox="0 0 120 112" aria-hidden="true"><rect width="120" height="112" fill="${bg}"/><g filter="url(#crayon)">${g}</g></svg>`; };
 
 /* ---------- đọc .epub ngay trong trình duyệt ---------- */
 async function unzip(file) {
