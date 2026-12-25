@@ -8,19 +8,20 @@ const Gate = {
     v.innerHTML = `<section class="hero">${scene('gate', 'Cổng trường gạch đỏ, các bạn gấu trúc, mèo, thỏ, cún đang đi học')}${Hoi.deco()}</section>
     <div class="wrap">
       <div class="gate-top">
-        <div class="paper board-t"><h1><span lang="zh-CN">校门 · HSK 3.0 教材库</span>Cổng trường</h1><p>Kệ giáo trình của bạn nằm ở đây: ${LS.length} bài, ${all.size} từ. Nạp tài liệu riêng ở bàn bên dưới, rồi vào từng khu để học.</p></div>
+        <div class="paper board-t"><h1><span lang="zh-CN">校门 · HSK 3.0 教材库</span>Cổng trường</h1><p>Kệ giáo trình của bạn nằm ở đây: ${LS.length} bài, ${all.size} từ. Nạp tài liệu riêng ở bàn bên dưới, rồi vào từng khu để học.</p>${Goi.own && !Goi.list.length ? '<div class="row"><button class="btn" id="goi-go">Nạp gói giáo trình</button></div>' : ''}</div>
         <div class="paper note-y today"><h2>Hôm nay</h2><p>${due ? `<b>${due} thẻ</b> đến hạn ôn.` : 'Chưa có thẻ nào đến hạn.'} ${S.days[day()] ? 'Hôm nay bạn đã học rồi.' : 'Học một thẻ để giữ chuỗi ngày nhé.'}</p><div class="row"><a class="btn red" href="#ban-hoc">${due ? 'Ôn ngay' : 'Học từ mới'}</a><a class="btn" href="#hanh-lang">Luyện kỹ năng</a></div>${st ? `<p class="sm">Chuỗi ngày học: ${st} ngày</p>` : ''}</div>
       </div>
       ${Hoi.lich()}
       <h2 class="h"><span lang="zh-CN">学习路线</span>Lộ trình HSK 3.0</h2>
       <div class="route">${LEVELS.map(([vi, zh, ls]) => `<section class="cork"><h3>${vi} <span lang="zh-CN">${zh}</span></h3><div class="notes">${ls.map(n => { const s = this.stat(n); return `<button class="lv${this.lv === n ? ' on' : ''}" data-lv="${n}" aria-pressed="${this.lv === n}"><b>HSK ${n}</b><span>${s.n ? `${s.n} bài, ${s.w} từ` : 'Chưa có bài'}</span><i><u style="width:${s.w ? Math.max(s.k / s.w * 100, 2) : 0}%"></u></i><small>${s.k} từ thuộc làu</small></button>`; }).join('')}</div></section>`).join('')}</div>
       <section id="shelf"></section>
+      ${Goi.html()}
       <h2 class="h" id="nhap"><span lang="zh-CN">导入资料</span>Trung tâm nhập tài liệu</h2>
       <section class="paper hub" id="hub"></section>
       <h2 class="h"><span lang="zh-CN">备份</span>Sao lưu</h2>
       <section class="paper backup"><div>${svg('0 0 160 160', st_(O.bag))}</div><div><p>Tệp sao lưu gồm mọi bài học, tiến độ ôn, hoa đỏ và sticker. Đổi máy hay xoá dữ liệu trình duyệt thì nhập lại tệp này.</p><div class="row"><button class="btn red" id="bk">${ic('down')}Xuất toàn bộ</button><label class="btn">${ic('up')}Nhập bản sao lưu<input type="file" id="bkf" accept=".json" hidden></label><button class="btn" id="seed">Lấy lại 3 bài mẫu</button></div></div></section>
     </div>`;
-    $$('[data-lv]', v).forEach(b => b.onclick = () => { this.lv = +b.dataset.lv; $$('[data-lv]', v).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); this.shelf(); }); this.shelf(); this.hub(); Hoi.bind(v);
+    $$('[data-lv]', v).forEach(b => b.onclick = () => { this.lv = +b.dataset.lv; $$('[data-lv]', v).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); this.shelf(); }); this.shelf(); this.hub(); Goi.draw(); const gg = $('#goi-go'); if (gg) gg.onclick = () => $('#goi-h').scrollIntoView({ block: 'start', behavior: 'smooth' }); Hoi.bind(v);
     $('#bk').onclick = () => download(`truong-gau-truc-${day()}.json`, JSON.stringify({ format: 'panda-hsk@1', at: new Date().toISOString(), lessons: LS, state: S }));
     $('#bkf').onchange = async e => { const f = e.target.files[0]; if (!f) return; e.target.value = ''; await this.restore(await f.text()); };
     $('#seed').onclick = async () => { let n = 0; SEED.forEach(l => { if (!lesson(l.id)) { LS.push(JSON.parse(JSON.stringify(l))); n++; } }); sortLS(); await DB.lessons(); toast(n ? `Đã thêm lại ${n} bài mẫu.` : '3 bài mẫu vẫn còn trên kệ.'); route(); };
@@ -50,7 +51,7 @@ const Gate = {
     const src = $('#src'); src.value = dr; src.oninput = () => { try { sessionStorage.setItem('panda-draft', src.value.slice(0, 4e5)); } catch (_) { } };
     const read = async list => { const def = { level: +$('#dlv').value, no: Math.max(1, +$('#dno').value || 1) }; let ls = [], w = [], bk = null; list.forEach((t, i) => { const r = Parser.parse(t, { ...def, no: def.no + i }); ls.push(...r.lessons); w.push(...r.warn); bk = bk || (r.backup?.state ? t : null); }); if (bk && list.length === 1) return this.restore(bk); this.prev = { ls, w }; this.preview(); };
     $('#read').onclick = () => read([src.value]); $('#demo').onclick = () => { src.value = TPL.text; src.oninput(); read([src.value]); };
-    const files = async fs => { const a = await Promise.all([...fs].slice(0, 60).map(f => f.text())); if (a.length === 1 && a[0].length < 2e5) { src.value = a[0]; src.oninput(); } read(a); };
+    const files = async fs => { const g = [...fs].filter(f => /\.gautruc$/i.test(f.name)); if (g.length) { Goi.add(g); if (g.length === fs.length) return; fs = [...fs].filter(f => !g.includes(f)); } const a = await Promise.all([...fs].slice(0, 60).map(f => f.text())); if (a.length === 1 && a[0].length < 2e5) { src.value = a[0]; src.oninput(); } read(a); };
     $('#file').onchange = e => { files(e.target.files); e.target.value = ''; }; const d = $('#drop'); ['dragover', 'dragenter'].forEach(n => d.addEventListener(n, e => { e.preventDefault(); d.classList.add('on'); })); ['dragleave', 'drop'].forEach(n => d.addEventListener(n, e => { e.preventDefault(); d.classList.remove('on'); if (n === 'drop' && e.dataTransfer.files.length) files(e.dataTransfer.files); }));
     $$('[data-tpl]').forEach(b => b.onclick = () => b.dataset.tpl === 'csv' ? download('mau-tu-vung.csv', TPL.csv, 'text/csv') : b.dataset.tpl === 'json' ? download('mau-bai-hoc.json', TPL.json()) : download('mau-bai-hoc.txt', TPL.text, 'text/plain')); if (this.prev) this.preview(1);
   },

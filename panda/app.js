@@ -43,5 +43,5 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
 (async () => {
   document.body.insertAdjacentHTML('afterbegin', DEFS); $('#face').innerHTML = svg('0 0 160 160', at(80, 228, 1.2, kid({ patch: 1, nobody: 1, arms: [] })));
   $('#nav').innerHTML = PLACES.map(p => `<a href="#${p[0]}" data-id="${p[0]}">${svg('0 0 160 160', p[3]())}<span><b lang="zh-CN">${p[1]}</b><i>${p[2]}</i></span></a>`).join('');
-  await DB.load(); sortLS(); caseBar(); chips(); await Hoi.boot(); if (/\/panda\//.test(location.pathname)) $('#back').hidden = false; addEventListener('hashchange', () => route()); route(1);
+  await DB.load(); sortLS(); caseBar(); chips(); await Goi.boot(1); await Hoi.boot(); if (/\/panda\//.test(location.pathname)) $('#back').hidden = false; addEventListener('hashchange', () => route()); route(1);
 })();

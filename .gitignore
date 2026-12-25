@@ -5,3 +5,4 @@ tools/hsk/ocr/
 tools/hsk/wocr/
 tools/hsk/audio.json
 tools/hsk/__pycache__/
+*.gautruc

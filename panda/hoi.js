@@ -79,11 +79,11 @@ const Sach = {
   i: 0, a: null, src: '', slow: false, F: new Map(), U: new Map(),
   /* tệp gói của bài: tải một lần, giữ 4 tệp gần nhất. pack: JSON { tên trang: base64 webp }; băng: 'tệp.mp3#từ-đến' là khoảng byte trong tệp nối liền */
   get(f) {
-    if (!this.F.has(f)) { const p = fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return f.endsWith('.json') ? r.json() : r.arrayBuffer(); }); p.catch(() => this.F.delete(f)); this.F.set(f, p); while (this.F.size > 4) { const k = this.F.keys().next().value; this.F.delete(k); for (const [u, v] of this.U) if (v.f === k && u !== this.src) { URL.revokeObjectURL(v.url); this.U.delete(u); } } }
+    if (!this.F.has(f)) { const p = Goi.file(f).then(d => d || fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return f.endsWith('.json') ? r.json() : r.arrayBuffer(); })); p.catch(() => this.F.delete(f)); this.F.set(f, p); while (this.F.size > 4) { const k = this.F.keys().next().value; this.F.delete(k); for (const [u, v] of this.U) if (v.f === k && u !== this.src) { URL.revokeObjectURL(v.url); this.U.delete(u); } } }
     return this.F.get(f);
   },
   keep(k, f, blob) { const url = URL.createObjectURL(blob); this.U.set(k, { f, url }); return url; },
-  async img(l, s) { if (!l.pack) return s; if (this.U.has(s)) return this.U.get(s).url; const d = await this.get(l.pack), b = atob(d[s.replace(/^.*\/|\.\w+$/g, '')]); return this.keep(s, l.pack, new Blob([Uint8Array.from(b, c => c.charCodeAt(0))], { type: 'image/webp' })); },
+  async img(l, s) { if (!l.pack) return s; if (this.U.has(s)) return this.U.get(s).url; const d = await this.get(l.pack), b = d[s.replace(/^.*\/|\.\w+$/g, '')]; return this.keep(s, l.pack, new Blob([typeof b === 'string' ? Uint8Array.from(atob(b), c => c.charCodeAt(0)) : b], { type: 'image/webp' })); },
   async aud(s) { const m = s.match(/^(.+)#(\d+)-(\d+)$/); if (!m) return s; if (this.U.has(s)) return this.U.get(s).url; const b = await this.get(m[1]); return this.keep(s, m[1], new Blob([b.slice(+m[2], +m[3])], { type: 'audio/mpeg' })); },
   on: l => !!l.pages?.length && Sach.i >= 0,
   /* sách bài tập: l.wb = { pages, pack, track, qs: [{ n, p: trang, o: 'ABC' hoặc '' nếu tự viết, a, tr: lời băng/lời giải }] }. Đang xem quyển nào thì trả về trang, băng của quyển đó */
@@ -117,11 +117,11 @@ const Sach = {
   play(f) {
     if (!this.a) {
       this.a = new Audio(); this.a.preload = 'none'; ['play', 'pause', 'timeupdate', 'ended'].forEach(e => this.a.addEventListener(e, () => this.show()));
-      this.a.addEventListener('error', () => { if (this.src) { toast('Không mở được đoạn băng này. Bạn kiểm tra mạng rồi thử lại.'); this.src = ''; this.show(); } });
+      this.a.addEventListener('error', () => { if (this.src) { toast(Goi.err()); this.src = ''; this.show(); } });
     }
     try { speechSynthesis.cancel(); } catch (_) { }
     if (this.src === f) { if (this.a.paused) this.a.play().catch(() => { }); else this.a.pause(); }
-    else { this.src = f; this.a.pause(); this.aud(f).then(u => { if (this.src !== f) return; this.a.src = u; this.a.playbackRate = this.slow ? .75 : 1; return this.a.play(); }).catch(e => { if (this.src !== f) return; this.src = ''; this.show(); toast(e.name === 'NotAllowedError' ? 'Băng đã sẵn sàng, bạn bấm nghe lần nữa nhé.' : 'Không mở được đoạn băng này. Bạn kiểm tra mạng rồi thử lại.'); }); }
+    else { this.src = f; this.a.pause(); this.aud(f).then(u => { if (this.src !== f) return; this.a.src = u; this.a.playbackRate = this.slow ? .75 : 1; return this.a.play(); }).catch(e => { if (this.src !== f) return; this.src = ''; this.show(); toast(e.name === 'NotAllowedError' ? 'Băng đã sẵn sàng, bạn bấm nghe lần nữa nhé.' : Goi.err()); }); }
     this.show();
   },
   show() {
@@ -138,7 +138,7 @@ const Sach = {
     });
     $$('[data-pg]', root).forEach(b => b.onclick = () => { this.i = +b.dataset.pg; const t = this.i < 0 ? null : this.cur(l); if (!t || ![t.a, t.w].includes(this.src)) this.stop(); again(); const e = $('.tabs', root); if (e && e.getBoundingClientRect().top < 0) e.scrollIntoView(); });
     const z = $('[data-zoom]', root); if (z) z.onclick = () => modal(`<div class="zoom"><img src="${esc($('img', z).src)}" alt="Trang sách phóng to"></div>`, 'wide');
-    const im = $('img[data-src]', root); if (im) this.img(l, im.dataset.src).then(u => { im.src = u; }).catch(() => { im.closest('.pg').outerHTML = '<div class="empty"><p>Không tải được trang sách. Bạn kiểm tra mạng rồi mở lại bài này.</p></div>'; });
+    const im = $('img[data-src]', root); if (im) this.img(l, im.dataset.src).then(u => { im.src = u; }).catch(() => { im.closest('.pg').outerHTML = `<div class="empty"><p>${Goi.err()}</p></div>`; });
     const t = this.i < 0 ? null : this.cur(l), mp = t?.a.includes('#') && t.a.split('#')[0]; if (mp) this.get(mp).catch(() => { });
     $$('[data-au]', root).forEach(b => b.onclick = () => this.play(b.dataset.au));
     const s = $('[data-slow]', root); if (s) s.onclick = () => { this.slow = !this.slow; s.setAttribute('aria-pressed', this.slow); if (this.a) this.a.playbackRate = this.slow ? .75 : 1; };
