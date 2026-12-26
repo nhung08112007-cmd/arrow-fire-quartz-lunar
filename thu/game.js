@@ -18,7 +18,7 @@ const has = w => !!S.w[w], note = (w, ok) => { const r = S.w[w] = S.w[w] || { n:
 /* ---------- âm thanh ---------- */
 let AC; const beep = (ns, d = .07, v = .035) => { if (!S.snd) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); ns.forEach((n, i) => { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * d; o.type = 'square'; o.frequency.value = n; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d * 1.6); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d * 1.7); }); } catch (_) { } };
 const tick = () => beep([660]), yay = () => beep([523, 659, 784, 1047]), nope = () => beep([200, 150], .1);
-const PITCH = { xin: 1.35, yuan: 1.2, mian: .95, qing: 1.3, nai: .85, gui: .6, bai: 1.12, liang: .8, wang: 1.05, song: 1.1, dian: 1.5, xiong: .7, lu: 1.08, niu: .55, tuan: 1.4, xiang: .5, li: 1.15, gao: .75, hei: 1, ni: 1.05 };
+const PITCH = { xin: 1.35, yuan: 1.2, mian: .95, qing: 1.3, nai: .85, gui: .6, bai: 1.12, liang: .8, wang: 1.05, song: 1.1, dian: 1.5, xiong: .7, lu: 1.08, niu: .55, tuan: 1.4, xiang: .5, li: 1.15, fei: .9, ma: 1, dong: .7, gao: .75, hei: 1, ni: 1.05 };
 function say(t, who = 'xin', rate = .85) { if (!('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[{}…]/g, '')), v = speechSynthesis.getVoices().find(v => /^(zh|cmn)/i.test(v.lang) && !/HK|yue/i.test(v.lang)); u.lang = 'zh-CN'; u.rate = rate; u.pitch = PITCH[who] || 1; if (v) u.voice = v; speechSynthesis.speak(u); } catch (_) { } }
 
 /* ---------- khung hình tràn màn ---------- */
@@ -27,7 +27,7 @@ function size() { U = Math.max(2, Math.round(Math.min(innerWidth / 195, innerHei
 size(); let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { size(); if (looking) spots(); }, 120); });
 const wet = { title: 0, park: 1, shop: .5, clock: 0, post: 0, party: 0 };
 /* cảnh thường: nhân vật đứng toàn thân. Cắt cảnh (near, hoặc đang soi đồ): bán thân */
-const close = () => near || !!prop || (bg === 'post' && who !== 'xin'), floorY = () => Math.min(H - 68, gnd(H) + 72);
+const close = () => near || !!prop || (bg === 'post' && who !== 'xin'), floorY = () => Math.min(H - (bg === CASE.party.bg && CASE.party.low ? 42 : 68), gnd(H) + 72);
 /* bưu cục có thể khoác áo khác theo vụ (place.post[3]) */
 const skin = () => bg === 'post' && S && S.step !== 'done' ? bgOf('post') : bg;
 const actors = () => { const c = W / 2; return bg === CASE.party.bg ? CASE.party.cast.map(([k, d, up]) => [k, c + d * Math.min(W * .3, 90), up]) : bg === 'post' ? [['xinb', c]] : [[PLACE[S.at][2], c + 28], ['xin', c - 56]]; };
