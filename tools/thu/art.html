@@ -1,7 +1,6 @@
 <body style="margin:0;background:#888"><canvas id=c></canvas><script src="../../thu/art.js"></script><script>
 const c=document.getElementById('c'),W=195,H=422;c.width=1580;c.height=880;const x=c.getContext('2d');x.imageSmoothingEnabled=false;let t=performance.now();
-['green','red','noodle2','lane','hotel','gift','class','station'].forEach((k,i)=>{x.drawImage(scenery(k,W,H),i*197,0)});
-[['niu',-25],['tuan',90]].forEach(([k,d])=>x.drawImage(full(k,'happy'),591+d,178));
-['idle','happy','worry','shock'].forEach((m,j)=>['niu','tuan'].forEach((k,i)=>{x.drawImage(bust(k,m,j==3),(j*2+i)*126,430);x.drawImage(full(k,m,j==3),(j*2+i)*126,582)}));
-Object.keys(THING).forEach((k,i)=>x.drawImage(thing(k),1020+i%13*42,440+Math.floor(i/13)*42));Object.keys(ICON).forEach((k,i)=>x.drawImage(icon(k),i*30+1020,840));document.title=Math.round(performance.now()-t)+'ms'
+['theater','theater2','dress','clock3','green','red','lane','noodle2'].forEach((k,i)=>{x.drawImage(scenery(k,W,H),i*197,0)});
+['idle','happy','worry','shock'].forEach((m,j)=>['xiang','li'].forEach((k,i)=>{x.drawImage(bust(k,m,j==3),(j*2+i)*126,430);x.drawImage(full(k,m,j==3),(j*2+i)*126,582)}));
+Object.keys(THING).forEach((k,i)=>x.drawImage(thing(k),1020+i%13*42,430+Math.floor(i/13)*40));Object.keys(ICON).forEach((k,i)=>x.drawImage(icon(k),i*30+1020,840));document.title=Math.round(performance.now()-t)+'ms'
 </script>

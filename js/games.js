@@ -16,7 +16,7 @@ const Games = {
   },
   /* Thư Chậm: phá án, HSK 3 */
   thu() {
-    const CASES = 8, WORDS = 96, S = this.read('thu-cham-v1'), DAYS = [1, 3, 7], fin = S.fin || {}, n = Object.keys(S.w || {}).length;
+    const CASES = 9, WORDS = 108, S = this.read('thu-cham-v1'), DAYS = [1, 3, 7], fin = S.fin || {}, n = Object.keys(S.w || {}).length;
     const due = Object.values(fin).filter(r => r.mail < DAYS.length && Date.now() >= r.end + DAYS[r.mail] * DAY).length;
     return this.card({ id: 'thu', href: 'thu/index.html', lang: 'Tiếng Trung', name: 'Thư Chậm · Thám tử bưu cục', stats: [`🔎 ${Object.keys(fin).length}/${CASES} vụ`, `🃏 ${n}/${WORDS} từ HSK 3`], due, dueText: `${due} thư ôn`, pct: n / WORDS * 100 });
   },
