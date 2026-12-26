@@ -2,8 +2,8 @@
    - File của web (cùng địa chỉ): lấy bản mới trên mạng trước (chờ tối đa 4 giây), mất mạng thì dùng bản đã lưu.
    - Font Google, thư viện CDN, dữ liệu nét chữ: dùng bản đã lưu, cập nhật ngầm.
    - Không bao giờ lưu các yêu cầu tới AI hay GitHub (dữ liệu riêng tư). */
-const CACHE = 'chutchi-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png'];
+const CACHE = 'chutchi-v2';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png?v=2'];
 const STATIC_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 
 self.addEventListener('install', e => {
