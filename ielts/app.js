@@ -162,7 +162,7 @@ function today() { const k = Object.keys(SK), n = Math.floor(new Date().setHours
 function home() {
   const t = today(), d = S.days[dayKey()] || {}, next = t.find(k => !d[k]) || 'reading', all = studied(), idx = Object.fromEntries(all.map((k, i) => [k, i]));
   const mon = (new Date().getDay() + 6) % 7, n = streak();
-  const counts = { reading: `${READING.length} passages`, listening: `${LISTENING.length} recordings + dictation`, writing: `${WRITING.length} prompts`, speaking: `${SPEAKING.length} topics`, vocabulary: (n => `${n} word${n === 1 ? '' : 's'} met`)(Object.keys(S.words).length), grammar: `${GRAMMAR.length} quick bites, 22 lessons` };
+  const counts = { reading: `${READING.length} passages`, listening: `${LISTENING.length} recordings + dictation`, writing: `${WRITING.length} prompts`, speaking: `${SPEAKING.length} topics`, vocabulary: (n => `${n} word${n === 1 ? '' : 's'} met`)(Object.keys(S.words).length), grammar: `${GRAMMAR.length} quick bites, 40 lessons` };
   app.innerHTML = `
   <section class="hero"><div class="wrap"><div class="hero-t"><h1>${(h => h < 5 ? 'Still up? Warm soup is here' : h < 12 ? 'Good morning, little chef' : h < 18 ? 'Good afternoon, little chef' : 'Good evening, little chef')(new Date().getHours())}</h1><p>Your cozy IELTS kitchen. Six skills, four slow courses, and butter to spend on Bơ’s corner.</p>
     <div class="row"><a class="btn go" href="#${next}">Start with ${SK[next].name.toLowerCase()}</a><a class="btn" href="#materials">Add my materials</a></div></div>

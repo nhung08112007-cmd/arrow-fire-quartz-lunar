@@ -1,4 +1,4 @@
-/* Toasty — phần khoá học: ngữ pháp (2 cuốn, 14 bài), khoá Writing, từ vựng 4 gói, hũ lỗi, góc bếp, hẹn giờ pha trà.
+/* Toasty — phần khoá học: ngữ pháp (4 cuốn, 40 bài; chính là The grammar workshop), khoá Writing, từ vựng 4 gói, hũ lỗi, góc bếp, hẹn giờ pha trà.
    Nội dung lấy từ js/data của app chính. Tiến độ bài dùng lại đúng bản ghi cũ: GC:<gói>:<bài>, IW:ielts-writing:<bài>, IW:errors. */
 (() => {
 'use strict';
@@ -8,7 +8,7 @@ const mixBy = (a, key) => a.map((x, i) => [hash(key + '|' + x + '|' + i), x]).so
 
 /* ---------- tải dữ liệu ---------- */
 const DATA = {
-  'eng-foundation': () => ENG_FOUNDATION_PACK, 'eng-b2c1': () => ENG_B2C1_PACK, 'eng-exam': () => ENG_EXAM_PACK, 'eng-colloc': () => ENG_COLLOC_PACK, 'ielts-writing': () => IELTS_WRITING,
+  'eng-foundation': () => ENG_FOUNDATION_PACK, 'eng-b2c1': () => ENG_B2C1_PACK, 'eng-exam': () => ENG_EXAM_PACK, 'eng-workshop': () => ENG_WORKSHOP_PACK, 'eng-colloc': () => ENG_COLLOC_PACK, 'ielts-writing': () => IELTS_WRITING,
   'awl': () => AWL_PACK, 'ielts-vocab': () => IELTS_VOCAB_PACK, 'ielts-speaking': () => IELTS_SPEAK_PACK, 'ielts-exam': () => IELTS_EXAM_PACK
 }, got = {};
 const load = id => got[id] = got[id] || new Promise((ok, no) => { const s = document.createElement('script'); s.src = (AIx.inApp ? '../js/data/' : '') + id + '.js'; s.onload = () => { try { ok(DATA[id]()); } catch (e) { no(e); } }; s.onerror = () => { delete got[id]; no(new Error('load')); }; document.head.append(s); });
@@ -16,9 +16,10 @@ const waiting = t => `<div class="wrap"><p class="hand" style="padding:46px 0">$
 
 /* ---------- sách bài học ---------- */
 const BOOKS = {
-  foundation: { pack: 'eng-foundation', n: 4, title: 'Back to basics', sub: 'Lấy lại gốc, A2 đến B1', c: '#F5D0D5' },
-  b2c1: { pack: 'eng-b2c1', n: 10, title: 'Grammar for grown-ups', sub: 'Củng cố B2, vươn lên C1', c: '#C4D1BC' },
-  exam: { pack: 'eng-exam', n: 8, title: 'Grammar in the exam', sub: 'Tả số liệu, câu học thuật, văn Joyce', c: '#F6CFA6' }
+  workshop: { pack: 'eng-workshop', n: 18, title: 'The grammar workshop', sub: 'Khoá chính cho IELTS: vá lỗi, câu phức, câu học thuật, phòng thi', c: '#FBE18F' },
+  foundation: { pack: 'eng-foundation', n: 4, title: 'Back to basics', sub: 'Đọc thêm. Lấy lại gốc, A2 đến B1', c: '#F5D0D5' },
+  b2c1: { pack: 'eng-b2c1', n: 10, title: 'Grammar for grown-ups', sub: 'Đọc thêm. Củng cố B2, vươn lên C1', c: '#C4D1BC' },
+  exam: { pack: 'eng-exam', n: 8, title: 'Grammar in the exam', sub: 'Đọc thêm. Tả số liệu, câu học thuật, văn Joyce', c: '#F6CFA6' }
 };
 const doneIn = pre => [...Rec.map.values()].filter(r => r.id.startsWith(pre) && r.done).length;
 const nextIn = (pre, n) => { for (let i = 1; i <= n; i++) if (!Rec.get(pre + i)?.done) return i; return 0; };
@@ -27,7 +28,7 @@ function bookCard(o) {
   return `<div class="bk" style="--c:${o.c}"><a class="bk-c" href="#${o.href}" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 120 150"><g filter="url(#crayon)"><path d="M14 12 h88 q8 0 8 8 v110 q0 8 -8 8 h-88Z" fill="${o.c}" stroke="${INK}" stroke-width="3"/><path d="M14 12 h12 v126 h-12Z" fill="${INK}" opacity=".16"/><path d="M40 26 h56 v32 h-56Z" fill="#fffdf8" stroke="${INK}" stroke-width="2.4"/><path d="M48 38 h40 M48 47 h26" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(38 68) scale(.6)">${STICKERS[o.st][1]}</g></g></svg></a>
    <div><h3>${o.title}</h3><p class="small">${o.sub}</p><div class="bar" style="--c:${o.c};margin:10px 0 6px"><i style="width:${d / o.n * 100}%"></i></div><p class="hand">${d} of ${o.n} lessons done</p><p class="row" style="margin-top:8px">${nx ? `<a class="btn go" href="#${o.href}-${nx}">${d || Rec.get(o.pre + nx) ? 'Continue' : 'Open'} lesson ${nx}</a>` : ''}<a class="btn" href="#${o.href}">All lessons</a></p></div></div>`;
 }
-const gBook = k => bookCard({ ...BOOKS[k], pre: `GC:${BOOKS[k].pack}:`, href: 'grammar-' + k, st: { b2c1: 7, exam: 5 }[k] || 0 });
+const gBook = k => bookCard({ ...BOOKS[k], pre: `GC:${BOOKS[k].pack}:`, href: 'grammar-' + k, st: { workshop: 3, b2c1: 7, exam: 5 }[k] || 0 });
 const wBook = () => bookCard({ title: 'Writing, 6.5 to 7.5', sub: 'Bài giảng, bài mẫu, phòng viết có AI chấm', c: '#F5D0D5', n: 14, pre: 'IW:ielts-writing:', href: 'writing-course', st: 8 });
 const strip = h => $('.lead').insertAdjacentHTML('afterend', `<div class="wrap"><div class="bks">${h}</div></div>`);
 const listPage = (k, o) => { app.innerHTML = lead(k, o.desc) + `<div class="wrap" style="padding-bottom:60px"><p style="padding:22px 0 0"><a href="#${k}">Back to ${SK[k].name}</a></p><h2 style="margin:14px 0 20px"><span class="mark" style="--hl:${o.c}">${esc(o.title)}</span></h2>${o.groups.map(g => `${g.title ? `<h3 style="margin:26px 0 12px">${esc(g.title)}</h3>` : ''}<div class="recs">${g.items.map(x => { const r = Rec.get(o.pre + x.n), inner = `<span class="num">${x.n}</span><span><b>${esc(x.title)}</b><small>${esc(x.sub || '')}</small></span>${r?.done ? `<i class="ok">${sticker(x.n - 1)}</i>` : r ? '<em>in progress</em>' : ''}`; return x.off ? `<div class="rec off">${inner}<em>chưa soạn</em></div>` : `<a class="rec" style="--c:${o.c}" href="#${o.href}-${x.n}">${inner}</a>`; }).join('')}</div>`).join('')}</div>`; };
@@ -62,13 +63,14 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
 const cut = e => { const i = e.s.indexOf(e.k); return [e.s.slice(0, i), e.s.slice(i + e.k.length)]; };
 const mcqOf = (e, tip, key) => { const [a, b] = cut(e), o = mixBy([e.k, ...e.d], key); return { t: 'mcq', q: `${a}____${b}`, o, a: o.indexOf(e.k), why: `${e.t} ${tip || ''}`.trim() }; };
 const fixOf = (e, tip) => { const [a, b] = cut(e); return { t: 'gap', q: `Sửa lỗi: “${a}[${e.d[0]}]${b}”. Thay phần trong ngoặc bằng: ___`, a: [e.k], why: `${e.t} ${tip || ''}`.trim() }; };
-const quick = PAGES.grammar;
+const quick = PAGES.grammar, shelf = () => strip(['workshop', 'foundation', 'b2c1', 'exam'].map(gBook).join(''));
 PAGES.grammar = async (b, n) => {
-  if (!BOOKS[b]) { quick(); strip(gBook('foundation') + gBook('b2c1') + gBook('exam')); const redraw = () => { if (!$('.bks')) strip(gBook('foundation') + gBook('b2c1') + gBook('exam')); }; new MutationObserver((_, o) => { if (!location.hash.startsWith('#grammar') || location.hash !== '#grammar') return o.disconnect(); if ($('.lead')) redraw(); }).observe(app, { childList: true }); return; }
+  if (!BOOKS[b]) { quick(); shelf(); const redraw = () => { if (!$('.bks')) shelf(); }; new MutationObserver((_, o) => { if (!location.hash.startsWith('#grammar') || location.hash !== '#grammar') return o.disconnect(); if ($('.lead')) redraw(); }).observe(app, { childList: true }); return; }
   const B = BOOKS[b]; app.innerHTML = lead('grammar', B.sub) + waiting('taking the book off the shelf…');
   let P; try { P = await load(B.pack); } catch (_) { app.innerHTML = lead('grammar', B.sub) + `<div class="wrap">${broken}</div>`; return; }
   if (!location.hash.startsWith('#grammar-' + b)) return;
   const pre = `GC:${B.pack}:`, U = P.units[n - 1];
+  if (b === 'workshop') return workshop(P, B, pre, n);
   if (!U) return listPage('grammar', { title: B.title, desc: B.sub + '. Mỗi bài: thử sức, học, luyện, ghép câu, tự viết.', c: B.c, pre, href: 'grammar-' + b, groups: [{ items: P.units.map((u, i) => ({ n: i + 1, title: clean(u.title), sub: u.sub })) }] });
   const G = U.grammar, r = Rec.get(pre + n, { kind: 'gclesson', pack: B.pack, lesson: +n, step: 0, ans: {}, n: {} }); r.n = r.n || {}; r.ans = r.ans || {};
   const id = `gc-${b}-${n}-`, ex = (i, f) => G.map((g, gi) => g.examples[i] && f(g.examples[i], g.tip, id + gi)).filter(Boolean);
@@ -92,6 +94,48 @@ PAGES.grammar = async (b, n) => {
     ]
   });
 };
+
+/* ---------- Xưởng ngữ pháp: 18 bài soạn tay (js/data/eng-workshop.js), bài kiểm tra đầu vào chỉ ra bài nên học ---------- */
+/* bài cũ cùng chủ đề, để ai cần thì đọc thêm */
+const REL = [0, ['foundation-2', 'b2c1-9'], ['foundation-2', 'b2c1-9'], ['foundation-3'], ['foundation-3', 'b2c1-1'], ['b2c1-10'], ['b2c1-5', 'exam-5'], ['foundation-1'], ['b2c1-10', 'exam-6'], ['b2c1-6'], ['b2c1-4'], ['b2c1-6'], ['exam-2', 'exam-3'], ['b2c1-3'], ['foundation-4', 'b2c1-2', 'exam-7'], ['exam-1', 'b2c1-10'], ['exam-4', 'b2c1-8'], ['b2c1-7', 'foundation-4'], []];
+const pick1 = (q, key) => { if (q.t !== 'mcq') return q; const o = mixBy(q.o, key + q.q); return { ...q, o, a: o.indexOf(q.o[0]) }; };
+const MARK = 'Bạn là giáo viên ngữ pháp IELTS dạy người Việt. Trả lời bằng tiếng Việt, ngắn gọn, ấm áp, cụ thể. Chỉ ra từng lỗi (trích nguyên văn, sửa lại, một câu vì sao). Không khen chung chung, không bịa lỗi khi câu đã đúng.';
+function workshop(P, B, pre, n) {
+  const U = P.units, ids = U.map((_, i) => i + 1);
+  if (n === 'check') {
+    const Q = [0, 1].flatMap(j => U.map((u, i) => ({ ...pick1(u.q[j], 'ck' + i), u: i + 1 }))), id = 'gw-check';
+    app.innerHTML = lead('grammar', '36 câu ngắn, mỗi bài hai câu. Sai ở đâu thì học bài đó trước, khỏi học lại từ đầu.') + `<div class="wrap" style="padding-bottom:60px"><p style="padding:22px 0 18px"><a href="#grammar-workshop">Back to the workshop</a></p><div class="stack"><div id="plan" style="scroll-margin-top:130px"></div><section class="card dots"><h2>Where shall we start?</h2><div id="qz"></div></section></div></div>`;
+    quiz($('#qz'), id, Q, 'grammar', ck => {
+      const A = S.ans[id] || {}, miss = [...new Set(Q.filter((q, i) => A[i] !== q.a).map(q => q.u))].sort((x, y) => x - y);
+      $('#plan').innerHTML = !ck ? '' : `<section class="card" style="background:var(--butter)"><h2>${miss.length ? 'Start with these' : 'Nothing to patch!'}</h2><p style="margin-top:6px">${miss.length ? `${miss.length} bài bạn có câu sai, học theo thứ tự này.` : 'Đúng hết. Học thẳng phần C và D nhé.'}</p><p class="row" style="margin-top:12px">${miss.map(m => `<a class="btn" href="#grammar-workshop-${m}">${m}. ${esc(U[m - 1].t)}</a>`).join('')}</p></section>`;
+      if (ck && $('#plan').getBoundingClientRect().bottom < 0) $('#plan').scrollIntoView();
+    }); return;
+  }
+  const l = U[n - 1];
+  if (!l) {
+    listPage('grammar', { title: B.title, desc: 'Khoá ngữ pháp chính cho IELTS. Mỗi bài: học, đọc đoạn mẫu, luyện, sửa câu, tự viết.', c: B.c, pre, href: 'grammar-workshop', groups: Object.entries(P.parts).map(([p, t]) => ({ title: t, items: ids.filter(i => U[i - 1].part === p).map(i => ({ n: i, title: U[i - 1].t, sub: U[i - 1].sub })) })) });
+    const w = $('.lead + .wrap'), s = S.checked['gw-check'];
+    w.querySelector('h2').insertAdjacentHTML('afterend', `<section class="card dots gwstart"><div><h3>${s ? 'Your check-up is done' : 'Not sure where to begin?'}</h3><p>${s ? 'Mở lại để xem những bài nên học trước, hoặc làm lại sau vài tuần.' : 'Làm 36 câu ngắn để biết bài nào cần học trước.'}</p></div><a class="btn go" href="#grammar-workshop-check">${s ? 'See my result' : 'Take the check-up'}</a></section>`);
+    w.insertAdjacentHTML('beforeend', `<details class="card" style="margin-top:34px"><summary>Books to keep nearby</summary><p class="mute" style="margin-top:10px">Toàn bộ bài ở đây tự soạn. Muốn tra sâu hơn thì đây là những cuốn đáng có.</p><ul class="list"><li><b>Practical English Usage</b>, Michael Swan (Oxford). Để tra khi phân vân giữa hai cách nói.</li><li><b>Advanced Grammar in Use</b>, Martin Hewings (Cambridge). 100 unit, trái giải thích, phải bài tập.</li><li><b>Understanding and Using English Grammar</b>, Betty Azar và Stacy Hagen (Pearson). Nhiều bảng và bài tập cho người cần chắc nền.</li><li><b>Collins Grammar for IELTS</b>, Fiona Aish và Jo Tomlinson. 20 unit, mỗi unit gắn với một phần thi.</li><li><b>Grammar for IELTS</b>, Hopkins và Cullen (Cambridge). Cuốn bạn đang có; cuối mỗi bài ghi unit tương ứng.</li></ul></details>`);
+    return;
+  }
+  const r = Rec.get(pre + n, { kind: 'gclesson', pack: B.pack, lesson: +n, step: 0, ans: {}, n: {} }); r.n = r.n || {}; r.ans = r.ans || {};
+  const qid = `gc-workshop-${n}`, th = a => a.map(x => `<th scope="col">${inl(x)}</th>`).join(''), out = k => `<div data-out>${r.n['AI' + k] ? `<p class="why">${AIx.md(r.n['AI' + k])}</p>` : ''}</div>`;
+  const wire = (w, k, ask) => { const ta = $('textarea', w), o = $('[data-out]', w); ta.oninput = () => { r.n[k] = ta.value; Rec.put(r); }; $('[data-ai]', w).onclick = e => { const v = ta.value.trim(); if (!v) return toast('Viết trước rồi hãy hỏi nhé'); AIx.run(e.target, async A => { const t = await A.ask({ system: MARK, prompt: ask(v) }); r.n['AI' + k] = t; Rec.put(r); o.innerHTML = `<p class="why">${AIx.md(t)}</p>`; }); }; };
+  stepper({
+    k: 'grammar', title: l.t, sub: l.sub, back: 'grammar-workshop', rec: r, next: n < U.length ? `grammar-workshop-${+n + 1}` : '',
+    steps: [
+      ['Learn', b => { b.innerHTML = `<div class="stack"><p class="card gwwhy"><b>Vì sao học bài này.</b> ${inl(l.why)}</p>${l.s.map(s => `<article class="card"><h2><span class="mark" style="--hl:${B.c}">${esc(s.h)}</span></h2>${s.p.map(p => `<p style="margin-top:12px;max-width:44em">${inl(p)}</p>`).join('')}${s.tb ? `<div class="gwt" tabindex="0" role="region" aria-label="${esc(s.h)}"><table><thead><tr>${th(s.tb[0])}</tr></thead><tbody>${s.tb.slice(1).map(x => `<tr>${x.map((c, i) => `<td data-l="${esc(s.tb[0][i])}">${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}${s.ex ? `<ul class="exs">${s.ex.map(([x, t]) => `<li>${hearBtn(x.replace(/\*/g, '').replace(/[→/]/g, '.'))}<span>${inl(x)}${t ? `<small>${inl(t)}</small>` : ''}</span></li>`).join('')}</ul>` : ''}${s.no ? `<div class="gwno">${s.no.map(([x, y, z]) => `<p><s>${esc(x)}</s><b>${esc(y)}</b><small>${inl(z)}</small></p>`).join('')}</div>` : ''}</article>`).join('')}</div>`; }],
+      ['See it work', b => { b.innerHTML = `<div class="stack"><article class="card dots"><p class="mute">${inl(l.m.q)}</p>${l.m.x.map(x => `<p style="margin-top:12px;font-size:19px;line-height:1.75">${inl(x)}</p>`).join('')}</article><article class="card"><h2>What Bơ noticed</h2>${l.m.n.map(([q, t]) => `<p style="margin-top:12px"><mark>${esc(q)}</mark><br>${inl(t)}</p>`).join('')}</article></div>`; }],
+      ['Practise', b => { b.innerHTML = '<div class="card dots"><h2>Ten small bites</h2><p class="mute" style="margin-top:6px">Câu sai tự vào hũ lỗi để ôn lại.</p><div id="qz"></div></div>'; quiz($('#qz'), qid, l.e.map((q, i) => pick1(q, qid + i)), 'grammar'); }],
+      ['Mend', b => { b.innerHTML = `<section class="card dots"><h2>Mend these sentences</h2><p class="mute" style="margin-top:6px">Viết lại cho đúng và gọn, rồi mới xem câu mẫu. Có thể có nhiều cách đúng.</p>${l.r.map(([x], i) => `<div class="q" data-r="${i}"><p>${i + 1}. ${esc(x)}</p><textarea rows="2" aria-label="Your version of sentence ${i + 1}" style="margin-top:8px">${esc(r.n['R' + i] || '')}</textarea><p class="row" style="margin-top:8px"><button class="btn" data-md>Show one good answer</button><button class="btn sage" data-ai>Ask Bơ (AI)</button></p><div data-model></div>${out('R' + i)}</div>`).join('')}</section>`;
+        $$('[data-r]', b).forEach(w => { const i = +w.dataset.r, [x, y, z] = l.r[i]; $('[data-md]', w).onclick = () => $('[data-model]', w).innerHTML = `<p class="why"><b>${esc(y)}</b><br>${esc(z)}</p>`; wire(w, 'R' + i, v => `Chủ điểm: ${l.t}\nCâu cần sửa: ${x}\nMột đáp án mẫu: ${y}\nCâu của học viên: ${v}\nCho biết câu này đúng chưa; nếu khác mẫu mà vẫn đúng thì nói rõ là đúng.`); }); }],
+      ['Write', b => { b.innerHTML = `<section class="card dots"><h2>Your turn</h2><p style="margin-top:10px;font-size:18px">${inl(l.k.p)}</p><div class="q" data-w><textarea rows="8" aria-label="Your writing" style="margin-top:8px">${esc(r.n.W || '')}</textarea><p style="margin-top:14px"><b>Tự soát trước khi nhờ chấm</b></p>${l.k.c.map((c, i) => `<label class="row" for="gk${i}" style="min-height:48px;flex-wrap:nowrap"><input type="checkbox" id="gk${i}" ${r.n['c' + i] ? 'checked' : ''} style="width:22px;height:22px;flex:none;accent-color:#B5633A"><span>${inl(c)}</span></label>`).join('')}<p class="row" style="margin-top:10px"><button class="btn go" data-ai>Ask Bơ to check it (AI)</button></p>${out('W')}</div></section>`;
+        l.k.c.forEach((_, i) => $('#gk' + i).onchange = e => { r.n['c' + i] = e.target.checked ? 1 : 0; Rec.put(r); }); wire($('[data-w]', b), 'W', v => `Chủ điểm vừa học: ${l.t} (${l.sub})\nYêu cầu: ${l.k.p}\nTiêu chí tự soát: ${l.k.c.join('; ')}\nBài của học viên:\n${v}\nXét chủ điểm vừa học trước, sau đó mới tới các lỗi khác.`); }],
+      ['Finish', b => { const v = S.best[qid], rel = REL[n]; b.innerHTML = `<div class="work" style="padding:0"><section class="card"><h2>What you baked</h2><ul class="list"><li>Practise: ${v == null ? 'chưa làm' : `điểm cao nhất ${v}%`}</li><li>Mend: ${l.r.filter((_, i) => (r.n['R' + i] || '').trim()).length} trên ${l.r.length} câu đã sửa</li><li>Write: ${(r.n.W || '').trim() ? 'đã viết' : 'chưa viết'}</li></ul><div style="width:170px;margin:10px auto 0">${cat({ ...SK.grammar.cat })}</div></section><section class="card dots"><h2>More on this topic</h2>${rel.length ? `<ul class="list">${rel.map(x => { const [k, m] = x.split('-'); return `<li><a href="#grammar-${x}">${BOOKS[k].title}, lesson ${m}</a></li>`; }).join('')}</ul>` : ''}${l.cg.length ? `<p style="margin-top:12px">Grammar for IELTS của bạn: unit ${l.cg.join(', ')}</p>` : ''}<p style="margin-top:14px"><a href="#grammar-workshop">Back to all 18 lessons</a></p></section></div>`; }]
+    ]
+  });
+}
 
 /* ---------- Khoá Writing ---------- */
 let WC;
