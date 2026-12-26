@@ -53,7 +53,7 @@ const Home = {
         <div class="r2-body"><span class="r2-floor">${o.floor}</span><div class="r2-lbl">${o.label}</div><small>${o.sub}</small>
           <div class="r2-foot"><span class="room-stat">${o.stat}</span><span class="r2-go">Vào ›</span></div></div>
       </a>`;
-    const tc = Planner.todayCount();
+    const tc = Planner.todayCount(), acDue = Academy.dueConcepts().length;
     const R = {
       write: { k: 'write', href: '#/viet', name: 'Phòng Viết', stat: `${posts.length} bài · ${posts.reduce((s, p) => s + (p.words || 0), 0).toLocaleString('vi')} chữ`, c: '#ffb3dd' },
       music: { k: 'music', href: 'javascript:Music.toggle()', name: 'Hộp Nhạc', stat: 'bấm để bật nhạc nền', c: '#c9b6ff' },
@@ -64,10 +64,11 @@ const Home = {
       lang: { k: 'lang', href: '#/ngoai-ngu', name: 'Lớp Ngoại Ngữ', stat: `${cards.length} thẻ · ${due} đến hạn`, c: '#b8f0a0', hot: due },
       mail: { k: 'mail', href: '#/thu', name: 'Thùng Thư', stat: `${letters.length} lá thư`, c: '#ffc0b0' },
       stamps: { k: 'stamps', href: '#/so-tem', name: 'Sổ Tem', stat: `${Stamps.earned().length}/${Stamps.list.length} tem`, c: '#ffb3c8' },
+      academy: { k: 'academy', href: '#/hoc-vien', name: 'Học Viện', stat: acDue ? `${acDue} khái niệm cần ôn` : 'học để hiểu', c: '#d9ccff', hot: acDue },
       pet: { k: 'pet', href: '#/thu-cung', name: 'Phòng Thú Cưng', stat: Pet.stageName(), c: '#fff4cf' },
       settings: { k: 'settings', href: '#/cai-dat', name: 'Phòng Máy', stat: 'cài đặt · AI · sao lưu', c: '#e3d4ff' },
     };
-    const roomCell = (r, cls = '') => `<a class="hroom ${cls}" href="${r.href}" style="--rc:${r.c}">${cls === 'wide' ? Art.scene(r.k, { bare: true }).replace('xMidYMid slice', 'xMidYMax slice') : Art.scene(r.k, { bare: true })}
+    const roomCell = r => `<a class="hroom" href="${r.href}" style="--rc:${r.c}">${Art.scene(r.k, { bare: true })}
       <span class="hr-plate">${r.name}${r.hot ? `<b>${r.hot}</b>` : ''}</span><span class="hr-stat">${r.stat}</span></a>`;
     const floorRow = (n, left, right) => `<div class="hfloor" data-f="${n}"><span class="hf-no">${n}F</span>${left.map(r => roomCell(r)).join('')}<div class="shaft"><i></i></div>${roomCell(right)}</div>`;
     const quote = `<figure class="qotd"><span class="qq">❝</span><blockquote>${esc(q[0])}</blockquote><figcaption>— ${esc(q[1] || '')}</figcaption></figure>`;
@@ -110,13 +111,13 @@ const Home = {
           <div class="floors">
             ${floorRow(3, [R.lang, R.mail], R.stamps)}
             ${floorRow(2, [R.archive, R.books], R.quotes)}
-            ${floorRow(1, [R.write, R.music], R.plan)}
+            ${floorRow(1, [R.write, R.academy], R.plan)}
           </div>
           <div class="ground"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="M0 40 V14 ${[...Array(40)].map((_, i) => `q12.5 -14 25 0`).join(' ')} V40Z" fill="#8fd16a" stroke="#2a2346" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
             ${[6, 22, 41, 63, 80, 94].map((x, i) => `<span class="flower" style="left:${x}%">${Art.deco.flower(30, ['#ffd23f', '#ff8fc8', '#fff', '#9fdcff'][i % 4])}</span>`).join('')}</div>
           <div class="hfloor basement" data-f="0">
             <span class="hf-no">B1</span>
-            ${roomCell(R.pet, 'wide')}
+            ${roomCell(R.pet)}${roomCell(R.music)}
             <div class="shaft"><i></i></div>
             ${roomCell(R.settings)}
           </div>

@@ -193,8 +193,23 @@
       ${who('mascot', 84, FL + 44, .86, 'happy')}`, '#fff3c4'),
   };
 
+  /* Học viện: cửa vòm nhìn trời sao, cột trắng, tượng triết gia, bàn tròn hỏi đáp */
+  ROOMS.academy = () => room('#d9ccff', '#c4b0f0', `
+    ${[176, 330].map((x, i) => `<path d="M${x} 170 V92 Q${x} 44 ${x + 40} 44 Q${x + 80} 44 ${x + 80} 92 V170Z" fill="#fff" ${S()}/><path d="M${x + 8} 162 V93 Q${x + 8} 53 ${x + 40} 53 Q${x + 72} 53 ${x + 72} 93 V162Z" fill="#5a57b8" ${S(2.6)}/>
+      ${[[24, 82, 3], [54, 98, 2.4], [30, 128, 2.2], [58, 70, 1.8]].map(([a, b, q]) => `<circle cx="${x + a}" cy="${b}" r="${q}" fill="#fff2b0"/>`).join('')}${i ? `<path d="M${x + 50} 112 a13 13 0 1 0 12 18 a10 10 0 0 1 -12 -18z" fill="#ffe26b" ${S(2)}/>` : ''}<path d="M${x + 40} 53 V162 M${x + 8} 108 H${x + 72}" ${S(2.6)}/>`).join('')}
+    ${[148, 293].map(x => `<rect x="${x - 11}" y="30" width="22" height="172" fill="#fffaf0" ${S()}/><path d="M${x - 4} 40 V194 M${x + 4} 40 V194" ${S(1.8)} opacity=".5"/><rect x="${x - 17}" y="20" width="34" height="11" rx="3" fill="#fff0d0" ${S()}/><rect x="${x - 17}" y="200" width="34" height="12" rx="3" fill="#fff0d0" ${S()}/>`).join('')}
+    <rect x="66" y="${FL - 26}" width="52" height="58" rx="3" fill="#fff0d0" ${S()}/><rect x="60" y="${FL - 34}" width="64" height="11" rx="3" fill="#fff" ${S()}/>
+    <path d="M74 ${FL - 36} q-1 -13 11 -15 v-6 q-15 -3 -14 -22 q1 -19 21 -19 q20 0 21 19 q1 19 -14 22 v6 q12 2 11 15z" fill="#fff" ${S()}/><path d="M75 ${FL - 72} q-1 20 17 21 q18 -1 17 -21 q-7 9 -17 8 q-10 1 -17 -8z" fill="#e9e2f8" ${S(2.6)}/><path d="M80 ${FL - 78} q4 -3 7 0 M97 ${FL - 78} q4 -3 7 0" fill="none" ${S(2.6)}/>
+    ${who('prof', 206, FL + 46, .92, 'star')}${who('booky', 372, FL + 46, .82, 'joy')}
+    <path d="M288 ${FL + 26} v26 M268 ${FL + 54} q20 -9 40 0" fill="none" ${S(5)}/><ellipse cx="288" cy="${FL + 22}" rx="52" ry="12" fill="#ffcf8a" ${S()}/>
+    <rect x="262" y="${FL + 6}" width="34" height="10" rx="2" fill="#ff9fc8" ${S(2.6)}/><rect x="265" y="${FL - 4}" width="29" height="10" rx="2" fill="#8fd3ff" ${S(2.6)}/>
+    <path d="M308 ${FL + 16} v-14 M303 ${FL + 17} h10" ${S(3)}/><path d="M308 ${FL + 2} q-6 -7 0 -14 q6 7 0 14z" fill="#ffd23f" ${S(2)}/>
+    <path d="M246 122 h30 q9 0 9 9 v10 q0 9 -9 9 h-14 l-9 9 l1 -9 h-8 q-9 0 -9 -9 v-10 q0 -9 9 -9z" fill="#fff" ${S(2.8)}/><text x="261" y="143" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="19" fill="${K}">?</text>`, '#ece6ff');
+
+  /* Hộp nhạc và phòng thú cưng nằm dưới hầm nên không có cửa sổ nhìn trời */
   ROOMS.music = () => room('#ece4ff', '#e8b07a', `
-    ${windowW(56, 46, 86, 70)}
+    <path d="M40 34 Q140 74 240 34 T440 34" fill="none" ${S(2.6)}/>${[[84, 47], [130, 53], [180, 49], [222, 39], [268, 26], [402, 38]].map(([x, y], i) => `<circle cx="${x}" cy="${y + 7}" r="13" fill="#fff3b0" opacity=".45"/><circle cx="${x}" cy="${y + 7}" r="6" fill="${['#ffd23f', '#ff9fc8', '#8fd3ff'][i % 3]}" ${S(2.2)}/>`).join('')}
+    <g transform="rotate(-3 92 122)"><rect x="62" y="82" width="62" height="80" rx="2" fill="#ffd3e6" ${S(2.8)}/><circle cx="93" cy="116" r="21" fill="${K}"/><circle cx="93" cy="116" r="14" fill="none" stroke="#fff" stroke-width="1.4" opacity=".4"/><circle cx="93" cy="116" r="7" fill="#ffd23f" ${S(2)}/><path d="M74 148 h38 M82 155 h22" ${S(2.6)}/></g>
     ${wallShelf(300, 92, 130, `<rect x="314" y="58" width="34" height="34" rx="2" fill="#ff8fc8" ${S(2.6)}/><circle cx="331" cy="75" r="9" fill="${K}"/><circle cx="331" cy="75" r="3" fill="#ffd23f"/>
       <rect x="352" y="60" width="32" height="32" rx="2" fill="#5cb8ff" ${S(2.6)}/><circle cx="368" cy="76" r="8" fill="${K}"/><circle cx="368" cy="76" r="2.6" fill="#fff"/>${plant(412, 92, .5)}`)}
     <path d="M190 74 q4 -10 12 -6 M236 58 q4 -10 12 -6" fill="none" ${S(2.6)}/>
@@ -208,8 +223,11 @@
     ${who('note', 390, FL + 44, .8, 'joy')}`, '#fff3c4');
 
   ROOMS.pet = () => room('#fff3c4', '#ffc98f', `
-    ${windowW(300, 44, 100, 74, `<circle cx="378" cy="66" r="10" fill="#ffe14d" ${S(2)}/>`)}
-    ${picture(92, 56, 62, 48, '#ffd3e6')}
+    <circle cx="350" cy="92" r="46" fill="#fff" ${S()}/><circle cx="350" cy="92" r="37" fill="#b98452" ${S(2.6)}/>
+    <path d="M326 64 q8 14 2 24 M344 56 q-4 12 4 20 M368 60 q-6 10 0 18" fill="none" stroke="#8a5a34" stroke-width="3"/>
+    <ellipse cx="334" cy="110" rx="8" ry="5.5" fill="#d9c3a0" ${S(2)}/><ellipse cx="370" cy="118" rx="5" ry="4" fill="#d9c3a0" ${S(2)}/>
+    <path d="M348 100 q7 -11 14 -2 q6 8 13 -3" fill="none" stroke="${K}" stroke-width="9.5"/><path d="M348 100 q7 -11 14 -2 q6 8 13 -3" fill="none" stroke="#ff9fc8" stroke-width="6"/><circle cx="374" cy="94" r="1.5" fill="${K}"/>
+    ${picture(234, 66, 56, 44, '#ffd3e6')}
     <rect x="40" y="${FL - 30}" width="190" height="60" rx="10" fill="#ff9fc8" ${S()}/>
     <rect x="40" y="${FL - 86}" width="22" height="120" rx="8" fill="#f2b56b" ${S()}/>
     <rect x="212" y="${FL - 56}" width="22" height="90" rx="8" fill="#f2b56b" ${S()}/>
