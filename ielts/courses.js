@@ -336,8 +336,8 @@ function tapWords(art, paint) {
     };
 }
 const read0 = PAGES.reading;
-PAGES.reading = async () => {
-  await read0(); const tune = () => {
+PAGES.reading = async w => {
+  await read0(w); const tune = () => {
     const art = $('.passage'); if (!art || art.dataset.t) return; art.dataset.t = 1; tapWords(art, art.onclick);
     const rd = $('#rd'); if (rd) {
       const i = [...$$('.pick button')].findIndex(b => b.getAttribute('aria-pressed') === 'true'), u = $$('.pick button')[i], paras = $$('p', art).slice(0, -1).map(p => p.textContent), id = 'bk' + hash(paras.join('')), qz = $('#qz');
@@ -347,7 +347,7 @@ PAGES.reading = async () => {
         const qs = arr(o.qs).filter(qOk); if (!qs.length) throw new Error('AI chưa soạn được câu hợp lệ, thử lại nhé'); S.baked[id] = qs; save(); if (qz.isConnected) show(); toast('Fresh from the oven!'); }); }
     }
   };
-  tune(); new MutationObserver((_, o) => { if (location.hash !== '#reading') return o.disconnect(); tune(); }).observe(app, { childList: true });
+  tune(); new MutationObserver((_, o) => { if (!location.hash.startsWith('#reading')) return o.disconnect(); tune(); }).observe(app, { childList: true });
 };
 
 /* ---------- Speaking: chép lời + góp ý ---------- */

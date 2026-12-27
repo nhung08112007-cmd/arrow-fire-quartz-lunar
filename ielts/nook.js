@@ -154,9 +154,9 @@ PAGES.home = () => {
   if (lit) { const ok = LIBRARY.some(y => { const t = Rec.get('TS:lib:' + y.id)?.done; return t && dayKey(new Date(t)) === dayKey(); }); $('.todo').insertAdjacentHTML('beforeend', `<li class="${ok ? 'done' : ''}"><a href="#library-${x.id}"><span class="tick" role="img" aria-label="${ok ? 'done' : 'to do'}"></span><span>Dessert: ${esc(x.title)}<small>${esc(workOf(x))}</small></span></a></li>`); }
   $('.butterband').insertAdjacentHTML('afterend', `<section class="nookh"><div class="wrap"><div><h2>The reading nook</h2><p>Tonight’s page: <b>${esc(x.title)}</b> (${esc(workOf(x))}). ${esc(x.intro)}</p><p class="row" style="margin-top:16px"><a class="btn go" href="#library-${x.id}">Read tonight’s page</a><a class="btn" href="#library">Open the nook</a><a class="btn" href="#plan">See the 12-week plan</a></p></div><a class="room" href="#library" tabindex="-1" aria-hidden="true">${nookArt()}</a></div></section>`);
 };
-PAGES.reading = async () => {
-  await read1(); const put = () => { if ($('.dessert') || !$('.lead')) return; const x = nextPage(); $('.lead').insertAdjacentHTML('afterend', `<div class="wrap"><a class="dessert" href="#library-${x.id}"><span class="leafp">${pic(x.pic)}</span><span><b>From the bookshelf: ${esc(x.title)}</b><small>${esc(workOf(x))}. Đổi vị bằng vài trang văn, khoảng ${mins(x)} phút.</small></span></a></div>`); };
-  put(); new MutationObserver((_, o) => { if (location.hash !== '#reading') return o.disconnect(); put(); }).observe(app, { childList: true });
+PAGES.reading = async w => {
+  await read1(w); const put = () => { if ($('.dessert') || !$('.lead')) return; const x = nextPage(); $('.lead').insertAdjacentHTML('afterend', `<div class="wrap"><a class="dessert" href="#library-${x.id}"><span class="leafp">${pic(x.pic)}</span><span><b>From the bookshelf: ${esc(x.title)}</b><small>${esc(workOf(x))}. Đổi vị bằng vài trang văn, khoảng ${mins(x)} phút.</small></span></a></div>`); };
+  put(); new MutationObserver((_, o) => { if (!location.hash.startsWith('#reading')) return o.disconnect(); put(); }).observe(app, { childList: true });
 };
 Toasty.boot();
 })();
