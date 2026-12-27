@@ -164,7 +164,7 @@ function today() { const k = Object.keys(SK), n = Math.floor(new Date().setHours
 function home() {
   const t = today(), d = S.days[dayKey()] || {}, next = t.find(k => !d[k]) || 'reading', all = studied(), idx = Object.fromEntries(all.map((k, i) => [k, i]));
   const mon = (new Date().getDay() + 6) % 7, n = streak();
-  const counts = { reading: `${TESTS.length} tests, ${READING.length} passages`, listening: `3 tests, dictation for every recording`, writing: `${WRITING.length} prompts`, speaking: `${SPEAKING.length} topics`, vocabulary: (n => `${n} word${n === 1 ? '' : 's'} met`)(Object.keys(S.words).length), grammar: `${GRAMMAR.length} quick bites, 40 lessons` };
+  const counts = { reading: `${TESTS.length} tests, ${READING.length} passages`, listening: `${TESTS.length} tests, dictation for every recording`, writing: `${WRITING.length} prompts`, speaking: `${SPEAKING.length} topics`, vocabulary: (n => `${n} word${n === 1 ? '' : 's'} met`)(Object.keys(S.words).length), grammar: `${GRAMMAR.length} quick bites, 40 lessons` };
   app.innerHTML = `
   <section class="hero"><div class="wrap"><div class="hero-t"><h1>${(h => h < 5 ? 'Still up? Warm soup is here' : h < 12 ? 'Good morning, little chef' : h < 18 ? 'Good afternoon, little chef' : 'Good evening, little chef')(new Date().getHours())}</h1><p>Your cozy IELTS kitchen. Six skills, four slow courses, and butter to spend on Bơ’s corner.</p>
     <div class="row"><a class="btn go" href="#${next}">Start with ${SK[next].name.toLowerCase()}</a><a class="btn" href="#exam">Full tests</a><a class="btn" href="#materials">Add my materials</a></div></div>
@@ -181,13 +181,13 @@ function home() {
 }
 
 /* ---------- kệ đề: Test → Passage/Part (thứ tự hiển thị; id bài và x.set trong dữ liệu giữ nguyên) ---------- */
-const TESTS = [[3, 'Band 8', 'Bài báo thật, phỏng vấn thật'], [1, 'Warm-up', 'Khoảng band 6–7, giọng máy'], [2, 'Warm-up', 'Khoảng band 6–7, giọng máy'], [4, 'Band 8', 'Chỉ có phần đọc, ba bài báo thật']].map(([set, tag, note], i) => ({ set, tag, note, name: `Test ${i + 1}` }));
-const shelfOf = (k, all, mineName) => [...TESTS.map(t => ({ name: t.name, tag: t.tag, xs: all.filter(x => x.set === t.set).sort((a, b) => a.no - b.no) })), { name: 'Short practice', tag: 'bài ngắn', xs: all.filter(x => !x.set && !x.mine) }, { name: mineName, tag: 'của bạn', xs: all.filter(x => x.mine) }].filter(g => g.xs.length);
+const TESTS = [3, 1, 2, 4, 5].map((set, i) => ({ set, name: `Test ${i + 1}` }));
+const shelfOf = (k, all, mineName) => [...TESTS.map(t => ({ name: t.name, xs: all.filter(x => x.set === t.set).sort((a, b) => a.no - b.no) })), { name: 'Short practice', xs: all.filter(x => !x.set && !x.mine) }, { name: mineName, xs: all.filter(x => x.mine) }].filter(g => g.xs.length);
 /* chọn bài: nhớ theo id ở S.last[k + 'Id'] */
 function pickId(k, all, want) { const key = k + 'Id'; if (want && all.some(x => x.id === want)) { S.last[key] = want; save(); } return all.find(x => x.id === S.last[key]) || all[0]; }
 function testShelf(k, all, r, mineName, extra) {
   const g = shelfOf(k, all, mineName), cur = g.find(x => x.xs.includes(r)), unit = k === 'reading' ? 'Passage' : 'Part', left = x => x.qs.length ? S.best[x.id] == null ? `${x.qs.length} questions` : `${Math.round(S.best[x.id] / 100 * x.qs.length)}/${x.qs.length}` : x.sub || 'practice';
-  return `<div class="shelf" style="--c:${SK[k].c}"><div class="stabs" role="group" aria-label="Choose a test">${g.map((x, i) => `<button data-g="${i}" aria-pressed="${x === cur}">${esc(x.name)}<small>${esc(x.tag)}</small></button>`).join('')}${extra || ''}</div>
+  return `<div class="shelf" style="--c:${SK[k].c}"><div class="stabs" role="group" aria-label="Choose a test">${g.map((x, i) => `<button data-g="${i}" aria-pressed="${x === cur}">${esc(x.name)}</button>`).join('')}${extra || ''}</div>
     <div class="parts">${cur.xs.map(x => `<button data-id="${esc(x.id)}" aria-pressed="${x === r}"><i>${x.set ? `${unit} ${x.no}` : esc(cur.name)}</i><b>${esc(x.title)}</b><small>${left(x)}</small></button>`).join('')}</div></div>`;
 }
 function onShelf(k, all, mineName, fn) { const go = id => { S.last[k + 'Id'] = id; save(); stopAll(); const y = scrollY; fn(); scrollTo(0, y); }; $$('.stabs [data-g]').forEach(b => b.onclick = () => go(shelfOf(k, all, mineName)[+b.dataset.g].xs[0].id)); $$('.parts [data-id]').forEach(b => b.onclick = () => go(b.dataset.id)); }
