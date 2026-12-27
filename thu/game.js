@@ -18,7 +18,7 @@ const has = w => !!S.w[w], note = (w, ok) => { const r = S.w[w] = S.w[w] || { n:
 /* ---------- âm thanh ---------- */
 let AC; const beep = (ns, d = .07, v = .035) => { if (!S.snd) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); ns.forEach((n, i) => { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * d; o.type = 'square'; o.frequency.value = n; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d * 1.6); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d * 1.7); }); } catch (_) { } };
 const tick = () => beep([660]), yay = () => beep([523, 659, 784, 1047]), nope = () => beep([200, 150], .1);
-const PITCH = { xin: 1.35, yuan: 1.2, mian: .95, qing: 1.3, nai: .85, gui: .6, bai: 1.12, liang: .8, wang: 1.05, song: 1.1, dian: 1.5, xiong: .7, lu: 1.08, niu: .55, tuan: 1.4, xiang: .5, li: 1.15, fei: .9, ma: 1, dong: .7, yan: 1.1, zai: 1.45, die: .7, xtu: 1.35, shou: .85, mao: .65, tai: 1.05, gao: .75, hei: 1, ni: 1.05 };
+const PITCH = { xin: 1.35, yuan: 1.2, mian: .95, qing: 1.3, nai: .85, gui: .6, bai: 1.12, liang: .8, wang: 1.05, song: 1.1, dian: 1.5, xiong: .7, lu: 1.08, niu: .55, tuan: 1.4, xiang: .5, li: 1.15, fei: .9, ma: 1, dong: .7, hou: 1.25, zhu: .8, mie: .6, yan: 1.1, zai: 1.45, die: .7, xtu: 1.35, shou: .85, mao: .65, tai: 1.05, gao: .75, hei: 1, ni: 1.05 };
 function say(t, who = 'xin', rate = .85) { if (!('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[{}…]/g, '')), v = speechSynthesis.getVoices().find(v => /^(zh|cmn)/i.test(v.lang) && !/HK|yue/i.test(v.lang)); u.lang = 'zh-CN'; u.rate = rate; u.pitch = PITCH[who] || 1; if (v) u.voice = v; speechSynthesis.speak(u); } catch (_) { } }
 
 /* ---------- khung hình tràn màn ---------- */
@@ -32,7 +32,7 @@ const close = () => near || !!prop || (bg === 'post' && who !== 'xin'), floorY =
 const skin = () => bg === 'post' && S && S.step !== 'done' ? bgOf('post') : bg;
 const actors = () => { const c = W / 2; return bg === CASE.party.bg ? CASE.party.cast.map(([k, d, up]) => [k, c + d * Math.min(W * .3, 90), up]) : bg === 'post' ? [['xinb', c]] : [[PLACE[S.at][2], c + 28], ['xin', c - 56]]; };
 function body(k, x, y, f, t, md) {
-  const id = k === 'xinb' ? 'xin' : k, on = who === id, m0 = md || moods[id] || 'idle', m = m0 === 'idle' && (t + k.length * 900) % 3800 < 180 ? 'blink' : m0, c = full(k, m, !!(on && talk > performance.now() && f)), b = calm ? 0 : (f + (id === 'xin')) % 2; y = Math.round(y);
+  const id = k === 'xinb' ? 'xin' : k.replace(/2$/, ''), on = who === id, m0 = md || moods[id] || 'idle', m = m0 === 'idle' && (t + k.length * 900) % 3800 < 180 ? 'blink' : m0, c = full(k, m, !!(on && talk > performance.now() && f)), b = calm ? 0 : (f + (id === 'xin')) % 2; y = Math.round(y);
   if (id === 'xin' && enter && !md) { const q = (performance.now() - enter) / 700; if (q < 1) { x += (q - 1) * 90; y -= Math.abs(Math.sin(q * 12)) * 7; } else enter = 0; } x = Math.round(x); y = Math.round(y);
   X.fillStyle = 'rgba(28,31,94,.28)'; const w = id === 'xin' ? (k === 'xin' ? 22 : 34) : 32; X.fillRect(x - w, y - 2, w * 2, 3); X.fillRect(x - w + 4, y + 1, w * 2 - 8, 2); X.fillRect(x - w + 4, y - 4, w * 2 - 8, 2);
   X.drawImage(c, 0, 156, 130, 20, x - 65, y - 14, 130, 20); X.drawImage(c, 0, 0, 130, 156, x - 65, y - 170 + b, 130, 156);
@@ -53,19 +53,21 @@ async function cut(f) { $('#wipe').className = 'on'; await wait(260); f(); await
 
 /* ---------- chữ: tách từ, chạm để xem nghĩa ---------- */
 function cutWords(s) { const o = []; for (const part of s.split(/([\u4e00-\u9fff]+)/)) { if (!/[\u4e00-\u9fff]/.test(part)) { part && o.push([part]); continue; } for (let i = 0; i < part.length;) { let n = 6; for (; n > 1; n--) { const w = part.slice(i, i + n); if (w.length === n && GLOSS[w]) break; } o.push([part.slice(i, i + n), 1]); i += n; } } return o; }
+/* 把 và 只 có hai vai: chỉ đúng vai mới là thẻ từ (一把伞 | 把门关上; 只有 | 一只鸟) */
+const ALT = { 把: ['bǎ', '(đưa vật chịu tác động lên trước động từ)'], 只: ['zhī', 'con, chiếc (lượng từ)'] }, other = (w, b) => ALT[w] && (w === '只') === /[一二两三四五六七八九十百几这那哪每半]$/.test(b);
 const target = w => WORD[w] ? w : null;
-function words(s) { return cutWords(s).map(([w, z]) => { if (!z) return esc(w); const t = target(w), g = GLOSS[w]; const inner = S.py && g ? `<ruby>${w}<rt>${esc(g[0])}</rt></ruby>` : w; return `<span role="button" tabindex="0" class="w ${t ? 't' : ''} ${t && !has(w) ? 'new' : ''}" data-w="${w}">${inner}</span>`; }).join(''); }
+function words(s) { let b = ''; return cutWords(s).map(([w, z]) => { const a = other(w, b); b += w; if (!z) return esc(w); const t = !a && target(w), g = a ? ALT[w] : GLOSS[w]; const inner = S.py && g ? `<ruby>${w}<rt>${esc(g[0])}</rt></ruby>` : w; return `<span role="button" tabindex="0" class="w ${t ? 't' : ''} ${t && !has(w) ? 'new' : ''}" data-w="${w}"${a ? ' data-a="1"' : ''}>${inner}</span>`; }).join(''); }
 /* phiếu nghĩa; từ chính gặp lần đầu thì nhặt thành thẻ */
-function pop(w) {
+function pop(w, a) {
   return new Promise(done => {
-    const t = WORD[w], g = t ? [t.py.replace(/ /g, ''), t.vi] : GLOSS[w]; if (!g) return done(); const first = t && !has(w); tick(); say(w); const keepHtml = $('#pan').innerHTML; if (keepHtml) return toast(`<span class="big">${w}</span><br><span class="py">${esc(g[0])}</span><br>${esc(g[1])}`, 2200), done();
+    const t = !a && WORD[w], g = a ? ALT[w] : t ? [t.py.replace(/ /g, ''), t.vi] : GLOSS[w]; if (!g) return done(); const first = t && !has(w); tick(); say(w); const keepHtml = $('#pan').innerHTML; if (keepHtml) return toast(`<span class="big">${w}</span><br><span class="py">${esc(g[0])}</span><br>${esc(g[1])}`, 2200), done();
     $('#pan').className = ''; $('#pan').innerHTML = `<div class="card">${t ? `<img alt="" class="px" src="${imgOf(thing(t.art))}">` : ''}<div><div class="big">${w}</div><div class="py zh">${esc(g[0])}</div><div>${esc(g[1])}</div></div></div>${first ? `<p class="sm" style="margin-top:calc(var(--s)*5)">Đọc to theo một lần, rồi nhặt từ này. Có thẻ rồi thì đem đi hỏi người ta được.</p>` : ''}<div class="row"><button class="btn" id="ps">Nghe</button><button class="btn go" id="po">${first ? 'Nhặt từ' : 'Đóng'}</button></div>`;
     $('#ps').onclick = () => say(w, 'xin', .65); $('#po').onclick = () => { $('#pan').innerHTML = ''; if (first) { S.w[w] = { n: 0, bad: 0 }; save(); yay(); $$(`#bub .new[data-w="${w}"]`).forEach(e => e.classList.remove('new')); hud(); } done(); };
   });
 }
 let tt; function toast(h, ms = 1700) { clearTimeout(tt); $('#toast').innerHTML = h; $('#toast').className = 'px ' + ($('#pan').innerHTML ? '' : 'lo'); tt = setTimeout(() => $('#toast').innerHTML = '', ms); }
-document.addEventListener('click', e => { const w = e.target.closest('.w'); if (w) { e.stopPropagation(); pop(w.dataset.w); } }, true);
-document.addEventListener('keydown', e => { const a = document.activeElement; if ((e.key === 'Enter' || e.key === ' ') && a && a.classList.contains('w')) { e.preventDefault(); pop(a.dataset.w); } else if ((e.key === 'Enter' || e.key === ' ') && a === document.body && $('#nx') && !$('#pan').innerHTML) $('#nx').click(); });
+document.addEventListener('click', e => { const w = e.target.closest('.w'); if (w) { e.stopPropagation(); pop(w.dataset.w, w.dataset.a); } }, true);
+document.addEventListener('keydown', e => { const a = document.activeElement; if ((e.key === 'Enter' || e.key === ' ') && a && a.classList.contains('w')) { e.preventDefault(); pop(a.dataset.w, a.dataset.a); } else if ((e.key === 'Enter' || e.key === ' ') && a === document.body && $('#nx') && !$('#pan').innerHTML) $('#nx').click(); });
 
 /* ---------- lời thoại ---------- */
 let L = 0;
