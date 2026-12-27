@@ -99,13 +99,13 @@ const chip = () => { $('#logoCat').innerHTML = me(); $('#coinChip').innerHTML = 
 const lead = (k, extra = '') => `<section class="lead" style="--c:${SK[k].c}"><div class="wrap"><div class="lead-t"><h1>${SK[k].name}</h1><p>${extra}</p><span class="bub">${SK[k].say}</span></div><div class="lead-a">${cat({ ...SK[k].cat, neck: S.wear.neck, ...(k !== 'listening' && S.wear.hat && S.wear.hat !== 'chef' ? { hat: S.wear.hat } : {}) })}</div></div></section>`;
 const picker = (k, items, cur) => `<div class="pick" style="--c:${SK[k].c}">${items.map((x, i) => `<button data-i="${i}" aria-pressed="${i === cur}">${esc(x.title)}<small>${esc(x.sub || '')}</small></button>`).join('')}</div>`;
 const curOf = (k, n) => Math.min(S.last[k] || 0, n - 1);
-const onPick = (k, fn) => $$('.pick button').forEach(b => b.onclick = () => { S.last[k] = +b.dataset.i; save(); stopAll(); const x = $('.pick').scrollLeft; fn(); $('.pick').scrollLeft = x; });
+const onPick = (k, fn) => { const c = $('.pick [aria-pressed=true]'), P = $('.pick'); if (c) P.scrollLeft = c.offsetLeft - P.offsetLeft - 20; $$('.pick button').forEach(b => b.onclick = () => { S.last[k] = +b.dataset.i; save(); stopAll(); const x = $('.pick').scrollLeft; fn(); $('.pick').scrollLeft = x; }); };
 const bestOf = id => S.best[id] ? `best ${S.best[id]}%` : '';
 
 /* ---------- bộ câu hỏi dùng chung ---------- */
 function quiz(box, id, qs, skill, after) {
   const A = S.ans[id] = S.ans[id] || {}, ck = () => !!S.checked[id];
-  const right = (q, v) => v != null && (q.t === 'mcq' ? v === q.a : q.t === 'tfng' ? v === q.a : q.t === 'gap' ? q.a.some(a => norm(a) === norm(v)) : (v || []).map(i => q.words.split(' ')[i]).join(' ') === q.words);
+  const right = (q, v) => v != null && (q.t === 'mcq' ? v === q.a : q.t === 'match' ? +v === q.a && v !== '' : q.t === 'tfng' ? v === q.a : q.t === 'gap' ? q.a.some(a => norm(a) === norm(v)) : (v || []).map(i => q.words.split(' ')[i]).join(' ') === q.words);
   const mix = qs.map((q, i) => { if (q.t !== 'order') return 0; const n = q.words.split(' ').length, o = [...Array(n).keys()]; return o.sort((a, b) => (a * 7 + i * 3) % n - (b * 7 + i * 3) % n || b - a); });
   const draw = () => {
     box.innerHTML = qs.map((q, i) => {
@@ -113,14 +113,16 @@ function quiz(box, id, qs, skill, after) {
       let b = '';
       const opt = (label, val) => `<li><button class="opt ${c && val === q.a ? 'ok' : c && val === v ? 'no' : ''}" data-q="${i}" data-v="${val}" aria-pressed="${v === val}" ${c ? 'disabled' : ''}>${esc(label)}</button></li>`;
       if (q.t === 'mcq') b = `<p>${i + 1}. ${esc(q.q)}</p><ol>${q.o.map((o, j) => opt(o, j)).join('')}</ol>`;
-      if (q.t === 'tfng') b = `<p>${i + 1}. ${esc(q.q)}</p><ol>${opt('True', 'T')}${opt('False', 'F')}${opt('Not given', 'NG')}</ol>`;
+      if (q.t === 'tfng') b = `<p>${i + 1}. ${esc(q.q)}</p><ol>${opt(q.yn ? 'Yes' : 'True', 'T')}${opt(q.yn ? 'No' : 'False', 'F')}${opt('Not given', 'NG')}</ol>`;
+      if (q.t === 'match') b = `<p>${i + 1}. ${esc(q.q)}</p><select class="mt ${c ? ok ? 'ok' : 'no' : ''}" id="m-${esc(id)}-${i}" data-q="${i}" aria-label="Answer ${i + 1}" ${c ? 'disabled' : ''}><option value="">Choose…</option>${q.o.map((o, j) => `<option value="${j}" ${v != null && v !== '' && +v === j ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
       if (q.t === 'gap') b = `<p>${i + 1}. ${esc(q.q).replace('___', () => `<input class="gap ${c ? ok ? 'ok' : 'no' : ''}" id="g-${esc(id)}-${i}" data-q="${i}" value="${esc(v || '')}" aria-label="Answer ${i + 1}" autocomplete="off" autocapitalize="off" spellcheck="false" ${c ? 'disabled' : ''}>`)}</p>`;
       if (q.t === 'order') {
         const w = q.words.split(' '), p = v || [];
         b = `<p>${i + 1}. ${esc(q.q)}</p><div class="chips plate">${p.map((x, j) => `<button class="chip" data-rm="${i}" data-j="${j}" ${c ? 'disabled' : ''}>${esc(w[x])}</button>`).join('')}</div><div class="chips">${mix[i].filter(x => !p.includes(x)).map(x => `<button class="chip" data-add="${i}" data-w="${x}" ${c ? 'disabled' : ''}>${esc(w[x])}</button>`).join('')}</div>`;
       }
-      const key = q.t === 'gap' ? q.a[0] : q.t === 'order' ? q.words : '';
-      return `<div class="q ${q.t === 'tfng' ? 'tf' : ''}">${b}${c ? `<p class="why ${ok ? '' : 'no'}">${ok ? '<b>Correct.</b> ' : `<b>Not quite.</b> ${key ? `Answer: <b>${esc(key)}</b>. ` : ''}`}${esc(q.why || '')}</p>` : ''}</div>`;
+      const key = q.t === 'gap' ? q.a[0] : q.t === 'match' ? q.o[q.a] : q.t === 'order' ? q.words : '';
+      const head = q.g ? `<div class="qg"><h3>${esc(q.g.h)}</h3><p>${esc(q.g.p)}</p>${q.g.list ? `<ul>${q.g.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>` : '';
+      return head + `<div class="q ${q.t === 'tfng' ? 'tf' : ''}">${b}${c ? `<p class="why ${ok ? '' : 'no'}">${ok ? '<b>Correct.</b> ' : `<b>Not quite.</b> ${key ? `Answer: <b>${esc(key)}</b>. ` : ''}`}${esc(q.why || '')}</p>` : ''}</div>`;
     }).join('') + (ck() ? (() => { const n = qs.filter((q, i) => right(q, A[i])).length; return `<div class="score">${cat({ ...SK[skill].cat, eyes: n > qs.length / 2 ? 'shut' : 'dot' })}<div><h3>${n} of ${qs.length} correct</h3><p class="hand">${n === qs.length ? 'perfectly baked!' : n > qs.length / 2 ? 'warm and golden, nice work~' : 'still rising. read the notes and try again'}</p></div></div><p style="margin-top:14px"><button class="btn" data-again>Try again</button></p>`; })()
       : `<div class="row" style="margin-top:12px"><button class="btn go" data-check>Check answers</button><span class="mute small" data-left></span></div>`);
     left();
@@ -132,7 +134,7 @@ function quiz(box, id, qs, skill, after) {
     if (d.v != null) { const q = qs[d.q]; A[d.q] = q.t === 'mcq' ? +d.v : d.v; save(); $$(`[data-q="${d.q}"]`, box).forEach(x => x.setAttribute('aria-pressed', x === b)); left(); return; }
     if (d.add) { A[d.add] = [...(A[d.add] || []), +d.w]; save(); draw(); }
     else if (d.rm) { A[d.rm].splice(+d.j, 1); save(); draw(); }
-    else if ('check' in d) { S.checked[id] = 1; qs.forEach((q, i) => { const key = id + '#' + i; if (!right(q, A[i])) S.miss[key] = { q: q.t === 'mcq' ? q.q + '  (' + q.o.join(' / ') + ')' : q.t === 'order' ? 'Build a sentence: ' + mix[i].map(x => q.words.split(' ')[x]).join(' / ') : q.t === 'tfng' ? 'True, False or Not given? ' + q.q : q.q, a: q.t === 'mcq' ? q.o[q.a] : q.t === 'tfng' ? { T: 'True', F: 'False', NG: 'Not given' }[q.a] : q.t === 'gap' ? q.a[0] : q.words, why: q.why || '', skill, lv: 0, due: Date.now() + DAY, at: Date.now() }; }); const p = Math.round(qs.filter((q, i) => right(q, A[i])).length / qs.length * 100); S.best[id] = Math.max(S.best[id] || 0, p); done(skill); draw(); after?.(true); }
+    else if ('check' in d) { S.checked[id] = 1; qs.forEach((q, i) => { const key = id + '#' + i; if (!right(q, A[i])) S.miss[key] = { q: q.t === 'mcq' ? q.q + '  (' + q.o.join(' / ') + ')' : q.t === 'order' ? 'Build a sentence: ' + mix[i].map(x => q.words.split(' ')[x]).join(' / ') : q.t === 'tfng' ? (q.yn ? 'Yes, No or Not given? ' : 'True, False or Not given? ') + q.q : q.t === 'match' ? q.q + '  (' + q.o.join(' / ') + ')' : q.q, a: q.t === 'mcq' || q.t === 'match' ? q.o[q.a] : q.t === 'tfng' ? q.yn ? { T: 'Yes', F: 'No', NG: 'Not given' }[q.a] : { T: 'True', F: 'False', NG: 'Not given' }[q.a] : q.t === 'gap' ? q.a[0] : q.words, why: q.why || '', skill, lv: 0, due: Date.now() + DAY, at: Date.now() }; }); const p = Math.round(qs.filter((q, i) => right(q, A[i])).length / qs.length * 100); S.best[id] = Math.max(S.best[id] || 0, p); done(skill); draw(); after?.(true); }
     else if ('again' in d) { delete S.checked[id]; Object.keys(A).forEach(k => delete A[k]); save(); draw(); after?.(false); }
   };
   draw(); after?.(ck());
@@ -162,10 +164,10 @@ function today() { const k = Object.keys(SK), n = Math.floor(new Date().setHours
 function home() {
   const t = today(), d = S.days[dayKey()] || {}, next = t.find(k => !d[k]) || 'reading', all = studied(), idx = Object.fromEntries(all.map((k, i) => [k, i]));
   const mon = (new Date().getDay() + 6) % 7, n = streak();
-  const counts = { reading: `${READING.length} passages`, listening: `${LISTENING.length} recordings + dictation`, writing: `${WRITING.length} prompts`, speaking: `${SPEAKING.length} topics`, vocabulary: (n => `${n} word${n === 1 ? '' : 's'} met`)(Object.keys(S.words).length), grammar: `${GRAMMAR.length} quick bites, 22 lessons` };
+  const counts = { reading: `${READING.length} passages`, listening: `${LISTENING.length} recordings + dictation`, writing: `${WRITING.length} prompts`, speaking: `${SPEAKING.length} topics`, vocabulary: (n => `${n} word${n === 1 ? '' : 's'} met`)(Object.keys(S.words).length), grammar: `${GRAMMAR.length} quick bites, 40 lessons` };
   app.innerHTML = `
   <section class="hero"><div class="wrap"><div class="hero-t"><h1>${(h => h < 5 ? 'Still up? Warm soup is here' : h < 12 ? 'Good morning, little chef' : h < 18 ? 'Good afternoon, little chef' : 'Good evening, little chef')(new Date().getHours())}</h1><p>Your cozy IELTS kitchen. Six skills, four slow courses, and butter to spend on Bơ’s corner.</p>
-    <div class="row"><a class="btn go" href="#${next}">Start with ${SK[next].name.toLowerCase()}</a><a class="btn" href="#materials">Add my materials</a></div></div>
+    <div class="row"><a class="btn go" href="#${next}">Start with ${SK[next].name.toLowerCase()}</a><a class="btn" href="#exam">Full tests</a><a class="btn" href="#materials">Add my materials</a></div></div>
     <div class="hero-a"><span class="bub">cozy study mode!</span>${heroArt(S.wear)}</div></div></section>
   <section class="sec"><div class="wrap"><div class="sec-h"><h2><span class="mark">What shall we cook today?</span></h2><span class="hand">six little stations, no rush</span></div>
     <div class="menu">${Object.entries(SK).map(([k, s]) => `<a class="dish" href="#${k}" style="--c:${s.c}"><div class="dish-a">${cat(s.cat)}</div><div class="dish-b"><h3>${s.name}</h3><p>${s.line}</p><span class="n">${counts[k]}</span></div></a>`).join('')}</div></div></section>
@@ -179,14 +181,16 @@ function home() {
 }
 
 /* ---------- Reading ---------- */
-async function reading() {
+async function reading(want) {
   const mine = (await files()).filter(f => f.kind === 'text').map(f => ({ id: 'u' + f.id, title: f.name.replace(/\.\w+$/, ''), sub: 'my text', text: f.text.split(/\n\s*\n/).filter(x => x.trim()), qs: [] }));
   const all = [...READING, ...packs('reading'), ...mine];
+  { const w = all.findIndex(x => x.id === want); if (w >= 0) { S.last.reading = w; save(); } }
   const draw = () => {
-    const i = curOf('reading', all.length), r = all[i], hl = new Set(S.hl[r.id] || []); let n = 0;
-    app.innerHTML = lead('reading', 'Chạm vào từ trong bài để xem nghĩa, nghe, tô màu hoặc cất vào hũ từ. Làm xong bấm “Check answers” để xem giải thích.') + `<div class="wrap">${picker('reading', all.map(x => ({ title: x.title, sub: x.sub || bestOf(x.id) || x.level })), i)}
-    <div class="work"><article class="card passage"><div class="sec-h" style="margin:0"><h2><span class="mark" style="--hl:#C4D1BC">${esc(r.title)}</span></h2><span class="row"><span class="clock" id="clk">${mmss((r.min || 15) * 60)}</span><button class="btn" id="tm">Start timer</button></span></div>
-      ${r.text.map(p => { const m = p.match(/^([A-H]) (?=[A-Z“"])/); return `<p>${m && r.qs.length ? `<b>${m[1]}</b>` : ''}${esc(m && r.qs.length ? p.slice(2) : p).split(/(\s+)/).map(w => /\S/.test(w) ? `<w data-n="${n}" class="${hl.has(n++) ? 'hl' : ''}">${w}</w>` : w).join('')}</p>`; }).join('')}
+    const i = curOf('reading', all.length), r = all[i], hl = new Set(S.hl[r.id] || []), abc = r.qs.length && /^A (?=[A-Z“"])/.test(r.text[0]); let n = 0;
+    app.innerHTML = lead('reading', 'Chạm vào từ trong bài để xem nghĩa, nghe, tô màu hoặc cất vào hũ từ. Làm xong bấm “Check answers” để xem giải thích.') + `<div class="wrap">${picker('reading', all.map(x => ({ title: x.title, sub: x.sub || [x.level, x.cr && 'band 8', bestOf(x.id)].filter(Boolean).join(', ') })), i)}
+    <p class="row" style="margin:0 0 18px"><a class="btn sage" href="#paste">Paste an article (NYT, Aeon, The Economist…)</a></p>
+    <div class="work"><article class="card passage ${r.set ? 'tall' : ''}"><div class="sec-h" style="margin:0"><h2><span class="mark" style="--hl:#C4D1BC">${esc(r.cr?.t || r.title)}</span></h2><span class="row"><span class="clock" id="clk">${mmss((r.min || 15) * 60)}</span><button class="btn" id="tm">Start timer</button></span></div>
+      ${cred(r.cr)}${r.text.map(p => { if (p.startsWith('## ')) return `<h3 class="subh">${esc(p.slice(3))}</h3>`; const m = abc && p.match(/^([A-H]) (?=[A-Z“"])/); return `<p>${m ? `<b>${m[1]}</b>` : ''}${esc(m ? p.slice(2) : p).split(/(\s+)/).map(w => /\S/.test(w) ? `<w data-n="${n}" class="${hl.has(n++) ? 'hl' : ''}">${w}</w>` : w).join('')}</p>`; }).join('')}
       <p style="padding:0"><button class="btn" id="clr">Clear highlights</button></p></article>
       <section class="card dots"><h2>Questions</h2><div id="qz">${r.qs.length ? '' : '<p style="margin-top:12px">Bài này chưa có câu hỏi. Bạn vẫn có thể đọc, tô từ và bấm giờ. Gửi tài liệu cho Claude nếu muốn soạn câu hỏi kèm theo nhé.</p><p style="margin-top:14px"><button class="btn go" id="rd">Mark as read</button></p>'}</div></section></div></div>`;
     onPick('reading', draw);
@@ -197,25 +201,40 @@ async function reading() {
   }; draw();
 }
 
+/* ---------- nguồn bài thật: tác giả, giấy phép, ảnh đếm lượt xem ---------- */
+const cred = c => !c ? '' : `<div class="cred"><b>${esc(c.by)}</b><br>${c.lic ? 'Republished from' : 'Audio:'} <a href="${esc(c.home)}" target="_blank" rel="noopener">${esc(c.from)}</a>${c.lic ? ` under a <a href="${esc(c.licu)}" target="_blank" rel="noopener">${esc(c.lic)} licence</a>` : ''}, ${esc(c.when)}. <a href="${esc(c.url)}" target="_blank" rel="noopener">${c.lic ? 'Read the original article' : esc(c.t)}</a>. <span lang="vi">${esc(c.note)}</span>${c.px ? `<img src="${esc(c.px)}" alt="" width="1" height="1" style="border:0;position:absolute;opacity:0" referrerpolicy="no-referrer-when-downgrade">` : ''}</div>`;
+
 /* ---------- Listening ---------- */
-async function listening() {
+async function listening(want) {
   const mine = (await files()).filter(f => f.kind === 'audio').map(f => ({ id: 'u' + f.id, title: f.name.replace(/\.\w+$/, ''), sub: 'my audio', file: f, qs: [] }));
   const all = [...LISTENING, ...packs('listening'), { id: 'dict', title: 'Dictation', sub: 'type what you hear', dict: 1 }, ...mine]; let rate = 1;
+  { const w = all.findIndex(x => x.id === want); if (w >= 0) { S.last.listening = w; save(); } }
   const rates = `<label class="row" for="rate" style="gap:8px">Speed <select id="rate">${[.75, .9, 1, 1.15].map(r => `<option value="${r}" ${r === rate ? 'selected' : ''}>${r}×</option>`).join('')}</select></label>`;
   const novoice = () => { $('#lmsg').textContent = 'Trình duyệt này không phát được giọng đọc. Thử Chrome, Edge hoặc Safari, hoặc mở lời thoại để tự đọc.'; };
   const draw = () => {
     const i = curOf('listening', all.length), r = all[i];
-    app.innerHTML = lead('listening', 'Đọc câu hỏi trước, rồi mới bấm nghe. Bài mẫu dùng giọng đọc của trình duyệt; bạn có thể thêm mp3 thật ở mục My materials.') + `<div class="wrap">${picker('listening', all.map(x => ({ title: x.title, sub: bestOf(x.id) || x.sub || x.part })), i)}<div class="work" id="lw"></div></div>`;
+    app.innerHTML = lead('listening', 'Đọc câu hỏi trước, rồi mới bấm nghe. Đề 3 là giọng người thật, tốc độ thật; các bài còn lại dùng giọng đọc của trình duyệt. Bạn có thể thêm mp3 ở mục My materials.') + `<div class="wrap">${picker('listening', all.map(x => ({ title: x.title, sub: x.sub || [x.part, x.audio && 'band 8', bestOf(x.id)].filter(Boolean).join(', ') })), i)}<div class="work" id="lw"></div></div>`;
     onPick('listening', draw); const w = $('#lw');
     if (r.dict) return dict(w);
     if (r.file) {
       w.innerHTML = `<section class="card"><h2>${esc(r.title)}</h2><audio controls src="${URL.createObjectURL(r.file.blob)}"></audio><p class="mute small" style="margin-top:12px">Tua lại đoạn khó, chép lại, rồi so với lời thoại.</p></section><section class="card dots"><h2>My notes</h2><textarea class="sheet" id="lnote" aria-label="Listening notes" style="margin-top:12px">${esc(S.drafts[r.id] || '')}</textarea><p style="margin-top:14px"><button class="btn go" id="ld">Done listening</button></p></section>`;
       $('#lnote').oninput = e => { S.drafts[r.id] = e.target.value; save(); }; $('#ld').onclick = () => { done('listening'); toast('Good ears!'); }; return;
     }
+    const script = `<details class="card script" id="scr" style="margin:0"><summary>Transcript (peek after you finish)</summary>${r.lines.map((l, j) => `<p data-l="${j}"><b>${esc(r.who?.[l[0]] || (l[0] === 'A' ? 'Woman' : 'Speaker'))}:</b> ${esc(l[1])}</p>`).join('')}</details>`;
+    if (r.audio) {
+      w.innerHTML = `<section class="stack"><div class="card"><h2><span class="mark">${esc(r.title)}</span></h2><p style="margin:12px 0">${esc(r.intro)}</p><audio id="au" controls preload="metadata" src="${esc(r.audio)}"></audio>
+        <div class="row" style="margin-top:14px"><button class="btn warm" id="once">Exam style: play once</button>${rates}</div><p id="lmsg" class="small" role="status" style="margin-top:10px">Dài ${mmss(r.sec)}. Lần đầu nên nghe một mạch ở 1×, không tua, rồi mới nghe lại từng đoạn.</p>${cred(r.cr)}</div>${script}</section>
+        <section class="card dots"><h2>Questions</h2><div id="qz"></div></section>`;
+      const au = $('#au'), on = $('#once'), end = () => { au.controls = true; on.disabled = false; on.textContent = 'Exam style: play once'; };
+      on.onclick = () => { au.controls = false; au.currentTime = 0; au.playbackRate = rate = 1; $('#rate').value = '1'; on.disabled = true; on.textContent = 'Playing, no pausing~'; au.play().catch(end); };
+      au.onended = () => { if (on.disabled) toast('That was it. Check your answers~'); end(); }; $('#rate').onchange = e => { if (on.disabled) { e.target.value = '1'; return; } au.playbackRate = rate = +e.target.value; };
+      au.onerror = () => { end(); on.disabled = true; $('#lmsg').textContent = 'Không tải được audio ở đây. Mở bản gốc của NASA ở link bên dưới, hoặc thử lại trong app.'; };
+      quiz($('#qz'), r.id, r.qs, 'listening', c => { if (c) $('#scr').open = true; }); return;
+    }
     let pos = 0, playing = false;
     w.innerHTML = `<section class="stack"><div class="card"><h2><span class="mark">${esc(r.title)}</span></h2><p style="margin:12px 0">${esc(r.intro)}</p><div class="bar" style="--c:#E8A87C"><i id="lp" style="width:0"></i></div>
       <div class="row" style="margin-top:16px"><button class="btn warm" id="play">Play</button><button class="btn" id="back">Back one line</button>${rates}</div><p id="lmsg" class="small" role="status" style="margin-top:10px"></p></div>
-      <details class="card script" id="scr" style="margin:0"><summary>Transcript (peek after you finish)</summary>${r.lines.map((l, j) => `<p data-l="${j}"><b>${l[0] === 'A' ? 'Woman' : 'Speaker'}:</b> ${esc(l[1])}</p>`).join('')}</details></section>
+      ${script}</section>
       <section class="card dots"><h2>Questions</h2><div id="qz"></div></section>`;
     const show = () => { if (!$('#play')) return; $('#play').textContent = playing ? 'Pause' : pos ? 'Continue' : 'Play'; $('#lp').style.width = pos / r.lines.length * 100 + '%'; $$('[data-l]').forEach(p => p.classList.toggle('on', playing && +p.dataset.l === pos)); };
     const run = async () => { if (!canTalk) return novoice(); const my = ++talk; speechSynthesis.cancel(); playing = true; if (pos >= r.lines.length) pos = 0; show();
@@ -358,7 +377,7 @@ const files = async () => { try { return FILES = await store('readonly', s => s.
 const packs = m => FILES.filter(f => f.kind === 'pack' && f.pack.module === m).flatMap(f => f.pack.items.map((x, i) => ({ ...x, id: `p${f.id}-${i}`, sub: x.sub || 'my pack' })));
 function parseWords(t) { return t.replace(/^\uFEFF/, '').split(/\r?\n/).map(l => { const s = l.includes('\t') ? l.split('\t') : (l.match(/("([^"]|"")*"|[^,;]*)([,;]|$)/g) || []).map(x => x.replace(/[,;]$/, '').replace(/^"|"$/g, '').replace(/""/g, '"')); return { word: (s[0] || '').trim(), meaning: (s[1] || '').trim(), examples: s[2]?.trim() ? [{ s: s[2].trim() }] : [] }; }).filter(c => c.word && c.meaning && !/^(word|từ)$/i.test(c.word)); }
 const str = x => typeof x === 'string' && x.trim() !== '', strs = x => Array.isArray(x) && x.every(str);
-const qOk = q => q && str(q.q) && (q.t === 'mcq' ? strs(q.o) && Number.isInteger(q.a) && q.a >= 0 && q.a < q.o.length : q.t === 'tfng' ? ['T', 'F', 'NG'].includes(q.a) : q.t === 'gap' ? strs(q.a) && q.a.length > 0 && q.q.includes('___') : q.t === 'order' && str(q.words));
+const qOk = q => q && str(q.q) && (q.t === 'mcq' || q.t === 'match' ? strs(q.o) && Number.isInteger(q.a) && q.a >= 0 && q.a < q.o.length : q.t === 'tfng' ? ['T', 'F', 'NG'].includes(q.a) : q.t === 'gap' ? strs(q.a) && q.a.length > 0 && q.q.includes('___') : q.t === 'order' && str(q.words));
 const qsOk = x => Array.isArray(x.qs) && x.qs.length > 0 && x.qs.every(qOk);
 const OKPACK = {
   reading: x => str(x.title) && strs(x.text) && qsOk(x), listening: x => str(x.title) && Array.isArray(x.lines) && x.lines.length > 0 && x.lines.every(l => strs(l) && l.length === 2) && qsOk(x),
@@ -406,5 +425,5 @@ $$('#nav a').forEach(a => a.hash === '#' + p ? a.setAttribute('aria-current', 'p
   await PAGES[p](...args); markNav(); if (e) { scrollTo(0, 0); app.focus({ preventScroll: true }); }
 }
 const boot = async () => { await Rec.load(); addEventListener('hashchange', route); addEventListener('resize', markNav); chip(); await route(); };
-return { $, $$, esc, app, S, SK, DAY, dayKey, shuffle, norm, save, done, toast, chip, lead, quiz, countdown, mmss, stopAll, speak, canTalk, inspect, Rec, AIx, PAGES, spend, coins, hash, files, parseWords, qOk, boot, isTicking: () => !!ticking };
+return { $, $$, esc, app, S, SK, DAY, dayKey, shuffle, norm, save, done, toast, chip, lead, quiz, countdown, mmss, stopAll, speak, canTalk, inspect, Rec, AIx, PAGES, spend, coins, hash, files, parseWords, qOk, store, boot, isTicking: () => !!ticking };
 })();

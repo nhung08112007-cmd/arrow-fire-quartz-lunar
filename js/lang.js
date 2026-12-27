@@ -207,7 +207,7 @@ const Lang = {
     const days = Object.keys(s.days || {}).length, words = Object.keys(s.words || {}).length;
     return `<a class="toasty-card" href="ielts/index.html"><img src="ielts/cover.svg" alt="" width="200" height="190">
       <span><b>Toasty · Bếp IELTS</b><small>Cả tiếng Anh ở một chỗ: 6 kỹ năng IELTS, ngữ pháp từ mất gốc đến C1, khoá Writing, hơn 2.000 từ và góc văn chương.</small>
-      <em>${g}/22 bài ngữ pháp</em><em>${w}/14 bài Writing</em><em>${words} từ đã gặp</em><em>${days} nhãn dán</em></span></a>`;
+      <em>${g}/40 bài ngữ pháp</em><em>${w}/14 bài Writing</em><em>${words} từ đã gặp</em><em>${days} nhãn dán</em></span></a>`;
   },
   /* Trường Gấu Trúc (thư mục panda/): tiếng Trung HSK 3.0, tiến độ ở localStorage + bản ghi 'PANDA' trong 'acad' */
   pandaCard() {

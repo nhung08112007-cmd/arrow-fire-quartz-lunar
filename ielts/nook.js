@@ -119,9 +119,9 @@ addEventListener('hashchange', hush);
 const GR = ['Present tenses', 'Past tenses 1', 'Present perfect', 'Past tenses 2', 'Future 1', 'Future 2', 'Countable and uncountable nouns', 'Referring to nouns', 'Pronouns and referencing', 'Adjectives and adverbs', 'Comparing things', 'The noun phrase', 'Modals 1', 'Modals 2', 'Reported speech', 'Verb + verb patterns', 'Conditionals 1', 'Conditionals 2', 'Prepositions', 'Relative clauses', 'Ways of organising texts', 'The passive', 'Linking ideas', 'Showing your position', 'Nominalisation'];
 /* [unit Grammar for IELTS, bài ngữ pháp ở đây, bài văn: 'truyện từ-phần tới-phần' hoặc id]; chủ đề và unit từ vựng lấy từ TOPICS cùng số thứ tự */
 const WEEKS = [
-  [[1, 2], ['foundation-3', 'b2c1-1'], ['sisters 1 4']], [[3, 4], ['b2c1-1'], ['cloud 1 6']], [[5, 6], ['foundation-3', 'b2c1-1'], ['araby 1 3']], [[7, 8], ['foundation-2', 'b2c1-9'], ['eveline 1 2']],
-  [[9, 10], ['exam-4', 'exam-5'], ['innocent', 'tiger']], [[11, 12], ['exam-1', 'exam-2'], ['case 1 5']], [[13, 14], ['foundation-4', 'b2c1-2'], ['heath']], [[15, 16], ['b2c1-7', 'b2c1-5'], ['dead 1 5']],
-  [[17, 18], ['b2c1-4'], ['dead 6 9']], [[19, 20], ['b2c1-10', 'b2c1-6'], ['kafka', 'dead 10 12']], [[21, 22], ['exam-6', 'b2c1-3'], ['dead 13 16']], [[23, 24, 25], ['exam-7', 'exam-3', 'exam-8'], ['dead 17 19']]
+  [[1, 2], ['workshop-4', 'foundation-3'], ['sisters 1 4']], [[3, 4], ['workshop-7', 'b2c1-1'], ['cloud 1 6']], [[5, 6], ['workshop-3'], ['araby 1 3']], [[7, 8], ['workshop-1', 'workshop-2'], ['eveline 1 2']],
+  [[9, 10], ['workshop-6', 'workshop-16'], ['innocent', 'tiger']], [[11, 12], ['workshop-12', 'workshop-15'], ['case 1 5']], [[13, 14], ['workshop-14'], ['heath']], [[15, 16], ['workshop-17', 'b2c1-5'], ['dead 1 5']],
+  [[17, 18], ['workshop-10'], ['dead 6 9']], [[19, 20], ['workshop-5', 'workshop-9', 'workshop-11'], ['kafka', 'dead 10 12']], [[21, 22], ['workshop-13'], ['dead 13 16']], [[23, 24, 25], ['workshop-8', 'workshop-18', 'exam-3'], ['dead 17 19']]
 ];
 /* các unit không gắn với một chủ đề đời sống: vẫn ghép hai cuốn theo điểm chung */
 const DRAWER = [
@@ -154,9 +154,9 @@ PAGES.home = () => {
   if (lit) { const ok = LIBRARY.some(y => { const t = Rec.get('TS:lib:' + y.id)?.done; return t && dayKey(new Date(t)) === dayKey(); }); $('.todo').insertAdjacentHTML('beforeend', `<li class="${ok ? 'done' : ''}"><a href="#library-${x.id}"><span class="tick" role="img" aria-label="${ok ? 'done' : 'to do'}"></span><span>Dessert: ${esc(x.title)}<small>${esc(workOf(x))}</small></span></a></li>`); }
   $('.butterband').insertAdjacentHTML('afterend', `<section class="nookh"><div class="wrap"><div><h2>The reading nook</h2><p>Tonight’s page: <b>${esc(x.title)}</b> (${esc(workOf(x))}). ${esc(x.intro)}</p><p class="row" style="margin-top:16px"><a class="btn go" href="#library-${x.id}">Read tonight’s page</a><a class="btn" href="#library">Open the nook</a><a class="btn" href="#plan">See the 12-week plan</a></p></div><a class="room" href="#library" tabindex="-1" aria-hidden="true">${nookArt()}</a></div></section>`);
 };
-PAGES.reading = async () => {
-  await read1(); const put = () => { if ($('.dessert') || !$('.lead')) return; const x = nextPage(); $('.lead').insertAdjacentHTML('afterend', `<div class="wrap"><a class="dessert" href="#library-${x.id}"><span class="leafp">${pic(x.pic)}</span><span><b>From the bookshelf: ${esc(x.title)}</b><small>${esc(workOf(x))}. Đổi vị bằng vài trang văn, khoảng ${mins(x)} phút.</small></span></a></div>`); };
-  put(); new MutationObserver((_, o) => { if (location.hash !== '#reading') return o.disconnect(); put(); }).observe(app, { childList: true });
+PAGES.reading = async w => {
+  await read1(w); const put = () => { if ($('.dessert') || !$('.lead')) return; const x = nextPage(); $('.lead').insertAdjacentHTML('afterend', `<div class="wrap"><a class="dessert" href="#library-${x.id}"><span class="leafp">${pic(x.pic)}</span><span><b>From the bookshelf: ${esc(x.title)}</b><small>${esc(workOf(x))}. Đổi vị bằng vài trang văn, khoảng ${mins(x)} phút.</small></span></a></div>`); };
+  put(); new MutationObserver((_, o) => { if (!location.hash.startsWith('#reading')) return o.disconnect(); put(); }).observe(app, { childList: true });
 };
 Toasty.boot();
 })();
