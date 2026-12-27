@@ -12,7 +12,7 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const norm = s => String(s).toLowerCase().replace(/[’‘]/g, "'").replace(/[.,!?;:£$"“”]/g, '').replace(/\s+/g, ' ').trim();
 
 /* ---------- trạng thái ---------- */
-const S = Object.assign({ days: {}, ans: {}, checked: {}, best: {}, drafts: {}, hl: {}, words: {}, last: {}, miss: {}, my: [], baked: {}, own: [], wear: {}, earn: 30, at: 0 }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } })());
+const S = Object.assign({ days: {}, ans: {}, checked: {}, best: {}, drafts: {}, hl: {}, words: {}, last: {}, miss: {}, my: [], baked: {}, dic: {}, own: [], wear: {}, earn: 30, at: 0 }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } })());
 const save = () => { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) { } Rec.put({ id: 'TOASTY', kind: 'toasty', s: S }); };
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 
@@ -52,7 +52,7 @@ function merge(o) {
   Object.assign(S, newer ? { ...mine, ...o } : { ...o, ...mine });
   S.days = both(mine.days, o.days, (a, b) => both(a, b, Math.max)); S.best = both(mine.best, o.best, Math.max);
   S.words = both(mine.words, o.words, later); S.miss = both(mine.miss, o.miss, later);
-  S.baked = both(mine.baked, o.baked, a => a); S.drafts = newer ? both(o.drafts, mine.drafts, a => a || '') : both(mine.drafts, o.drafts, a => a || '');
+  S.baked = both(mine.baked, o.baked, a => a); S.dic = both(mine.dic || {}, o.dic || {}, (a, b) => { const r = { ...a }; Object.entries(b || {}).forEach(([k, v]) => r[k] = Math.max(r[k] || 0, v)); return r; }); S.drafts = newer ? both(o.drafts, mine.drafts, a => a || '') : both(mine.drafts, o.drafts, a => a || '');
   S.own = [...new Set([...(mine.own || []), ...(o.own || [])])]; S.earn = Math.max(mine.earn || 0, o.earn || 0);
   S.my = [...(mine.my || []), ...(o.my || []).filter(x => !(mine.my || []).some(y => y.word === x.word))];
 }
@@ -164,7 +164,7 @@ function today() { const k = Object.keys(SK), n = Math.floor(new Date().setHours
 function home() {
   const t = today(), d = S.days[dayKey()] || {}, next = t.find(k => !d[k]) || 'reading', all = studied(), idx = Object.fromEntries(all.map((k, i) => [k, i]));
   const mon = (new Date().getDay() + 6) % 7, n = streak();
-  const counts = { reading: `${READING.length} passages`, listening: `${LISTENING.length} recordings + dictation`, writing: `${WRITING.length} prompts`, speaking: `${SPEAKING.length} topics`, vocabulary: (n => `${n} word${n === 1 ? '' : 's'} met`)(Object.keys(S.words).length), grammar: `${GRAMMAR.length} quick bites, 40 lessons` };
+  const counts = { reading: `${TESTS.length} tests, ${READING.length} passages`, listening: `3 tests, dictation for every recording`, writing: `${WRITING.length} prompts`, speaking: `${SPEAKING.length} topics`, vocabulary: (n => `${n} word${n === 1 ? '' : 's'} met`)(Object.keys(S.words).length), grammar: `${GRAMMAR.length} quick bites, 40 lessons` };
   app.innerHTML = `
   <section class="hero"><div class="wrap"><div class="hero-t"><h1>${(h => h < 5 ? 'Still up? Warm soup is here' : h < 12 ? 'Good morning, little chef' : h < 18 ? 'Good afternoon, little chef' : 'Good evening, little chef')(new Date().getHours())}</h1><p>Your cozy IELTS kitchen. Six skills, four slow courses, and butter to spend on Bơ’s corner.</p>
     <div class="row"><a class="btn go" href="#${next}">Start with ${SK[next].name.toLowerCase()}</a><a class="btn" href="#exam">Full tests</a><a class="btn" href="#materials">Add my materials</a></div></div>
@@ -180,20 +180,31 @@ function home() {
   <section class="sec sagebar"><div class="wrap box">${cat({ fur: 'cocoa', wear: '#FBE18F', prop: 'book' })}<div class="stack" style="justify-items:start;gap:14px"><h2>Bring your own ingredients</h2><p>Thả tài liệu của bạn vào đây: bài đọc .txt, danh sách từ .csv, audio .mp3, sách .pdf. Tệp nằm trên máy bạn và hiện ngay ở đúng kỹ năng.</p><a class="btn" href="#materials">Open the materials box</a></div></div></section>`;
 }
 
+/* ---------- kệ đề: Test → Passage/Part (thứ tự hiển thị; id bài và x.set trong dữ liệu giữ nguyên) ---------- */
+const TESTS = [[3, 'Band 8', 'Bài báo thật, phỏng vấn thật'], [1, 'Warm-up', 'Khoảng band 6–7, giọng máy'], [2, 'Warm-up', 'Khoảng band 6–7, giọng máy'], [4, 'Band 8', 'Chỉ có phần đọc, ba bài báo thật']].map(([set, tag, note], i) => ({ set, tag, note, name: `Test ${i + 1}` }));
+const shelfOf = (k, all, mineName) => [...TESTS.map(t => ({ name: t.name, tag: t.tag, xs: all.filter(x => x.set === t.set).sort((a, b) => a.no - b.no) })), { name: 'Short practice', tag: 'bài ngắn', xs: all.filter(x => !x.set && !x.mine) }, { name: mineName, tag: 'của bạn', xs: all.filter(x => x.mine) }].filter(g => g.xs.length);
+/* chọn bài: nhớ theo id ở S.last[k + 'Id'] */
+function pickId(k, all, want) { const key = k + 'Id'; if (want && all.some(x => x.id === want)) { S.last[key] = want; save(); } return all.find(x => x.id === S.last[key]) || all[0]; }
+function testShelf(k, all, r, mineName, extra) {
+  const g = shelfOf(k, all, mineName), cur = g.find(x => x.xs.includes(r)), unit = k === 'reading' ? 'Passage' : 'Part', left = x => x.qs.length ? S.best[x.id] == null ? `${x.qs.length} questions` : `${Math.round(S.best[x.id] / 100 * x.qs.length)}/${x.qs.length}` : x.sub || 'practice';
+  return `<div class="shelf" style="--c:${SK[k].c}"><div class="stabs" role="group" aria-label="Choose a test">${g.map((x, i) => `<button data-g="${i}" aria-pressed="${x === cur}">${esc(x.name)}<small>${esc(x.tag)}</small></button>`).join('')}${extra || ''}</div>
+    <div class="parts">${cur.xs.map(x => `<button data-id="${esc(x.id)}" aria-pressed="${x === r}"><i>${x.set ? `${unit} ${x.no}` : esc(cur.name)}</i><b>${esc(x.title)}</b><small>${left(x)}</small></button>`).join('')}</div></div>`;
+}
+function onShelf(k, all, mineName, fn) { const go = id => { S.last[k + 'Id'] = id; save(); stopAll(); const y = scrollY; fn(); scrollTo(0, y); }; $$('.stabs [data-g]').forEach(b => b.onclick = () => go(shelfOf(k, all, mineName)[+b.dataset.g].xs[0].id)); $$('.parts [data-id]').forEach(b => b.onclick = () => go(b.dataset.id)); }
+
 /* ---------- Reading ---------- */
 async function reading(want) {
-  const mine = (await files()).filter(f => f.kind === 'text').map(f => ({ id: 'u' + f.id, title: f.name.replace(/\.\w+$/, ''), sub: 'my text', text: f.text.split(/\n\s*\n/).filter(x => x.trim()), qs: [] }));
+  const mine = (await files()).filter(f => f.kind === 'text').map(f => ({ id: 'u' + f.id, title: f.name.replace(/\.\w+$/, ''), sub: 'my text', mine: 1, text: f.text.split(/\n\s*\n/).filter(x => x.trim()), qs: [] }));
   const all = [...READING, ...packs('reading'), ...mine];
-  { const w = all.findIndex(x => x.id === want); if (w >= 0) { S.last.reading = w; save(); } }
+  pickId('reading', all, want);
   const draw = () => {
-    const i = curOf('reading', all.length), r = all[i], hl = new Set(S.hl[r.id] || []), abc = r.qs.length && /^A (?=[A-Z“"])/.test(r.text[0]); let n = 0;
-    app.innerHTML = lead('reading', 'Chạm vào từ trong bài để xem nghĩa, nghe, tô màu hoặc cất vào hũ từ. Làm xong bấm “Check answers” để xem giải thích.') + `<div class="wrap">${picker('reading', all.map(x => ({ title: x.title, sub: x.sub || [x.level, x.cr && 'band 8', bestOf(x.id)].filter(Boolean).join(', ') })), i)}
-    <p class="row" style="margin:0 0 18px"><a class="btn sage" href="#paste">Paste an article (NYT, Aeon, The Economist…)</a></p>
+    const r = pickId('reading', all), hl = new Set(S.hl[r.id] || []), abc = r.qs.length && /^A (?=[A-Z“"])/.test(r.text[0]); let n = 0;
+    app.innerHTML = lead('reading', 'Chạm vào từ trong bài để xem nghĩa, nghe, tô màu hoặc cất vào hũ từ. Làm xong bấm “Check answers” để xem giải thích.') + `<div class="wrap">${testShelf('reading', all, r, 'My articles', '<a class="btn sage" href="#paste">Paste an article</a>')}
     <div class="work"><article class="card passage ${r.set ? 'tall' : ''}"><div class="sec-h" style="margin:0"><h2><span class="mark" style="--hl:#C4D1BC">${esc(r.cr?.t || r.title)}</span></h2><span class="row"><span class="clock" id="clk">${mmss((r.min || 15) * 60)}</span><button class="btn" id="tm">Start timer</button></span></div>
       ${cred(r.cr)}${r.text.map(p => { if (p.startsWith('## ')) return `<h3 class="subh">${esc(p.slice(3))}</h3>`; const m = abc && p.match(/^([A-H]) (?=[A-Z“"])/); return `<p>${m ? `<b>${m[1]}</b>` : ''}${esc(m ? p.slice(2) : p).split(/(\s+)/).map(w => /\S/.test(w) ? `<w data-n="${n}" class="${hl.has(n++) ? 'hl' : ''}">${w}</w>` : w).join('')}</p>`; }).join('')}
       <p style="padding:0"><button class="btn" id="clr">Clear highlights</button></p></article>
       <section class="card dots"><h2>Questions</h2><div id="qz">${r.qs.length ? '' : '<p style="margin-top:12px">Bài này chưa có câu hỏi. Bạn vẫn có thể đọc, tô từ và bấm giờ. Gửi tài liệu cho Claude nếu muốn soạn câu hỏi kèm theo nhé.</p><p style="margin-top:14px"><button class="btn go" id="rd">Mark as read</button></p>'}</div></section></div></div>`;
-    onPick('reading', draw);
+    onShelf('reading', all, 'My articles', draw);
     $('.passage').onclick = e => { const w = e.target.closest('w'); if (!w || getSelection().toString()) return; const k = +w.dataset.n; w.classList.toggle('hl') ? hl.add(k) : hl.delete(k); S.hl[r.id] = [...hl]; save(); };
     $('#clr').onclick = () => { delete S.hl[r.id]; hl.clear(); save(); $$('.hl').forEach(x => x.classList.remove('hl')); };
     $('#tm').onclick = () => { if (ticking) { stopAll(); $('#tm').textContent = 'Restart timer'; } else { countdown($('#clk'), (r.min || 15) * 60, () => toast('Time is up. Finish the question you are on~')); $('#tm').textContent = 'Stop timer'; } };
@@ -206,16 +217,17 @@ const cred = c => !c ? '' : `<div class="cred"><b>${esc(c.by)}</b><br>${c.lic ? 
 
 /* ---------- Listening ---------- */
 async function listening(want) {
-  const mine = (await files()).filter(f => f.kind === 'audio').map(f => ({ id: 'u' + f.id, title: f.name.replace(/\.\w+$/, ''), sub: 'my audio', file: f, qs: [] }));
-  const all = [...LISTENING, ...packs('listening'), { id: 'dict', title: 'Dictation', sub: 'type what you hear', dict: 1 }, ...mine]; let rate = 1;
-  { const w = all.findIndex(x => x.id === want); if (w >= 0) { S.last.listening = w; save(); } }
+  const mine = (await files()).filter(f => f.kind === 'audio').map(f => ({ id: 'u' + f.id, title: f.name.replace(/\.\w+$/, ''), sub: 'my audio', mine: 1, file: f, qs: [] }));
+  const all = [...LISTENING, ...packs('listening'), { id: 'dict', title: 'Six easy sentences', sub: 'nghe chép', lines: DICTATION.map(x => ['A', x]), dict: 1, qs: [] }, ...mine]; let rate = 1;
+  pickId('listening', all, want);
   const rates = `<label class="row" for="rate" style="gap:8px">Speed <select id="rate">${[.75, .9, 1, 1.15].map(r => `<option value="${r}" ${r === rate ? 'selected' : ''}>${r}×</option>`).join('')}</select></label>`;
   const novoice = () => { $('#lmsg').textContent = 'Trình duyệt này không phát được giọng đọc. Thử Chrome, Edge hoặc Safari, hoặc mở lời thoại để tự đọc.'; };
   const draw = () => {
-    const i = curOf('listening', all.length), r = all[i];
-    app.innerHTML = lead('listening', 'Đọc câu hỏi trước, rồi mới bấm nghe. Đề 3 là giọng người thật, tốc độ thật; các bài còn lại dùng giọng đọc của trình duyệt. Bạn có thể thêm mp3 ở mục My materials.') + `<div class="wrap">${picker('listening', all.map(x => ({ title: x.title, sub: x.sub || [x.part, x.audio && 'band 8', bestOf(x.id)].filter(Boolean).join(', ') })), i)}<div class="work" id="lw"></div></div>`;
-    onPick('listening', draw); const w = $('#lw');
-    if (r.dict) return dict(w);
+    const r = pickId('listening', all), mode = r.dict ? 'd' : S.last.lmode === 'd' ? 'd' : 'q';
+    app.innerHTML = lead('listening', 'Làm câu hỏi trước như lúc thi, xong thì chuyển sang nghe chép từng câu của chính bài đó.') + `<div class="wrap">${testShelf('listening', all, r, 'My audio', '<a class="btn" href="#materials">Add my mp3</a>')}${r.file || r.dict ? '' : `<div class="lmode" role="group" aria-label="Cách luyện"><button data-lm="q" aria-pressed="${mode === 'q'}">Questions<small>làm như lúc thi</small></button><button data-lm="d" aria-pressed="${mode === 'd'}">Dictation<small>nghe chép từng câu</small></button></div>`}<div class="work" id="lw"></div></div>`;
+    onShelf('listening', all, 'My audio', draw); const w = $('#lw');
+    $$('[data-lm]').forEach(b => b.onclick = () => { S.last.lmode = b.dataset.lm; save(); stopAll(); const y = scrollY; draw(); scrollTo(0, y); });
+    if (mode === 'd' && !r.file) return dict(w, r);
     if (r.file) {
       w.innerHTML = `<section class="card"><h2>${esc(r.title)}</h2><audio controls src="${URL.createObjectURL(r.file.blob)}"></audio><p class="mute small" style="margin-top:12px">Tua lại đoạn khó, chép lại, rồi so với lời thoại.</p></section><section class="card dots"><h2>My notes</h2><textarea class="sheet" id="lnote" aria-label="Listening notes" style="margin-top:12px">${esc(S.drafts[r.id] || '')}</textarea><p style="margin-top:14px"><button class="btn go" id="ld">Done listening</button></p></section>`;
       $('#lnote').oninput = e => { S.drafts[r.id] = e.target.value; save(); }; $('#ld').onclick = () => { done('listening'); toast('Good ears!'); }; return;
@@ -246,22 +258,44 @@ async function listening(want) {
     $('#rate').onchange = e => { rate = +e.target.value; if (playing) run(); };
     quiz($('#qz'), r.id, r.qs, 'listening', c => { if (c) $('#scr').open = true; });
   };
-  const dict = w => {
-    let k = 0;
-    const one = () => {
-      w.innerHTML = `<section class="card dots"><h2><span class="mark">Sentence ${k + 1} of ${DICTATION.length}</span></h2><p style="margin:12px 0">Nghe bao nhiêu lần cũng được. Gõ lại cả câu.</p><div class="row"><button class="btn warm" id="dp">Play sentence</button>${rates}</div><p id="lmsg" class="small" role="status"></p>
-       <input class="inp" id="di" aria-label="Type the sentence" autocomplete="off" spellcheck="false" style="margin-top:16px"><div id="dr" style="margin-top:14px;font-size:19px"></div><div class="row" style="margin-top:14px"><button class="btn go" id="dc">Check</button><button class="btn" id="dn">Next sentence</button></div></section>
-       <section class="card"><h3>Mẹo nghe chép</h3><ul class="list"><li>Lần 1: nghe trọn câu, bắt ý chính.</li><li>Lần 2: chép danh từ và động từ.</li><li>Lần 3: bổ sung từ nhỏ (the, for, has) và đuôi -s, -ed.</li></ul></section>`;
-      $('#dp').onclick = async () => { talk++; if (canTalk) speechSynthesis.cancel(); if (!await speak(DICTATION[k], 'A', rate)) novoice(); };
-      $('#rate').onchange = e => rate = +e.target.value;
-      $('#dc').onclick = () => { const a = norm($('#di').value).split(' '), b = DICTATION[k].split(' ');
-        // so khớp theo dãy con chung dài nhất, để thiếu một từ không làm sai cả câu
-        const m = b.length, n = a.length, T = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
-        for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) T[i][j] = norm(b[i]) === a[j] ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
-        const hit = new Set(); for (let i = 0, j = 0; i < m && j < n;) if (norm(b[i]) === a[j]) { hit.add(i); i++; j++; } else T[i + 1][j] >= T[i][j + 1] ? i++ : j++;
-        $('#dr').innerHTML = b.map((x, i) => `<span class="mark" style="--hl:${hit.has(i) ? '#C4D1BC' : '#F3B7AB'}">${esc(x)}</span>`).join(' ') + `<p class="hand" style="margin-top:8px">${hit.size === m ? 'every word, well done!' : `${hit.size} of ${m} words caught. pink ones slipped away`}</p>`; done('listening'); };
-      $('#di').onkeydown = e => { if (e.key === 'Enter') $('#dc').click(); };
-      $('#dn').onclick = () => { stopAll(); k = (k + 1) % DICTATION.length; one(); };
+  const dict = (w, r) => {
+    const cutLong = x => { const n = x.split(' ').length; if (n < 21) return [x]; const c = [...x.matchAll(/[,;:] /g)].map(m => m.index + 1).filter(i => Math.min(x.slice(0, i).split(' ').length, x.slice(i).trim().split(' ').length) > 4).sort((p, q) => Math.abs(p - x.length / 2) - Math.abs(q - x.length / 2))[0]; return c ? [x.slice(0, c), x.slice(c).trim()].flatMap(cutLong) : [x]; };
+    const cuts = typeof DICT_CUTS === 'object' && DICT_CUTS[r.id], D = S.dic[r.id] = S.dic[r.id] || {};
+    const items = cuts ? cuts.map(([a, b, t]) => ({ a, b, t })) : r.lines.flatMap(([v, t]) => t.split(/(?<=[a-z\d][.!?][”"]?)\s+(?=[A-Z“"])/).flatMap(cutLong).map(x => ({ v, t: x.trim() })).filter(x => x.t.split(' ').length > 2));
+    let k = Math.max(0, items.findIndex((_, i) => D[i] == null)), stop = 0;
+    const bare = x => norm(x).replace(/[()'—–]/g, '').trim(), words = t => t.replace(/[—–]/g, ' ').replace(/(\p{L})-(?=\p{L})/gu, '$1- ').split(/\s+/).filter(x => bare(x).replace(/-/g, ''));
+    const same = (a, b) => bare(a).replace(/-/g, '') === bare(b).replace(/-/g, '');
+    const one = auto => {
+      const it = items[k], W = words(it.t), gap = S.last.dmode === 'g'; let checked = false;
+      const holes = new Set(); if (gap) { const c = W.map((x, i) => i).filter(i => bare(W[i]).length > 3); c.filter((_, j) => c.length < 4 || (j + k) % 5 < 3).forEach(i => holes.add(i)); if (!holes.size) holes.add(W.length - 1); }
+      w.innerHTML = `<section class="card dots dct"><div class="sec-h" style="margin:0"><h2><span class="mark">Sentence ${k + 1} of ${items.length}</span></h2><select id="dm" aria-label="Kiểu chép" style="width:auto"><option value="a" ${gap ? '' : 'selected'}>Chép cả câu</option><option value="g" ${gap ? 'selected' : ''}>Điền từ thiếu</option></select></div>
+        ${cuts ? `<audio id="au" preload="auto" src="${esc(r.audio)}"></audio>` : ''}<div class="row" style="margin-top:16px"><button class="btn warm" id="dp">Play sentence</button><button class="btn" id="ds">Slowly</button>${rates}</div><p id="lmsg" class="small" role="status" style="margin-top:10px"></p>
+        ${gap ? `<p class="holes">${W.map((x, i) => holes.has(i) ? `<input class="gap" data-h="${i}" aria-label="Từ số ${i + 1}" style="width:${Math.max(4, bare(x).length + 2)}ch" autocomplete="off" autocapitalize="off" spellcheck="false">` : esc(x)).join(' ')}</p>` : '<textarea class="inp" id="di" rows="3" aria-label="Type the sentence" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ lại những gì bạn nghe được"></textarea>'}
+        <div id="dr" role="status"></div><div class="row" style="margin-top:14px"><button class="btn go" id="dc">Check</button><button class="btn" id="dh">Hint</button><button class="btn" id="db" ${k ? '' : 'disabled'}>Back</button><button class="btn" id="dn">${k + 1 < items.length ? 'Next' : 'First sentence'}</button></div><p class="mute small" style="margin-top:12px">Enter để chấm, Enter lần nữa để sang câu sau. Viết hoa và dấu câu không tính.</p></section>
+        <section class="card"><h3>${esc(r.title)}</h3><p style="margin:8px 0 12px" id="dsum"></p><div class="dgrid">${items.map((_, i) => `<button data-n="${i}" class="${D[i] == null ? '' : D[i] >= 80 ? 'ok' : 'mid'}" ${i === k ? 'aria-current="true"' : ''} aria-label="Câu ${i + 1}${D[i] == null ? '' : `, ${D[i]}%`}">${i + 1}</button>`).join('')}</div>
+        <ul class="list" style="margin-top:16px"><li>Lần 1: nghe trọn câu, bắt ý chính.</li><li>Lần 2: chép danh từ và động từ.</li><li>Lần 3: bổ sung từ nhỏ (the, for, has) và đuôi -s, -ed.</li></ul>${cuts ? '<p class="mute small" style="margin-top:12px">Giọng thật, cắt đúng từng câu; câu nói vấp hoặc cắt không chắc đã được bỏ qua, và “uh”, “um” không cần chép.</p>' : ''}${cred(r.cr)}</section>`;
+      const sum = () => { const v = items.map((_, i) => D[i]).filter(x => x != null); $('#dsum').textContent = v.length ? `Đã chép ${v.length} câu, đúng trung bình ${Math.round(v.reduce((a, b) => a + b, 0) / v.length)}% số từ.` : 'Xanh là chép đúng từ 80% số từ, vàng là nên nghe lại.'; }; sum();
+      const au = $('#au'), play = sp => { const my = ++stop; if (!au) { talk++; if (canTalk) speechSynthesis.cancel(); return speak(it.t, it.v, sp).then(ok => { if (!ok && $('#lmsg')) novoice(); }); }
+        const go = () => { au.currentTime = it.a; au.playbackRate = sp; au.play().catch(e => { if (e.name !== 'AbortError' && $('#lmsg')) $('#lmsg').textContent = e.name === 'NotAllowedError' ? 'Bấm Play sentence để nghe.' : 'Không tải được audio ở đây.'; }); const f = () => { if (my !== stop || !au.isConnected) return; if (au.currentTime >= it.b) return au.pause(); setTimeout(f, 25); }; f(); };
+        au.readyState ? go() : (au.onloadedmetadata = go, au.load()); };
+      $('#dp').onclick = () => play(rate); $('#ds').onclick = () => play(.7); $('#rate').onchange = e => rate = +e.target.value;
+      $('#dm').onchange = e => { S.last.dmode = e.target.value; save(); one(); };
+      const move = n => { stopAll(); stop++; k = (n + items.length) % items.length; one(true); };
+      $('#dn').onclick = () => move(k + 1); $('#db').onclick = () => move(k - 1); $$('[data-n]').forEach(b => b.onclick = () => move(+b.dataset.n));
+      /* so khớp theo dãy con chung dài nhất, để thiếu một từ không làm sai cả câu */
+      const match = a => { const m = W.length, n = a.length, T = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0)); for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) T[i][j] = same(W[i], a[j]) ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]); const hit = new Set(); for (let i = 0, j = 0; i < m && j < n;) if (same(W[i], a[j])) { hit.add(i); i++; j++; } else T[i + 1][j] >= T[i][j + 1] ? i++ : j++; return hit; };
+      const typed = () => { const v = $('#di').value; return words(v); };
+      $('#dh').onclick = () => { if (gap) { const e = $$('[data-h]').find(x => !same(x.value, W[+x.dataset.h])); if (e) { const x = bare(W[+e.dataset.h]), n = x.startsWith(e.value.toLowerCase()) ? e.value.length : 0; e.value = x.slice(0, n + 1); e.focus(); } } else { const h = match(typed()), i = W.findIndex((_, j) => !h.has(j)); $('#lmsg').textContent = i < 0 ? 'Đủ từ rồi, bấm Check nhé.' : `Từ thứ ${i + 1} bắt đầu bằng “${bare(W[i])[0]}”, dài ${bare(W[i]).length} chữ.`; } };
+      $('#dc').onclick = () => {
+        const hit = gap ? new Set(W.map((_, i) => i).filter(i => !holes.has(i) || same($(`[data-h="${i}"]`).value, W[i]))) : match(typed()), total = gap ? holes.size : W.length, right = gap ? [...holes].filter(i => hit.has(i)).length : hit.size;
+        if (!checked && !(gap ? $$('[data-h]').some(x => x.value.trim()) : $('#di').value.trim())) return toast('Nghe rồi gõ thử vài từ nhé');
+        const p = Math.round(right / total * 100), fresh = D[k] == null; D[k] = Math.max(D[k] || 0, p); save(); checked = true;
+        $('#dr').innerHTML = `<p class="dline">${W.map((x, i) => gap && !holes.has(i) ? esc(x) : `<span class="mark" style="--hl:${hit.has(i) ? '#C4D1BC' : '#F3B7AB'}">${esc(x)}</span>`).join(' ').replace(/-<\/span> /g, '-</span>')}</p><p class="hand">${right === total ? 'every word, well done!' : `${right} of ${total} words caught. pink ones slipped away`}</p>`;
+        const g = $(`[data-n="${k}"]`); g.className = D[k] >= 80 ? 'ok' : 'mid'; sum(); if (fresh && Object.keys(D).length % 5 === 0) done('listening');
+      };
+      const enter = e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); if (checked) return $('#dn').click(); if (gap) { const xs = $$('[data-h]'), n = xs.indexOf(e.target); if (n >= 0 && n < xs.length - 1) return xs[n + 1].focus(); } $('#dc').click(); };
+      if (gap) $$('[data-h]').forEach(x => { x.onkeydown = enter; x.oninput = () => checked = false; }); else { $('#di').onkeydown = enter; $('#di').oninput = () => checked = false; }
+      if (auto) { (gap ? $('[data-h]') : $('#di')).focus({ preventScroll: true }); play(rate); }
     }; one();
   };
   draw();
@@ -425,5 +459,5 @@ $$('#nav a').forEach(a => a.hash === '#' + p ? a.setAttribute('aria-current', 'p
   await PAGES[p](...args); markNav(); if (e) { scrollTo(0, 0); app.focus({ preventScroll: true }); }
 }
 const boot = async () => { await Rec.load(); addEventListener('hashchange', route); addEventListener('resize', markNav); chip(); await route(); };
-return { $, $$, esc, app, S, SK, DAY, dayKey, shuffle, norm, save, done, toast, chip, lead, quiz, countdown, mmss, stopAll, speak, canTalk, inspect, Rec, AIx, PAGES, spend, coins, hash, files, parseWords, qOk, store, boot, isTicking: () => !!ticking };
+return { $, $$, esc, app, S, SK, DAY, dayKey, shuffle, norm, save, done, toast, chip, lead, quiz, countdown, mmss, stopAll, speak, canTalk, inspect, Rec, AIx, PAGES, spend, coins, hash, files, parseWords, qOk, store, TESTS, boot, isTicking: () => !!ticking };
 })();
