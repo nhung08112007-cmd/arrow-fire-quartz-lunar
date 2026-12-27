@@ -186,10 +186,11 @@ async function reading(want) {
   const all = [...READING, ...packs('reading'), ...mine];
   { const w = all.findIndex(x => x.id === want); if (w >= 0) { S.last.reading = w; save(); } }
   const draw = () => {
-    const i = curOf('reading', all.length), r = all[i], hl = new Set(S.hl[r.id] || []); let n = 0;
-    app.innerHTML = lead('reading', 'Chạm vào từ trong bài để xem nghĩa, nghe, tô màu hoặc cất vào hũ từ. Làm xong bấm “Check answers” để xem giải thích.') + `<div class="wrap">${picker('reading', all.map(x => ({ title: x.title, sub: x.sub || [x.level, bestOf(x.id)].filter(Boolean).join(', ') })), i)}
-    <div class="work"><article class="card passage ${r.set ? 'tall' : ''}"><div class="sec-h" style="margin:0"><h2><span class="mark" style="--hl:#C4D1BC">${esc(r.title)}</span></h2><span class="row"><span class="clock" id="clk">${mmss((r.min || 15) * 60)}</span><button class="btn" id="tm">Start timer</button></span></div>
-      ${r.text.map(p => { const m = p.match(/^([A-H]) (?=[A-Z“"])/); return `<p>${m && r.qs.length ? `<b>${m[1]}</b>` : ''}${esc(m && r.qs.length ? p.slice(2) : p).split(/(\s+)/).map(w => /\S/.test(w) ? `<w data-n="${n}" class="${hl.has(n++) ? 'hl' : ''}">${w}</w>` : w).join('')}</p>`; }).join('')}
+    const i = curOf('reading', all.length), r = all[i], hl = new Set(S.hl[r.id] || []), abc = r.qs.length && /^A (?=[A-Z“"])/.test(r.text[0]); let n = 0;
+    app.innerHTML = lead('reading', 'Chạm vào từ trong bài để xem nghĩa, nghe, tô màu hoặc cất vào hũ từ. Làm xong bấm “Check answers” để xem giải thích.') + `<div class="wrap">${picker('reading', all.map(x => ({ title: x.title, sub: x.sub || [x.level, x.cr && 'band 8', bestOf(x.id)].filter(Boolean).join(', ') })), i)}
+    <p class="row" style="margin:0 0 18px"><a class="btn sage" href="#paste">Paste an article (NYT, Aeon, The Economist…)</a></p>
+    <div class="work"><article class="card passage ${r.set ? 'tall' : ''}"><div class="sec-h" style="margin:0"><h2><span class="mark" style="--hl:#C4D1BC">${esc(r.cr?.t || r.title)}</span></h2><span class="row"><span class="clock" id="clk">${mmss((r.min || 15) * 60)}</span><button class="btn" id="tm">Start timer</button></span></div>
+      ${cred(r.cr)}${r.text.map(p => { if (p.startsWith('## ')) return `<h3 class="subh">${esc(p.slice(3))}</h3>`; const m = abc && p.match(/^([A-H]) (?=[A-Z“"])/); return `<p>${m ? `<b>${m[1]}</b>` : ''}${esc(m ? p.slice(2) : p).split(/(\s+)/).map(w => /\S/.test(w) ? `<w data-n="${n}" class="${hl.has(n++) ? 'hl' : ''}">${w}</w>` : w).join('')}</p>`; }).join('')}
       <p style="padding:0"><button class="btn" id="clr">Clear highlights</button></p></article>
       <section class="card dots"><h2>Questions</h2><div id="qz">${r.qs.length ? '' : '<p style="margin-top:12px">Bài này chưa có câu hỏi. Bạn vẫn có thể đọc, tô từ và bấm giờ. Gửi tài liệu cho Claude nếu muốn soạn câu hỏi kèm theo nhé.</p><p style="margin-top:14px"><button class="btn go" id="rd">Mark as read</button></p>'}</div></section></div></div>`;
     onPick('reading', draw);
@@ -200,6 +201,9 @@ async function reading(want) {
   }; draw();
 }
 
+/* ---------- nguồn bài thật: tác giả, giấy phép, ảnh đếm lượt xem ---------- */
+const cred = c => !c ? '' : `<div class="cred"><b>${esc(c.by)}</b><br>${c.lic ? 'Republished from' : 'Audio:'} <a href="${esc(c.home)}" target="_blank" rel="noopener">${esc(c.from)}</a>${c.lic ? ` under a <a href="${esc(c.licu)}" target="_blank" rel="noopener">${esc(c.lic)} licence</a>` : ''}, ${esc(c.when)}. <a href="${esc(c.url)}" target="_blank" rel="noopener">${c.lic ? 'Read the original article' : esc(c.t)}</a>. <span lang="vi">${esc(c.note)}</span>${c.px ? `<img src="${esc(c.px)}" alt="" width="1" height="1" style="border:0;position:absolute;opacity:0" referrerpolicy="no-referrer-when-downgrade">` : ''}</div>`;
+
 /* ---------- Listening ---------- */
 async function listening(want) {
   const mine = (await files()).filter(f => f.kind === 'audio').map(f => ({ id: 'u' + f.id, title: f.name.replace(/\.\w+$/, ''), sub: 'my audio', file: f, qs: [] }));
@@ -209,17 +213,28 @@ async function listening(want) {
   const novoice = () => { $('#lmsg').textContent = 'Trình duyệt này không phát được giọng đọc. Thử Chrome, Edge hoặc Safari, hoặc mở lời thoại để tự đọc.'; };
   const draw = () => {
     const i = curOf('listening', all.length), r = all[i];
-    app.innerHTML = lead('listening', 'Đọc câu hỏi trước, rồi mới bấm nghe. Bài mẫu dùng giọng đọc của trình duyệt; bạn có thể thêm mp3 thật ở mục My materials.') + `<div class="wrap">${picker('listening', all.map(x => ({ title: x.title, sub: x.sub || [x.part, bestOf(x.id)].filter(Boolean).join(', ') })), i)}<div class="work" id="lw"></div></div>`;
+    app.innerHTML = lead('listening', 'Đọc câu hỏi trước, rồi mới bấm nghe. Đề 3 là giọng người thật, tốc độ thật; các bài còn lại dùng giọng đọc của trình duyệt. Bạn có thể thêm mp3 ở mục My materials.') + `<div class="wrap">${picker('listening', all.map(x => ({ title: x.title, sub: x.sub || [x.part, x.audio && 'band 8', bestOf(x.id)].filter(Boolean).join(', ') })), i)}<div class="work" id="lw"></div></div>`;
     onPick('listening', draw); const w = $('#lw');
     if (r.dict) return dict(w);
     if (r.file) {
       w.innerHTML = `<section class="card"><h2>${esc(r.title)}</h2><audio controls src="${URL.createObjectURL(r.file.blob)}"></audio><p class="mute small" style="margin-top:12px">Tua lại đoạn khó, chép lại, rồi so với lời thoại.</p></section><section class="card dots"><h2>My notes</h2><textarea class="sheet" id="lnote" aria-label="Listening notes" style="margin-top:12px">${esc(S.drafts[r.id] || '')}</textarea><p style="margin-top:14px"><button class="btn go" id="ld">Done listening</button></p></section>`;
       $('#lnote').oninput = e => { S.drafts[r.id] = e.target.value; save(); }; $('#ld').onclick = () => { done('listening'); toast('Good ears!'); }; return;
     }
+    const script = `<details class="card script" id="scr" style="margin:0"><summary>Transcript (peek after you finish)</summary>${r.lines.map((l, j) => `<p data-l="${j}"><b>${esc(r.who?.[l[0]] || (l[0] === 'A' ? 'Woman' : 'Speaker'))}:</b> ${esc(l[1])}</p>`).join('')}</details>`;
+    if (r.audio) {
+      w.innerHTML = `<section class="stack"><div class="card"><h2><span class="mark">${esc(r.title)}</span></h2><p style="margin:12px 0">${esc(r.intro)}</p><audio id="au" controls preload="metadata" src="${esc(r.audio)}"></audio>
+        <div class="row" style="margin-top:14px"><button class="btn warm" id="once">Exam style: play once</button>${rates}</div><p id="lmsg" class="small" role="status" style="margin-top:10px">Dài ${mmss(r.sec)}. Lần đầu nên nghe một mạch ở 1×, không tua, rồi mới nghe lại từng đoạn.</p>${cred(r.cr)}</div>${script}</section>
+        <section class="card dots"><h2>Questions</h2><div id="qz"></div></section>`;
+      const au = $('#au'), on = $('#once'), end = () => { au.controls = true; on.disabled = false; on.textContent = 'Exam style: play once'; };
+      on.onclick = () => { au.controls = false; au.currentTime = 0; au.playbackRate = rate = 1; $('#rate').value = '1'; on.disabled = true; on.textContent = 'Playing, no pausing~'; au.play().catch(end); };
+      au.onended = () => { if (on.disabled) toast('That was it. Check your answers~'); end(); }; $('#rate').onchange = e => { if (on.disabled) { e.target.value = '1'; return; } au.playbackRate = rate = +e.target.value; };
+      au.onerror = () => { end(); on.disabled = true; $('#lmsg').textContent = 'Không tải được audio ở đây. Mở bản gốc của NASA ở link bên dưới, hoặc thử lại trong app.'; };
+      quiz($('#qz'), r.id, r.qs, 'listening', c => { if (c) $('#scr').open = true; }); return;
+    }
     let pos = 0, playing = false;
     w.innerHTML = `<section class="stack"><div class="card"><h2><span class="mark">${esc(r.title)}</span></h2><p style="margin:12px 0">${esc(r.intro)}</p><div class="bar" style="--c:#E8A87C"><i id="lp" style="width:0"></i></div>
       <div class="row" style="margin-top:16px"><button class="btn warm" id="play">Play</button><button class="btn" id="back">Back one line</button>${rates}</div><p id="lmsg" class="small" role="status" style="margin-top:10px"></p></div>
-      <details class="card script" id="scr" style="margin:0"><summary>Transcript (peek after you finish)</summary>${r.lines.map((l, j) => `<p data-l="${j}"><b>${esc(r.who?.[l[0]] || (l[0] === 'A' ? 'Woman' : 'Speaker'))}:</b> ${esc(l[1])}</p>`).join('')}</details></section>
+      ${script}</section>
       <section class="card dots"><h2>Questions</h2><div id="qz"></div></section>`;
     const show = () => { if (!$('#play')) return; $('#play').textContent = playing ? 'Pause' : pos ? 'Continue' : 'Play'; $('#lp').style.width = pos / r.lines.length * 100 + '%'; $$('[data-l]').forEach(p => p.classList.toggle('on', playing && +p.dataset.l === pos)); };
     const run = async () => { if (!canTalk) return novoice(); const my = ++talk; speechSynthesis.cancel(); playing = true; if (pos >= r.lines.length) pos = 0; show();
@@ -362,7 +377,7 @@ const files = async () => { try { return FILES = await store('readonly', s => s.
 const packs = m => FILES.filter(f => f.kind === 'pack' && f.pack.module === m).flatMap(f => f.pack.items.map((x, i) => ({ ...x, id: `p${f.id}-${i}`, sub: x.sub || 'my pack' })));
 function parseWords(t) { return t.replace(/^\uFEFF/, '').split(/\r?\n/).map(l => { const s = l.includes('\t') ? l.split('\t') : (l.match(/("([^"]|"")*"|[^,;]*)([,;]|$)/g) || []).map(x => x.replace(/[,;]$/, '').replace(/^"|"$/g, '').replace(/""/g, '"')); return { word: (s[0] || '').trim(), meaning: (s[1] || '').trim(), examples: s[2]?.trim() ? [{ s: s[2].trim() }] : [] }; }).filter(c => c.word && c.meaning && !/^(word|từ)$/i.test(c.word)); }
 const str = x => typeof x === 'string' && x.trim() !== '', strs = x => Array.isArray(x) && x.every(str);
-const qOk = q => q && str(q.q) && (q.t === 'mcq' ? strs(q.o) && Number.isInteger(q.a) && q.a >= 0 && q.a < q.o.length : q.t === 'tfng' ? ['T', 'F', 'NG'].includes(q.a) : q.t === 'gap' ? strs(q.a) && q.a.length > 0 && q.q.includes('___') : q.t === 'order' && str(q.words));
+const qOk = q => q && str(q.q) && (q.t === 'mcq' || q.t === 'match' ? strs(q.o) && Number.isInteger(q.a) && q.a >= 0 && q.a < q.o.length : q.t === 'tfng' ? ['T', 'F', 'NG'].includes(q.a) : q.t === 'gap' ? strs(q.a) && q.a.length > 0 && q.q.includes('___') : q.t === 'order' && str(q.words));
 const qsOk = x => Array.isArray(x.qs) && x.qs.length > 0 && x.qs.every(qOk);
 const OKPACK = {
   reading: x => str(x.title) && strs(x.text) && qsOk(x), listening: x => str(x.title) && Array.isArray(x.lines) && x.lines.length > 0 && x.lines.every(l => strs(l) && l.length === 2) && qsOk(x),
@@ -410,5 +425,5 @@ $$('#nav a').forEach(a => a.hash === '#' + p ? a.setAttribute('aria-current', 'p
   await PAGES[p](...args); markNav(); if (e) { scrollTo(0, 0); app.focus({ preventScroll: true }); }
 }
 const boot = async () => { await Rec.load(); addEventListener('hashchange', route); addEventListener('resize', markNav); chip(); await route(); };
-return { $, $$, esc, app, S, SK, DAY, dayKey, shuffle, norm, save, done, toast, chip, lead, quiz, countdown, mmss, stopAll, speak, canTalk, inspect, Rec, AIx, PAGES, spend, coins, hash, files, parseWords, qOk, boot, isTicking: () => !!ticking };
+return { $, $$, esc, app, S, SK, DAY, dayKey, shuffle, norm, save, done, toast, chip, lead, quiz, countdown, mmss, stopAll, speak, canTalk, inspect, Rec, AIx, PAGES, spend, coins, hash, files, parseWords, qOk, store, boot, isTicking: () => !!ticking };
 })();

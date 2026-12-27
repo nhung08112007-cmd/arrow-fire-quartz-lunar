@@ -28,6 +28,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const u = new URL(req.url);
+  if (u.pathname.endsWith('.mp3')) return; // audio tải từng khúc (Range), để trình duyệt tự lo
   if (u.origin === self.location.origin) {
     e.respondWith((async () => {
       // trang chính: luôn hỏi lại máy chủ, không dùng bộ nhớ đệm HTTP (nếu không, bản mới bị trễ tới 10 phút)
