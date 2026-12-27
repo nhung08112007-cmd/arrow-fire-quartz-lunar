@@ -231,18 +231,13 @@ const Lang = {
   home(view) {
     const courses = Store.list('courses');
     view.innerHTML = `
-    ${Heads.html({ id: 'lang', title: 'Lớp học của thầy Ếch Kính', text: 'Mỗi ngôn ngữ là một lớp, chia theo sách, bài, phần. Có thẻ từ, ôn ngắt quãng, nghe chép, trò chơi và gia sư AI.', acts: '<button class="btn pri big" id="addCourse">＋ Mở lớp ngôn ngữ mới</button><button class="btn big" id="addPack">📚 Thư viện giáo trình</button><a class="btn big" href="#/ngoai-ngu/giao-trinh">📘 Học theo giáo trình</a>' })}
+    ${Heads.html({ id: 'lang', title: 'Lớp học của thầy Ếch Kính', text: 'Học theo khoá, theo giáo trình, rồi chơi game cho nhớ từ.', acts: '<button class="btn big" id="addPack">📚 Thư viện giáo trình</button><a class="btn big" href="#/ngoai-ngu/giao-trinh">📘 Học theo giáo trình</a>' })}
     <div class="page lang-home">
       ${Games.section()}
-      <section class="lang-sec"><h2>🏫 Lớp học</h2><div class="course-grid">${courses.map(c => {
-        const cs = Store.list('cards').filter(x => x.courseId === c.id); const due = cs.filter(x => x.seen && (x.due || 0) <= Date.now()).length;
-        return `<a class="course-card" href="#/ngoai-ngu/${c.id}" style="--cc:${c.color}">
-          <span class="cc-flag">${Art.badge(c.flag)}</span><h3>${esc(c.name)}</h3>
-          <div class="cc-stats"><span>🃏 ${cs.length} thẻ</span><span class="${due ? 'hot' : ''}">⏰ ${due} đến hạn</span><span>📚 ${Store.list('tbooks').filter(b => b.courseId === c.id).length} sách</span></div>
-          <div class="cc-bar"><i style="width:${cs.length ? cs.filter(x => SRS.state(x) === 'mature').length / cs.length * 100 : 0}%"></i></div>
-          <span class="cc-cre">${Art.creature(['prof', 'fish', 'note', 'booky', 'tomato'][hashStr(c.id) % 5], { size: 104, mood: 'joy' })}</span>
-        </a>`;
-      }).join('')}${courses.length ? '' : `<div class="empty big">${Art.creature('prof', { size: 110 })}<p>Chưa có lớp nào. Mở lớp đầu tiên nhé!</p></div>`}</div></section>
+      <nav class="deck-row" aria-label="Thẻ từ riêng"><b>🃏 Thẻ từ của tôi</b>${courses.map(c => {
+        const due = Store.list('cards').filter(x => x.courseId === c.id && x.seen && (x.due || 0) <= Date.now()).length;
+        return `<a href="#/ngoai-ngu/${c.id}">${esc(c.name)}${due ? ` <i>${due} đến hạn</i>` : ''}</a>`;
+      }).join('')}<button id="addCourse">＋ Thêm ngôn ngữ</button></nav>
     </div>`;
     $('#addCourse').onclick = () => this.courseForm();
     $('#addPack').onclick = () => Packs.open();

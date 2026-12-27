@@ -157,3 +157,12 @@ body[data-theme="night"] .atlas .wmap > g[clip-path] { opacity: .3; }
 }
 body[data-theme="night"] .phead-art { filter: brightness(.86); }
 body[data-theme="night"] .atlas .map-side h3:not([style]) { color: var(--text); }
+
+/* Ngoại ngữ: thẻ từ riêng, một dòng nhỏ cuối trang */
+.deck-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 34px; padding-top: 18px; border-top: 2px dashed color-mix(in srgb, var(--text) 22%, transparent); font-size: 16px; }
+.deck-row b { font-family: var(--fh); margin-right: 4px; }
+.deck-row a, .deck-row button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 4px 14px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--text); font: 600 16px var(--fb); text-decoration: none; cursor: pointer; }
+.deck-row a:hover, .deck-row button:hover { background: #ffe14d; color: #2a2346; }
+.deck-row i { font-style: normal; font-size: 14px; color: #c9306f; } .deck-row a:hover i { color: #2a2346; }
+.deck-row button { border-style: dashed; background: none; }
+body[data-theme="night"] .deck-row i { color: #ff9fd0; } body[data-theme="night"] .deck-row a:hover i { color: #2a2346; }
