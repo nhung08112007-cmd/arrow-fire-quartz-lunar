@@ -286,3 +286,11 @@ Trang riêng `panda/index.html`, vào từ `Lang.pandaCard`. Phong cách màu n�
   - Sách bài tập: `lesson.wb.sec = [{ k, T, a, bank, it:[{ n, s, o, p, w, im, a, tr, t, self, key }] }]`, `k` là `tab|pics|mcq|match|fill|mcqp|comp|han|sent|warm`, `T` là đề thi thử (chỉ chấm sau khi nộp), `im`/`bank` dạng `@khoá` trỏ vào ảnh cắt trong `pack`. Câu trả lời ở `S.wb[id].a[n]`.
   - Chữ, bản dịch, đáp án, khúc băng của sách chỉ nằm trong bản riêng tư.
 - `hanzi.js`, `strokes.js` sinh bằng `tools/panda/build-hanzi.js`; thử bộ đọc: `node tools/panda/test-parser.js`. Sửa tệp thì nâng `?v=` ở `panda/index.html`.
+
+## Văn học phương Đông (`phuongdong/`)
+
+Trang ôn thi riêng, chạy độc lập: lý thuyết, tự luận, phân tích văn bản, thi thử. Phạm vi chỉ gồm bốn chủ điểm trong đề cương người dùng gửi (không có Tagore).
+
+- `de.js` đề, dàn ý, mã khối dẫn chứng (`chủ điểm.mục.khối`); `vanban.js` văn bản và gợi ý; `mau.js` bài mẫu; `art.js` tranh; `app.js` giao diện.
+- `rieng/ly-thuyet.js` (toàn văn đề cương và trích bản Narayan) **không đưa lên repo**, đã chặn trong `.gitignore`. Bản đủ nằm trong artifact riêng tư của người dùng. Thiếu tệp này trang vẫn chạy và hiện thông báo.
+- Bài viết lưu ở localStorage `phuongdong-v1`. Nút “Nhờ Claude chấm bài” chỉ hiện trong artifact (khả năng `sample`).
