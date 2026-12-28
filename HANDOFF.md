@@ -286,3 +286,11 @@ Trang riêng `panda/index.html`, vào từ `Lang.pandaCard`. Phong cách màu n�
   - Sách bài tập: `lesson.wb.sec = [{ k, T, a, bank, it:[{ n, s, o, p, w, im, a, tr, t, self, key }] }]`, `k` là `tab|pics|mcq|match|fill|mcqp|comp|han|sent|warm`, `T` là đề thi thử (chỉ chấm sau khi nộp), `im`/`bank` dạng `@khoá` trỏ vào ảnh cắt trong `pack`. Câu trả lời ở `S.wb[id].a[n]`.
   - Chữ, bản dịch, đáp án, khúc băng của sách chỉ nằm trong bản riêng tư.
 - `hanzi.js`, `strokes.js` sinh bằng `tools/panda/build-hanzi.js`; thử bộ đọc: `node tools/panda/test-parser.js`. Sửa tệp thì nâng `?v=` ở `panda/index.html`.
+
+## Briarwood Folio (thư mục `briarwood/`): game trinh thám dạy tiếng Anh B2–C2
+
+Trang riêng, chưa gắn thẻ vào khu Ngoại ngữ. React + Tailwind, có bước dựng: **sửa trong `tools/briarwood/src/`, không sửa tay `briarwood/`**.
+- Dựng: `cd tools/briarwood && npm ci && npm run build`. Thử: `npm test` (kiểm tra kịch bản rồi tự chơi hết vụ ở khổ máy tính và điện thoại; thêm tên thư mục để lưu ảnh chụp).
+- `src/data/words.js` 26 từ; `src/data/case.js` toàn bộ kịch bản. `[từ]` hoặc `[chữ hiện|id]` là từ gạch chân, `*…*` là lời dẫn in nghiêng.
+- `src/art/`: `kit.jsx` đồ vẽ chung, `people.jsx` nhân vật, `estate.jsx` bản đồ 1800×1200 (không được có chữ trên bản đồ), `closeups.jsx` tranh cận cảnh vật chứng.
+- Lưu ở localStorage `briarwood-vol01`; ảnh bản đồ riêng của người chơi ở IndexedDB `briarwood`.
