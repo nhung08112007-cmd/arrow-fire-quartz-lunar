@@ -36,7 +36,7 @@ function home(){
  app.innerHTML=`<div class="scene">${[0,1,2,3].map(i=>`<a href="#lt-${i+1}-1">${ART(i)}<b>${CD[i]}</b><span>${sub[i]}</span></a>`).join('')}</div>
  <div class="wrap"><h1>Bốn chủ điểm, ba việc: đọc, viết, phân tích</h1><p class="read">Phạm vi là đúng đề cương bạn gửi. Đề năm ngoái chỉ dùng để biết dạng câu hỏi của hệ CLC: câu 1 hỏi lý thuyết, câu 2 đưa văn bản để phân tích theo thể loại.</p>
  <div class="three">${card('lt','Lý thuyết','Toàn văn đề cương, chia theo mục, có tìm kiếm và che từ khoá.',ok,n)}${card('de','Tự luận','Đề có dàn ý, dẫn chứng lấy nguyên văn từ đề cương, lỗi hay gặp.',wd,DE.length)}${card('vb','Phân tích văn bản','Đi từng bước theo thể loại, rồi viết bài hoàn chỉnh.',wv,VB.length)}</div>
- <div class="row"><a class="btn main" href="#thi">Thi thử hai câu</a><a class="btn" href="#nguon">Về nguồn</a></div></div>`}
+ <div class="row"><a class="btn main" href="#thi">Thi thử hai câu</a><a class="btn" href="#luat">Sơ đồ niêm luật</a><a class="btn" href="#nguon">Về nguồn</a></div></div>`}
 /* ---- lý thuyết ---- */
 function lt(c,s,i){
  if(!LT){app.innerHTML=`<div class="wrap"><h1>Lý thuyết</h1>${thieu}</div>`;return}
@@ -48,10 +48,11 @@ function lt(c,s,i){
  <article><select class="pick" id="pick" aria-label="Chọn mục">${LT.map((p,a)=>`<optgroup label="${CD[a]}">${p.s.map((x,b)=>`<option value="lt-${a+1}-${b+1}" ${a+1===c&&b+1===s?'selected':''}>${x.t}</option>`).join('')}</optgroup>`).join('')}</select>
  <span class="tag">${CD[c-1]}</span> <span class="pg">Đề cương tr. ${sec.b[0].pg}–${sec.b.at(-1).pg}</span><h1>${sec.t}</h1>
  <div class="row"><button class="btn" id="che" aria-pressed="${document.body.classList.contains('che')}">Che từ khoá</button><button class="btn" id="to" aria-pressed="${!!S.big}">Chữ to</button></div>
- ${sec.b.map((b,k)=>blk(b,id+'.'+k)).join('')}
+ ${sec.b.map((b,k)=>(id==='1.2'&&k===16?'<h3>Sơ đồ niêm luật</h3><div id="nl"></div>':'')+blk(b,id+'.'+k)).join('')}
  <div class="row"><button class="btn main" id="ok">${S.ok[id]?'Đã học xong, bỏ đánh dấu':'Đánh dấu đã học'}</button></div>
  ${de.length?`<h2>Đề dùng mục này</h2><div class="items">${de.map(deCard).join('')}</div>`:''}
  <div class="row" style="margin-top:28px">${lnk(pv,'Trước')}${lnk(nx,'Tiếp')}</div></article></div>`;
+ if($('#nl'))LUAT.mount($('#nl'));
  $('#pick').onchange=e=>location.hash=e.target.value;
  $('#che').onclick=e=>{const o=document.body.classList.toggle('che');e.target.setAttribute('aria-pressed',o);$$('b.mo').forEach(b=>b.classList.remove('mo'))};
  $('#to').onclick=e=>{S.big=S.big?0:1;save();document.body.classList.toggle('to',!!S.big);e.target.setAttribute('aria-pressed',!!S.big)};
@@ -115,7 +116,7 @@ function vb(id){
  const v=VB.find(x=>x.id===id);
  if(!v){app.innerHTML=`<div class="wrap"><h1>Phân tích văn bản</h1><p class="read">“Trong đề cương” là các bài đã có phân tích sẵn để đối chiếu. “Luyện thêm” là bài, đoạn của chính những tác giả, tác phẩm mà đề cương nhắc tới, có gợi ý từng bước.</p>${Object.entries(TL).map(([k,t])=>`<h2>${t.t}</h2><p class="pg">${t.s.join(' → ')}</p><div class="items">${VB.filter(x=>x.tl===k).sort((a,b)=>!!b.r-!!a.r).map(vbCard).join('')}</div>`).join('')}</div>`;return}
  const t=TL[v.tl],L=VB.filter(x=>x.tl===v.tl),nx=L[(L.indexOf(v)+1)%L.length];
- app.innerHTML=`<div class="wrap"><a href="#vb">Tất cả văn bản</a><h1>${v.t}</h1><p>${v.a}</p><p><b>${v.q}</b></p><div class="two"><div>${vbText(v)}<p class="pg">${nguonVb(v)}</p>
+ app.innerHTML=`<div class="wrap"><a href="#vb">Tất cả văn bản</a><h1>${v.t}</h1><p>${v.a}</p><p><b>${v.q}</b></p><div class="two"><div>${vbText(v)}<p class="pg">${nguonVb(v)}</p>${LUAT.theoGoc(v.goc)?`<div class="row"><a class="btn" href="#luat-${LUAT.theoGoc(v.goc)}">Xem sơ đồ niêm luật bài này</a></div>`:''}
  <h2>Đi từng bước</h2>${t.s.map((s,i)=>{const b=v.b?.[i],k=id+'-'+i;return`<div class="y"><h3>${b?b[0]:s}</h3>${b?`<p>${b[1]}</p>`:''}<textarea class="s" data-step="${k}" id="s-${k}" aria-label="${s}" placeholder="Ghi nhanh ý của bạn">${esc(S.step[k]||'')}</textarea>${b?`<button class="btn" data-hint="1">Xem gợi ý</button><div class="hint" hidden>${b[2]}</div>`:''}</div>`}).join('')}</div>
  <div><h2 style="margin-top:0">Viết thành bài</h2>${viet(id,60)}
  ${v.r?`<details><summary>Phân tích trong đề cương <span class="pg">(${pgs(range(v.r))})</span></summary>${blks(range(v.r))}</details>`:''}${v.lk?`<details><summary>Đề cương nói gì liên quan <span class="pg">(${pgs(v.lk)})</span></summary>${blks(v.lk)}</details>`:''}${maub(id)}${cham(id)}<div class="row">${link(t.m)}</div></div></div><div class="row"><a class="btn" href="#vb-${nx.id}">Bài tiếp: ${nx.t}</a></div></div>`;dem(id);aiBtn()}
@@ -126,11 +127,12 @@ function thi(a,b){
  app.innerHTML=`<div class="wrap"><h1>Thi thử</h1><p class="read">Theo dạng đề CLC: câu 1 lý thuyết, câu 2 phân tích văn bản theo thể loại. Trang rút hai câu ở hai chủ điểm khác nhau.</p><div class="row"><button class="btn main" id="rut">${d?'Rút đề khác':'Rút đề'}</button>${d&&v?`<label for="ph">Thời gian</label><select id="ph" class="btn">${[90,120,150].map(m=>`<option value="${m}" ${m===120?'selected':''}>${m} phút</option>`).join('')}</select><button class="btn" id="go">Bắt đầu tính giờ</button><span class="st" id="clk" role="timer"></span>`:''}</div>
  ${d&&v?`<h2>Câu 1</h2><p class="q">${d.q}</p>${viet(d.id)}<h2>Câu 2</h2><p class="q">${v.q}</p>${vbText(v)}${viet(v.id)}<h2>Làm xong thì đối chiếu</h2><div class="row"><a class="btn" href="#de-${d.id}">Dàn ý và chấm câu 1</a><a class="btn" href="#vb-${v.id}">Gợi ý và chấm câu 2</a></div>`:''}</div>`;
  $('#rut').onclick=rut;if(d&&v){dem(d.id);dem(v.id);$('#go').onclick=()=>run(+$('#ph').value,$('#clk'))}}
-function nguon(){app.innerHTML=`<div class="wrap read"><h1>Về nguồn</h1><h3>Từ đề cương của bạn</h3><p>Toàn bộ khu Lý thuyết và mọi khung dẫn chứng là nguyên văn đề cương 97 trang, chỉ sắp lại theo mục. Số trang ghi cạnh mỗi mục là trang trong tệp PDF.</p><h3>Trang tự soạn</h3><p>Đề luyện, dàn ý, gợi ý từng bước, bài mẫu, tiêu chí tự chấm. Các gợi ý ở phần “Luyện thêm” không có trong đề cương, nên khi viết hãy coi đó là một cách đọc.</p><h3>Văn bản</h3><p>Trích đoạn Tam quốc và Tây du dịch từ nguyên văn chữ Hán của Project Gutenberg. Ba đoạn Ramayana lấy từ bản Narayan bạn gửi. Thơ và haiku là nguyên văn cổ, dịch nghĩa của trang.</p><h3>Đề năm ngoái</h3><p>Hai câu về Tây du kí và Tam quốc được giữ vì vẫn trong phạm vi. Hai câu về Tagore đã bỏ.</p><h3>Bài viết của bạn</h3><p>Lưu trong trình duyệt này, không đồng bộ sang máy khác. Muốn giữ chắc thì bấm “Chép bài”. Khi bấm “Nhờ Claude chấm bài”, bài viết và đề được gửi cho Claude.</p></div>`}
+function nguon(){app.innerHTML=`<div class="wrap read"><h1>Về nguồn</h1><h3>Từ đề cương của bạn</h3><p>Toàn bộ khu Lý thuyết và mọi khung dẫn chứng là nguyên văn đề cương 97 trang, chỉ sắp lại theo mục. Số trang ghi cạnh mỗi mục là trang trong tệp PDF.</p><h3>Trang tự soạn</h3><p>Đề luyện, dàn ý, gợi ý từng bước, bài mẫu, tiêu chí tự chấm, sơ đồ niêm luật (quy tắc theo đề cương; phần xét từng bài, trừ Thu hứng và Hoàng Hạc lâu, do trang tính). Các gợi ý ở phần “Luyện thêm” không có trong đề cương, nên khi viết hãy coi đó là một cách đọc.</p><h3>Văn bản</h3><p>Trích đoạn Tam quốc và Tây du dịch từ nguyên văn chữ Hán của Project Gutenberg. Ba đoạn Ramayana lấy từ bản Narayan bạn gửi. Thơ và haiku là nguyên văn cổ, dịch nghĩa của trang.</p><h3>Đề năm ngoái</h3><p>Hai câu về Tây du kí và Tam quốc được giữ vì vẫn trong phạm vi. Hai câu về Tagore đã bỏ.</p><h3>Bài viết của bạn</h3><p>Lưu trong trình duyệt này, không đồng bộ sang máy khác. Muốn giữ chắc thì bấm “Chép bài”. Khi bấm “Nhờ Claude chấm bài”, bài viết và đề được gửi cho Claude.</p></div>`}
+function luat(id){app.innerHTML=`<div class="wrap"><h1>Sơ đồ niêm luật</h1><p class="read">Chọn bài, rồi bấm từng lớp để thấy nó nằm ở chữ nào. Bấm “Tự điền bằng trắc” để thử lại từ đầu.</p><div id="nl"></div>${LT?`<div class="row">${link('1.2')}</div>`:''}</div>`;LUAT.mount($('#nl'),id)}
 /* ---- đường dẫn ---- */
 function go(){
  clearInterval(clock);const h=decodeURIComponent(location.hash.slice(1)||'home'),p=h.split('-');let stay;
- if(p[0]==='lt')stay=lt(+p[1]||0,+p[2]||0,p[3]!=null?+p[3]:null);else if(p[0]==='de')de(p[1]);else if(p[0]==='vb')vb(p[1]);else if(p[0]==='thi')thi(p[1],p[2]);else if(p[0]==='tim')tim(h.slice(4));else if(p[0]==='nguon')nguon();else home();
+ if(p[0]==='lt')stay=lt(+p[1]||0,+p[2]||0,p[3]!=null?+p[3]:null);else if(p[0]==='de')de(p[1]);else if(p[0]==='vb')vb(p[1]);else if(p[0]==='thi')thi(p[1],p[2]);else if(p[0]==='tim')tim(h.slice(4));else if(p[0]==='luat')luat(p[1]);else if(p[0]==='nguon')nguon();else home();
  $$('.top nav a').forEach(a=>a.hash==='#'+p[0]?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(!stay)scrollTo(0,0)}
 document.body.classList.toggle('to',!!S.big);addEventListener('hashchange',go);go();
