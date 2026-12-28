@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { GROUPS, WORDS } from '../data/words.js';
+import META from '@case/meta.js';
+import { GROUPS, WORDS } from '@case/words.js';
 import { useGame, count } from '../store.jsx';
 import { Icon, Flag } from '../art/icons.jsx';
-import { StormPiece, Vista } from '../art/estate.jsx';
+import { StormPiece, Vista } from '@case/estate.jsx';
 import { Badge, Say } from './Rich.jsx';
 
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -58,9 +59,9 @@ export function Lexicon({ inGame }) {
   return <main className="min-h-dvh bg-g1">
     <header className="relative overflow-hidden bg-sky">
       <StormPiece className="absolute right-[3vw] top-6 hidden w-[42vw] max-w-[600px] md:block" />
-      <div className="relative mx-auto max-w-6xl px-5 pt-[calc(28px+var(--st))]">
-        <p className="font-bold">Briarwood Folio, Vol. 01</p>
-        <h1 className="mt-1 max-w-[14ch] font-title text-[clamp(38px,7vw,68px)] font-extrabold leading-[1.02]">The Briarwood Codicil</h1>
+      <div className="relative mx-auto max-w-6xl px-5 pt-[calc(16px+var(--st))]">
+        <a className="pill mb-4 px-3" href="../index.html"><Icon n="back" />All cases</a><p className="font-bold">Briarwood Folio, Vol. {META.no}</p>
+        <h1 className="mt-1 max-w-[14ch] font-title text-[clamp(38px,7vw,68px)] font-extrabold leading-[1.02]">{META.title}</h1>
         <p className="mt-4 max-w-[46ch] text-lg">Pre-case lexicon briefing. Meet these {WORDS.length} words now, and you will know them when a suspect uses one to avoid your question.</p>
         <div className="mt-5 flex flex-wrap gap-3"><button className="pill bg-coral px-6 text-lg" onClick={() => patch({ stage: 'estate' })}><Icon n="lens" />{s.arrived ? 'Return to Briarwood Hall' : 'Enter Briarwood Hall'}<Icon n="arrow" /></button><button className="pill" onClick={() => { setFlash(true); setTimeout(() => document.getElementById('deck').scrollIntoView({ behavior: 'smooth' }), 30); }}><Icon n="bolt" />Four-word flashcheck</button></div>
       </div>

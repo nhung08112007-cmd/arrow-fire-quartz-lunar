@@ -1,9 +1,9 @@
 /* The clue card and the interview panel. */
 import React, { useEffect, useRef, useState } from 'react';
-import { CLUE, CLUES, FACTS, REG, SUSPECT } from '../data/case.js';
+import { CLUE, CLUES, FACTS, REG, SUSPECT } from '@case/case.js';
 import { useGame, useEsc } from '../store.jsx';
-import { Closeup } from '../art/closeups.jsx';
-import { Portrait } from '../art/people.jsx';
+import { Closeup } from '@case/closeups.jsx';
+import { Portrait } from '@case/people.jsx';
 import { Icon } from '../art/icons.jsx';
 import { Rich, Say } from './Rich.jsx';
 

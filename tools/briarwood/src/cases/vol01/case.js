@@ -1,5 +1,8 @@
 /* The script. [word] marks a lexicon entry; [shown text|id] when the form differs. */
 
+/* Solution data the engine needs: the break that decides the case, who did it, the last page's title. */
+export const MASTER = 'clara-master', CULPRIT = 'clara', CODA = 'What the paper knew';
+
 export const INTRO = 'Yorkshire, November 1928. It has rained on Briarwood Hall since tea. At a quarter past ten the telephone goes dead, and Lord Alistair Vance, lately of the High Court, is found lifeless across his study desk beside a half-empty glass of Madeira. The footbridge is down; nobody can leave, and nobody can be sent for. You came for the trout. You had better stay for the inquest.';
 
 export const CLUES = [

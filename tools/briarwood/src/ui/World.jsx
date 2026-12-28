@@ -1,8 +1,8 @@
 /* The pan-and-zoom map. The camera lives in a ref and writes the transform directly, so dragging never re-renders React. */
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
-import { Estate } from '../art/estate.jsx';
+import { Estate } from '@case/estate.jsx';
 import { Star, INK, C } from '../art/kit.jsx';
-import { CLUES, SUSPECTS } from '../data/case.js';
+import { CLUES, SUSPECTS } from '@case/case.js';
 import { useGame } from '../store.jsx';
 
 const W = 1800, H = 1200, MAX = 4;

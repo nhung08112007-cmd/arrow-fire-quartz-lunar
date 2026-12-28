@@ -1,6 +1,6 @@
 /* The household. Heads are drawn once (about 100 units tall, centred on 0,0) and shared by map figures and portraits. */
 import React from 'react';
-import { INK, C, P, Limb, Dot, blob, range } from './kit.jsx';
+import { INK, C, P, Limb, Dot, blob, range } from '../../art/kit.jsx';
 
 const HAIR = { eleanor: '#D9CFEA', croft: '#4A4E6B', arthur: '#F28C5A', clara: '#7A5442', alistair: '#FFFFFF' };
 

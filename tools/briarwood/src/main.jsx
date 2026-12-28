@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { GameProvider, count, kv, readiness, useGame } from './store.jsx';
-import { CLUE, CLUES, INTRO, SUSPECT, SUSPECTS } from './data/case.js';
+import META from '@case/meta.js';
+import { CLUE, CLUES, INTRO, SUSPECT, SUSPECTS } from '@case/case.js';
 import { Icon } from './art/icons.jsx';
-import { Portrait } from './art/people.jsx';
+import { Portrait } from '@case/people.jsx';
 import { World } from './ui/World.jsx';
 import { CluePanel, SuspectPanel } from './ui/Panels.jsx';
 import { Accuse, Casebook, Debrief, MapTools, Modal } from './ui/Books.jsx';
@@ -29,14 +30,14 @@ function EstateStage() {
   const HB = ({ n, label, on, tint = 'bg-white', id, children }) => <button data-hud={id} className={`pill px-2.5 sm:px-3 ${tint}`} onClick={on} aria-label={label} title={label}><Icon n={n} /><span className="hidden lg:inline">{children || label}</span></button>;
   return <>
     <World ref={world} image={image} arranging={arranging} onClue={openClue} onSuspect={openSuspect} />
-    <nav className="pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-2 px-2 pt-[calc(12px+var(--st))] sm:px-3 [&>*]:pointer-events-auto">
-      <div className="pill hidden bg-butter md:inline-flex"><span className="font-title text-lg font-extrabold leading-none">Briarwood Folio</span><span className="hidden font-normal xl:inline">Vol. 01</span></div>
-      <div className="flex flex-wrap gap-1.5 sm:gap-2">
+    <nav className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between gap-1.5 px-2 pt-[calc(12px+var(--st))] sm:px-3 [&>*]:pointer-events-auto">
+      <a data-hud="shelf" href="../index.html" className="pill bg-butter px-2.5 sm:px-3" aria-label="Back to all cases" title="Back to all cases"><Icon n="back" /><span className="hidden font-title text-lg font-extrabold leading-none md:inline">Briarwood Folio</span><span className="hidden font-normal xl:inline">Vol. {META.no}</span></a>
+      <div className="flex gap-1.5 sm:gap-2">
         <HB id="lexicon" n="book" label="Pre-case lexicon" on={() => setModal('lexicon')} tint="bg-peri">Lexicon</HB>
         <button data-hud="casebook" className="pill bg-butter px-2.5 sm:px-3" onClick={() => setModal('casebook')} aria-label={`Casebook, ${count(s.clues)} of ${CLUES.length} exhibits`} title="Casebook"><Icon n="case" /><span className="hidden lg:inline">Casebook</span><span>{count(s.clues)}/{CLUES.length}</span></button>
         <button data-hud="sparkle" className={`pill px-2.5 sm:px-3 ${s.sparkle ? 'bg-g3' : ''}`} aria-pressed={s.sparkle} onClick={() => patch({ sparkle: !s.sparkle })} aria-label="Sparkles" title="Show or hide sparkles"><Icon n="spark" /><span className="hidden lg:inline">Sparkles</span></button>
         <HB id="map" n="image" label="Custom map" on={() => setModal('map')} />
-        <button data-hud="accuse" className={`pill px-2.5 sm:px-3 ${ready ? 'bg-coral' : ''}`} onClick={() => setModal('accuse')}><Icon n="scales" />Accuse</button>
+        <button data-hud="accuse" aria-label="Accuse" className={`pill px-2.5 sm:px-3 ${ready ? 'bg-coral' : ''}`} onClick={() => setModal('accuse')}><Icon n="scales" /><span className="hidden sm:inline">Accuse</span></button>
         {s.solved && <HB id="debrief" n="arrow" label="Debrief" on={() => patch({ stage: 'debrief' })} tint="bg-g2" />}
       </div></nav>
     <div className={`fixed left-3 z-20 flex-col gap-2 ${panel ? 'hidden min-[820px]:flex' : 'flex'} bottom-[calc(12px+var(--sb))]`}><button className="round" onClick={() => world.current.zoom(1.4)} aria-label="Zoom in"><Icon n="plus" /></button><button className="round" onClick={() => world.current.zoom(1 / 1.4)} aria-label="Zoom out"><Icon n="minus" /></button><button className="round" onClick={() => world.current.home()} aria-label="See the whole estate"><Icon n="fit" /></button></div>

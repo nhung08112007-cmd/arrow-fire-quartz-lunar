@@ -1,6 +1,6 @@
 /* Running text with clickable lexicon words, and the compact dictionary card they open. */
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { WORDS, BY_ID } from '../data/words.js';
+import { WORDS, BY_ID } from '@case/words.js';
 import { useGame } from '../store.jsx';
 import { say, canSpeak } from '../speech.js';
 import { Icon, Flag } from '../art/icons.jsx';

@@ -1,6 +1,6 @@
 /* Close-up drawings for the seven exhibits, viewBox 0 0 320 190. */
 import React from 'react';
-import { INK, C, P, Dot, Stone, Drop, blob, range } from './kit.jsx';
+import { INK, C, P, Dot, Stone, Drop, blob, range } from '../../art/kit.jsx';
 
 const ART = {
   glass: <>

@@ -1,7 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { CLUES, FACTS, SUSPECTS } from './data/case.js';
+import META from '@case/meta.js';
+import { CLUES, FACTS, MASTER, SUSPECTS } from '@case/case.js';
 
-const KEY = 'briarwood-vol01';
+const KEY = 'briarwood-' + META.id;
 export const FRESH = { stage: 'lexicon', arrived: false, learned: {}, pinned: {}, looked: {}, clues: {}, facts: {}, breaks: {}, asked: {}, met: {}, strikes: 0, nudges: 0, wrong: 0, sparkle: true, solved: false, spots: {} };
 const load = () => { try { return { ...FRESH, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return FRESH; } };
 
@@ -20,12 +21,12 @@ export function GameProvider({ children }) {
 export const count = o => Object.keys(o).length;
 export const readiness = s => ({ clues: count(s.clues), met: SUSPECTS.filter(x => s.met[x.id]).length, ok: count(s.clues) >= 5 && SUSPECTS.every(x => s.met[x.id]) });
 export const facts = s => Object.keys(FACTS).filter(k => s.facts[k]).map(k => ({ id: k, ...FACTS[k] })).sort((a, b) => a.t - b.t);
-export function score(s) { return Math.max(0, 100 - s.strikes * 4 - s.wrong * 12 - s.nudges * 4 - (s.breaks['clara-master'] ? 0 : 15) - CLUES.filter(c => !s.clues[c.id]).length * 3); }
+export function score(s) { return Math.max(0, 100 - s.strikes * 4 - s.wrong * 12 - s.nudges * 4 - (s.breaks[MASTER] ? 0 : 15) - CLUES.filter(c => !s.clues[c.id]).length * 3); }
 
 /* The gentlest useful push. It names a place or a person, never a conclusion. */
 export function nudge(s) {
   const ready = 'You have everything you need. Call them into the parlour.';
-  if (s.breaks['clara-master'] && readiness(s).ok) return ready;
+  if (s.breaks[MASTER] && readiness(s).ok) return ready;
   const left = CLUES.filter(c => !s.clues[c.id]);
   if (left.length > 2) return `There is more to see. Try ${left[0].where}, and look for ${left[0].hint}.`;
   const unmet = SUSPECTS.find(x => !s.met[x.id]);
@@ -39,7 +40,7 @@ export function nudge(s) {
 }
 
 /* A custom map image can be several megabytes, so it lives in IndexedDB. */
-const db = () => new Promise((ok, no) => { const r = indexedDB.open('briarwood', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const db = () => new Promise((ok, no) => { const r = indexedDB.open(META.id === 'vol01' ? 'briarwood' : 'briarwood-' + META.id, 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 export async function kv(op, val) {
   try { const d = await db(); return await new Promise((ok, no) => { const o = d.transaction('kv', op === 'get' ? 'readonly' : 'readwrite').objectStore('kv'); const r = op === 'get' ? o.get('map') : op === 'del' ? o.delete('map') : o.put(val, 'map'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); } catch { return undefined; }
 }

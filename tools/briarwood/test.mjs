@@ -1,15 +1,15 @@
 /* node test.mjs [screenshot folder] — checks the script, then plays the whole case at two sizes. */
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
-import { WORDS, BY_ID } from './src/data/words.js'; import * as K from './src/data/case.js';
+import { WORDS, BY_ID } from './src/cases/vol01/words.js'; import M from './src/cases/vol01/meta.js'; import * as K from './src/cases/vol01/case.js';
 const ok = (c, m) => { if (!c) { console.error('FAIL', m); process.exitCode = 1; } };
 const text = JSON.stringify([K.INTRO, K.CLUES, K.SUSPECTS, K.EPILOGUE]), used = new Set([...text.matchAll(/\[([^\]"|\d]+)(?:\|(\w+))?\]/g)].map(m => (BY_ID[m[2] || m[1]] || {}).id));
-ok(WORDS.length === 26, 'word count'); for (const w of WORDS) ok(used.has(w.id), 'word never used in the case: ' + w.id);
+ok(WORDS.length === M.words && K.CLUES.length === M.exhibits, 'meta counts'); for (const w of WORDS) ok(used.has(w.id), 'word never used in the case: ' + w.id);
 ok(!used.has(undefined), 'marked word missing from the lexicon');
 for (const p of K.SUSPECTS) for (const b of p.breaks) { ok(b.s < 4 && b.clues.every(c => K.CLUE[c]), 'break ' + b.id); b.facts.forEach(f => ok(K.FACTS[f], 'fact ' + f)); }
 for (const q of K.QUIZ) ok(q.o.includes(q.a) && q.o.every(o => BY_ID[o]) && new Set(q.o).size === 4, 'quiz ' + q.a);
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../briarwood'), shots = process.argv[2];
-const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png' };
 const srv = http.createServer((q, r) => { const f = path.join(root, q.url.split('?')[0].replace(/\/$/, '/index.html')); if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] }); r.end(fs.readFileSync(f)); }).listen(0);
 const url = `http://localhost:${srv.address().port}/`;
 const { chromium } = createRequire('/')('playwright');
@@ -17,7 +17,7 @@ await Promise.all([['desktop', { width: 1360, height: 820 }, false], ['phone', {
   const b = await chromium.launch(), p = await b.newPage({ viewport, hasTouch }), errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !/favicon/.test(m.location().url) && errs.push(m.text()));
   const shot = n => shots && p.screenshot({ path: `${shots}/${name}-${n}.png` }), click = s => p.click(s, { timeout: 5000 }), has = async (t, m) => ok(await p.getByText(t).first().isVisible().catch(() => false), `${name}: ${m || t}`);
   const wide = async w => ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name}: sideways scroll on ${w}`);
-  await p.goto(url); await p.waitForTimeout(500); await shot('1-lexicon'); await wide('lexicon');
+  await p.goto(url); await p.waitForTimeout(400); await shot('0-shelf'); await wide('shelf'); await click('[data-vol=vol01]'); await p.waitForTimeout(500); await shot('1-lexicon'); await wide('lexicon');
   await click('[data-word=codicil] >> text=Hiện nghĩa Việt'); await has('bản bổ sung di chúc'); await click('[data-word=codicil] >> text=Mark learned'); await has('1/26 mastered');
   await p.locator('#deck').scrollIntoViewIfNeeded(); await click('text=Four-word flashcheck >> nth=0'); await p.waitForTimeout(700);
   for (const id of await p.$$eval('[data-meaning]', e => e.map(x => x.dataset.meaning))) { await click(`[data-meaning=${id}]`); await click(`[data-answer=${id}]`); }
@@ -47,6 +47,7 @@ await Promise.all([['desktop', { width: 1360, height: 820 }, false], ['phone', {
   await click('[data-pick=clara]'); await click('[data-accuse]'); await p.waitForTimeout(400); await has('What the paper knew'); await shot('16-debrief'); await wide('debrief');
   for (let i = 0; i < 5; i++) { await click('[data-right]'); if (!i) await shot('17-quiz'); await click('[data-next]'); } await has('5 out of 5');
   await p.reload(); await has('What the paper knew', 'progress survives reload');
+  await click('text=Back to the shelf'); await has('Case closed'); await has('1 of 1 closed'); await shot('18-shelf'); await click('[data-vol=vol01]');
   /* custom map */
   await click('text=Walk the estate again'); await click('[data-hud=map]'); await p.setInputFiles('#mapfile', { name: 'm.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(400); await has('Drag each star');
   const g = await (await p.$('[data-clue=bridge]')).boundingBox(), k = await (await p.$('[data-clue=blotter]')).boundingBox(), pin = g.x > 0 && g.x < viewport.width ? ['bridge', g] : ['blotter', k];

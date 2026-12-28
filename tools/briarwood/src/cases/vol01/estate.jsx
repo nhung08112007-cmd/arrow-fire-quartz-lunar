@@ -1,6 +1,6 @@
 /* Briarwood Hall: the 1800 × 1200 map. No lettering anywhere in this file, by design. */
 import React, { memo } from 'react';
-import { INK, C, P, Limb, Dot, Cone, Broad, Bush, Fern, Tuft, Daisy, Allium, Shroom, Stone, Pot, Cloud, Drop, blob, scallops, rng, range } from './kit.jsx';
+import { INK, C, P, Limb, Dot, Cone, Broad, Bush, Fern, Tuft, Daisy, Allium, Shroom, Stone, Pot, Cloud, Drop, blob, scallops, rng, range } from '../../art/kit.jsx';
 import { Eleanor, Croft, Arthur, Clara, Alistair, Constable } from './people.jsx';
 
 const Critter = ({ x, y, s = 1, flip, children }) => <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`} strokeWidth={2 / s}><g className="critter">{children}</g></g>;

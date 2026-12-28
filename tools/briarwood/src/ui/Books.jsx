@@ -1,11 +1,12 @@
 /* Modal shell, casebook, custom map, accusation, debrief. */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ACCUSE, CLUES, EPILOGUE, QUIZ, RANKS, SUSPECTS, WRONG } from '../data/case.js';
-import { BY_ID, WORDS } from '../data/words.js';
+import META from '@case/meta.js';
+import { ACCUSE, CLUES, CODA, CULPRIT, EPILOGUE, QUIZ, RANKS, SUSPECTS, WRONG } from '@case/case.js';
+import { BY_ID, WORDS } from '@case/words.js';
 import { FRESH, count, facts, nudge, readiness, score, useEsc, useGame } from '../store.jsx';
-import { Closeup } from '../art/closeups.jsx';
-import { Portrait } from '../art/people.jsx';
-import { Vista } from '../art/estate.jsx';
+import { Closeup } from '@case/closeups.jsx';
+import { Portrait } from '@case/people.jsx';
+import { Vista } from '@case/estate.jsx';
 import { Icon } from '../art/icons.jsx';
 import { Badge, Rich, Say } from './Rich.jsx';
 
@@ -48,7 +49,7 @@ export function Accuse({ close, solve }) {
     <ul className="mt-4 grid gap-2">{[[rd.clues >= 5, `Collect at least five exhibits (you have ${rd.clues})`], [rd.met === 4, `Speak to all four members of the household (you have met ${rd.met})`]].map(([ok, t]) => <li key={t} className="flex items-center gap-3 rounded-xl border-2 border-ink bg-white px-4 py-3"><span className={`grid h-7 w-7 place-items-center rounded-full border-2 border-ink ${ok ? 'bg-g1' : 'bg-white'}`}>{ok && <Icon n="check" s={16} />}</span>{t}</li>)}</ul></Modal>;
   const go = () => { const n = ACCUSE.filter(q => a[q.id] === q.a).length; if (n === 3) solve(); else { patch(o => ({ wrong: o.wrong + 1 })); setRes(WRONG[n]); setTimeout(() => ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30); } };
   return <Modal title="The Parlour Summons" close={close} wide tint="bg-coral">
-    <p className="text-lg">Four chairs, one fire, and a clock that everybody can hear. State your case.{!s.breaks['clara-master'] && !Object.keys(s.breaks).length && ' You have not yet broken anybody’s testimony, which is brave.'}</p>
+    <p className="text-lg">Four chairs, one fire, and a clock that everybody can hear. State your case.{!Object.keys(s.breaks).length && ' You have not yet broken anybody’s testimony, which is brave.'}</p>
     {ACCUSE.map(q => <fieldset key={q.id} className="mt-6"><legend className="font-title text-xl font-extrabold">{q.q}</legend>
       <div className={`mt-3 grid gap-3 ${q.id === 'who' ? 'grid-cols-2 sm:grid-cols-4' : 'sm:grid-cols-2'}`}>{q.opts.map(([k, t]) => <button key={k} data-pick={k} aria-pressed={a[q.id] === k} onClick={() => { setA({ ...a, [q.id]: k }); setRes(null); }} className={`overflow-hidden rounded-xl border-2 border-ink text-left ${a[q.id] === k ? 'bg-butter shadow-hard' : 'bg-white hover:bg-peri'}`}>{q.id === 'who' && <Portrait who={k} title="" className="block w-full border-b-2 border-ink" />}<span className="block px-4 py-3">{t}</span></button>)}</div></fieldset>)}
     <button data-accuse className="pill mt-6 w-full bg-coral text-lg" disabled={count(a) < 3} onClick={go}><Icon n="scales" />Make the accusation</button>
@@ -74,14 +75,14 @@ export function Debrief() {
   const { s, patch } = useGame(), n = score(s), r = RANKS.find(x => n >= x[0]);
   const again = () => patch({ ...FRESH, learned: s.learned, pinned: s.pinned, looked: s.looked, spots: s.spots, stage: 'lexicon' });
   useEffect(() => { scrollTo(0, 0); }, []);
-  const stats = useMemo(() => [[count(s.clues) + '/7', 'exhibits found'], [count(s.breaks) + '/6', 'claims broken'], [s.strikes + s.wrong, 'false steps'], [count(s.learned) + '/' + WORDS.length, 'words mastered']], [s]);
+  const stats = useMemo(() => [[count(s.clues) + '/' + CLUES.length, 'exhibits found'], [count(s.breaks) + '/' + SUSPECTS.reduce((a, p) => a + p.breaks.length, 0), 'claims broken'], [s.strikes + s.wrong, 'false steps'], [count(s.learned) + '/' + WORDS.length, 'words mastered']], [s]);
   return <main className="min-h-dvh bg-g1">
-    <header className="bg-sky"><div className="mx-auto grid max-w-5xl items-end gap-6 px-5 pt-[calc(28px+var(--st))] md:grid-cols-[1fr_auto]"><div><p className="font-bold">The Briarwood Codicil, closed</p><h1 className="mt-1 font-title text-[clamp(36px,6vw,60px)] font-extrabold leading-[1.02]">What the paper knew</h1><p className="mt-4 text-lg">Your rank: <b>{r[1]}</b>. {r[2]}</p></div>
-      <div className="flex gap-3">{SUSPECTS.map(p => <Portrait key={p.id} who={p.id} mood={p.id === 'clara' ? 'cold' : 'calm'} title={p.name} className="w-[72px] rounded-xl border-2 border-ink shadow-hard" />)}</div></div><Vista /></header>
+    <header className="bg-sky"><div className="mx-auto grid max-w-5xl items-end gap-6 px-5 pt-[calc(28px+var(--st))] md:grid-cols-[1fr_auto]"><div><p className="font-bold">{META.title}, closed</p><h1 className="mt-1 font-title text-[clamp(36px,6vw,60px)] font-extrabold leading-[1.02]">{CODA}</h1><p className="mt-4 text-lg">Your rank: <b>{r[1]}</b>. {r[2]}</p></div>
+      <div className="flex gap-3">{SUSPECTS.map(p => <Portrait key={p.id} who={p.id} mood={p.id === CULPRIT ? 'cold' : 'calm'} title={p.name} className="w-[72px] rounded-xl border-2 border-ink shadow-hard" />)}</div></div><Vista /></header>
     <div className="border-t-2 border-ink bg-cream py-8"><div className="mx-auto max-w-5xl px-5">
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">{stats.map(([v, k]) => <div key={k} className="card flex flex-col-reverse px-4 py-3"><dt>{k}</dt><dd className="font-title text-3xl font-extrabold">{v}</dd></div>)}</dl>
       <article className="mt-8 max-w-[66ch] space-y-4 text-[18px] leading-relaxed">{EPILOGUE.map((t, i) => <p key={i}><Rich>{t}</Rich></p>)}</article></div></div>
     <div className="border-t-2 border-ink bg-peri py-8"><div className="mx-auto max-w-5xl px-5"><h2 className="font-title text-3xl font-extrabold">Five words, in context</h2><p className="mb-5 mt-1">The quiz favours the words you had to look up.</p><Quiz /></div></div>
-    <div className="border-t-2 border-ink bg-butter py-7"><div className="mx-auto flex max-w-5xl flex-wrap gap-3 px-5"><button className="pill" onClick={() => patch({ stage: 'estate' })}><Icon n="back" />Walk the estate again</button><button className="pill" onClick={again}>Start the case afresh</button></div></div>
+    <div className="border-t-2 border-ink bg-butter py-7"><div className="mx-auto flex max-w-5xl flex-wrap gap-3 px-5"><button className="pill" onClick={() => patch({ stage: 'estate' })}><Icon n="back" />Walk the estate again</button><button className="pill" onClick={again}>Start the case afresh</button><a className="pill bg-coral" href="../index.html">Back to the shelf</a></div></div>
   </main>;
 }
