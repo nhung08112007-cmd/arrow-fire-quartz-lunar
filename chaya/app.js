@@ -232,13 +232,13 @@ const glossList = R => { const m = new Map(); R.s.forEach(s => { for (const x of
 /* câu tiếng Việt có chen chữ Nhật */
 const VJ = /[ぁ-んァ-ヶー一-鿿々～](?:[ぁ-んァ-ヶー一-鿿々～]|\[[^\]]+\])*/g, vj = s => s.replace(VJ, J);
 /* chính tả cũ → cách đọc bây giờ, chỉ dùng cho giọng đọc */
-const KYU = [['サウイフモノ', 'そういうもの'], ['ニモ', 'にも'], ['マケズ', 'まけず'], ['マケヌ', 'まけぬ'], ['カラダヲモチ', 'からだをもち'], ['といふ', 'という'], ['使[つか]ひ', 'つかい'], ['思[おも]ひ出', '思[おも]い出'], ['よこたふ', 'よことう'], ['生[お]ふる', 'おうる'], ['教[おし]へ', 'おしえ'], ['くへば', 'くえば'], ['つひの', 'ついの'], ['ちひさき', 'ちいさき'], ['帰[かえ]り来[こ]む', 'かえりこん'], ['いたづらに', 'いたずらに'], ['|', '、']];
+const KYU = [['いづれ', 'いずれ'], ['さぶらひたまひける', 'さぶらいたまいける'], ['めきたまふ', 'めきたもう'], ['あらはす', 'あらわす'], ['向[む]かひて', 'むかいて'], ['あやしう', 'あやしゅう'], ['ものぐるほし', 'ものぐるおし'], ['行[ゆ]きかふ', 'ゆきこう'], ['こよひ', 'こよい'], ['逢[あ]ふ', 'あう'], ['まつくろけ', 'まっくろけ'], ['家根[やね]のうへ', 'やねのうえ'], ['入[い]つても', '入[い]っても'], ['まつすぐ', 'まっすぐ'], ['サウイフモノ', 'そういうもの'], ['ニモ', 'にも'], ['マケズ', 'まけず'], ['マケヌ', 'まけぬ'], ['カラダヲモチ', 'からだをもち'], ['といふ', 'という'], ['使[つか]ひ', 'つかい'], ['思[おも]ひ出', '思[おも]い出'], ['よこたふ', 'よことう'], ['生[お]ふる', 'おうる'], ['教[おし]へ', 'おしえ'], ['くへば', 'くえば'], ['つひの', 'ついの'], ['ちひさき', 'ちいさき'], ['帰[かえ]り来[こ]む', 'かえりこん'], ['いたづらに', 'いたずらに'], ['|', '、']];
 const yomi = s => KYU.reduce((t, [a, b]) => t.split(a).join(b), plainG(s)), plainG = s => s.replace(/\{([^|}]+)\|[^}]*\}/g, '$1');
-/* kệ sách: 12 tác phẩm + 3 bài đọc về món ăn */
+/* kệ sách: ba ngăn văn học + 3 bài đọc về món ăn */
 function bookshelf() {
-  const n = BUNGAKU.filter(b => S.read[b.id]).length, row = k => BUNGAKU.slice(k * 4, k * 4 + 4);
-  view.innerHTML = `<h1 class="board">Kệ văn học Nhật Bản</h1><p class="bnote">Mỗi cuốn có một đoạn nguyên văn, bản kể lại bằng tiếng Nhật dễ và hai câu hỏi. Đã đọc ${n}/12.</p>
-  <section class="case books" aria-label="12 tác phẩm">${[0, 1, 2].map(k => `<div class="tier">${row(k).map(b => `<a class="bk" href="#dokkai-${b.id}" aria-label="${b.vi}, ${b.byv}${S.read[b.id] ? ', đã đọc' : ''}">${Art.book(b.id, plain(b.jp))}${S.read[b.id] ? `<span class="done">${Art.pawstamp()}</span>` : ''}<span class="name"><small>${b.lv}</small>${b.vi}</span></a>`).join('')}</div>`).join('')}</section>
+  const n = BUNGAKU.filter(b => S.read[b.id]).length;
+  view.innerHTML = `<h1 class="board">Kệ văn học Nhật Bản</h1><p class="bnote">Mỗi cuốn có một đoạn nguyên văn, bản kể lại bằng tiếng Nhật dễ và hai câu hỏi. Đã đọc ${n}/${BUNGAKU.length}.</p>
+  ${KE.map(([ten, ids]) => `<h2 class="board">${ten}</h2><section class="case books" aria-label="${ten}">${Array.from({ length: ids.length / 4 }, (_, k) => `<div class="tier">${ids.slice(k * 4, k * 4 + 4).map(reading).map(b => `<a class="bk" href="#dokkai-${b.id}" aria-label="${b.vi}, ${b.byv}${S.read[b.id] ? ', đã đọc' : ''}">${Art.book(b.id, plain(b.jp))}${S.read[b.id] ? `<span class="done">${Art.pawstamp()}</span>` : ''}<span class="name"><small>${b.lv}</small>${b.vi}</span></a>`).join('')}</div>`).join('')}</section>`).join('')}
   <h2 class="board">Đọc về món ăn</h2><section class="fooda">${READINGS.map(r => `<a class="cell ${r.bg}" href="#dokkai-${r.id}">${Art.food(r.food)}<span class="slip"><b lang="ja">${ruby(r.jp)}</b>${r.vi}${S.read[r.id] ? ` <i class="paw">${Art.pawstamp()}</i>` : ''}</span></a>`).join('')}</section>`;
 }
 /* thơ của ngày, theo mùa */
