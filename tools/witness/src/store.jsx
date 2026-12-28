@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import META from '@case/meta.js';
 import { CLUES, FACTS, MASTER, SUSPECTS } from '@case/case.js';
 
-const KEY = 'briarwood-' + META.id;
+const KEY = 'witness-' + META.id;
 export const FRESH = { stage: 'lexicon', arrived: false, learned: {}, pinned: {}, looked: {}, clues: {}, facts: {}, breaks: {}, asked: {}, met: {}, strikes: 0, nudges: 0, wrong: 0, sparkle: true, solved: false, spots: {} };
 const load = () => { try { return { ...FRESH, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return FRESH; } };
 
@@ -40,7 +40,7 @@ export function nudge(s) {
 }
 
 /* A custom map image can be several megabytes, so it lives in IndexedDB. */
-const db = () => new Promise((ok, no) => { const r = indexedDB.open(META.id === 'vol01' ? 'briarwood' : 'briarwood-' + META.id, 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const db = () => new Promise((ok, no) => { const r = indexedDB.open('witness-' + META.id, 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 export async function kv(op, val) {
   try { const d = await db(); return await new Promise((ok, no) => { const o = d.transaction('kv', op === 'get' ? 'readonly' : 'readwrite').objectStore('kv'); const r = op === 'get' ? o.get('map') : op === 'del' ? o.delete('map') : o.put(val, 'map'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); } catch { return undefined; }
 }

@@ -31,7 +31,7 @@ function EstateStage() {
   return <>
     <World ref={world} image={image} arranging={arranging} onClue={openClue} onSuspect={openSuspect} />
     <nav className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between gap-1.5 px-2 pt-[calc(12px+var(--st))] sm:px-3 [&>*]:pointer-events-auto">
-      <a data-hud="shelf" href="../index.html" className="pill bg-butter px-2.5 sm:px-3" aria-label="Back to all cases" title="Back to all cases"><Icon n="back" /><span className="hidden font-title text-lg font-extrabold leading-none md:inline">Briarwood Folio</span><span className="hidden font-normal xl:inline">Vol. {META.no}</span></a>
+      <a data-hud="shelf" href="../index.html" className="pill bg-butter px-2.5 sm:px-3" aria-label="Back to all cases" title="Back to all cases"><Icon n="back" /><span className="hidden font-title text-lg font-extrabold leading-none md:inline">{META.series}</span><span className="hidden font-normal xl:inline">Vol. {META.no}</span></a>
       <div className="flex gap-1.5 sm:gap-2">
         <HB id="lexicon" n="book" label="Pre-case lexicon" on={() => setModal('lexicon')} tint="bg-peri">Lexicon</HB>
         <button data-hud="casebook" className="pill bg-butter px-2.5 sm:px-3" onClick={() => setModal('casebook')} aria-label={`Casebook, ${count(s.clues)} of ${CLUES.length} exhibits`} title="Casebook"><Icon n="case" /><span className="hidden lg:inline">Casebook</span><span>{count(s.clues)}/{CLUES.length}</span></button>

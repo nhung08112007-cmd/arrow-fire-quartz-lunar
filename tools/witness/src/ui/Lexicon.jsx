@@ -60,7 +60,7 @@ export function Lexicon({ inGame }) {
     <header className="relative overflow-hidden bg-sky">
       <StormPiece className="absolute right-[3vw] top-6 hidden w-[42vw] max-w-[600px] md:block" />
       <div className="relative mx-auto max-w-6xl px-5 pt-[calc(16px+var(--st))]">
-        <a className="pill mb-4 px-3" href="../index.html"><Icon n="back" />All cases</a><p className="font-bold">Briarwood Folio, Vol. {META.no}</p>
+        <a className="pill mb-4 px-3" href="../index.html"><Icon n="back" />All cases</a><p className="font-bold">{META.series}, Vol. {META.no}</p>
         <h1 className="mt-1 max-w-[14ch] font-title text-[clamp(38px,7vw,68px)] font-extrabold leading-[1.02]">{META.title}</h1>
         <p className="mt-4 max-w-[46ch] text-lg">Pre-case lexicon briefing. Meet these {WORDS.length} words now, and you will know them when a suspect uses one to avoid your question.</p>
         <div className="mt-5 flex flex-wrap gap-3"><button className="pill bg-coral px-6 text-lg" onClick={() => patch({ stage: 'estate' })}><Icon n="lens" />{s.arrived ? 'Return to Briarwood Hall' : 'Enter Briarwood Hall'}<Icon n="arrow" /></button><button className="pill" onClick={() => { setFlash(true); setTimeout(() => document.getElementById('deck').scrollIntoView({ behavior: 'smooth' }), 30); }}><Icon n="bolt" />Four-word flashcheck</button></div>

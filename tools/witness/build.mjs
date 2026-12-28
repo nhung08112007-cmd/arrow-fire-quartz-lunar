@@ -1,10 +1,10 @@
-/* node build.mjs — writes the playable page to ../../briarwood */
+/* node build.mjs — writes the playable page to ../../witness */
 import { build } from 'esbuild';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-const here = path.dirname(fileURLToPath(import.meta.url)), out = path.resolve(here, '../../briarwood');
+const here = path.dirname(fileURLToPath(import.meta.url)), out = path.resolve(here, '../../witness');
 fs.rmSync(path.join(out, 'fonts'), { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'fonts'), { recursive: true });
 
@@ -32,6 +32,6 @@ fs.writeFileSync(path.join(out, 'style.css'), faces + fs.readFileSync(tmp, 'utf8
 const v = new Date().toISOString().replace(/\D/g, '').slice(0, 12);
 const page = fs.readFileSync(path.join(here, 'src/index.html'), 'utf8').replaceAll('__V__', v);
 const fill = (o) => Object.entries(o).reduce((h, [k, x]) => h.replaceAll(`__${k}__`, x), page);
-fs.writeFileSync(path.join(out, 'index.html'), fill({ TITLE: 'Briarwood Folio', UP: '', JS: 'shelf.js', ABOUT: 'Briarwood Folio: a shelf of playable country-house murder mysteries that teach B2–C2 British English. Choose a case file to begin or carry on.' }));
-for (const c of CASES) fs.writeFileSync(path.join(out, c.id, 'index.html'), fill({ TITLE: `${c.title} · Briarwood Folio`, UP: '../', JS: 'app.js', ABOUT: `Briarwood Folio, Vol. ${c.no}: ${c.title}. A playable murder mystery that teaches ${c.words} ${c.level} British English words: study them, search a zoomable cutaway map, question suspects, present evidence, accuse the culprit and take a recall quiz.` }));
+fs.writeFileSync(path.join(out, 'index.html'), fill({ TITLE: 'Unreliable Witnesses', UP: '', JS: 'shelf.js', ABOUT: 'Unreliable Witnesses: a case room of playable murder mysteries in different settings that teach B2–C2 British English. Choose a case file to begin or carry on.' }));
+for (const c of CASES) fs.writeFileSync(path.join(out, c.id, 'index.html'), fill({ TITLE: `${c.title} · ${c.series}`, UP: '../', JS: 'app.js', ABOUT: `${c.series}, Vol. ${c.no}: ${c.title}. A playable murder mystery that teaches ${c.words} ${c.level} British English words: study them, search a zoomable cutaway map, question suspects, present evidence, accuse the culprit and take a recall quiz.` }));
 console.log('built', v, CASES.length, 'case(s)');

@@ -1,6 +1,6 @@
 /* =========================================================
    GAMES — mục Game trong khu Ngoại ngữ. Thêm game mới: thêm một thẻ vào cards().
-   Kotoba mở trong khung (js/kotoba.js); dao/, thu/ và briarwood/ là trang riêng tràn màn, có nút quay về.
+   Kotoba mở trong khung (js/kotoba.js); dao/, thu/ và witness/ là trang riêng tràn màn, có nút quay về.
    Tiến độ mỗi game nằm ở localStorage riêng của game đó.
    ========================================================= */
 const Games = {
@@ -25,10 +25,10 @@ const Games = {
     const total = 11000, w = Object.values(this.read('dao-goi-ten-v1').words || {}).filter(x => x.lv > 0), n = w.length, due = w.filter(x => x.lv > 1 && x.due < Date.now()).length;
     return this.card({ id: 'dao', href: 'dao/index.html', lang: 'Tiếng Trung', name: 'Đảo Gọi Tên', stats: ['🎮 HSK 1–9', `🃏 ${n}/${total} từ`], due, dueText: `${due} đến hạn`, pct: n / total * 100 });
   },
-  /* Briarwood Folio: kệ vụ án tiếng Anh, mỗi vụ một tập. Thêm vụ thì thêm [mã, số từ] vào VOLS */
-  briarwood() {
-    const VOLS = [['vol01', 26]], S = VOLS.map(v => this.read('briarwood-' + v[0])), total = VOLS.reduce((a, v) => a + v[1], 0), n = S.reduce((a, s) => a + Object.keys(s.learned || {}).length, 0);
-    return this.card({ id: 'briarwood', href: 'briarwood/index.html', lang: 'Tiếng Anh', name: 'Briarwood Folio · Án ở trang viên', stats: [`🔎 ${S.filter(s => s.solved).length}/${VOLS.length} vụ`, `🃏 ${n}/${total} từ B2–C2`], pct: n / total * 100 });
+  /* Phòng phá án tiếng Anh: một thẻ cho mọi vụ, nhiều bối cảnh. Thêm vụ thì thêm [mã, số từ] vào CASES */
+  witness() {
+    const CASES = [['codicil', 26]], S = CASES.map(v => this.read('witness-' + v[0])), total = CASES.reduce((a, v) => a + v[1], 0), n = S.reduce((a, s) => a + Object.keys(s.learned || {}).length, 0);
+    return this.card({ id: 'witness', href: 'witness/index.html', lang: 'Tiếng Anh', name: 'Unreliable Witnesses · Phòng phá án', stats: [`🔎 ${S.filter(s => s.solved).length}/${CASES.length} vụ`, `🃏 ${n}/${total} từ B2–C2`], pct: n / total * 100 });
   },
-  section() { return `<section class="lang-sec" id="games"><h2>🎮 Game</h2><div class="game-grid">${this.briarwood()}${this.thu()}${this.dao()}${Kotoba.card()}</div></section>`; }
+  section() { return `<section class="lang-sec" id="games"><h2>🎮 Game</h2><div class="game-grid">${this.witness()}${this.thu()}${this.dao()}${Kotoba.card()}</div></section>`; }
 };

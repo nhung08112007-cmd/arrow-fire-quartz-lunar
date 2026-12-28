@@ -83,6 +83,6 @@ export function Debrief() {
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">{stats.map(([v, k]) => <div key={k} className="card flex flex-col-reverse px-4 py-3"><dt>{k}</dt><dd className="font-title text-3xl font-extrabold">{v}</dd></div>)}</dl>
       <article className="mt-8 max-w-[66ch] space-y-4 text-[18px] leading-relaxed">{EPILOGUE.map((t, i) => <p key={i}><Rich>{t}</Rich></p>)}</article></div></div>
     <div className="border-t-2 border-ink bg-peri py-8"><div className="mx-auto max-w-5xl px-5"><h2 className="font-title text-3xl font-extrabold">Five words, in context</h2><p className="mb-5 mt-1">The quiz favours the words you had to look up.</p><Quiz /></div></div>
-    <div className="border-t-2 border-ink bg-butter py-7"><div className="mx-auto flex max-w-5xl flex-wrap gap-3 px-5"><button className="pill" onClick={() => patch({ stage: 'estate' })}><Icon n="back" />Walk the estate again</button><button className="pill" onClick={again}>Start the case afresh</button><a className="pill bg-coral" href="../index.html">Back to the shelf</a></div></div>
+    <div className="border-t-2 border-ink bg-butter py-7"><div className="mx-auto flex max-w-5xl flex-wrap gap-3 px-5"><button className="pill" onClick={() => patch({ stage: 'estate' })}><Icon n="back" />Walk the estate again</button><button className="pill" onClick={again}>Start the case afresh</button><a className="pill bg-coral" href="../index.html">Back to all cases</a></div></div>
   </main>;
 }

@@ -104,7 +104,7 @@ body[data-theme="night"] .has-fest .house-wrap { background: linear-gradient(180
 .game-card .cc-stats .hot { background: var(--ga); color: #fff; }
 .game-card .cc-bar { height: 12px; border: 2px solid var(--gl); border-radius: 4px; background: var(--gp); transform: none; }
 .game-card .cc-bar i { background: var(--ga); }
-.gc-briarwood { --gl: #1e1e1e; --gt: #1e1e1e; --gb: #bde985; --ga: #b3203f; }
+.gc-witness { --gl: #1e1e1e; --gt: #1e1e1e; --gb: #bde985; --ga: #b3203f; }
 .gc-thu { --gb: #ffe88a; --ga: #b8305f; }
 .gc-dao { --gl: #553058; --gt: #553058; --gb: #ffd9e0; --ga: #7a4fc0; --gp: #fffaf0; }
 .gc-kotoba { --gl: #1c1560; --gb: #3a37d6; --gt: #fff; --ga: #ffb3f0; --gp: #251f7c; }

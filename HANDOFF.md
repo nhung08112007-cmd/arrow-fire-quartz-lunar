@@ -244,7 +244,7 @@ Người dùng yếu nhất Writing và Speaking, đã quên ngữ pháp → là
 - Đã soạn bài 1–10 (…+ thân bài, kết bài, coherence, từ vựng/collocation; bài 7–10 nhúng trực tiếp ở cuối file data, bài 1–6 có thêm `IELTS_WRITING.extra`). Còn 11–26 (khung tiêu đề đã có trong data; thêm lec/sample/drills/task/check vào từng bài). Nội dung tự soạn, không dùng đề Cambridge/IELTS.
 
 ## Mục Game trong Ngoại ngữ
-- `js/games.js`: thẻ của mọi game (Briarwood, Thư Chậm, Đảo Gọi Tên, Kotoba). Thêm game thì thêm thẻ vào `Games.section()`; thêm vụ hay từ cho Thư Chậm thì sửa `CASES`, `WORDS` trong `thu()`.
+- `js/games.js`: thẻ của mọi game (Phòng phá án, Thư Chậm, Đảo Gọi Tên, Kotoba). Thêm game thì thêm thẻ vào `Games.section()`; thêm vụ hay từ cho Thư Chậm thì sửa `CASES`, `WORDS` trong `thu()`.
 
 ## Game Thư Chậm (`thu/`)
 - Game phá án học từ HSK 3, đã có 16 vụ (180 từ chính; từ vụ 12 đi theo giáo trình, mỗi vụ một bài: vụ 12 là HSK标准教程 3 bài 1, đủ 15 từ; vụ 13 là bài 3, đủ 17 từ; vụ 14 là bài 4, đủ 16 từ; vụ 15 là bài 5, đủ 13 từ; vụ 16 là bài 6, đủ 15 từ; vụ 11 là vụ thử đi theo giáo trình HSK标准教程 3, bài 2, đủ 18 từ mới). Tệp: `art.js` (vẽ bằng lệnh), `case1.js` đến `case16.js` (từ, lời thoại, vụ án), `game.js` (máy chơi, không chứa nội dung riêng của vụ nào), `gloss.js` và `font.css` (sinh bằng `tools/thu/build.py`, chạy lại mỗi khi sửa lời thoại hay chữ trong `game.js`).
@@ -287,12 +287,12 @@ Trang riêng `panda/index.html`, vào từ `Lang.pandaCard`. Phong cách màu n�
   - Chữ, bản dịch, đáp án, khúc băng của sách chỉ nằm trong bản riêng tư.
 - `hanzi.js`, `strokes.js` sinh bằng `tools/panda/build-hanzi.js`; thử bộ đọc: `node tools/panda/test-parser.js`. Sửa tệp thì nâng `?v=` ở `panda/index.html`.
 
-## Briarwood Folio (thư mục `briarwood/`): game trinh thám dạy tiếng Anh B2–C2
+## Phòng phá án tiếng Anh “Unreliable Witnesses” (thư mục `witness/`)
 
-Thẻ ở khu Ngoại ngữ (`briarwood()` trong `js/games.js`) → **kệ hồ sơ** `briarwood/index.html` → từng vụ `briarwood/volNN/`. Người dùng sẽ làm thêm nhiều vụ, nên mỗi vụ là một tập trên kệ, không thêm thẻ mới ở trang Ngoại ngữ.
-React + Tailwind, có bước dựng: **sửa trong `tools/briarwood/src/`, không sửa tay `briarwood/`**.
-- Dựng: `cd tools/briarwood && npm ci && npm run build`. Đổi tranh thì chạy thêm `node covers.mjs` (bìa vụ và ảnh thẻ). Thử: `npm test` (tự chơi hết vụ ở hai khổ; thêm tên thư mục để lưu ảnh chụp).
-- `src/cases/volNN/` là trọn một vụ: `meta.js` (thông tin trên kệ, không lộ án), `words.js`, `case.js` (kịch bản), `estate.jsx` (bản đồ 1800×1200, không được có chữ), `people.jsx`, `closeups.jsx`. Phần còn lại của `src/` là máy chơi dùng chung, gọi vụ qua `@case/…`.
-- **Thêm vụ:** chép thư mục `vol01` rồi viết lại, thêm một dòng ở `src/cases/index.js`, thêm `[mã, số từ]` vào `VOLS` trong `js/games.js`, dựng lại và chạy `covers.mjs`.
+Người dùng muốn **một ô tổng cho mọi vụ án**, bên trong nhiều vụ với bối cảnh và cốt truyện khác nhau. Thẻ ở khu Ngoại ngữ (`witness()` trong `js/games.js`) → phòng phá án `witness/index.html`, chia theo bối cảnh → từng vụ `witness/<mã vụ>/`. Không thêm thẻ mới ở trang Ngoại ngữ. Briarwood Hall là bối cảnh đầu tiên, vụ `codicil`.
+React + Tailwind, có bước dựng: **sửa trong `tools/witness/src/`, không sửa tay `witness/`**.
+- Dựng: `cd tools/witness && npm ci && npm run build`. Đổi tranh thì chạy thêm `node covers.mjs` (bìa vụ và ảnh thẻ). Thử: `npm test` (tự chơi hết vụ `codicil` ở hai khổ; thêm tên thư mục để lưu ảnh chụp).
+- `src/cases/<mã vụ>/` là trọn một vụ: `meta.js` (thông tin ngoài phòng, không lộ án), `words.js`, `case.js` (kịch bản), `estate.jsx` (bản đồ 1800×1200, không được có chữ), `people.jsx`, `closeups.jsx`. Phần còn lại của `src/` là máy chơi dùng chung, gọi vụ qua `@case/…`.
+- **Thêm vụ:** chép thư mục `codicil` rồi viết lại, thêm vào `CASES` ở `src/cases/index.js` (bối cảnh mới thì thêm một dòng `SETTINGS`), thêm `[mã, số từ]` vào `CASES` trong `witness()` của `js/games.js`, dựng lại và chạy `covers.mjs`.
 - Trong kịch bản, `[từ]` hoặc `[chữ hiện|id]` là từ gạch chân, `*…*` là lời dẫn in nghiêng.
-- Lưu ở localStorage `briarwood-volNN`; ảnh bản đồ riêng của người chơi ở IndexedDB.
+- Lưu ở localStorage `witness-<mã vụ>`; ảnh bản đồ riêng của người chơi ở IndexedDB cùng tên.
