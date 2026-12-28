@@ -460,3 +460,6 @@ footer>span{width:44px;color:var(--ink)}
 .books .bk{border-bottom:15px solid var(--wood);box-shadow:inset 0 -2px 0 var(--line),0 2px 0 var(--line)}.books .tier+.tier{border-top:0}
 .lit .vwrap p{display:block}.lit .ys:first-child{border-top:0}.place{max-width:none;display:grid;justify-items:center;gap:8px;text-align:center}.place .stk{width:104px;height:auto}.place h3{font-size:20px;line-height:1.6}
 @media(max-width:600px){.bk .name{padding-top:9px;text-align:center}}
+.vnn{max-width:none}.vnn h3{font-size:18px;margin-bottom:4px;color:#A8443A}.jpinfo .vh+.vh{margin-top:10px}
+/* phông tiêu đề không có ō ū → dùng Nunito; câu dọc không để rớt một chữ lẻ sang cột mới */
+.about h1{font-family:var(--f);font-weight:800}.lit .vwrap p{text-wrap:balance;word-break:auto-phrase}

@@ -46,7 +46,7 @@ const MWORDS = MN.lessons.flatMap(l => [...l.words, ...l.ref].map(w => Object.as
 WORDS.forEach(w => { if (Art.keys.I[w.id]) PIC[w.kana] = PIC[w.kana] || w.id; });
 const ALLW = [...WORDS, ...MWORDS], WMAP = new Map(ALLW.map(w => [w.id, w])), pic = w => w.ml ? PIC[w.kana] : w.id;
 const MPASS = 9, mpassed = l => (S.mn[l.n] || 0) >= MPASS;
-const wordOf = id => WMAP.get(id), lesson = id => LESSONS.find(l => l.id === id), reading = id => READINGS.find(r => r.id === id) || BUNGAKU.find(r => r.id === id);
+const wordOf = id => WMAP.get(id), lesson = id => LESSONS.find(l => l.id === id), reading = id => READINGS.find(r => r.id === id) || [BUNGAKU, COTICH, LICHSU, LETET].flat().find(r => r.id === id);
 const PASS = 6, passed = l => (S.quiz[l.id] || 0) >= PASS;
 /* mỗi tỉnh một sticker: 8 bài chủ đề + 3 bài đọc + 26 bài Minna + 10 mốc từ thuộc làu = 47 */
 const known = () => ALLW.filter(w => S.w[w.id]?.r === 2).length;
@@ -214,16 +214,17 @@ const zig = () => { ro.disconnect(); $$('.zig').forEach(e => ro.observe(e)); };
 /* ---------- 読解: đọc chữ dọc ---------- */
 let rq = null;
 function dokkai(id) {
-  const R = reading(id); if (!R) return bookshelf();
-  const V = !!R.e, bi = BUNGAKU.indexOf(R), nb = BUNGAKU[(bi + 1) % BUNGAKU.length];
+  const R = reading(id); if (!R) return bookshelf(id);
+  const E = !!R.e, V = !!R.ab, KR = keOf(R), nb = KR[4][(KR[4].indexOf(R) + 1) % KR[4].length];
   if (!rq || rq.id !== R.id) rq = { id: R.id, i: 0, bad: 0, qs: R.quiz.map(q => ({ q, ops: shuffle(q[1]) })) };
-  view.innerHTML = `<nav class="tabs" aria-label="Chọn bài đọc"><a href="#dokkai">Kệ sách</a>${(V ? [R, nb] : READINGS).map(r => `<a href="#dokkai-${r.id}" ${r === R ? 'aria-current="true"' : ''}>${S.read[r.id] ? Art.pawstamp() : ''}${V && r !== R ? 'Cuốn sau: ' : ''}${r.vi}</a>`).join('')}</nav>
+  view.innerHTML = `<nav class="tabs" aria-label="Chọn bài đọc"><a href="#dokkai-${KR[0]}">${KR[1]}</a>${(V ? [R, nb] : READINGS).map(r => `<a href="#dokkai-${r.id}" ${r === R ? 'aria-current="true"' : ''}>${S.read[r.id] ? Art.pawstamp() : ''}${V && r !== R ? (KR[0] === 'van' ? 'Cuốn sau: ' : 'Tiếp theo: ') : ''}${r.vi}</a>`).join('')}</nav>
   <div class="collage read ${V ? 'lit' : ''}"><section class="cell vtext ${R.bg}"><div class="vwrap" lang="ja" tabindex="0" aria-label="Bài đọc viết dọc, đọc từ phải sang trái"><h2>${ruby(R.jp)}</h2>${R.s.map((s, i) => `<p data-s="${i}">${gloss(s[0])}</p>`).join('')}</div>
    <div class="rtools"><button class="btn red" id="playall">${Art.speaker()}<span>Nghe cả bài</span></button><button class="btn y" id="tr" aria-expanded="false" aria-controls="trans">Xem bản dịch</button></div></section>
-  ${V ? `<section class="cell kraft about">${Art.book(R.id, plain(R.jp))}<div class="slip"><h1>${R.vi}</h1><p class="by">${J(R.by)}<br>${R.byv}</p><p>${vj(R.ab)}</p></div></section>` : `<section class="cell ging-b cloth"><span class="nya" lang="ja" style="left:8%;top:12%">もぐもぐ</span><span class="nya" lang="ja" style="right:9%;top:16%">にゃー</span>${Art.food(R.food)}</section>`}
+  ${V ? `<section class="cell kraft about">${Art.book(R.id, plain(R.jp))}<div class="slip"><h1>${R.vi}</h1><p class="by">${R.by ? J(R.by) + '<br>' : ''}${vj(R.byv)}</p><p>${vj(R.ab)}</p></div></section>` : `<section class="cell ging-b cloth"><span class="nya" lang="ja" style="left:8%;top:12%">もぐもぐ</span><span class="nya" lang="ja" style="right:9%;top:16%">にゃー</span>${Art.food(R.food)}</section>`}
   <section class="cell woodb" id="trans" hidden style="grid-column:1/-1"><div class="slip trans" style="max-width:none"><ol>${R.s.map(s => `<li>${s[1]}</li>`).join('')}</ol></div></section>
-  ${V ? `<section class="cell ging-y"><h2>Kể lại bằng tiếng Nhật dễ</h2><article class="ysheet slip">${R.e.map((s, i) => `<button class="ys" data-ys="${i}" aria-expanded="false"><span lang="ja">${ruby(s[0])}</span><i hidden>${s[1]}</i></button>`).join('')}</article><div class="row"><button class="btn red" data-ke="1">${Art.speaker()}<span>Nghe cả bài</span></button><button class="btn y" id="yall" aria-pressed="false">Xem bản dịch</button></div></section>
-  <section class="cell dots"><h2>Nét văn hoá</h2><div class="gtip">${Art.breadcat()}<p>${vj(R.vh)}</p></div><div class="slip place">${Art.sticker(BYP[R.p].art)}<h3>${J(JP[R.p].jp)} ${JP[R.p].vi}</h3><p>${vj(VAN[R.p][0])}</p><button class="btn" data-pf="${R.p}">Xem trên bản đồ</button></div></section>` : ''}
+  ${E ? `<section class="cell ging-y"><h2>Kể lại bằng tiếng Nhật dễ</h2><article class="ysheet slip">${R.e.map((s, i) => `<button class="ys" data-ys="${i}" aria-expanded="false"><span lang="ja">${ruby(s[0])}</span><i hidden>${s[1]}</i></button>`).join('')}</article><div class="row"><button class="btn red" data-ke="1">${Art.speaker()}<span>Nghe cả bài</span></button><button class="btn y" id="yall" aria-pressed="false">Xem bản dịch</button></div></section>
+  <section class="cell dots"><h2>Nét văn hoá</h2><div class="gtip">${Art.breadcat()}<p>${vj(R.vh)}</p></div><div class="slip place">${Art.sticker(BYP[R.p].art)}<h3>${J(JP[R.p].jp)} ${JP[R.p].vi}</h3><p>${vj(VAN[R.p][0])}</p><button class="btn" data-pf="${R.p}">Xem trên bản đồ</button></div></section>` : V ? `<section class="cell ging-y" ${R.p ? '' : 'style="grid-column:1/-1"'}><h2>Chuyện hay</h2><div class="gtip">${Art.breadcat()}<p>${vj(R.vh)}</p></div>${R.vn ? `<div class="slip vnn"><h3>Cùng lúc đó ở Việt Nam</h3><p>${R.vn}</p></div>` : ''}</section>
+  ${R.p ? `<section class="cell dots"><h2>Ở đâu?</h2><div class="slip place">${Art.sticker(BYP[R.p].art)}<h3>${J(JP[R.p].jp)} ${JP[R.p].vi}</h3><p>${vj(R.pl)}</p><button class="btn" data-pf="${R.p}">Xem trên bản đồ</button></div></section>` : ''}` : ''}
   <section class="cell kraft"><h2>Từ trong bài</h2><div class="slip" style="max-width:none;display:flex;flex-wrap:wrap;gap:4px 18px">${glossList(R).map(([a, b]) => `<span style="font-size:16px;line-height:2"><span lang="ja" style="font-size:18px">${ruby(a)}</span> ${b}</span>`).join('')}</div></section>
   <section class="cell ging-y" id="rq"></section></div>`;
   paintRQ(R);
@@ -234,12 +235,14 @@ const VJ = /[ぁ-んァ-ヶー一-鿿々～](?:[ぁ-んァ-ヶー一-鿿々～]|
 /* chính tả cũ → cách đọc bây giờ, chỉ dùng cho giọng đọc */
 const KYU = [['いづれ', 'いずれ'], ['さぶらひたまひける', 'さぶらいたまいける'], ['めきたまふ', 'めきたもう'], ['あらはす', 'あらわす'], ['向[む]かひて', 'むかいて'], ['あやしう', 'あやしゅう'], ['ものぐるほし', 'ものぐるおし'], ['行[ゆ]きかふ', 'ゆきこう'], ['こよひ', 'こよい'], ['逢[あ]ふ', 'あう'], ['まつくろけ', 'まっくろけ'], ['家根[やね]のうへ', 'やねのうえ'], ['入[い]つても', '入[い]っても'], ['まつすぐ', 'まっすぐ'], ['サウイフモノ', 'そういうもの'], ['ニモ', 'にも'], ['マケズ', 'まけず'], ['マケヌ', 'まけぬ'], ['カラダヲモチ', 'からだをもち'], ['といふ', 'という'], ['使[つか]ひ', 'つかい'], ['思[おも]ひ出', '思[おも]い出'], ['よこたふ', 'よことう'], ['生[お]ふる', 'おうる'], ['教[おし]へ', 'おしえ'], ['くへば', 'くえば'], ['つひの', 'ついの'], ['ちひさき', 'ちいさき'], ['帰[かえ]り来[こ]む', 'かえりこん'], ['いたづらに', 'いたずらに'], ['|', '、']];
 const yomi = s => KYU.reduce((t, [a, b]) => t.split(a).join(b), plainG(s)), plainG = s => s.replace(/\{([^|}]+)\|[^}]*\}/g, '$1');
-/* kệ sách: ba ngăn văn học + 3 bài đọc về món ăn */
-function bookshelf() {
-  const n = BUNGAKU.filter(b => S.read[b.id]).length;
-  view.innerHTML = `<h1 class="board">Kệ văn học Nhật Bản</h1><p class="bnote">Mỗi cuốn có một đoạn nguyên văn, bản kể lại bằng tiếng Nhật dễ và hai câu hỏi. Đã đọc ${n}/${BUNGAKU.length}.</p>
-  ${KE.map(([ten, ids]) => `<h2 class="board">${ten}</h2><section class="case books" aria-label="${ten}">${Array.from({ length: ids.length / 4 }, (_, k) => `<div class="tier">${ids.slice(k * 4, k * 4 + 4).map(reading).map(b => `<a class="bk" href="#dokkai-${b.id}" aria-label="${b.vi}, ${b.byv}${S.read[b.id] ? ', đã đọc' : ''}">${Art.book(b.id, plain(b.jp))}${S.read[b.id] ? `<span class="done">${Art.pawstamp()}</span>` : ''}<span class="name"><small>${b.lv}</small>${b.vi}</span></a>`).join('')}</div>`).join('')}</section>`).join('')}
-  <h2 class="board">Đọc về món ăn</h2><section class="fooda">${READINGS.map(r => `<a class="cell ${r.bg}" href="#dokkai-${r.id}">${Art.food(r.food)}<span class="slip"><b lang="ja">${ruby(r.jp)}</b>${r.vi}${S.read[r.id] ? ` <i class="paw">${Art.pawstamp()}</i>` : ''}</span></a>`).join('')}</section>`;
+/* Góc đọc: năm kệ (KES trong ke-data.js) */
+const keOf = R => KES.find(k => k[4].includes(R)) || KES[0];
+const keTabs = k0 => `<nav class="tabs" aria-label="Chọn kệ">${KES.map(k => `<a href="#dokkai-${k[0]}" ${k === k0 ? 'aria-current="true"' : ''}>${k[1]}</a>`).join('')}</nav>`;
+const tiers = (ten, a) => `<section class="case books" aria-label="${ten}">${Array.from({ length: Math.ceil(a.length / 4) }, (_, k) => `<div class="tier">${a.slice(k * 4, k * 4 + 4).map(b => `<a class="bk" href="#dokkai-${b.id}" aria-label="${b.vi}, ${b.byv}${S.read[b.id] ? ', đã đọc' : ''}">${Art.book(b.id, plain(b.jp))}${S.read[b.id] ? `<span class="done">${Art.pawstamp()}</span>` : ''}<span class="name"><small>${b.lv}</small>${b.vi}</span></a>`).join('')}</div>`).join('')}</section>`;
+function bookshelf(id) {
+  const K = KES.find(k => k[0] === id) || KES[0], a = K[4];
+  view.innerHTML = `${keTabs(K)}<h1 class="board">${K[2]}</h1><p class="bnote">${K[3]} Đã đọc ${a.filter(b => S.read[b.id]).length}/${a.length}.</p>
+  ${K[0] === 'van' ? KE.map(([ten, ids]) => `<h2 class="board">${ten}</h2>${tiers(ten, ids.map(reading))}`).join('') : K[0] === 'mon' ? `<section class="fooda">${READINGS.map(r => `<a class="cell ${r.bg}" href="#dokkai-${r.id}">${Art.food(r.food)}<span class="slip"><b lang="ja">${ruby(r.jp)}</b>${r.vi}${S.read[r.id] ? ` <i class="paw">${Art.pawstamp()}</i>` : ''}</span></a>`).join('')}</section>` : tiers(K[2], a)}`;
 }
 /* thơ của ngày, theo mùa */
 const kuNow = () => { const d = new Date(), a = KU['ddxxxhhhtttd'[d.getMonth()]]; return a[Math.floor((d - new Date(d.getFullYear(), 0, 1)) / DAY) % a.length]; };
@@ -256,7 +259,7 @@ function paintRQ(R) {
   const box = $('#rq'), c = rq.qs[rq.i];
   if (!c) {
     const ok = !rq.bad, s = STICKERS.find(s => s.href === '#dokkai-' + R.id);
-    box.innerHTML = `<div class="result">${ok ? `<div class="stamp">${seal()}</div><h2>Đọc hiểu trọn bài!</h2>${s ? `<p>Sticker ${s.vi} đã lên bản đồ.</p><a class="btn y" href="#tour">Xem bản đồ</a>` : '<p>Bìa sách đã được đóng dấu chân mèo.</p><a class="btn y" href="#dokkai">Về kệ sách</a>'}` : `<h2>Gần được rồi</h2><p>Cần đúng cả hai câu ngay lần đầu để nhận ${s ? 'sticker ' + s.vi : 'dấu chân mèo'}.</p>`}<button class="btn" id="rredo">Trả lời lại</button></div>`; return;
+    box.innerHTML = `<div class="result">${ok ? `<div class="stamp">${seal()}</div><h2>Đọc hiểu trọn bài!</h2>${s ? `<p>Sticker ${s.vi} đã lên bản đồ.</p><a class="btn y" href="#tour">Xem bản đồ</a>` : '<p>Bìa sách đã được đóng dấu chân mèo.</p><a class="btn y" href="#dokkai-' + keOf(R)[0] + '">Về kệ ' + keOf(R)[1].toLowerCase() + '</a>'}` : `<h2>Gần được rồi</h2><p>Cần đúng cả hai câu ngay lần đầu để nhận ${s ? 'sticker ' + s.vi : 'dấu chân mèo'}.</p>`}<button class="btn" id="rredo">Trả lời lại</button></div>`; return;
   }
   box.innerHTML = `<h2>Hiểu bài chưa? (${rq.i + 1}/${rq.qs.length})</h2><div class="slip" style="max-width:none"><p lang="ja" style="font-size:19px;line-height:1.9">${ruby(c.q[0])}</p></div><div class="ops">${c.ops.map((o, i) => `<button class="op" data-rq="${i}" lang="ja" style="font-size:17px">${ruby(o)}</button>`).join('')}</div><div id="rqa"></div>`;
 }
@@ -692,7 +695,7 @@ function mapPanel() {
   const n = STICKERS.filter(s => s.on()).length;
   if (!map.sel) return `<div class="card0">${Art.fuji()}</div><h2>${n ? `Đã đi ${n}/47 tỉnh` : 'Chuyến đi 47 tỉnh'}</h2><div class="bar"><i style="width:${n / 47 * 100}%"></i></div><p>Bấm vào một tỉnh để xem đặc sản và cách mở. Đạt bài kiểm tra Minna đi từ Kagoshima ngược lên phía bắc, còn 10 tỉnh miền đông mở dần theo số từ bạn thuộc.</p>`;
   const s = BYP[map.sel], q = JP[map.sel], on = s.on();
-  return `<div class="pic ${on ? '' : 'off'}">${Art.sticker(s.art)}</div><h2 lang="ja">${ruby(q.jp)}</h2><p><b>${q.vi}</b>, vùng ${REGIONS.find(r => r[0] === q.r)[2]}</p><p class="sp">${J(s.jp)} ${spk(s.jp)}</p><p>${s.info}</p>${VAN[map.sel] ? `<div class="vh"><b>Văn học ở đây</b><p>${vj(VAN[map.sel][0])}</p>${VAN[map.sel][1] ? `<a href="#dokkai-${VAN[map.sel][1]}">Đọc ${reading(VAN[map.sel][1]).vi}</a>` : ''}</div>` : ''}${on ? '' : cond(s)}`;
+  return `<div class="pic ${on ? '' : 'off'}">${Art.sticker(s.art)}</div><h2 lang="ja">${ruby(q.jp)}</h2><p><b>${q.vi}</b>, vùng ${REGIONS.find(r => r[0] === q.r)[2]}</p><p class="sp">${J(s.jp)} ${spk(s.jp)}</p><p>${s.info}</p>${VAN[map.sel] ? `<div class="vh"><b>Văn học ở đây</b><p>${vj(VAN[map.sel][0])}</p>${VAN[map.sel][1] ? `<a href="#dokkai-${VAN[map.sel][1]}">Đọc ${reading(VAN[map.sel][1]).vi}</a>` : ''}</div>` : ''}${(a => a.length ? `<div class="vh"><b>Chuyện xưa, lễ tết ở đây</b><p>${a.map(b => `<a href="#dokkai-${b.id}">${b.vi}</a>`).join(' · ')}</p></div>` : '')([...COTICH, ...LICHSU, ...LETET].filter(b => b.p === map.sel))}${on ? '' : cond(s)}`;
 }
 function paintMap() {
   $('#jpmap').innerHTML = mapSvg(); $('#jpinfo').innerHTML = mapPanel();
