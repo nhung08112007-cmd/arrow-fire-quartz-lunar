@@ -1,7 +1,7 @@
 /* VĂN HỌC & VĂN HOÁ
-   Nguyên văn chỉ lấy đoạn ngắn của tác phẩm đã hết bản quyền (tác giả mất trước 1954 hoặc văn học cổ).
+   Nguyên văn chỉ lấy đoạn ngắn của tác phẩm đã hết bản quyền (tác giả mất trước 1957 hoặc văn học cổ).
    Phần kể lại, bản dịch, bài văn hoá, câu hỏi đều tự soạn.
-   BUNGAKU: 12 cuốn trên kệ; s = nguyên văn, e = kể lại bằng tiếng Nhật dễ, ab = về tác giả, vh = nét văn hoá
+   BUNGAKU: 28 cuốn trên kệ; s = nguyên văn, e = kể lại bằng tiếng Nhật dễ, ab = về tác giả, vh = nét văn hoá
    BUNKA: trang văn hoá của bài Minna 0–25; q = [câu văn, tác giả, nghĩa, id cuốn]
    KU: thơ theo mùa · VAN: văn học gắn với tỉnh */
 const BUNGAKU = [
@@ -89,7 +89,7 @@ const BUNGAKU = [
   { id: 'tebukuro', jp: '手袋[てぶくろ]を買[か]いに', vi: 'Đi mua găng tay', by: '新美南吉[にいみなんきち]', byv: 'Niimi Nankichi, 1943', lv: 'Dễ', p: 'aichi', bg: 'ging-b',
     s: [
       ['{寒[さむ]い|lạnh}{冬[ふゆ]|mùa đông}が{北方[ほっぽう]|phương bắc}から、{狐[きつね]|cáo}の{親子[おやこ]|mẹ con}の{棲[す]んでいる|đang sống}{森[もり]|rừng}へもやって{来[き]ました|đã đến}。', 'Mùa đông lạnh giá từ phương bắc đã đến cả khu rừng nơi hai mẹ con cáo sống.'],
-      ['「ほんとうに{人間[にんげん]|con người}はいいものかしら。」', '“Con người có thật là tốt không nhỉ?”'],
+      ['「ほんとうに{人間[にんげん]|con người}はいいものかしら」', '“Con người có thật là tốt không nhỉ?”'],
     ],
     e: [['冬[ふゆ]です。子[こ]ぎつねの 手[て]は とても 冷[つめ]たいです。', 'Mùa đông. Tay cáo con lạnh ngắt.'], ['お母[かあ]さんは 子[こ]ぎつねの 片方[かたほう]の 手[て]を 人間[にんげん]の 手[て]に しました。', 'Cáo mẹ biến một tay của cáo con thành tay người.'], ['「人間[にんげん]の 手[て]を 見[み]せて ください。」と 言[い]いました。', 'Cáo mẹ dặn: “Con đưa tay người ra nhé.”'], ['でも、子[こ]ぎつねは 狐[きつね]の 手[て]を 出[だ]しました。', 'Nhưng cáo con lại chìa bàn tay cáo ra.'], ['店[みせ]の 人[ひと]は 何[なに]も 言[い]わないで、手袋[てぶくろ]を くれました。', 'Người bán hàng không nói gì, vẫn đưa găng tay cho cáo con.']],
     ab: 'Cùng tác giả với “Chú cáo Gon”, nhưng truyện này ấm áp hơn nhiều. Bác bán mũ biết khách là cáo, chỉ xem tiền có thật không rồi bán. Cáo con về khoe là người không đáng sợ, còn cáo mẹ vẫn băn khoăn.',
@@ -124,7 +124,164 @@ const BUNGAKU = [
     ab: 'Takuboku quê ở Iwate, lên Tokyo sống nghèo và mất vì bệnh lao ở tuổi 26. Ông viết tanka thành ba dòng, bằng lời nói thường ngày. Nhà ga trong bài được cho là ga Ueno, nơi tàu từ miền bắc đổ về.',
     vh: 'Tanka dài 31 âm: 5, 7, 5, 7, 7. Tiếng địa phương gọi là 方言[ほうげん]: cảm ơn ở Osaka là おおきに, ở Okinawa là にふぇーでーびる.',
     quiz: [['この 人[ひと]は どうして 駅[えき]へ 行[い]きますか。', ['ふるさとの ことばを 聞[き]きたいですから', '電車[でんしゃ]に 乗[の]りたいですから', '友達[ともだち]に 会[あ]いますから', '買[か]い物[もの]が したいですから'], 'そを聴[き]きにゆく = đi để nghe giọng quê.'], ['短歌[たんか]は 全部[ぜんぶ]で いくつの 音[おと]ですか。', ['31', '17', '20', '26'], '5 + 7 + 5 + 7 + 7 = 31.']] },
+  { id: 'genji', jp: '源氏物語[げんじものがたり]', vi: 'Truyện Genji', by: '紫式部[むらさきしきぶ]', byv: 'Murasaki Shikibu, đầu thế kỷ 11', lv: 'Khó', p: 'kyoto', bg: 'dots',
+    s: [
+      ['{いづれの|nào (= どの)}{御時[おおんとき]|thời vua trị vì}にか、', 'Chẳng rõ vào đời vua nào,'],
+      ['{女御[にょうご]|nữ ngự, bậc phi cao}、{更衣[こうい]|canh y, bậc phi thấp hơn}{あまた|rất nhiều}{さぶらひたまひける|đang hầu hạ (kính ngữ cổ)}{中[なか]に|trong số}、', 'giữa rất nhiều nữ ngự và canh y hầu trong cung,'],
+      ['{いと|rất (từ cổ)}{やむごとなき|cao quý}{際[きわ]|thân phận}にはあらぬが、{すぐれて|vượt trội}{時[とき]めきたまふ|được vua yêu chiều}ありけり。', 'có một người thân phận không cao lắm mà lại được vua yêu hơn hết.'],
+    ],
+    e: [['昔[むかし]、王様[おうさま]が 一人[ひとり]の 女[おんな]の 人[ひと]を とても 愛[あい]して いました。', 'Ngày xưa, có một nhà vua rất yêu một người phụ nữ.'], ['その 人[ひと]に 男[おとこ]の子[こ]が 生[う]まれました。', 'Người ấy sinh được một bé trai.'], ['男[おとこ]の子[こ]は とても きれいで、頭[あたま]も よかったです。', 'Cậu bé rất đẹp và cũng rất thông minh.'], ['みんなは 彼[かれ]を 「光[ひか]る 君[きみ]」と 呼[よ]びました。', 'Mọi người gọi chàng là “chàng hoàng tử toả sáng”.'], ['彼[かれ]は たくさん 恋[こい]を しました。でも、いつも 寂[さび]しかったです。', 'Chàng yêu rất nhiều. Nhưng lúc nào cũng cô đơn.']],
+    ab: 'Murasaki Shikibu là nữ quan trong cung, viết bộ truyện 54 chương này cách đây khoảng một nghìn năm. Nhiều người coi đây là cuốn tiểu thuyết đầu tiên của thế giới.',
+    vh: 'Người đọc Genji hay nhắc tới もののあはれ: nỗi xao xuyến trước cái đẹp biết là sẽ qua. Thời ấy nam nữ quý tộc thường quen nhau bằng cách gửi thơ, chữ viết đẹp và mùi hương trên giấy cũng được xem kỹ.',
+    quiz: [['男[おとこ]の子[こ]は どんな 人[ひと]でしたか。', ['きれいで、頭[あたま]が よかったです', '大[おお]きくて、強[つよ]かったです', '静[しず]かで、病気[びょうき]でした', '小[ちい]さくて、うるさかったです'], 'きれいで、頭[あたま]も よかったです。'], ['「いと」は 今[いま]の ことばで 何[なん]ですか。', ['とても', '少[すこ]し', 'あまり', 'もう'], 'いと là từ cổ, nghĩa là “rất”.']] },
+  { id: 'heike', jp: '平家物語[へいけものがたり]', vi: 'Truyện Heike', by: '作者不明[さくしゃふめい]', byv: 'Khuyết danh, thế kỷ 13', lv: 'Khó', p: 'yamaguchi', bg: 'kraft',
+    s: [
+      ['{祇園精舎[ぎおんしょうじゃ]|tịnh xá Kỳ Viên ở Ấn Độ}の{鐘[かね]の声[こえ]|tiếng chuông}、{諸行無常[しょぎょうむじょう]|mọi thứ đều đổi thay}の{響[ひび]きあり|có âm vang}。', 'Tiếng chuông Kỳ Viên ngân lên rằng mọi thứ đều đổi thay.'],
+      ['{娑羅双樹[しゃらそうじゅ]|cây sa la}の{花[はな]の色[いろ]|sắc hoa}、{盛者必衰[じょうしゃひっすい]|kẻ thịnh ắt suy}の{理[ことわり]|lẽ, quy luật}をあらはす。', 'Sắc hoa sa la cho thấy lẽ kẻ thịnh ắt có lúc suy.'],
+      ['{おごれる人[ひと]|kẻ kiêu ngạo}も{久[ひさ]しからず|không lâu bền}、ただ{春[はる]の夜[よ]の夢[ゆめ]|giấc mộng đêm xuân}の{ごとし|giống như (= のようだ)}。', 'Kẻ kiêu ngạo chẳng được lâu, chỉ như giấc mộng đêm xuân.'],
+    ],
+    e: [['平家[へいけ]は とても 強[つよ]い 家[いえ]でした。', 'Nhà Heike từng rất mạnh.'], ['「平家[へいけ]じゃ ない 人[ひと]は 人[ひと]じゃ ない」と 言[い]いました。', 'Họ nói: “Không phải người nhà Heike thì không phải là người.”'], ['でも、源氏[げんじ]と 戦[たたか]って、負[ま]けました。', 'Nhưng rồi họ đánh nhau với nhà Genji và thua.'], ['小[ちい]さい 天皇[てんのう]も 海[うみ]に 沈[しず]みました。', 'Vị thiên hoàng nhỏ tuổi cũng chìm xuống biển.'], ['強[つよ]い 人[ひと]も、いつか 弱[よわ]く なります。', 'Người mạnh rồi cũng có lúc yếu đi.']],
+    ab: 'Truyện kể về hai nhà Heike và Genji đánh nhau cuối thế kỷ 12. Trận cuối ở eo biển Dannoura, nay thuộc tỉnh Yamaguchi.',
+    vh: 'Ngày xưa ít người đọc được chữ, nên truyện này được các nhà sư khiếm thị vừa gảy đàn biwa vừa kể. Câu chuyện ma “Hōichi cụt tai” chính là về một người kể Heike hay đến mức hồn ma cũng tới nghe.',
+    quiz: [['平家[へいけ]は だれに 負[ま]けましたか。', ['源氏[げんじ]', '天皇[てんのう]', '海[うみ]', 'お寺[てら]の 人[ひと]'], '源氏[げんじ]と 戦[たたか]って、負[ま]けました。'], ['「諸行無常[しょぎょうむじょう]」は どんな 意味[いみ]ですか。', ['全部[ぜんぶ] 変[か]わります', '何[なに]も 変[か]わりません', '春[はる]は 楽[たの]しいです', 'お寺[てら]は 古[ふる]いです'], 'Mọi thứ đều đổi thay.']] },
+  { id: 'tsurezure', jp: '徒然草[つれづれぐさ]', vi: 'Buồn buồn phóng bút', by: '兼好法師[けんこうほうし]', byv: 'Kenkō, thế kỷ 14', lv: 'Khó', p: 'kyoto', bg: 'ging-y',
+    s: [
+      ['{つれづれなる|rảnh rỗi, buồn chán}{ままに|cứ để theo}、{日暮[ひぐ]らし|suốt ngày}、{硯[すずり]|nghiên mực}に{向[む]かひて|ngồi trước}、', 'Buồn buồn không việc gì làm, suốt ngày ngồi trước nghiên mực,'],
+      ['{心[こころ]|lòng}に{うつりゆく|lướt qua}{よしなしごと|chuyện vẩn vơ}を、{そこはかとなく|chẳng theo thứ tự gì}{書[か]きつくれば|hễ viết ra thì}、', 'những chuyện vẩn vơ lướt qua lòng, cứ thế viết ra,'],
+      ['{あやしうこそ|kỳ lạ thay}{ものぐるほしけれ|thấy như phát cuồng}。', 'lạ thay, thấy trong người như phát cuồng.'],
+    ],
+    e: [['きょうは 何[なに]も する ことが ありません。', 'Hôm nay chẳng có việc gì làm.'], ['だから、一日[いちにち] 机[つくえ]の 前[まえ]に います。', 'Nên tôi ngồi trước bàn cả ngày.'], ['頭[あたま]に 浮[う]かんだ ことを そのまま 書[か]きます。', 'Tôi nghĩ gì thì viết ra nấy.'], ['書[か]いて いると、変[へん]な 気持[きも]ちに なります。', 'Cứ viết như thế, tự dưng thấy là lạ trong người.']],
+    ab: 'Kenkō là nhà sư, viết 243 đoạn ngắn về đủ thứ: hoa sắp tàn, người khoe khoang, cách uống rượu. Sách được xếp cạnh “Cẩm nang gối đầu” trong ba tập tuỳ bút lớn của Nhật.',
+    vh: 'Lối viết “nghĩ gì viết nấy” này gọi là 随筆[ずいひつ], tuỳ bút. Kenkō cho rằng hoa đang rụng, trăng bị mây che mới đáng ngắm. Nhiều người Nhật vẫn thích cái đẹp không trọn vẹn như vậy.',
+    quiz: [['この 人[ひと]は 一日[いちにち] 何[なに]を しますか。', ['書[か]きます', '寝[ね]ます', '買[か]い物[もの]を します', '歩[ある]きます'], '頭[あたま]に 浮[う]かんだ ことを 書[か]きます。'], ['どうして 書[か]きますか。', ['する ことが ありませんから', '宿題[しゅくだい]ですから', '先生[せんせい]が 言[い]いましたから', 'お金[かね]が 欲[ほ]しいですから'], 'つれづれ = rảnh rỗi, chẳng có gì làm.']] },
+  { id: 'okuno', jp: 'おくのほそ道[みち]', vi: 'Đường hẹp lên miền bắc', by: '松尾芭蕉[まつおばしょう]', byv: 'Matsuo Bashō, in năm 1702', lv: 'Khó', p: 'miyagi', bg: 'ging-b',
+    s: [
+      ['{月日[つきひ]|ngày tháng}は{百代[はくたい]|trăm đời, mãi mãi}の{過客[かかく]|khách qua đường}にして、', 'Tháng ngày là khách qua đường của muôn đời,'],
+      ['{行[ゆ]きかふ|đi rồi lại đến}{年[とし]|năm}もまた{旅人[たびびと]|người lữ hành}なり。', 'năm này qua năm khác cũng là những kẻ lữ hành.'],
+    ],
+    e: [['芭蕉[ばしょう]は 旅[たび]が 大好[だいす]きでした。', 'Bashō rất thích đi đây đi đó.'], ['1689年[ねん]の 春[はる]に、友達[ともだち]の 曾良[そら]と 江戸[えど]を 出[で]ました。', 'Mùa xuân năm 1689, ông cùng bạn là Sora rời Edo.'], ['二人[ふたり]は 北[きた]へ 歩[ある]いて 行[い]きました。', 'Hai người đi bộ lên phía bắc.'], ['五[ご]か月[げつ]ぐらい 歩[ある]いて、たくさん 俳句[はいく]を 書[か]きました。', 'Họ đi khoảng năm tháng và viết rất nhiều haiku.']],
+    ab: 'Bashō bán nhà trước khi đi, vì không chắc mình còn về. Ông vừa kể chuyện đường xa vừa chen thơ. Bài về cỏ mùa hè, tiếng ve và dải Ngân Hà đều nằm trong chuyến này.',
+    vh: 'Thể văn xuôi ngắn gọn có chen haiku gọi là 俳文[はいぶん]. Dọc đường đi của Bashō giờ có rất nhiều bia đá khắc thơ, nhiều người vẫn đi lại từng chặng.',
+    quiz: [['芭蕉[ばしょう]は だれと 行[い]きましたか。', ['曾良[そら]と', '一人[ひとり]で', '家族[かぞく]と', '一茶[いっさ]と'], '友達[ともだち]の 曾良[そら]と 江戸[えど]を 出[で]ました。'], ['どうやって 北[きた]へ 行[い]きましたか。', ['歩[ある]いて', '電車[でんしゃ]で', '船[ふね]だけで', '自転車[じてんしゃ]で'], '歩[ある]いて 行[い]きました。']] },
+  { id: 'midare', jp: 'みだれ髪[がみ]', vi: 'Tóc rối', by: '与謝野晶子[よさのあきこ]', byv: 'Yosano Akiko, 1901', lv: 'Vừa', p: 'osaka', bg: 'dots',
+    s: [
+      ['{清水[きよみず]へ|tới chùa Kiyomizu}{祇園[ぎおん]を|khu Gion}{よぎる|đi ngang qua}', 'Đi qua Gion lên Kiyomizu,'],
+      ['{桜月夜[さくらづきよ]|đêm trăng mùa hoa anh đào}', 'đêm trăng mùa anh đào,'],
+      ['{こよひ|đêm nay (= 今夜)}{逢[あ]ふ|gặp (= 会う)}{人[ひと]|người}{みな|tất cả}{うつくしき|đẹp (= 美しい)}', 'đêm nay ai mình gặp cũng đẹp.'],
+    ],
+    e: [['春[はる]の 夜[よる]です。月[つき]が きれいです。', 'Một đêm xuân. Trăng đẹp.'], ['桜[さくら]も たくさん 咲[さ]いて います。', 'Hoa anh đào cũng nở rất nhiều.'], ['わたしは 京都[きょうと]の 町[まち]を 歩[ある]いて います。', 'Tôi đang đi bộ trong phố Kyoto.'], ['今夜[こんや] 会[あ]う 人[ひと]は みんな きれいです。', 'Đêm nay ai tôi gặp cũng đẹp.']],
+    ab: 'Akiko là con gái tiệm bánh ngọt ở Sakai, Osaka. Tập thơ đầu tay này viết thẳng về tình yêu của người con gái, thời đó làm nhiều người sốc. Bà nuôi 11 người con và viết cho đến cuối đời.',
+    vh: 'Đường từ Gion lên chùa Kiyomizu giờ vẫn là con đường dạo đẹp nhất Kyoto. Mùa hoa, người ta thắp đèn dưới gốc cây để ngắm ban đêm, gọi là 夜桜[よざくら].',
+    quiz: [['いつの 歌[うた]ですか。', ['春[はる]の 夜[よる]', '夏[なつ]の 朝[あさ]', '秋[あき]の 夕方[ゆうがた]', '冬[ふゆ]の 夜[よる]'], '桜月夜[さくらづきよ] là đêm trăng mùa hoa anh đào.'], ['この 人[ひと]は 今[いま] どんな 気持[きも]ちですか。', ['うれしいです', '怖[こわ]いです', '寂[さび]しいです', '眠[ねむ]いです'], 'Đang vui thì nhìn ai cũng thấy đẹp.']] },
+  { id: 'chuya', jp: 'サーカス', vi: 'Rạp xiếc', by: '中原中也[なかはらちゅうや]', byv: 'Nakahara Chūya, in năm 1934', lv: 'Vừa', p: 'yamaguchi', bg: 'ging-y',
+    s: [
+      ['{幾時代[いくじだい]|bao nhiêu thời}かがありまして', 'Đã qua bao nhiêu thời đại,'],
+      ['{茶色[ちゃいろ]い|màu nâu}{戦争[せんそう]|chiến tranh}ありました', 'đã có cuộc chiến tranh màu nâu.'],
+      ['{ゆあーん　ゆよーん　ゆやゆよん|tiếng xích đu đưa qua đưa lại, nhà thơ tự đặt ra}', 'Yuaan, yuyoon, yuyayuyon.'],
+    ],
+    e: [['今夜[こんや]、サーカスが あります。', 'Đêm nay có rạp xiếc.'], ['高[たか]い 所[ところ]に ブランコが あります。', 'Trên cao có một cái xích đu.'], ['ブランコに 乗[の]って いる 人[ひと]が います。', 'Có người đang đu trên đó.'], ['ゆあーん、ゆよーん、ゆやゆよん。ブランコの 音[おと]です。', 'Yuaan, yuyoon, yuyayuyon. Đó là tiếng xích đu.'], ['外[そと]は 暗[くら]いです。夜[よる]は とても 長[なが]いです。', 'Ngoài trời tối. Đêm rất dài.']],
+    ab: 'Chūya sinh ở Yamaguchi, sống như một nghệ sĩ lang thang ở Kyoto và Tokyo, mất ở tuổi 30. Bài này nằm trong tập “Bài ca của con dê”.',
+    vh: 'Tiếng Nhật có hàng nghìn từ mô phỏng âm thanh và cảm giác (オノマトペ): わんわん chó sủa, ふわふわ mềm xốp, もぐもぐ nhai. ゆやゆよん thì không có trong từ điển, nhưng đọc lên là thấy xích đu đung đưa.',
+    quiz: [['「ゆあーん ゆよーん」は 何[なん]の 音[おと]ですか。', ['ブランコ', '猫[ねこ]', '電車[でんしゃ]', '雨[あめ]'], 'ブランコの 音[おと]です。'], ['ブランコは どこに ありますか。', ['高[たか]い 所[ところ]', '外[そと]', '川[かわ]の 近[ちか]く', '学校[がっこう]'], '高[たか]い 所[ところ]に あります。']] },
+  { id: 'dotei', jp: '道程[どうてい]', vi: 'Con đường', by: '高村光太郎[たかむらこうたろう]', byv: 'Takamura Kōtarō, 1914', lv: 'Dễ', p: 'fukushima', bg: 'ging-b',
+    s: [
+      ['{僕[ぼく]|tôi (nam giới)}の{前[まえ]に|phía trước}{道[みち]|con đường}は{ない|không có}', 'Trước tôi không có con đường.'],
+      ['僕[ぼく]の{後[うし]ろに|phía sau}道[みち]は{出来[でき]る|hình thành, được tạo ra}', 'Sau lưng tôi con đường thành hình.'],
+    ],
+    e: [['わたしの 前[まえ]に 道[みち]は ありません。', 'Trước tôi không có đường.'], ['でも、わたしは 歩[ある]きます。', 'Nhưng tôi vẫn bước.'], ['後[うし]ろを 見[み]ると、道[みち]が あります。', 'Ngoảnh lại nhìn thì thấy có đường.'], ['わたしが 歩[ある]いた 道[みち]です。', 'Đó là con đường tôi đã đi.']],
+    ab: 'Kōtarō vừa làm thơ vừa tạc tượng. Bản đầu của bài thơ này dài hơn một trăm dòng, sau ông cắt còn chín dòng. Ông còn viết cả một tập thơ cho vợ là Chieko, quê ở Fukushima.',
+    vh: 'Chữ 道 còn đọc là どう: 茶道[さどう] trà đạo, 書道[しょどう] thư pháp, 柔道[じゅうどう] judo. Học một môn là đi trên một con đường, và học mãi không hết. Học sinh Nhật hay đọc bài này trong lễ tốt nghiệp.',
+    quiz: [['道[みち]は どこに できますか。', ['後[うし]ろ', '前[まえ]', '右[みぎ]', '下[した]'], '僕[ぼく]の 後[うし]ろに 道[みち]は 出来[でき]る。'], ['だれが 道[みち]を 作[つく]りますか。', ['歩[ある]く 人[ひと]', '先生[せんせい]', 'お父[とう]さん', '友達[ともだち]'], 'わたしが 歩[ある]いた 道[みち]です。']] },
+  { id: 'tsuki', jp: '月[つき]に吠[ほ]える', vi: 'Sủa trăng', by: '萩原朔太郎[はぎわらさくたろう]', byv: 'Hagiwara Sakutarō, 1917', lv: 'Vừa', p: 'gunma', bg: 'dots',
+    s: [
+      ['{まつくろけ|đen thui (= まっくろけ)}の{猫[ねこ]|con mèo}が{二疋[にひき]|hai con}、', 'Hai con mèo đen thui,'],
+      ['{なやましい|bồn chồn}{よる|đêm}の{家根[やね]のうへ|trên mái nhà}で、', 'trên mái nhà đêm bồn chồn.'],
+      ['『{おわあ|tiếng mèo, nhà thơ tự đặt}、{こんばんは|chào buổi tối}』', '“Owaa, chào buổi tối.”'],
+    ],
+    e: [['夜[よる]です。空[そら]に 細[ほそ]い 月[つき]が あります。', 'Đêm rồi. Trên trời có trăng khuyết mảnh.'], ['屋根[やね]の 上[うえ]に 黒[くろ]い 猫[ねこ]が 二匹[にひき] います。', 'Trên mái nhà có hai con mèo đen.'], ['一匹[いっぴき]が「おわあ、こんばんは」と 言[い]います。', 'Một con nói: “Owaa, chào buổi tối.”'], ['もう 一匹[いっぴき]も「おわあ、こんばんは」と 言[い]います。', 'Con kia cũng nói: “Owaa, chào buổi tối.”']],
+    ab: 'Bài này tên là 猫, in trong tập thơ đầu tay “Sủa trăng”. Sakutarō quê ở Maebashi, tỉnh Gunma, là người đưa lời nói thường ngày vào thơ mới. Ông còn có tập “Con mèo xanh”.',
+    vh: 'Mèo Nhật kêu にゃあ, chó kêu わんわん, gà kêu こけこっこう. Mèo trong quán mình nói にゃ là vậy. Còn おわあ là tiếng mèo gọi nhau ban đêm, do nhà thơ tự nghe ra.',
+    quiz: [['猫[ねこ]は 何匹[なんびき] いますか。', ['二匹[にひき]', '一匹[いっぴき]', '三匹[さんびき]', '四匹[よんひき]'], '二疋[にひき] = 二匹[にひき].'], ['猫[ねこ]は どこに いますか。', ['屋根[やね]の 上[うえ]', '机[つくえ]の 下[した]', '木[き]の 上[うえ]', '庭[にわ]の 中[なか]'], '屋根[やね]の 上[うえ]に います。']] },
+  { id: 'santoka', jp: '山頭火[さんとうか]の俳句[はいく]', vi: 'Haiku tự do Santōka', by: '種田山頭火[たねださんとうか]', byv: 'Taneda Santōka, 1882–1940', lv: 'Dễ', p: 'miyazaki', bg: 'kraft',
+    s: [
+      ['{分[わ]け入[い]つても|dù rẽ lối đi vào (= 分け入っても)}{分[わ]け入[い]つても|lại đi vào nữa}{青[あお]い山[やま]|núi xanh}', 'Rẽ lối đi vào, đi vào mãi, vẫn núi xanh.'],
+      ['{まつすぐな|thẳng tắp (= まっすぐな)}{道[みち]|con đường}で{さみしい|buồn, cô đơn}', 'Con đường thẳng tắp, buồn.'],
+    ],
+    e: [['わたしは 一人[ひとり]で 山[やま]を 歩[ある]いて います。', 'Tôi đang đi bộ một mình trong núi.'], ['歩[ある]いても、歩[ある]いても、青[あお]い 山[やま]です。', 'Đi mãi, đi mãi, vẫn là núi xanh.'], ['道[みち]は まっすぐです。だれも いません。', 'Con đường thẳng tắp. Không có ai.'], ['少[すこ]し 寂[さび]しいです。', 'Hơi buồn.']],
+    ab: 'Santōka là nhà sư khất thực, đội nón đi bộ khắp nước Nhật, xin gạo mà sống. Câu “núi xanh” viết đầu chuyến đi năm 1926, tương truyền là ở vùng Takachiho, tỉnh Miyazaki.',
+    vh: 'Thơ ông bỏ luôn nhịp 5-7-5 và từ chỉ mùa, gọi là 自由律俳句[じゆうりつはいく], haiku tự do. Mẫu ～ても trong câu đầu chính là ngữ pháp bài 25.',
+    quiz: [['この 人[ひと]は だれと 歩[ある]いて いますか。', ['一人[ひとり]で', '友達[ともだち]と', '犬[いぬ]と', '家族[かぞく]と'], '一人[ひとり]で 歩[ある]いて います。'], ['山[やま]は 何色[なにいろ]ですか。', ['青[あお]', '白[しろ]', '赤[あか]', '黒[くろ]'], '青[あお]い trong câu này là màu xanh của cây lá.']] },
+  { id: 'kokoro', jp: 'こころ', vi: 'Nỗi lòng (Kokoro)', by: '夏目漱石[なつめそうせき]', byv: 'Natsume Sōseki, 1914', lv: 'Vừa', p: 'kanagawa', bg: 'ging-b',
+    s: [
+      ['{私[わたくし]|tôi (trang trọng)}は{その人[ひと]|người ấy}を{常[つね]に|luôn luôn}{先生[せんせい]|thầy, tiên sinh}と{呼[よ]んでいた|đã gọi}。', 'Tôi luôn gọi người ấy là Sensei.'],
+      ['だからここでもただ先生[せんせい]と{書[か]くだけで|chỉ viết là}{本名[ほんみょう]|tên thật}は{打[う]ち明[あ]けない|không tiết lộ}。', 'Nên ở đây tôi cũng chỉ viết là Sensei, không nói ra tên thật.'],
+    ],
+    e: [['夏休[なつやす]みに 海[うみ]で 先生[せんせい]に 会[あ]いました。', 'Nghỉ hè tôi gặp Sensei ở biển.'], ['先生[せんせい]は 学校[がっこう]の 先生[せんせい]じゃ ありません。', 'Sensei không phải là thầy giáo ở trường.'], ['先生[せんせい]は あまり 人[ひと]を 信[しん]じません。', 'Sensei không mấy khi tin người.'], ['先生[せんせい]には 秘密[ひみつ]が あります。', 'Sensei có một bí mật.'], ['ある 日[ひ]、先生[せんせい]から とても 長[なが]い 手紙[てがみ]が 来[き]ました。', 'Một hôm, tôi nhận được một lá thư rất dài của Sensei.']],
+    ab: 'Đây là một trong những tiểu thuyết bán chạy nhất nước Nhật. Truyện kể chuyện tình bạn, tình yêu và một lần phản bội theo Sensei suốt đời. Hai người gặp nhau lần đầu ở bãi biển Kamakura.',
+    vh: 'こころ vừa là trái tim, vừa là tâm trí, vừa là tấm lòng, khó dịch bằng một chữ. 先生[せんせい] cũng không chỉ là giáo viên: bác sĩ, luật sư, hoạ sĩ truyện tranh đều được gọi như vậy.',
+    quiz: [['「私[わたし]」は どこで 先生[せんせい]に 会[あ]いましたか。', ['海[うみ]', '学校[がっこう]', '山[やま]', '駅[えき]'], '海[うみ]で 先生[せんせい]に 会[あ]いました。'], ['先生[せんせい]の 名前[なまえ]は 何[なん]ですか。', ['書[か]いて ありません', '夏目[なつめ]さんです', '田中[たなか]さんです', 'こころさんです'], '本名[ほんみょう]は打[う]ち明[あ]けない = không nói ra tên thật.']] },
+  { id: 'botchan', jp: '坊[ぼ]っちゃん', vi: 'Botchan', by: '夏目漱石[なつめそうせき]', byv: 'Natsume Sōseki, 1906', lv: 'Vừa', p: 'ehime', bg: 'ging-y',
+    s: [
+      ['{親譲[おやゆず]り|cha mẹ truyền cho}の{無鉄砲[むてっぽう]|tính liều, không nghĩ trước}で{小供[こども]の時[とき]|hồi bé}から{損[そん]|chịu thiệt}{ばかり|toàn là}している。', 'Cái tính liều do cha mẹ truyền lại khiến tôi từ bé toàn chịu thiệt.'],
+      ['{小学校[しょうがっこう]|trường tiểu học}に{居[い]る時分[じぶん]|hồi còn ở}学校[がっこう]の{二階[にかい]|tầng hai}から{飛[と]び降[お]りて|nhảy xuống}{一週間[いっしゅうかん]|một tuần}ほど{腰[こし]を抜[ぬ]かした|liệt lưng, không đứng dậy nổi}{事[こと]がある|đã từng}。', 'Hồi học tiểu học, tôi từng nhảy từ tầng hai của trường xuống rồi đau lưng cả tuần.'],
+    ],
+    e: [['ぼくは よく 考[かんが]えないで、すぐ します。', 'Tôi làm luôn chứ không nghĩ kỹ.'], ['子[こ]どもの とき、学校[がっこう]の 二階[にかい]から 飛[と]びました。', 'Hồi nhỏ tôi nhảy từ tầng hai của trường.'], ['大人[おとな]に なって、四国[しこく]で 数学[すうがく]の 先生[せんせい]に なりました。', 'Lớn lên, tôi làm thầy dạy toán ở Shikoku.'], ['てんぷらそばを 四杯[よんはい] 食[た]べました。次[つぎ]の 日[ひ]、学生[がくせい]が 笑[わら]いました。', 'Tôi ăn bốn bát mì soba tempura. Hôm sau học trò cười.'], ['ずるい 先生[せんせい]も いましたから、東京[とうきょう]へ 帰[かえ]りました。', 'Lại có cả những ông thầy gian, nên tôi về Tokyo.']],
+    ab: 'Sōseki từng dạy tiếng Anh ở Matsuyama, tỉnh Ehime, và lấy chuyện thật làm chất liệu. Người duy nhất luôn tin anh chàng nóng nảy này là bà vú già Kiyo.',
+    vh: '坊っちゃん là “cậu chủ nhỏ”, gọi con trai nhà khá giả, có khi để chê người lớn mà ngây thơ. Matsuyama giờ có tàu điện Botchan chạy bằng đầu máy kiểu cổ và bánh dango Botchan ba màu.',
+    quiz: [['「ぼく」は 何[なん]の 先生[せんせい]に なりましたか。', ['数学[すうがく]', '英語[えいご]', '音楽[おんがく]', '日本語[にほんご]'], '数学[すうがく]の 先生[せんせい]に なりました。'], ['どうして 学生[がくせい]が 笑[わら]いましたか。', ['そばを 四杯[よんはい] 食[た]べましたから', '二階[にかい]から 飛[と]びましたから', '東京[とうきょう]へ 帰[かえ]りましたから', '字[じ]が 下手[へた]でしたから'], 'てんぷらそばを 四杯[よんはい] 食[た]べました。']] },
+  { id: 'ryoriten', jp: '注文[ちゅうもん]の多[おお]い料理店[りょうりてん]', vi: 'Quán ăn lắm yêu cầu', by: '宮沢賢治[みやざわけんじ]', byv: 'Miyazawa Kenji, 1924', lv: 'Dễ', p: 'iwate', bg: 'kraft',
+    s: [
+      ['「{どなたも|vị nào cũng (lịch sự của だれも)}{どうか|xin}{お入[はい]りください|mời vào}。', '“Xin mời quý vị vào.'],
+      ['{決[けっ]して|nhất quyết (không)}{ご遠慮[えんりょ]|sự ngại ngùng}はありません」', 'Xin đừng ngại ngần gì cả.”'],
+    ],
+    e: [['二人[ふたり]の 男[おとこ]の 人[ひと]が 山[やま]で レストランを 見[み]つけました。', 'Hai người đàn ông tìm thấy một nhà hàng trong núi.'], ['ドアに「くつを 脱[ぬ]いで ください」と 書[か]いて ありました。', 'Trên cửa ghi: “Xin cởi giày.”'], ['次[つぎ]の ドアに「クリームを 顔[かお]に 塗[ぬ]って ください」と 書[か]いて ありました。', 'Cửa tiếp theo ghi: “Xin bôi kem lên mặt.”'], ['最後[さいご]に「塩[しお]を 体[からだ]に 塗[ぬ]って ください」と 書[か]いて ありました。', 'Cuối cùng ghi: “Xin xát muối lên người.”'], ['レストランの 人[ひと]は 山猫[やまねこ]でした。二人[ふたり]は 料理[りょうり]でした！', 'Chủ nhà hàng là mèo rừng. Còn hai người kia chính là món ăn!']],
+    ab: 'Kenji tự bỏ tiền in tập truyện này, bán gần như không ai mua. Bây giờ gần như trẻ em Nhật nào cũng biết. Tên truyện hiểu là quán “lắm yêu cầu” hay quán “đông khách gọi món” đều được.',
+    vh: '注文[ちゅうもん] vừa là gọi món, vừa là yêu cầu, cả câu chuyện xoay quanh chữ hai nghĩa đó. Vào quán Nhật thật thì bạn sẽ nghe いらっしゃいませ, rồi 何名様[なんめいさま]ですか, quý khách đi mấy người.',
+    quiz: [['レストランの 人[ひと]は 何[なん]でしたか。', ['山猫[やまねこ]', '狐[きつね]', 'おばあさん', '学生[がくせい]'], '山猫[やまねこ] = mèo rừng.'], ['どうして 塩[しお]を 塗[ぬ]りますか。', ['二人[ふたり]を 食[た]べたいですから', '外[そと]が 寒[さむ]いですから', 'けがを しましたから', '顔[かお]が 汚[きたな]いですから'], 'Ướp muối để ăn thịt khách.']] },
+  { id: 'ginga', jp: '銀河鉄道[ぎんがてつどう]の夜[よる]', vi: 'Đường tàu Ngân Hà', by: '宮沢賢治[みやざわけんじ]', byv: 'Miyazawa Kenji, in năm 1934', lv: 'Vừa', p: 'iwate', bg: 'ging-b',
+    s: [
+      ['「カムパネルラ、また{僕[ぼく]たち|chúng mình}{二人[ふたり]きり|chỉ có hai đứa}になったねえ、', '“Campanella, lại chỉ còn hai đứa mình nhỉ,'],
+      ['{どこまでも|đến tận đâu cũng}どこまでも{いっしょに|cùng nhau}{行[い]こう|đi nào (thân mật của 行きましょう)}。', 'mình cùng đi mãi, đi mãi nhé.”'],
+    ],
+    e: [['ジョバンニは 一人[ひとり]で 丘[おか]に いました。', 'Giovanni ở một mình trên đồi.'], ['目[め]を 開[あ]けると、汽車[きしゃ]の 中[なか]に いました。', 'Mở mắt ra thì thấy mình ở trong tàu hoả.'], ['友達[ともだち]の カムパネルラも いました。', 'Bạn cậu là Campanella cũng ở đó.'], ['汽車[きしゃ]は 星[ほし]の 中[なか]を 走[はし]りました。', 'Con tàu chạy giữa các vì sao.'], ['「ずっと いっしょに 行[い]こう。」でも、カムパネルラは いなく なりました。', '“Mình đi cùng nhau mãi nhé.” Nhưng Campanella đã biến mất.']],
+    ab: 'Kenji sửa đi sửa lại truyện này nhiều năm mà vẫn chưa xong khi mất. Em gái Toshi của ông mất sớm, và nhiều người đọc thấy nỗi nhớ em trong chuyến tàu này.',
+    vh: 'Tiếng Nhật gọi dải Ngân Hà là 銀河[ぎんが] hoặc 天[あま]の川[がわ], sông trời. Truyện xảy ra vào một đêm lễ hội, trẻ con thả đèn xuống sông. Ở Iwate có đoàn tàu cũ và nhà ga mang cảnh trong truyện.',
+    quiz: [['汽車[きしゃ]は どこを 走[はし]りましたか。', ['星[ほし]の 中[なか]', '海[うみ]の 中[なか]', '町[まち]の 中[なか]', '山[やま]の 上[うえ]'], '星[ほし]の 中[なか]を 走[はし]りました。'], ['ジョバンニの 友達[ともだち]は だれですか。', ['カムパネルラ', 'メロス', 'ごん', 'かぐや姫[ひめ]'], '友達[ともだち]の カムパネルラ。']] },
+  { id: 'rashomon', jp: '羅生門[らしょうもん]', vi: 'Cổng Rashōmon', by: '芥川龍之介[あくたがわりゅうのすけ]', byv: 'Akutagawa Ryūnosuke, 1915', lv: 'Vừa', p: 'kyoto', bg: 'kraft',
+    s: [
+      ['{ある日[ひ]|một ngày nọ}の{暮方[くれがた]|lúc sẩm tối}の{事[こと]|việc}である。', 'Chuyện xảy ra vào một buổi sẩm tối.'],
+      ['{一人[ひとり]|một người}の{下人[げにん]|kẻ hầu}が、{羅生門[らしょうもん]|cổng thành phía nam kinh đô}の{下[した]|dưới}で{雨[あめ]やみ|lúc mưa tạnh}を{待[ま]っていた|đang đợi}。', 'Một kẻ hầu đang đợi mưa tạnh dưới cổng Rashōmon.'],
+    ],
+    e: [['男[おとこ]の 人[ひと]は 仕事[しごと]が なくなりました。お金[かね]も ありません。', 'Người đàn ông mất việc. Tiền cũng không có.'], ['「泥棒[どろぼう]に なろうか。でも、それは 悪[わる]い ことだ。」', '“Hay là đi ăn trộm? Nhưng thế là xấu.”'], ['門[もん]の 上[うえ]に おばあさんが いました。おばあさんは 悪[わる]い ことを して いました。', 'Trên cổng có một bà lão. Bà lão đang làm việc xấu.'], ['「生[い]きる ために しかたが ない。」と おばあさんは 言[い]いました。', 'Bà lão nói: “Muốn sống thì đành phải vậy.”'], ['男[おとこ]の 人[ひと]は おばあさんの 着物[きもの]を 取[と]って、夜[よる]の 中[なか]へ 走[はし]って 行[い]きました。', 'Người đàn ông lột áo bà lão rồi chạy vào đêm tối.']],
+    ab: 'Akutagawa viết truyện này khi còn là sinh viên, dựa trên một truyện cổ thế kỷ 12. Học sinh cấp ba Nhật hầu như ai cũng học. Phim “Rashomon” của Kurosawa lấy tên từ đây, còn cốt truyện lấy từ truyện “Trong rừng trúc”.',
+    vh: 'Rashōmon là cổng lớn phía nam của kinh đô Kyoto xưa. Cổng đổ từ thế kỷ 10, giờ chỉ còn một tấm bia đá nhỏ trong sân chơi trẻ em.',
+    quiz: [['男[おとこ]の 人[ひと]は 何[なに]を 待[ま]って いましたか。', ['雨[あめ]が やむのを', '友達[ともだち]が 来[く]るのを', '電車[でんしゃ]が 来[く]るのを', '朝[あさ]に なるのを'], '雨[あめ]やみを待[ま]っていた = đợi mưa tạnh.'], ['男[おとこ]の 人[ひと]は 何[なに]を 取[と]りましたか。', ['おばあさんの 着物[きもの]', 'お金[かね]', '傘[かさ]', '食[た]べ物[もの]'], 'おばあさんの 着物[きもの]を 取[と]りました。']] },
+  { id: 'remon', jp: '檸檬[れもん]', vi: 'Quả chanh', by: '梶井基次郎[かじいもとじろう]', byv: 'Kajii Motojirō, 1925', lv: 'Vừa', p: 'kyoto', bg: 'ging-y',
+    s: [
+      ['{えたいの知[し]れない|không rõ là thứ gì}{不吉[ふきつ]な|u ám, chẳng lành}{塊[かたまり]|khối}が', 'Một khối u ám chẳng rõ là thứ gì'],
+      ['{私[わたし]の心[こころ]|lòng tôi}を{始終[しじゅう]|lúc nào cũng}{圧[おさ]えつけていた|đè nặng}。', 'cứ đè nặng lòng tôi suốt.'],
+    ],
+    e: [['わたしは 毎日[まいにち] 気分[きぶん]が よくないです。', 'Ngày nào tôi cũng thấy trong người khó chịu.'], ['京都[きょうと]の 町[まち]を 歩[ある]いて、果物屋[くだものや]で レモンを 一[ひと]つ 買[か]いました。', 'Tôi đi lang thang trong phố Kyoto, mua một quả chanh ở hàng hoa quả.'], ['レモンは 冷[つめ]たくて、いい においでした。少[すこ]し 元気[げんき]に なりました。', 'Quả chanh mát lạnh và thơm. Tôi thấy khá hơn một chút.'], ['本屋[ほんや]で 本[ほん]の 上[うえ]に レモンを 置[お]きました。', 'Vào hiệu sách, tôi đặt quả chanh lên chồng sách.'], ['「この レモンは 爆弾[ばくだん]だ。」と 思[おも]って、外[そと]へ 出[で]ました。', 'Tôi nghĩ: “Quả chanh này là bom đấy”, rồi đi ra.']],
+    ab: 'Kajii bị lao phổi, mất ở tuổi 31, để lại khoảng hai mươi truyện ngắn. Hiệu sách trong truyện là Maruzen ở Kyoto. Nhiều người hâm mộ đã tới đó và lén để lại một quả chanh thật.',
+    vh: 'Chữ Hán của chanh là 檸檬, 34 nét, hầu như ai cũng đọc được mà ít người viết nổi. Bình thường người Nhật viết レモン bằng katakana. Loại chữ này hay ra trong các câu đố đọc chữ Hán khó trên tivi.',
+    quiz: [['レモンを どこに 置[お]きましたか。', ['本[ほん]の 上[うえ]', '机[つくえ]の 下[した]', 'かばんの 中[なか]', '電車[でんしゃ]の 中[なか]'], '本[ほん]の 上[うえ]に 置[お]きました。'], ['どうして 少[すこ]し 元気[げんき]に なりましたか。', ['レモンが 冷[つめ]たくて、いい においでしたから', '薬[くすり]を 飲[の]みましたから', '友達[ともだち]に 会[あ]いましたから', '本[ほん]を 買[か]いましたから'], '冷[つめ]たくて、いい においでした。']] },
+  { id: 'ningen', jp: '人間失格[にんげんしっかく]', vi: 'Thất lạc cõi người', by: '太宰治[だざいおさむ]', byv: 'Dazai Osamu, 1948', lv: 'Vừa', p: 'aomori', bg: 'dots',
+    s: [
+      ['{恥[はじ]|điều xấu hổ}の{多[おお]い|nhiều}{生涯[しょうがい]|cuộc đời}を{送[おく]って来[き]ました|đã sống cho đến nay}。', 'Tôi đã sống một cuộc đời đầy những điều đáng xấu hổ.'],
+      ['{自分[じぶん]|bản thân, tôi}には、{人間[にんげん]|con người}の{生活[せいかつ]|cuộc sống}というものが、{見当[けんとう]つかない|không hình dung nổi}のです。', 'Cuộc sống của con người là gì, tôi không sao hình dung nổi.'],
+    ],
+    e: [['葉蔵[ようぞう]は 人[ひと]が 怖[こわ]いです。', 'Yōzō sợ con người.'], ['人[ひと]の 気持[きも]ちが よく わかりません。', 'Cậu không hiểu lòng người khác.'], ['だから、いつも おもしろい ことを して、みんなを 笑[わら]わせます。', 'Nên cậu luôn làm trò cho mọi người cười.'], ['みんなは「葉蔵[ようぞう]は 明[あか]るい 人[ひと]だ」と 思[おも]って います。', 'Ai cũng nghĩ: “Yōzō là người vui vẻ.”'], ['でも、ほんとうの 葉蔵[ようぞう]を 知[し]って いる 人[ひと]は いません。', 'Nhưng không ai biết Yōzō thật sự.']],
+    ab: 'Cuốn sách cuối đời của Dazai, cùng với “Kokoro” là hai tiểu thuyết được đọc nhiều nhất ở Nhật. Truyện khá nặng nề, nên đọc khi tâm trạng ổn. Ở đây chỉ kể phần mở đầu.',
+    vh: 'Người Nhật phân biệt 本音[ほんね], điều mình nghĩ thật, và 建前[たてまえ], điều mình nói cho phải phép. Ai cũng có cả hai. Yōzō khổ vì chỉ còn lớp mặt ngoài.',
+    quiz: [['葉蔵[ようぞう]は どうして おもしろい ことを しますか。', ['人[ひと]が 怖[こわ]いですから', '学校[がっこう]が 好[す]きですから', 'お金[かね]が 欲[ほ]しいですから', '歌手[かしゅ]に なりたいですから'], 'Cậu làm trò vì sợ người khác.'], ['みんなは 葉蔵[ようぞう]を どんな 人[ひと]だと 思[おも]って いますか。', ['明[あか]るい 人[ひと]', '怖[こわ]い 人[ひと]', '静[しず]かな 人[ひと]', '悪[わる]い 人[ひと]'], '「明[あか]るい 人[ひと]だ」と 思[おも]って います。']] },
 ];
+/* ba ngăn kệ; mở "cuốn sau" theo đúng thứ tự này */
+const KE = [
+  ['Cổ điển', ['taketori', 'makura', 'genji', 'hyakunin', 'heike', 'tsurezure', 'okuno', 'basho']],
+  ['Thơ', ['issa', 'midare', 'takuboku', 'dotei', 'tsuki', 'ame', 'chuya', 'santoka']],
+  ['Truyện hiện đại', ['neko', 'botchan', 'kokoro', 'kumo', 'rashomon', 'ryoriten', 'ginga', 'gon', 'tebukuro', 'remon', 'merosu', 'ningen']],
+];
+BUNGAKU.sort((a, b) => { const o = KE.flatMap(k => k[1]); return o.indexOf(a.id) - o.indexOf(b.id); });
 
 const BUNKA = [
   { t: ['いただきます', 'Lời nói trước bữa ăn'], s: [['いただきます。', 'Nói trước khi ăn: tôi xin nhận.'], ['ごちそうさまでした。', 'Nói khi ăn xong: cảm ơn vì bữa ăn.'], ['いってきます。 —— いってらっしゃい。', 'Con đi đây. — Đi nhé.'], ['ただいま。 —— おかえりなさい。', 'Con về rồi. — Về rồi à.']], n: 'いただきます là lời cảm ơn người nấu, và cảm ơn cả con cá, hạt gạo đã thành bữa ăn. Nhiều người chắp tay khi nói, kể cả lúc ăn một mình.', q: ['いろはにほへと ちりぬるを', 'いろは歌, thơ cổ', 'Hoa rực rỡ và thơm, nhưng rồi cũng rụng. Bài thơ này dùng mỗi chữ hiragana đúng một lần, ngày xưa trẻ con học chữ bằng nó.'] },
@@ -140,7 +297,7 @@ const BUNKA = [
   { t: ['日本[にほん]の 庭[にわ]', 'Vườn Nhật'], p: 'kyoto', s: [['お寺[てら]の 庭[にわ]に 池[いけ]が あります。', 'Trong vườn chùa có cái ao.'], ['池[いけ]の 中[なか]に 魚[さかな]が います。', 'Trong ao có cá.'], ['池[いけ]の 近[ちか]くに 古[ふる]い 石[いし]が あります。', 'Gần ao có những tảng đá cũ.'], ['今[いま]、庭[にわ]に だれも いません。', 'Bây giờ trong vườn không có ai.']], n: 'Có loại vườn không có giọt nước nào, gọi là 枯山水[かれさんすい]: sỏi trắng cào thành sóng, đá làm núi. Khu vườn đá ở chùa Ryōan-ji có 15 tảng, ngồi ở đâu cũng thấy thiếu ít nhất một tảng.', q: ['古池[ふるいけ]や 蛙[かわず]飛[と]びこむ 水[みず]の音[おと]', 'Matsuo Bashō', 'Ao cũ, một con ếch nhảy vào, tiếng nước vang lên.', 'basho'] },
   { t: ['五[ご]・七[しち]・五[ご]', 'Đếm âm thơ haiku'], p: 'osaka', s: [['俳句[はいく]の 音[おと]は 全部[ぜんぶ]で 17です。', 'Thơ haiku có tất cả 17 âm.'], ['季節[きせつ]の ことばが 一[ひと]つ あります。', 'Có một từ chỉ mùa.'], ['わたしは 1週間[しゅうかん]に 1回[かい] 俳句[はいく]を 書[か]きます。', 'Mỗi tuần tôi làm một bài haiku.'], ['日本語[にほんご]の 俳句[はいく]を 三[みっ]つ 覚[おぼ]えました。', 'Tôi đã thuộc ba bài haiku tiếng Nhật.']], n: 'Khi đếm âm, chữ nhỏ っ, âm ん và trường âm đều tính là một nhịp: にっぽん là 4 âm. Đếm haiku vì thế cũng là cách luyện phát âm rất tốt.', q: ['菜[な]の花[はな]や 月[つき]は東[ひがし]に 日[ひ]は西[にし]に', 'Yosa Buson', 'Đồng hoa cải, trăng ở phía đông, mặt trời ở phía tây.'] },
   { t: ['紅葉[もみじ]', 'Mùa lá đỏ'], p: 'kyoto', s: [['去年[きょねん]の 秋[あき]、京都[きょうと]へ 行[い]きました。', 'Mùa thu năm ngoái tôi đi Kyoto.'], ['紅葉[もみじ]は とても きれいでした。', 'Lá đỏ rất đẹp.'], ['でも、人[ひと]が 多[おお]かったです。', 'Nhưng đông người quá.'], ['わたしは 春[はる]より 秋[あき]の ほうが 好[す]きです。', 'Tôi thích mùa thu hơn mùa xuân.']], n: 'Đi ngắm lá gọi là 紅葉狩[もみじが]り, nghĩa đen là “săn lá đỏ”. Xuân hay thu đẹp hơn là chuyện người Nhật đã tranh nhau từ hơn một nghìn năm trước, trong thơ và cả trong Truyện Genji.', q: ['秋[あき]は夕暮[ゆうぐ]れ。', 'Sei Shōnagon', 'Mùa thu đẹp nhất là lúc chiều tà.', 'makura'] },
-  { t: ['温泉[おんせん]', 'Suối nước nóng'], p: 'ehime', s: [['寒[さむ]いですから、温泉[おんせん]に 入[はい]りたいです。', 'Trời lạnh nên tôi muốn tắm suối nước nóng.'], ['新[あたら]しい 浴衣[ゆかた]が 欲[ほ]しいです。', 'Tôi muốn có một bộ yukata mới.'], ['友達[ともだち]と 松山[まつやま]へ 遊[あそ]びに 行[い]きます。', 'Tôi đi Matsuyama chơi với bạn.'], ['晩[ばん]ごはんは 旅館[りょかん]で 食[た]べたいです。', 'Bữa tối tôi muốn ăn ở nhà trọ kiểu Nhật.']], n: 'Tắm tráng sạch rồi mới xuống bồn, và không để khăn chạm nước. Suối Dōgo ở Matsuyama là một trong những suối nước nóng xưa nhất Nhật, có trong tiểu thuyết “Botchan”.', q: ['親譲[おやゆず]りの無鉄砲[むてっぽう]で小供[こども]の時[とき]から損[そん]ばかりしている。', 'Natsume Sōseki, “Botchan”', 'Cái tính liều do cha mẹ truyền lại khiến tôi từ bé toàn chịu thiệt.'] },
+  { t: ['温泉[おんせん]', 'Suối nước nóng'], p: 'ehime', s: [['寒[さむ]いですから、温泉[おんせん]に 入[はい]りたいです。', 'Trời lạnh nên tôi muốn tắm suối nước nóng.'], ['新[あたら]しい 浴衣[ゆかた]が 欲[ほ]しいです。', 'Tôi muốn có một bộ yukata mới.'], ['友達[ともだち]と 松山[まつやま]へ 遊[あそ]びに 行[い]きます。', 'Tôi đi Matsuyama chơi với bạn.'], ['晩[ばん]ごはんは 旅館[りょかん]で 食[た]べたいです。', 'Bữa tối tôi muốn ăn ở nhà trọ kiểu Nhật.']], n: 'Tắm tráng sạch rồi mới xuống bồn, và không để khăn chạm nước. Suối Dōgo ở Matsuyama là một trong những suối nước nóng xưa nhất Nhật, có trong tiểu thuyết “Botchan”.', q: ['親譲[おやゆず]りの無鉄砲[むてっぽう]で小供[こども]の時[とき]から損[そん]ばかりしている。', 'Natsume Sōseki, “Botchan”', 'Cái tính liều do cha mẹ truyền lại khiến tôi từ bé toàn chịu thiệt.', 'botchan'] },
   { t: ['茶道[さどう]', 'Trà đạo'], p: 'kyoto', s: [['今[いま]、先生[せんせい]が お茶[ちゃ]を 入[い]れて います。', 'Bây giờ cô giáo đang pha trà.'], ['お菓子[かし]を 食[た]べて ください。', 'Mời bạn dùng bánh.'], ['お茶[ちゃ]を ゆっくり 飲[の]んで ください。', 'Bạn hãy uống trà từ từ.'], ['写真[しゃしん]を 撮[と]りましょうか。', 'Tôi chụp ảnh giúp bạn nhé?']], n: 'Ăn bánh ngọt trước, uống trà đắng sau. Trước khi uống, xoay chén một chút để không chạm môi vào mặt đẹp nhất. Câu 一期一会[いちごいちえ] sinh ra từ trà đạo: mỗi lần gặp chỉ có một lần trong đời.', q: ['やれ打[う]つな 蠅[はえ]が手[て]をすり 足[あし]をする', 'Kobayashi Issa', 'Ấy đừng đánh! Con ruồi đang chắp tay chắp chân xin kìa.', 'issa'] },
   { t: ['お寺[てら]の ルール', 'Phép lịch sự ở chùa'], p: 'yamagata', s: [['お寺[てら]の 中[なか]で 写真[しゃしん]を 撮[と]っても いいですか。', 'Chụp ảnh trong chùa được không?'], ['いいえ、撮[と]っては いけません。', 'Không, không được chụp.'], ['庭[にわ]で 撮[と]っても いいです。', 'Chụp ngoài vườn thì được.'], ['姉[あね]は 山形[やまがた]に 住[す]んで います。', 'Chị tôi sống ở Yamagata.']], n: 'Ở chùa thì chắp tay lặng lẽ, không vỗ tay như ở đền. Chùa Yamadera ở Yamagata nằm trên vách núi, phải leo hơn một nghìn bậc đá. Bashō đã nghe tiếng ve ở đó.', q: ['閑[しずか]さや 岩[いわ]にしみ入[い]る 蝉[せみ]の声[こえ]', 'Matsuo Bashō', 'Tĩnh lặng quá, tiếng ve như thấm vào đá.', 'basho'] },
   { t: ['夏祭[なつまつ]り', 'Lễ hội mùa hè'], p: 'aomori', s: [['夏祭[なつまつ]りは にぎやかで、楽[たの]しいです。', 'Lễ hội hè đông vui và thích.'], ['電車[でんしゃ]に 乗[の]って、青森[あおもり]へ 行[い]きます。', 'Tôi đi tàu tới Aomori.'], ['ねぶた祭[まつり]を 見[み]てから、かき氷[ごおり]を 食[た]べます。', 'Xem lễ Nebuta xong thì ăn đá bào.'], ['ねぶたは 大[おお]きくて、明[あか]るいです。', 'Đèn nebuta to và sáng.']], n: 'Lễ Nebuta ở Aomori vào đầu tháng 8: những chiếc đèn giấy khổng lồ hình võ sĩ diễu qua phố, người đi theo vừa nhảy vừa hô “rassera!”.', q: ['東[ひがし]ニ病気[びょうき]ノコドモアレバ 行[い]ッテ看病[かんびょう]シテヤリ', 'Miyazawa Kenji', 'Phía đông có đứa trẻ ốm thì đến mà chăm. Hai động từ nối nhau bằng て như trong bài này.', 'ame'] },
@@ -164,10 +321,11 @@ const KU = {
 };
 
 const VAN = {
-  hokkaido: ['Miura Ayako viết “Điểm đóng băng” (氷点[ひょうてん]) lấy bối cảnh Asahikawa, quê bà.'], aomori: ['Dazai Osamu sinh ở vùng Tsugaru. Ngôi nhà lớn của gia đình ông nay là bảo tàng.', 'merosu'], iwate: ['Miyazawa Kenji và Ishikawa Takuboku đều là người Iwate.', 'ame'], miyagi: ['Bashō đi qua vịnh Matsushima trên đường lên miền bắc, đẹp đến mức ông không làm nổi thơ.', 'basho'], yamagata: ['Bashō nghe tiếng ve “thấm vào đá” ở chùa Yamadera.', 'basho'], fukushima: ['Takamura Kōtarō viết tập “Thơ về Chieko” cho vợ, bà quê ở Nihonmatsu.'],
-  tochigi: ['Đứng ở Nikkō, Bashō viết về ánh mặt trời trên lá non.', 'basho'], gunma: ['Hagiwara Sakutarō, người mở đường cho thơ mới nói bằng lời thường, sinh ở Maebashi. Ông có một tập tên là “Con mèo xanh”.'], tokyo: ['Sōseki và Akutagawa đều sinh ra ở đây.', 'neko'], kanagawa: ['Kamakura từng là nơi rất nhiều nhà văn dọn đến ở, trong đó có Kawabata Yasunari.'],
+  hokkaido: ['Miura Ayako viết “Điểm đóng băng” (氷点[ひょうてん]) lấy bối cảnh Asahikawa, quê bà.'], aomori: ['Dazai Osamu sinh ở vùng Tsugaru. Ngôi nhà lớn của gia đình ông nay là bảo tàng.', 'merosu'], iwate: ['Miyazawa Kenji và Ishikawa Takuboku đều là người Iwate.', 'ame'], miyagi: ['Bashō đi qua vịnh Matsushima trên đường lên miền bắc, đẹp đến mức ông không làm nổi thơ.', 'okuno'], yamagata: ['Bashō nghe tiếng ve “thấm vào đá” ở chùa Yamadera.', 'basho'], fukushima: ['Takamura Kōtarō viết tập “Thơ về Chieko” cho vợ, bà quê ở Nihonmatsu.', 'dotei'],
+  tochigi: ['Đứng ở Nikkō, Bashō viết về ánh mặt trời trên lá non.', 'basho'], gunma: ['Hagiwara Sakutarō, người mở đường cho thơ mới nói bằng lời thường, sinh ở Maebashi. Ông có một tập tên là “Con mèo xanh”.', 'tsuki'], tokyo: ['Sōseki và Akutagawa đều sinh ra ở đây.', 'neko'], kanagawa: ['Kamakura từng là nơi rất nhiều nhà văn dọn đến ở, trong đó có Kawabata Yasunari. Trong “Kokoro”, hai nhân vật gặp nhau ở bãi biển này.', 'kokoro'],
   niigata: ['“Xứ tuyết” của Kawabata diễn ra ở Echigo-Yuzawa. Ông là người Nhật đầu tiên đoạt Nobel Văn học, năm 1968.'], ishikawa: ['Izumi Kyōka, người viết truyện ma đẹp và lạ, sinh ở Kanazawa.'], yamanashi: ['Dazai ở trọ bên đèo Misaka và viết “Trăm cảnh Phú Sĩ”.', 'merosu'], nagano: ['Kobayashi Issa sinh ra và mất ở Kashiwabara, nơi tuyết dày năm thước.', 'issa'], shizuoka: ['“Cô đào xứ Izu” của Kawabata kể về một chuyến đi bộ qua bán đảo Izu.'], aichi: ['Niimi Nankichi quê ở Handa. Mùa thu ở đó hoa bỉ ngạn đỏ nở dọc bờ sông trong truyện Gon.', 'gon'],
-  mie: ['Bashō sinh ở Iga, vùng đất cũng nổi tiếng vì ninja.', 'basho'], shiga: ['Người ta kể Murasaki Shikibu bắt đầu nghĩ ra Truyện Genji khi ngắm trăng ở chùa Ishiyama.'], kyoto: ['Truyện Genji và Cẩm nang gối đầu đều được viết trong cung ở đây, khoảng năm 1000.', 'makura'], osaka: ['Yosa Buson sinh ở làng Kema, nay thuộc thành phố Osaka. Ông vừa làm thơ vừa vẽ tranh.'], hyogo: ['Trong Truyện Genji, chàng hoàng tử bị đày ra bờ biển Suma, nay thuộc thành phố Kobe.'], nara: ['Nhiều bài thơ trong Man’yōshū, tập thơ xưa nhất của Nhật, được viết quanh kinh đô cũ ở Nara.', 'taketori'],
-  tottori: ['Yukihira viết bài thơ chia tay khi được cử đến Inaba, tên cũ của miền đông Tottori.', 'hyakunin'], shimane: ['Koizumi Yakumo, tên khai sinh Lafcadio Hearn, sống ở Matsue và viết lại truyện ma Nhật trong “Kwaidan”.'], okayama: ['Uchida Hyakken, học trò của Sōseki, quê ở Okayama. Ông viết cả một cuốn sách về con mèo đi lạc của mình.'], hiroshima: ['Suzuki Miekichi, người lập tạp chí “Akai Tori”, sinh ở Hiroshima. “Sợi tơ nhện” và “Chú cáo Gon” đều đăng ở đó.', 'kumo'], yamaguchi: ['Quê của hai nhà thơ Nakahara Chūya và Kaneko Misuzu.'],
-  kagawa: ['“Hai mươi tư con mắt” của Tsuboi Sakae kể về cô giáo và mười hai học trò, gắn với đảo Shōdo.'], ehime: ['Sōseki dạy học ở Matsuyama rồi viết “Botchan”. Masaoka Shiki, người làm mới thơ haiku, cũng sinh ở đây.'], kochi: ['Ki no Tsurayuki viết “Nhật ký Tosa” trên đường từ đây về kinh, giả làm phụ nữ để được viết bằng hiragana.'], fukuoka: ['Kitahara Hakushū, tác giả nhiều bài đồng dao, lớn lên ở Yanagawa, thị trấn đầy kênh nước.'], nagasaki: ['“Im lặng” của Endō Shūsaku kể về người theo đạo bị cấm ở vùng này.'], kumamoto: ['Sōseki từng dạy học ở Kumamoto. Đường núi mở đầu “Kusamakura” là ở đây.'], okinawa: ['Okinawa có thể thơ riêng gọi là Ryūka, 30 âm: 8, 8, 8, 6, hát cùng đàn sanshin.'],
+  mie: ['Bashō sinh ở Iga, vùng đất cũng nổi tiếng vì ninja.', 'basho'], shiga: ['Người ta kể Murasaki Shikibu bắt đầu nghĩ ra Truyện Genji khi ngắm trăng ở chùa Ishiyama.', 'genji'], kyoto: ['Truyện Genji và Cẩm nang gối đầu đều được viết trong cung ở đây, khoảng năm 1000.', 'genji'], osaka: ['Yosa Buson sinh ở làng Kema, nay thuộc thành phố Osaka. Ông vừa làm thơ vừa vẽ tranh. Yosano Akiko thì quê ở Sakai.', 'midare'], hyogo: ['Trong Truyện Genji, chàng hoàng tử bị đày ra bờ biển Suma, nay thuộc thành phố Kobe.', 'genji'], nara: ['Nhiều bài thơ trong Man’yōshū, tập thơ xưa nhất của Nhật, được viết quanh kinh đô cũ ở Nara.', 'taketori'],
+  tottori: ['Yukihira viết bài thơ chia tay khi được cử đến Inaba, tên cũ của miền đông Tottori.', 'hyakunin'], shimane: ['Koizumi Yakumo, tên khai sinh Lafcadio Hearn, sống ở Matsue và viết lại truyện ma Nhật trong “Kwaidan”.'], okayama: ['Uchida Hyakken, học trò của Sōseki, quê ở Okayama. Ông viết cả một cuốn sách về con mèo đi lạc của mình.'], hiroshima: ['Suzuki Miekichi, người lập tạp chí “Akai Tori”, sinh ở Hiroshima. “Sợi tơ nhện” và “Chú cáo Gon” đều đăng ở đó.', 'kumo'], yamaguchi: ['Quê của các nhà thơ Nakahara Chūya, Kaneko Misuzu và Taneda Santōka. Trận cuối của Truyện Heike cũng ở vùng biển này.', 'chuya'],
+  miyazaki: ['Takachiho là đất thần thoại, nơi cháu nữ thần mặt trời xuống trần. Câu thơ núi xanh của Santōka gắn với vùng này.', 'santoka'],
+  kagawa: ['“Hai mươi tư con mắt” của Tsuboi Sakae kể về cô giáo và mười hai học trò, gắn với đảo Shōdo.'], ehime: ['Sōseki dạy học ở Matsuyama rồi viết “Botchan”. Masaoka Shiki, người làm mới thơ haiku, cũng sinh ở đây.', 'botchan'], kochi: ['Ki no Tsurayuki viết “Nhật ký Tosa” trên đường từ đây về kinh, giả làm phụ nữ để được viết bằng hiragana.'], fukuoka: ['Kitahara Hakushū, tác giả nhiều bài đồng dao, lớn lên ở Yanagawa, thị trấn đầy kênh nước.'], nagasaki: ['“Im lặng” của Endō Shūsaku kể về người theo đạo bị cấm ở vùng này.'], kumamoto: ['Sōseki từng dạy học ở Kumamoto. Đường núi mở đầu “Kusamakura” là ở đây.'], okinawa: ['Okinawa có thể thơ riêng gọi là Ryūka, 30 âm: 8, 8, 8, 6, hát cùng đàn sanshin.'],
 };
