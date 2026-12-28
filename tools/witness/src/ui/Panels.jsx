@@ -1,6 +1,6 @@
 /* The clue card and the interview panel. */
 import React, { useEffect, useRef, useState } from 'react';
-import { CLUE, CLUES, FACTS, REG, SUSPECT } from '@case/case.js';
+import { CLUE, CLUES, FACTS, REG, SUSPECT, UI } from '@case/case.js';
 import { useGame, useEsc } from '../store.jsx';
 import { Closeup } from '@case/closeups.jsx';
 import { Portrait } from '@case/people.jsx';
@@ -18,7 +18,7 @@ export function CluePanel({ id, close }) {
   </aside>;
 }
 
-const Fact = ({ id }) => <div className="mt-2 flex gap-2 rounded-xl border-2 border-ink bg-g3 px-3 py-2 pop"><Icon n="case" /><p><b>{/\d/.test(FACTS[id].time) ? FACTS[id].time + ' p.m. ' : ''}</b>{FACTS[id].text}</p></div>;
+const Fact = ({ id }) => <div className="mt-2 flex gap-2 rounded-xl border-2 border-ink bg-g3 px-3 py-2 pop"><Icon n="case" /><p><b>{/\d/.test(FACTS[id].time) ? FACTS[id].time + ' ' + UI.half + ' ' : ''}</b>{FACTS[id].text}</p></div>;
 const Bubble = ({ children, me }) => <div className={`rounded-2xl border-2 border-ink px-4 py-3 text-[17px] ${me ? 'ml-8 rounded-br-md bg-peri' : 'mr-2 rounded-bl-md bg-white'}`}>{children}</div>;
 
 function Question({ p }) {
@@ -30,7 +30,7 @@ function Question({ p }) {
   return <>
     <div className="flex flex-wrap gap-2">{topics.map(x => { const n = ['def', 'prob', 'blunt'].filter(r => s.asked[`${p.id}.${x.id}.${r}`]).length; return <button key={x.id} data-topic={x.id} aria-pressed={x.id === t.id} className={`tab px-3 text-sm ${x.id === t.id ? 'bg-ink text-white' : 'bg-white'}`} onClick={() => { setT(x.id); setLast(null); }}>{x.label}{n ? <span className="font-normal"> {n}/3</span> : ''}</button>; })}</div>
     {shut > 0 && <p className="mt-2 text-sm">There is more to ask, once you have found something to ask about.</p>}
-    {a && <div className="mt-4 grid gap-2" ref={end}><Bubble me>{a.q}</Bubble><Bubble><Rich>{a.a}</Rich><div className="-mb-2 -ml-3"><Say small text={a.a.replace(/\*[^*]+\*/g, '')} label="Hear the reply" /></div></Bubble>{[a.fact, a.also].filter(Boolean).map(f => <Fact key={f} id={f} />)}</div>}
+    {a && <div className="mt-4 grid gap-2" ref={end}><Bubble me>{a.q}</Bubble><Bubble><Rich>{a.a}</Rich><div className="-mb-2 -ml-3"><Say small text={a.a.replace(/\*[^*]+[.!?]\*/g, '').replace(/\*/g, '')} label="Hear the reply" /></div></Bubble>{[a.fact, a.also].filter(Boolean).map(f => <Fact key={f} id={f} />)}</div>}
     <p className="mt-5 font-bold">{a ? 'Or put it another way:' : 'How will you put it?'}</p>
     <div className="mt-2 grid gap-2">{['def', 'prob', 'blunt'].filter(r => r !== last).map(r => <button key={r} data-ask={r} onClick={() => ask(r)} className="flex items-start gap-3 rounded-xl border-2 border-ink bg-white p-3 text-left shadow-hard hover:bg-cream active:translate-x-0.5 active:translate-y-0.5 active:shadow-press">
       <span className="mt-0.5 w-[96px] shrink-0 rounded-full border-2 border-ink text-center text-sm font-bold leading-6" style={{ background: REG[r].tint }}>{REG[r].name}</span><span>{t[r].q}{s.asked[`${p.id}.${t.id}.${r}`] && <Icon n="check" s={16} />}</span></button>)}</div>
@@ -46,7 +46,7 @@ function Cross({ p, setMood, boom }) {
     const b = p.breaks.find(x => x.s === line);
     if (b && s.breaks[b.id]) { setOut({ t: 'That sentence is already in pieces. Leave it some dignity.' }); return; }
     if (b && b.clues.includes(clue)) {
-      if (b.needs && !s.facts[b.needs]) { setOut({ t: b.hint, hint: true }); return; }
+      if (b.needs && ![].concat(b.needs).every(f => s.facts[f])) { setOut({ t: b.hint, hint: true }); return; }
       setMood('shock'); setOut(null);
       boom(p.id, () => { mark('breaks', b.id); mark('facts', ...b.facts); setOut({ b }); setLine(null); setClue(null); if (b.master) setMood('cold'); });
       return;
@@ -61,7 +61,7 @@ function Cross({ p, setMood, boom }) {
       <span className={b ? 'line-through decoration-[#B3203F] decoration-2' : ''}><Rich>{t}</Rich></span>{b && <b className="ml-2 inline-block -rotate-3 rounded border-2 border-[#B3203F] px-2 text-sm text-[#B3203F]">Broken</b>}</div>; })}</div>
     <p className="mt-4 font-bold">Exhibits</p>
     {have.length ? <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">{have.map(c => <button key={c.id} data-exhibit={c.id} aria-pressed={clue === c.id} onClick={() => setClue(c.id)} className={`overflow-hidden rounded-xl border-2 border-ink text-left ${clue === c.id ? 'bg-butter shadow-hard' : 'bg-white hover:bg-peri'}`}><Closeup id={c.id} /><span className="block border-t-2 border-ink px-2 py-1 text-[13px] leading-tight">{c.name}</span></button>)}</div>
-      : <p className="mt-1">Your pockets are empty. Search the estate first.</p>}
+      : <p className="mt-1">Your pockets are empty. {UI.search}</p>}
     <button data-present className="pill mt-4 w-full bg-coral text-lg" disabled={line === null || !clue} onClick={present}><Icon n="bolt" fill="#FFE066" />Present evidence!</button>
     <div ref={res} className="mt-4" role="status">{out && (out.b ? <div className="grid gap-2"><Bubble><Rich>{out.b.react}</Rich></Bubble><p className="px-1"><Rich>{out.b.after}</Rich></p>{out.b.facts.map(f => <Fact key={f} id={f} />)}</div>
       : <div className={`rounded-xl border-2 border-ink px-4 py-3 ${out.hint ? 'bg-butter' : 'bg-white'}`}><Rich>{out.t}</Rich>{out.sub && <p className="mt-2 text-[#4B4B4B]">{out.sub}</p>}</div>)}</div>

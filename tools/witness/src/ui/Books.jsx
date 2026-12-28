@@ -1,7 +1,7 @@
 /* Modal shell, casebook, custom map, accusation, debrief. */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import META from '@case/meta.js';
-import { ACCUSE, CLUES, CODA, CULPRIT, EPILOGUE, QUIZ, RANKS, SUSPECTS, WRONG } from '@case/case.js';
+import { ACCUSE, CLUES, CODA, CULPRIT, EPILOGUE, QUIZ, RANKS, SUSPECTS, UI, WRONG } from '@case/case.js';
 import { BY_ID, WORDS } from '@case/words.js';
 import { FRESH, count, facts, nudge, readiness, score, useEsc, useGame } from '../store.jsx';
 import { Closeup } from '@case/closeups.jsx';
@@ -23,7 +23,7 @@ export function Casebook({ close, openClue }) {
   return <Modal title="Casebook" close={close} wide tint="bg-butter">
     <div className="flex flex-wrap gap-2" role="tablist">{[['ev', `Exhibits ${count(s.clues)}/${CLUES.length}`], ['tl', `Timeline ${fs.length}`], ['wd', `Pinned words ${pins.length}`]].map(([k, n]) => <button key={k} data-tab={k} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? 'bg-ink text-white' : 'bg-white'}`} onClick={() => setTab(k)}>{n}</button>)}</div>
     <div className="mt-5">
-      {tab === 'ev' && (count(s.clues) ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{CLUES.filter(c => s.clues[c.id]).map(c => <button key={c.id} className="card overflow-hidden text-left hover:!bg-peri" onClick={() => openClue(c.id)}><Closeup id={c.id} /><span className="block border-t-2 border-ink p-3"><b className="block leading-tight">{c.name}</b><span className="mt-1 block text-[15px]">{c.note}</span></span></button>)}</div> : <p>No exhibits yet. The estate is full of things that are not quite where they should be.</p>)}
+      {tab === 'ev' && (count(s.clues) ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{CLUES.filter(c => s.clues[c.id]).map(c => <button key={c.id} className="card overflow-hidden text-left hover:!bg-peri" onClick={() => openClue(c.id)}><Closeup id={c.id} /><span className="block border-t-2 border-ink p-3"><b className="block leading-tight">{c.name}</b><span className="mt-1 block text-[15px]">{c.note}</span></span></button>)}</div> : <p>{UI.bare}</p>)}
       {tab === 'tl' && (fs.length ? <ol className="grid gap-2">{fs.map(f => <li key={f.id} className={`grid grid-cols-[64px_1fr] items-baseline gap-3 rounded-xl border-2 border-ink px-4 py-3 bg-white`}><b className="font-title text-lg font-extrabold">{f.time}</b><span>{f.text} <span className="text-[#4B4B4B]">({f.by})</span></span></li>)}</ol> : <p>Nothing has been established. People tend to be exact about time only when they are asked exactly.</p>)}
       {tab === 'wd' && (pins.length ? <ul className="grid gap-2">{pins.map(w => <li key={w.id} className="flex items-start gap-3 rounded-xl border-2 border-ink bg-white px-4 py-3"><div className="flex-1"><b>{w.w}</b> {w.ipa} <Badge l={w.lvl} /><p>{w.def}</p></div><Say small text={w.w} /></li>)}</ul> : <p>Tap any dotted word in the case, then choose “Pin to Lexicon”.</p>)}
     </div>
@@ -35,7 +35,7 @@ export function MapTools({ close, custom, upload, restore, arrange }) {
   const [err, setErr] = useState('');
   const take = async f => { if (!f) return; if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { setErr('Please choose a PNG, JPG or WebP picture.'); return; } await upload(f); };
   return <Modal title="Custom map" close={close}>
-    <p>Lay your own Wimmelbild over the estate. A landscape picture in 3:2 fits best (1800 × 1200 or larger); anything else is cropped to fit. It stays in this browser.</p>
+    <p>Lay your own Wimmelbild over the scene. A landscape picture in 3:2 fits best (1800 × 1200 or larger); anything else is cropped to fit. It stays in this browser.</p>
     <label className="mt-4 grid cursor-pointer place-items-center gap-2 rounded-2xl border-2 border-dashed border-ink bg-white p-8 text-center hover:bg-peri" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); take(e.dataTransfer.files[0]); }}><Icon n="image" s={34} /><b>Choose a picture, or drop one here</b><input id="mapfile" type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={e => take(e.target.files[0])} /></label>
     {err && <p className="mt-3 font-bold text-[#B3203F]" role="alert">{err}</p>}
     {custom && <div className="mt-5 flex flex-wrap gap-3"><button className="pill bg-butter" onClick={arrange}><Icon n="move" />Move the markers</button><button className="pill" onClick={restore}>Restore the drawn map</button></div>}
@@ -44,12 +44,12 @@ export function MapTools({ close, custom, upload, restore, arrange }) {
 
 export function Accuse({ close, solve }) {
   const { s, patch } = useGame(), rd = readiness(s), [a, setA] = useState({}), [res, setRes] = useState(null), ref = useRef();
-  if (!rd.ok) return <Modal title="The parlour is not ready" close={close} tint="bg-coral">
+  if (!rd.ok) return <Modal title={UI.early} close={close} tint="bg-coral">
     <p className="text-lg"><Rich>An accusation built on [conjecture] would be laughed out of the room. Before you ring for everybody:</Rich></p>
     <ul className="mt-4 grid gap-2">{[[rd.clues >= 5, `Collect at least five exhibits (you have ${rd.clues})`], [rd.met === 4, `Speak to all four members of the household (you have met ${rd.met})`]].map(([ok, t]) => <li key={t} className="flex items-center gap-3 rounded-xl border-2 border-ink bg-white px-4 py-3"><span className={`grid h-7 w-7 place-items-center rounded-full border-2 border-ink ${ok ? 'bg-g1' : 'bg-white'}`}>{ok && <Icon n="check" s={16} />}</span>{t}</li>)}</ul></Modal>;
   const go = () => { const n = ACCUSE.filter(q => a[q.id] === q.a).length; if (n === 3) solve(); else { patch(o => ({ wrong: o.wrong + 1 })); setRes(WRONG[n]); setTimeout(() => ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30); } };
-  return <Modal title="The Parlour Summons" close={close} wide tint="bg-coral">
-    <p className="text-lg">Four chairs, one fire, and a clock that everybody can hear. State your case.{!Object.keys(s.breaks).length && ' You have not yet broken anybody’s testimony, which is brave.'}</p>
+  return <Modal title={UI.summons} close={close} wide tint="bg-coral">
+    <p className="text-lg">{UI.scene}{!Object.keys(s.breaks).length && ' You have not yet broken anybody’s testimony, which is brave.'}</p>
     {ACCUSE.map(q => <fieldset key={q.id} className="mt-6"><legend className="font-title text-xl font-extrabold">{q.q}</legend>
       <div className={`mt-3 grid gap-3 ${q.id === 'who' ? 'grid-cols-2 sm:grid-cols-4' : 'sm:grid-cols-2'}`}>{q.opts.map(([k, t]) => <button key={k} data-pick={k} aria-pressed={a[q.id] === k} onClick={() => { setA({ ...a, [q.id]: k }); setRes(null); }} className={`overflow-hidden rounded-xl border-2 border-ink text-left ${a[q.id] === k ? 'bg-butter shadow-hard' : 'bg-white hover:bg-peri'}`}>{q.id === 'who' && <Portrait who={k} title="" className="block w-full border-b-2 border-ink" />}<span className="block px-4 py-3">{t}</span></button>)}</div></fieldset>)}
     <button data-accuse className="pill mt-6 w-full bg-coral text-lg" disabled={count(a) < 3} onClick={go}><Icon n="scales" />Make the accusation</button>
@@ -83,6 +83,6 @@ export function Debrief() {
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">{stats.map(([v, k]) => <div key={k} className="card flex flex-col-reverse px-4 py-3"><dt>{k}</dt><dd className="font-title text-3xl font-extrabold">{v}</dd></div>)}</dl>
       <article className="mt-8 max-w-[66ch] space-y-4 text-[18px] leading-relaxed">{EPILOGUE.map((t, i) => <p key={i}><Rich>{t}</Rich></p>)}</article></div></div>
     <div className="border-t-2 border-ink bg-peri py-8"><div className="mx-auto max-w-5xl px-5"><h2 className="font-title text-3xl font-extrabold">Five words, in context</h2><p className="mb-5 mt-1">The quiz favours the words you had to look up.</p><Quiz /></div></div>
-    <div className="border-t-2 border-ink bg-butter py-7"><div className="mx-auto flex max-w-5xl flex-wrap gap-3 px-5"><button className="pill" onClick={() => patch({ stage: 'estate' })}><Icon n="back" />Walk the estate again</button><button className="pill" onClick={again}>Start the case afresh</button><a className="pill bg-coral" href="../index.html">Back to all cases</a></div></div>
+    <div className="border-t-2 border-ink bg-butter py-7"><div className="mx-auto flex max-w-5xl flex-wrap gap-3 px-5"><button className="pill" onClick={() => patch({ stage: 'estate' })}><Icon n="back" />{UI.again}</button><button className="pill" onClick={again}>Start the case afresh</button><a className="pill bg-coral" href="../index.html">Back to all cases</a></div></div>
   </main>;
 }

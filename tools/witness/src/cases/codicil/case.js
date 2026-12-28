@@ -3,6 +3,19 @@
 /* Solution data the engine needs: the break that decides the case, who did it, the last page's title. */
 export const MASTER = 'clara-master', CULPRIT = 'clara', CODA = 'What the paper knew';
 
+/* Wording that belongs to this case, used by the shared screens. */
+export const UI = {
+  enter: 'Enter Briarwood Hall', back: 'Return to Briarwood Hall', arrive: 'A wet night at Briarwood Hall', again: 'Walk the estate again', whole: 'See the whole estate',
+  search: 'Search the estate first.', bare: 'No exhibits yet. The estate is full of things that are not quite where they should be.',
+  early: 'The parlour is not ready', summons: 'The Parlour Summons', scene: 'Four chairs, one fire, and a clock that everybody can hear. State your case.', solve: 'Call them into the parlour.',
+  half: 'p.m.', focus: [890, 620],
+};
+/* Nudges, in order, for facts the player still lacks. */
+export const NUDGES = [
+  ['paperweight', 'Something on the study desk is broken. Somebody who visited that desk tonight would know when it broke, if you asked them closely.'],
+  ['cuff', 'The landing has an excellent view of the passage door. Its occupant may need encouraging, not flattering.'],
+];
+
 export const INTRO = 'Yorkshire, November 1928. It has rained on Briarwood Hall since tea. At a quarter past ten the telephone goes dead, and Lord Alistair Vance, lately of the High Court, is found lifeless across his study desk beside a half-empty glass of Madeira. The footbridge is down; nobody can leave, and nobody can be sent for. You came for the trout. You had better stay for the inquest.';
 
 export const CLUES = [
@@ -37,7 +50,7 @@ export const CLUES = [
     note: 'Ten years old, and handled more than most prayer books.',
   },
   {
-    id: 'bridge', name: 'Washed-out footbridge', where: 'Estate Grounds', at: [1604, 884], hint: 'something down at the brook', focus: 2,
+    id: 'bridge', fact: 'bridge', name: 'Washed-out footbridge', where: 'Estate Grounds', at: [1604, 884], hint: 'something down at the brook', focus: 2,
     text: 'Briar Brook swept away the central arch at about ten past nine; the kitchen clock stopped at the thump. Constable Hobb, marooned on the far bank with his bicycle, can offer only a [perfunctory] wave. There are no footprints on this side. Nobody came in from outside, and nobody has gone out.',
     note: 'Whoever did this has been indoors all along.',
   },

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import META from '@case/meta.js';
+import { UI } from '@case/case.js';
 import { GROUPS, WORDS } from '@case/words.js';
 import { useGame, count } from '../store.jsx';
 import { Icon, Flag } from '../art/icons.jsx';
@@ -46,7 +47,7 @@ function Flash({ close }) {
 
 /* `inGame` renders the same lexicon inside a modal, over the map. */
 export function Lexicon({ inGame }) {
-  const { s, patch } = useGame(), [g, setG] = useState('law'), [flash, setFlash] = useState(false);
+  const { s, patch } = useGame(), [g, setG] = useState(GROUPS[0].id), [flash, setFlash] = useState(false);
   const pins = WORDS.filter(w => s.pinned[w.id]), list = g === 'pins' ? pins : WORDS.filter(w => w.g === g), n = count(s.learned);
   const Bar = () => <div className="flex min-w-[150px] flex-1 items-center gap-3 sm:max-w-sm"><div className="h-4 flex-1 overflow-hidden rounded-full border-2 border-ink bg-white"><div className="h-full border-ink bg-g1 transition-all" style={{ width: n / WORDS.length * 100 + '%', borderRightWidth: n ? 2 : 0 }} /></div><b data-progress>{n}/{WORDS.length} mastered</b></div>;
   const deck = <>
@@ -63,11 +64,11 @@ export function Lexicon({ inGame }) {
         <a className="pill mb-4 px-3" href="../index.html"><Icon n="back" />All cases</a><p className="font-bold">{META.series}, Vol. {META.no}</p>
         <h1 className="mt-1 max-w-[14ch] font-title text-[clamp(38px,7vw,68px)] font-extrabold leading-[1.02]">{META.title}</h1>
         <p className="mt-4 max-w-[46ch] text-lg">Pre-case lexicon briefing. Meet these {WORDS.length} words now, and you will know them when a suspect uses one to avoid your question.</p>
-        <div className="mt-5 flex flex-wrap gap-3"><button className="pill bg-coral px-6 text-lg" onClick={() => patch({ stage: 'estate' })}><Icon n="lens" />{s.arrived ? 'Return to Briarwood Hall' : 'Enter Briarwood Hall'}<Icon n="arrow" /></button><button className="pill" onClick={() => { setFlash(true); setTimeout(() => document.getElementById('deck').scrollIntoView({ behavior: 'smooth' }), 30); }}><Icon n="bolt" />Four-word flashcheck</button></div>
+        <div className="mt-5 flex flex-wrap gap-3"><button className="pill bg-coral px-6 text-lg" onClick={() => patch({ stage: 'estate' })}><Icon n="lens" />{s.arrived ? UI.back : UI.enter}<Icon n="arrow" /></button><button className="pill" onClick={() => { setFlash(true); setTimeout(() => document.getElementById('deck').scrollIntoView({ behavior: 'smooth' }), 30); }}><Icon n="bolt" />Four-word flashcheck</button></div>
       </div>
       <div className="relative"><Vista /></div>
     </header>
     <div id="deck" className="border-t-2 border-ink bg-cream pb-28 pt-7"><div className="mx-auto max-w-6xl px-5">{deck}</div></div>
-    <div className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-ink bg-white pb-[var(--sb)]"><div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3"><Bar /><button className="pill bg-coral" onClick={() => patch({ stage: 'estate' })} aria-label="Enter Briarwood Hall"><Icon n="lens" /><span className="hidden sm:inline">Enter Briarwood Hall</span><span className="sm:hidden">Enter</span></button></div></div>
+    <div className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-ink bg-white pb-[var(--sb)]"><div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3"><Bar /><button className="pill bg-coral" onClick={() => patch({ stage: 'estate' })} aria-label={UI.enter} data-enter><Icon n="lens" /><span className="hidden sm:inline">{UI.enter}</span><span className="sm:hidden">Enter</span></button></div></div>
   </main>;
 }

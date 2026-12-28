@@ -42,6 +42,7 @@ h1, h2, h3 { text-wrap: balance; }
 @keyframes glint { 0%, 100% { transform: scale(.7) rotate(0); } 50% { transform: scale(1.1) rotate(18deg); } }
 .bob { animation: bob 1.4s ease-in-out infinite; } @keyframes bob { 50% { transform: translateY(6px); } }
 .rain { animation: rain 1.4s linear infinite; } @keyframes rain { 0% { transform: translate(6px, -46px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(-8px, 60px); opacity: 0; } }
+.snow { animation: snow 9s linear infinite; } @keyframes snow { 0% { transform: translate(-10px, -40px); opacity: 0; } 12%, 85% { opacity: 1; } 50% { transform: translate(12px, 20px); } 100% { transform: translate(-6px, 80px); opacity: 0; } }
 .flow { animation: flow 5s linear infinite; } @keyframes flow { to { stroke-dashoffset: -330; } }
 .smoke { animation: smoke 4.8s linear infinite; transform-box: fill-box; transform-origin: center; } @keyframes smoke { 0% { transform: translateY(8px) scale(.4); opacity: 0; } 20% { opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(26px, -44px) scale(1.5); opacity: 0; } }
 .twinkle { animation: tw 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes tw { 50% { transform: scale(.7); } }
@@ -59,4 +60,4 @@ h1, h2, h3 { text-wrap: balance; }
 @keyframes stamp { 0% { transform: rotate(-24deg) scale(3.2); opacity: 0; } 60% { transform: rotate(-4deg) scale(.92); opacity: 1; } 100% { transform: rotate(-7deg) scale(1); } }
 .shake { animation: shake .4s .35s; } @keyframes shake { 20% { transform: translate(-9px, 4px); } 40% { transform: translate(8px, -5px); } 60% { transform: translate(-6px, -3px); } 80% { transform: translate(4px, 3px); } }
 
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } .rain, .smoke { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } .rain, .snow, .smoke { animation: none !important; } }

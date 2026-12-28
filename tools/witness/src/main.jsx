@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { GameProvider, count, kv, readiness, useGame } from './store.jsx';
 import META from '@case/meta.js';
-import { CLUE, CLUES, INTRO, SUSPECT, SUSPECTS } from '@case/case.js';
+import { CLUE, CLUES, INTRO, SUSPECT, SUSPECTS, UI } from '@case/case.js';
 import { Icon } from './art/icons.jsx';
 import { Portrait } from '@case/people.jsx';
 import { World } from './ui/World.jsx';
@@ -22,7 +22,7 @@ function EstateStage() {
   const pad = () => innerWidth >= 820 ? { r: 480, t: 60 } : { b: innerHeight * .66, t: 60 };
   useEffect(() => { let u; kv('get').then(b => { if (b) setImage(u = URL.createObjectURL(b)); }); return () => u && URL.revokeObjectURL(u); }, []);
   const spot = o => (image && s.spots[o.id]) || o.at;
-  const openClue = useCallback(id => { mark('clues', id); if (id === 'bridge') mark('facts', 'bridge'); setModal(null); setPanel({ k: 'clue', id }); world.current.fly(...spot(CLUE[id]), innerWidth < 820 ? CLUE[id].focus * .8 : CLUE[id].focus, pad()); }, [image, s.spots]);
+  const openClue = useCallback(id => { mark('clues', id); mark('facts', CLUE[id].fact); setModal(null); setPanel({ k: 'clue', id }); world.current.fly(...spot(CLUE[id]), innerWidth < 820 ? CLUE[id].focus * .8 : CLUE[id].focus, pad()); }, [image, s.spots]);
   const openSuspect = useCallback(id => { setModal(null); setPanel({ k: 'who', id }); world.current.fly(...spot(SUSPECT[id]), innerWidth < 820 ? 1.5 : 1.9, pad()); }, [image, s.spots]);
   const boom = (who, then) => { setBoom(who); setTimeout(() => { setBoom(null); then(); }, 1900); };
   const upload = async f => { setImage(URL.createObjectURL(f)); await kv('put', f); setModal(null); setArr(true); patch({ spots: {} }); };
@@ -40,12 +40,12 @@ function EstateStage() {
         <button data-hud="accuse" aria-label="Accuse" className={`pill px-2.5 sm:px-3 ${ready ? 'bg-coral' : ''}`} onClick={() => setModal('accuse')}><Icon n="scales" /><span className="hidden sm:inline">Accuse</span></button>
         {s.solved && <HB id="debrief" n="arrow" label="Debrief" on={() => patch({ stage: 'debrief' })} tint="bg-g2" />}
       </div></nav>
-    <div className={`fixed left-3 z-20 flex-col gap-2 ${panel ? 'hidden min-[820px]:flex' : 'flex'} bottom-[calc(12px+var(--sb))]`}><button className="round" onClick={() => world.current.zoom(1.4)} aria-label="Zoom in"><Icon n="plus" /></button><button className="round" onClick={() => world.current.zoom(1 / 1.4)} aria-label="Zoom out"><Icon n="minus" /></button><button className="round" onClick={() => world.current.home()} aria-label="See the whole estate"><Icon n="fit" /></button></div>
+    <div className={`fixed left-3 z-20 flex-col gap-2 ${panel ? 'hidden min-[820px]:flex' : 'flex'} bottom-[calc(12px+var(--sb))]`}><button className="round" onClick={() => world.current.zoom(1.4)} aria-label="Zoom in"><Icon n="plus" /></button><button className="round" onClick={() => world.current.zoom(1 / 1.4)} aria-label="Zoom out"><Icon n="minus" /></button><button className="round" onClick={() => world.current.home()} aria-label={UI.whole}><Icon n="fit" /></button></div>
     {!arranging && <div className={`fixed bottom-[calc(12px+var(--sb))] right-3 z-20 gap-2 rounded-[22px] border-2 border-ink bg-white p-2 shadow-hard ${panel ? 'hidden' : 'flex'}`} aria-label="Suspects">{SUSPECTS.map(p => <button key={p.id} data-dock={p.id} onClick={() => openSuspect(p.id)} aria-label={`Go to ${p.name}`} title={p.name} className="group relative"><Portrait who={p.id} title="" className="w-[58px] rounded-xl border-2 border-ink transition-transform group-hover:-translate-y-1 sm:w-[68px]" />{s.met[p.id] && <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full border-2 border-ink bg-g1"><Icon n="check" s={11} /></span>}</button>)}</div>}
     {panel?.k === 'clue' && <CluePanel key={panel.id} id={panel.id} close={close} />}
     {panel?.k === 'who' && <SuspectPanel key={panel.id} id={panel.id} close={close} boom={boom} />}
     {arranging && <div className="card fixed bottom-[calc(12px+var(--sb))] left-1/2 z-30 flex w-[min(540px,calc(100vw-90px))] -translate-x-1/2 flex-wrap items-center justify-between gap-3 p-4"><p className="min-w-[180px] flex-1">Drag each star onto a hiding place, and each arrow onto a suspect.</p><button className="pill bg-g2" onClick={() => setArr(false)}><Icon n="check" />Done</button></div>}
-    {modal === 'arrive' && <Modal title="A wet night at Briarwood Hall" close={() => { patch({ arrived: true }); setModal(null); }} tint="bg-sky">
+    {modal === 'arrive' && <Modal title={UI.arrive} close={() => { patch({ arrived: true }); setModal(null); }} tint="bg-sky">
       <p className="text-lg leading-relaxed">{INTRO}</p>
       <ul className="mt-5 grid gap-3 border-t-2 border-ink pt-4 sm:grid-cols-3"><li><b className="block">Explore</b>Drag, scroll or pinch. Look closely at anything that seems out of place.</li><li><b className="block">Question</b>The same question, put three ways, earns three different answers.</li><li><b className="block">Contradict</b>Set a sentence against an exhibit, and see which of them breaks.</li></ul>
       <button data-begin className="pill mt-6 w-full bg-coral text-lg" onClick={() => { patch({ arrived: true }); setModal(null); }}><Icon n="lens" />Begin the inquiry</button></Modal>}

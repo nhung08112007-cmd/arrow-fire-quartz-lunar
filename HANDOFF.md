@@ -289,10 +289,10 @@ Trang riêng `panda/index.html`, vào từ `Lang.pandaCard`. Phong cách màu n�
 
 ## Phòng phá án tiếng Anh “Unreliable Witnesses” (thư mục `witness/`)
 
-Người dùng muốn **một ô tổng cho mọi vụ án**, bên trong nhiều vụ với bối cảnh và cốt truyện khác nhau. Thẻ ở khu Ngoại ngữ (`witness()` trong `js/games.js`) → phòng phá án `witness/index.html`, chia theo bối cảnh → từng vụ `witness/<mã vụ>/`. Không thêm thẻ mới ở trang Ngoại ngữ. Briarwood Hall là bối cảnh đầu tiên, vụ `codicil`.
+Người dùng muốn **một ô tổng cho mọi vụ án**, bên trong nhiều vụ với bối cảnh và cốt truyện khác nhau. Thẻ ở khu Ngoại ngữ (`witness()` trong `js/games.js`) → phòng phá án `witness/index.html`, chia theo bối cảnh → từng vụ `witness/<mã vụ>/`. Không thêm thẻ mới ở trang Ngoại ngữ. Hiện có: Briarwood Hall (vụ `codicil`), The Night Trains (vụ `sleeper`). Hai vụ không trùng từ nào.
 React + Tailwind, có bước dựng: **sửa trong `tools/witness/src/`, không sửa tay `witness/`**.
-- Dựng: `cd tools/witness && npm ci && npm run build`. Đổi tranh thì chạy thêm `node covers.mjs` (bìa vụ và ảnh thẻ). Thử: `npm test` (tự chơi hết vụ `codicil` ở hai khổ; thêm tên thư mục để lưu ảnh chụp).
-- `src/cases/<mã vụ>/` là trọn một vụ: `meta.js` (thông tin ngoài phòng, không lộ án), `words.js`, `case.js` (kịch bản), `estate.jsx` (bản đồ 1800×1200, không được có chữ), `people.jsx`, `closeups.jsx`. Phần còn lại của `src/` là máy chơi dùng chung, gọi vụ qua `@case/…`.
+- Dựng: `cd tools/witness && npm ci && npm run build`. Đổi tranh thì chạy thêm `node covers.mjs` (bìa vụ và ảnh thẻ). Thử: `npm test` (kiểm kịch bản và tự chơi hết mọi vụ ở hai khổ; thêm tên thư mục để lưu ảnh chụp).
+- `src/cases/<mã vụ>/` là trọn một vụ: `meta.js` (thông tin ngoài phòng, không lộ án), `words.js`, `case.js` (kịch bản, `UI` là các câu riêng của vụ trên màn hình chung, `NUDGES` là gợi ý), `estate.jsx` (bản đồ 1800×1200, không được có chữ), `people.jsx`, `closeups.jsx`. Phần còn lại của `src/` là máy chơi dùng chung, gọi vụ qua `@case/…`.
 - **Thêm vụ:** chép thư mục `codicil` rồi viết lại, thêm vào `CASES` ở `src/cases/index.js` (bối cảnh mới thì thêm một dòng `SETTINGS`), thêm `[mã, số từ]` vào `CASES` trong `witness()` của `js/games.js`, dựng lại và chạy `covers.mjs`.
 - Trong kịch bản, `[từ]` hoặc `[chữ hiện|id]` là từ gạch chân, `*…*` là lời dẫn in nghiêng.
 - Lưu ở localStorage `witness-<mã vụ>`; ảnh bản đồ riêng của người chơi ở IndexedDB cùng tên.

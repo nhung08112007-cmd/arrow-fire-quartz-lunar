@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import META from '@case/meta.js';
-import { CLUES, FACTS, MASTER, SUSPECTS } from '@case/case.js';
+import { CLUES, FACTS, MASTER, NUDGES, SUSPECTS, UI } from '@case/case.js';
 
 const KEY = 'witness-' + META.id;
 export const FRESH = { stage: 'lexicon', arrived: false, learned: {}, pinned: {}, looked: {}, clues: {}, facts: {}, breaks: {}, asked: {}, met: {}, strikes: 0, nudges: 0, wrong: 0, sparkle: true, solved: false, spots: {} };
@@ -25,14 +25,14 @@ export function score(s) { return Math.max(0, 100 - s.strikes * 4 - s.wrong * 12
 
 /* The gentlest useful push. It names a place or a person, never a conclusion. */
 export function nudge(s) {
-  const ready = 'You have everything you need. Call them into the parlour.';
+  const ready = 'You have everything you need. ' + UI.solve;
   if (s.breaks[MASTER] && readiness(s).ok) return ready;
   const left = CLUES.filter(c => !s.clues[c.id]);
   if (left.length > 2) return `There is more to see. Try ${left[0].where}, and look for ${left[0].hint}.`;
   const unmet = SUSPECTS.find(x => !s.met[x.id]);
   if (unmet) return `You have not yet spoken to ${unmet.name}.`;
-  if (!s.facts.paperweight) return 'Something on the study desk is broken. Somebody who visited that desk tonight would know when it broke, if you asked them closely.';
-  if (!s.facts.cuff) return 'The landing has an excellent view of the passage door. Its occupant may need encouraging, not flattering.';
+  const gap = NUDGES.find(([f]) => !s.facts[f]);
+  if (gap) return gap[1];
   if (left.length) return `One corner remains unsearched: ${left[0].where}. Look for ${left[0].hint}.`;
   const soft = SUSPECTS.find(x => x.breaks.some(b => !s.breaks[b.id]));
   if (soft) return `Read ${soft.name}’s testimony again beside your timeline. One sentence will not sit still.`;

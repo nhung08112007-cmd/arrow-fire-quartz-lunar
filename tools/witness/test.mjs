@@ -1,21 +1,29 @@
-/* node test.mjs [screenshot folder] — checks the script, then plays the whole case at two sizes. */
+/* node test.mjs [screenshot folder] — checks every script, then plays every case at two sizes: `codicil` in detail, the others from their own data. */
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
-import { WORDS, BY_ID } from './src/cases/codicil/words.js'; import M from './src/cases/codicil/meta.js'; import * as K from './src/cases/codicil/case.js';
-const ok = (c, m) => { if (!c) { console.error('FAIL', m); process.exitCode = 1; } };
-const text = JSON.stringify([K.INTRO, K.CLUES, K.SUSPECTS, K.EPILOGUE]), used = new Set([...text.matchAll(/\[([^\]"|\d]+)(?:\|(\w+))?\]/g)].map(m => (BY_ID[m[2] || m[1]] || {}).id));
-ok(WORDS.length === M.words && K.CLUES.length === M.exhibits, 'meta counts'); for (const w of WORDS) ok(used.has(w.id), 'word never used in the case: ' + w.id);
-ok(!used.has(undefined), 'marked word missing from the lexicon');
-for (const p of K.SUSPECTS) for (const b of p.breaks) { ok(b.s < 4 && b.clues.every(c => K.CLUE[c]), 'break ' + b.id); b.facts.forEach(f => ok(K.FACTS[f], 'fact ' + f)); }
-for (const q of K.QUIZ) ok(q.o.includes(q.a) && q.o.every(o => BY_ID[o]) && new Set(q.o).size === 4, 'quiz ' + q.a);
-
 import { CASES, SETTINGS } from './src/cases/index.js';
-for (const c of CASES) ok(SETTINGS.some(p => p.id === c.setting), 'case without a setting: ' + c.id); ok(new Set(CASES.map(c => c.id)).size === CASES.length, 'duplicate case id');
+const ok = (c, m) => { if (!c) { console.error('FAIL', m); process.exitCode = 1; } };
+/* scripts */
+const DATA = {}, seen = {};
+for (const M of CASES) {
+  const { WORDS, BY_ID, GROUPS } = await import(`./src/cases/${M.id}/words.js`), K = await import(`./src/cases/${M.id}/case.js`), n = M.id + ': '; DATA[M.id] = K;
+  const text = JSON.stringify([K.INTRO, K.CLUES, K.SUSPECTS, K.EPILOGUE]), used = new Set([...text.matchAll(/\[([^\]"|\d]+)(?:\|(\w+))?\]/g)].map(m => { const w = BY_ID[m[2] || m[1]]; ok(w, n + 'marked word missing from the lexicon: ' + m[0]); return w?.id; }));
+  ok(SETTINGS.some(p => p.id === M.setting), n + 'no such setting'); ok(WORDS.length === M.words && K.CLUES.length === M.exhibits, n + 'meta counts');
+  for (const w of WORDS) { ok(used.has(w.id), n + 'word never used: ' + w.id); ok(!seen[w.id], n + 'word already taught: ' + w.id); seen[w.id] = 1; ok(GROUPS.some(g => g.id === w.g), n + 'group of ' + w.id); }
+  const src = new Set([...K.CLUES.map(c => c.fact), ...K.SUSPECTS.flatMap(p => [...p.topics.flatMap(t => ['def', 'prob', 'blunt'].flatMap(r => [t[r].fact, t[r].also])), ...p.breaks.flatMap(b => b.facts)])].filter(Boolean));
+  for (const f of src) ok(K.FACTS[f], n + 'fact ' + f); for (const f in K.FACTS) ok(src.has(f), n + 'unreachable fact ' + f);
+  for (const p of K.SUSPECTS) { ok(p.testimony.length === 4, n + p.id + ' testimony'); for (const t of p.topics) ok(!t.need || K.CLUE[t.need], n + 'need ' + t.need); for (const b of p.breaks) { ok(b.s < 4 && b.clues.every(c => K.CLUE[c]), n + 'break ' + b.id); for (const f of [].concat(b.needs || [])) ok(K.FACTS[f] && b.hint, n + 'needs ' + f); } }
+  ok(K.SUSPECTS.some(p => p.id === K.CULPRIT && p.breaks.some(b => b.id === K.MASTER && b.master)), n + 'master break'); for (const [f] of K.NUDGES) ok(K.FACTS[f], n + 'nudge ' + f);
+  for (const a of K.ACCUSE) ok(a.opts.some(o => o[0] === a.a), n + 'accuse ' + a.id);
+  for (const q of K.QUIZ) ok(q.o.includes(q.a) && q.o.every(o => BY_ID[o]) && new Set(q.o).size === 4 && q.s.includes('___'), n + 'quiz ' + q.a);
+}
+ok(new Set(CASES.map(c => c.id)).size === CASES.length, 'duplicate case id');
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../witness'), shots = process.argv[2];
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png' };
 const srv = http.createServer((q, r) => { const f = path.join(root, q.url.split('?')[0].replace(/\/$/, '/index.html')); if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] }); r.end(fs.readFileSync(f)); }).listen(0);
 const url = `http://localhost:${srv.address().port}/`;
 const { chromium } = createRequire('/')('playwright');
-await Promise.all([['desktop', { width: 1360, height: 820 }, false], ['phone', { width: 390, height: 844 }, true]].map(async ([name, viewport, hasTouch]) => {
+const codicil = async ([name, viewport, hasTouch]) => {
   const b = await chromium.launch(), p = await b.newPage({ viewport, hasTouch }), errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !/favicon/.test(m.location().url) && errs.push(m.text()));
   const shot = n => shots && p.screenshot({ path: `${shots}/${name}-${n}.png` }), click = s => p.click(s, { timeout: 5000 }), has = async (t, m) => ok(await p.getByText(t).first().isVisible().catch(() => false), `${name}: ${m || t}`);
   const wide = async w => ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name}: sideways scroll on ${w}`);
@@ -49,12 +57,32 @@ await Promise.all([['desktop', { width: 1360, height: 820 }, false], ['phone', {
   await click('[data-pick=clara]'); await click('[data-accuse]'); await p.waitForTimeout(400); await has('What the paper knew'); await shot('16-debrief'); await wide('debrief');
   for (let i = 0; i < 5; i++) { await click('[data-right]'); if (!i) await shot('17-quiz'); await click('[data-next]'); } await has('5 out of 5');
   await p.reload(); await has('What the paper knew', 'progress survives reload');
-  await click('text=Back to all cases'); await has('Case closed'); await has('1 of 1 case closed'); await shot('18-shelf'); await click('[data-vol=codicil]');
+  await click('text=Back to all cases'); await has('Case closed'); await has('1 of ' + CASES.length + ' ' + (CASES.length > 1 ? 'cases' : 'case') + ' closed'); await shot('18-shelf'); await click('[data-vol=codicil]');
   /* custom map */
   await click('text=Walk the estate again'); await click('[data-hud=map]'); await p.setInputFiles('#mapfile', { name: 'm.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(400); await has('Drag each star');
   const g = await (await p.$('[data-clue=bridge]')).boundingBox(), k = await (await p.$('[data-clue=blotter]')).boundingBox(), pin = g.x > 0 && g.x < viewport.width ? ['bridge', g] : ['blotter', k];
   await p.mouse.move(pin[1].x + 15, pin[1].y + 15); await p.mouse.down(); await p.mouse.move(pin[1].x - 60, pin[1].y - 60, { steps: 5 }); await p.mouse.up(); ok(await p.evaluate(id => JSON.parse(localStorage['witness-codicil']).spots[id], pin[0]), name + ': marker moved');
   await click('text=Done'); await click('[data-hud=map]'); await click('text=Restore the drawn map'); ok(await p.$('.estate'), name + ': restored');
   ok(!errs.length, name + ' errors: ' + errs.join(' | ')); await b.close(); console.log(name, 'played through');
-}));
+};
+/* any case, straight through: everything searched, everyone asked everything, every claim broken */
+const through = M => async ([name, viewport, hasTouch]) => {
+  const K = DATA[M.id], n = `${name} ${M.id}`, b = await chromium.launch(), p = await b.newPage({ viewport, hasTouch }), errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !/favicon/.test(m.location().url) && errs.push(m.text()));
+  const shot = x => shots && p.screenshot({ path: `${shots}/${name}-${M.id}-${x}.png` }), click = s => p.click(s, { timeout: 5000 }), shut = () => p.keyboard.press('Escape');
+  const wide = async w => ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${n}: sideways scroll on ${w}`), text = () => p.evaluate(() => document.body.innerText);
+  await p.goto(url); await click(`[data-vol=${M.id}]`); await p.waitForTimeout(500); ok(await p.$('[data-word]'), n + ': lexicon opens with words'); await shot('1-lexicon'); await wide('lexicon');
+  await click('[data-enter]'); await p.waitForTimeout(300); await shot('2-arrive'); await click('[data-begin]'); await p.waitForTimeout(400); await shot('3-map');
+  await click('[data-hud=accuse]'); ok((await text()).includes(K.UI.early), n + ': too early'); await shut();
+  for (const c of K.CLUES) { await p.$eval(`[data-clue=${c.id}]`, e => e.click()); await p.waitForTimeout(shots ? 950 : 60); ok(await p.$(`.sheet[aria-label="${c.name}"]`), n + ': clue ' + c.id); await shot('4-' + c.id); await shut(); }
+  const master = K.SUSPECTS.find(x => x.id === K.CULPRIT), mb = master.breaks.find(x => x.master), present = async br => { await p.click(`[data-line="${br.s}"]`, { position: { x: 8, y: 8 } }); await click(`[data-exhibit=${br.clues[0]}]`); await click('[data-present]'); await p.waitForTimeout(150); };
+  await click(`[data-dock=${master.id}]`); await click('[data-mode=x]'); await present(mb); ok(!await p.$('.burst') && await p.$('.sheet [role=status] .bg-butter'), n + ': master break waits for its facts'); await shut();
+  for (const x of K.SUSPECTS) { await click(`[data-dock=${x.id}]`); await p.waitForTimeout(shots ? 950 : 60); await shot('5-' + x.id); for (const t of x.topics) { await click(`[data-topic=${t.id}]`); for (const r of ['blunt', 'def', 'prob']) await click(`[data-ask=${r}]`); } await shut(); }
+  for (const x of [...K.SUSPECTS.filter(q => q !== master), master]) { await click(`[data-dock=${x.id}]`); await click('[data-mode=x]'); for (const br of [...x.breaks].sort((q, w) => !!q.master - !!w.master)) { await present(br); ok(await p.$('.burst'), `${n}: burst ${br.id}`); if (br.master) { await p.waitForTimeout(600); await shot('6-burst'); } await p.waitForTimeout(2000); } if (x === master) await shot('7-broken'); await shut(); }
+  await click('[data-hud=casebook]'); await click('[data-tab=tl]'); await shot('8-timeline'); await click('[data-nudge]'); ok((await text()).includes(K.UI.solve), n + ': last nudge'); await shut();
+  await click('[data-hud=accuse]'); for (const a of K.ACCUSE) await click(`[data-pick=${a.a}]`); await shot('9-accuse'); await click('[data-accuse]'); await p.waitForTimeout(400); ok((await text()).includes(K.CODA), n + ': solved'); await shot('10-debrief'); await wide('debrief');
+  for (let i = 0; i < 5; i++) { await click('[data-right]'); await click('[data-next]'); } ok((await text()).includes('5 out of 5'), n + ': quiz');
+  ok(!errs.length, n + ' errors: ' + errs.join(' | ')); await b.close(); console.log(n, 'played through');
+};
+const SIZES = [['desktop', { width: 1360, height: 820 }, false], ['phone', { width: 390, height: 844 }, true]], only = process.argv[3];
+await Promise.all([...(!only || only === 'codicil' ? SIZES.map(codicil) : []), ...CASES.filter(c => c.id !== 'codicil' && (!only || only === c.id)).flatMap(c => SIZES.map(through(c)))]);
 srv.close();

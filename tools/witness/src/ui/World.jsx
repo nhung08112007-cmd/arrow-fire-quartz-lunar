@@ -2,7 +2,7 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { Estate } from '@case/estate.jsx';
 import { Star, INK, C } from '../art/kit.jsx';
-import { CLUES, SUSPECTS } from '@case/case.js';
+import { CLUES, SUSPECTS, UI } from '@case/case.js';
 import { useGame } from '../store.jsx';
 
 const W = 1800, H = 1200, MAX = 4;
@@ -29,11 +29,11 @@ export const World = forwardRef(function World({ image, arranging, onClue, onSus
     const step = t => { const u = clamp((t - t0) / T, 0, 1), e = u < .5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2, kk = a.k * (k / a.k) ** e; put(cx - (p0[0] + (p1[0] - p0[0]) * e) * kk, cy - (p0[1] + (p1[1] - p0[1]) * e) * kk, kk, pad); if (u < 1) raf.current = requestAnimationFrame(step); };
     raf.current = requestAnimationFrame(step);
   };
-  const home = () => fly(900, 620, 0);
+  const home = () => fly(...UI.focus, 0);
   useImperativeHandle(ref, () => ({ fly, home, settle: () => { const c = cam.current, b = box.current; fly((b.clientWidth / 2 - c.x) / c.k, (b.clientHeight / 2 - c.y) / c.k, c.k); }, zoom: f => { cancelAnimationFrame(raf.current); zoomAt(box.current.clientWidth / 2, box.current.clientHeight / 2, f); } }));
 
   useEffect(() => {
-    const el = box.current, k = min(); put(el.clientWidth / 2 - 880 * k, el.clientHeight / 2 - 620 * k, k);
+    const el = box.current, k = min(); put(el.clientWidth / 2 - UI.focus[0] * k, el.clientHeight / 2 - UI.focus[1] * k, k);
     const wheel = e => { e.preventDefault(); cancelAnimationFrame(raf.current); zoomAt(e.clientX, e.clientY, Math.exp(-clamp(e.deltaY, -120, 120) * (e.ctrlKey ? .01 : .0018))); };
     const fit = () => put(cam.current.x, cam.current.y, cam.current.k);
     el.addEventListener('wheel', wheel, { passive: false }); addEventListener('resize', fit);
@@ -69,7 +69,7 @@ export const World = forwardRef(function World({ image, arranging, onClue, onSus
   const at = o => { const [x, y] = (image && s.spots[o.id]) || o.at; return { left: x, top: y }; };
   const show = s.sparkle || arranging;
 
-  return <div ref={box} className="world" tabIndex={0} role="application" aria-label="Map of Briarwood Hall. Drag to move, scroll or pinch to zoom." onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={keys}>
+  return <div ref={box} className="world" style={{ background: UI.sky }} tabIndex={0} role="application" aria-label="The map. Drag to move, scroll or pinch to zoom." onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={keys}>
     <div ref={layer} className="layer">
       {image ? <img src={image} alt="Your own map" draggable="false" className="h-full w-full object-cover" /> : <Estate />}
       {SUSPECTS.map(p => <button key={p.id} data-pin={p.id} data-suspect={p.id} className="spot who" style={{ ...at(p), width: 84, height: 128 }} aria-label={`Speak to ${p.name}`} onClick={click(() => onSuspect(p.id))}>
