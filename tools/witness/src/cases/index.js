@@ -2,8 +2,10 @@
    New case: copy a case folder, rewrite it, add it to CASES. New place: add a line to SETTINGS. */
 import codicil from './codicil/meta.js';
 import sleeper from './sleeper/meta.js';
+import curtain from './curtain/meta.js';
 export const SETTINGS = [
   { id: 'briarwood', name: 'Briarwood Hall', about: 'A Yorkshire country house where nobody is ever quite asleep.' },
   { id: 'railway', name: 'The Night Trains', about: 'Sleeping cars, dining cars, and a great many people who were somewhere else at the time.' },
+  { id: 'theatre', name: 'The Marchmont Theatre', about: 'A West End playhouse with a leaking roof and a full company of professional pretenders.' },
 ];
-export const CASES = [codicil, sleeper];
+export const CASES = [codicil, sleeper, curtain];
