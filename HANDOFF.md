@@ -178,7 +178,7 @@ Bảng mã ID audio của từng tệp nằm trong `audio.json` của gói dữ 
   - 25 Tổng kết: đọc lại "Trước cửa luật"
 
   Nguồn soạn lấy từ 3 cuốn: Barry, *Beginning Theory*; Ilin & Tzurganova; Nguyễn Hưng Quốc. Các PDF này không còn trên máy; nếu cần, người dùng gửi lại.
-- **Cơ sở Hán văn cổ** (`acad-hanvan.js`): xong bài 1–12, còn 13–32. Nội dung theo môn Cơ sở Hán Nôm, chỉ Hán văn cổ, có phần ngữ pháp.
+- **Cơ sở Hán văn cổ** (`acad-hanvan.js`): ĐÃ GỠ khỏi Học viện 29/12/2026 theo yêu cầu người dùng, đừng soạn tiếp; tệp dữ liệu giữ lại để khôi phục nếu cần. Trước đó xong bài 1–12, còn 13–32. Nội dung theo môn Cơ sở Hán Nôm, chỉ Hán văn cổ, có phần ngữ pháp.
 - **Triết học Trung Quốc cổ đại** (`acad-cnphil.js`): xong bài 1–6, còn 7–24.
 
 ## Khoá “Thơ trữ tình phương Đông” (`tho-tru-tinh`)

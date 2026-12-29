@@ -616,13 +616,18 @@ body.reduce-fx .view.pg-in { animation: none; }
 .acad .ac-art { display: grid; place-items: center; }
 .ac-h { margin: 26px 0 10px; font-family: var(--fh); }
 /* mỗi khoá là một cuốn giáo trình: gáy vải, tranh bìa, nhãn tên */
-.ac-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 28px 26px; margin-bottom: 38px; }
+.ac-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 26px; margin-bottom: 38px; }
 .ac-card { position: relative; display: flex; flex-direction: column; padding-left: 20px; border: 2.5px solid var(--ink); border-radius: 7px 16px 16px 7px; background: linear-gradient(90deg, transparent 17px, #2a2346 17px 19.5px, transparent 19.5px), color-mix(in srgb, var(--cc) 78%, #7a4f9a); text-decoration: none; color: #2a2346; transition: transform .15s; }
 .ac-card:hover, .ac-card:focus-visible { transform: translateY(-5px); }
 .ac-pic { display: block; line-height: 0; overflow: hidden; } .ac-pic svg { display: block; width: 100%; height: auto; }
 .ac-card .ac-pic { border-bottom: 2.5px solid var(--ink); border-radius: 0 13px 0 0; }
 .ac-plate { flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 12px 18px 15px; background: color-mix(in srgb, var(--cc) 34%, #fffdf8); border-radius: 0 0 13px 0; }
 .ac-card b { font-family: var(--fh); font-size: 21px; line-height: 1.22; } .ac-fd { font-size: 14px; }
+/* cuốn lẻ cuối cùng nằm ngang cho kín hàng */
+@media (min-width: 1061px) { .ac-card:last-child:nth-child(3n + 1) { grid-column: 1 / -1; flex-direction: row; } .ac-card:last-child:nth-child(3n + 1) .ac-pic { flex: 0 0 calc(50% - 20px); border-bottom: 0; border-right: 2.5px solid var(--ink); border-radius: 0; } .ac-card:last-child:nth-child(3n + 1) .ac-plate { padding: 26px 30px; border-radius: 0 13px 13px 0; } .ac-card:last-child:nth-child(3n + 1) b { font-size: 28px; } }
+@media (max-width: 1060px) { .ac-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 681px) and (max-width: 1060px) { .ac-card:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; } .ac-card:last-child:nth-child(odd) .ac-pic { flex: 0 0 calc(50% - 20px); border-bottom: 0; border-right: 2.5px solid var(--ink); border-radius: 0; } .ac-card:last-child:nth-child(odd) .ac-plate { border-radius: 0 13px 13px 0; } }
+@media (max-width: 680px) { .ac-grid { grid-template-columns: 1fr; } }
 .ac-row { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 9px; } .ac-row small { flex: none; font-size: 14px; }
 .ac-prog { flex: 1; height: 11px; border: 1.5px solid #2a2346; border-radius: 6px; background: #fff; overflow: hidden; } .ac-prog i { display: block; height: 100%; background: #2a2346; }
 .ac-fields { display: flex; flex-wrap: wrap; gap: 8px; }

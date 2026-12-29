@@ -7,15 +7,42 @@
 const Academy = {
   builtin: [
     { id: 'lit-theory', src: 'js/data/acad-littheory.js', name: 'ACAD_LITTHEORY', title: 'Lý thuyết văn học thế kỷ XX', field: 'Lý luận văn học', icon: '📖', color: '#ffb3c8', n: 25 },
-    { id: 'han-van', src: 'js/data/acad-hanvan.js', name: 'ACAD_HANVAN', title: 'Cơ sở Hán văn cổ', field: 'Hán Nôm', icon: '📜', color: '#ffe680', n: 32 },
     { id: 'cn-phil', src: 'js/data/acad-cnphil.js', name: 'ACAD_CNPHIL', title: 'Triết học Trung Quốc cổ đại', field: 'Triết học phương Đông', icon: '☯️', color: '#b8f0a0', n: 24 },
     { id: 'konrad', src: 'js/data/acad-konrad.js', name: 'ACAD_KONRAD', title: 'Konrad: Phương Tây và Phương Đông', field: 'Văn học phương Đông', icon: '🌏', color: '#ffc0b0', n: 6 },
-    { id: 'philo-west', src: 'js/data/acad-philo.js', name: 'ACAD_PHILO', title: 'Nhập môn Triết học phương Tây', field: 'Triết học', icon: '🏛', color: '#c9b6ff', n: 6 },
     { id: 'west-phil', src: 'js/data/acad-westphil.js', name: 'ACAD_WESTPHIL', title: 'Triết học phương Tây: Toàn trình Xoắn ốc', field: 'Triết học', icon: '🦉', color: '#c4b5fd', n: 28 },
     { id: 'postmodern', src: 'js/data/acad-pomo.js', name: 'ACAD_POMO', title: 'Hiểu Hậu hiện đại', field: 'Lý luận văn hoá', icon: '🌀', color: '#9fdcff', n: 8 },
     { id: 'tho-tru-tinh', src: 'js/data/acad-thott.js', name: 'ACAD_THOTT', title: 'Thơ trữ tình phương Đông', field: 'Văn học phương Đông', icon: '🌸', color: '#ffb8d8', n: 22 },
     { id: 'art-looking', src: 'js/data/acad-art.js', name: 'ACAD_ART', title: 'Cách xem một bức tranh', field: 'Nghệ thuật', icon: '🎨', color: '#ffd9b0', n: 3 },
   ],
+  /* khoá đã gỡ: ghi chép vẫn nằm trong kho nhưng không hiện và không vào lịch ôn */
+  RETIRED: ['han-van', 'philo-west'],
+  /* khoá "Nhập môn Triết học phương Tây" gộp vào "Toàn trình Xoắn ốc": bài cũ → [bài mới, vị trí đoạn văn bản cũ trong bài mới] */
+  MERGED: { socrates: ['wp-socrates', 2], cave: ['wp-plato', 2], descartes: ['wp-descartes', 2], hume: ['wp-emp', 2], kant: ['wp-kant-ethics', 0], existentialism: ['wp-exist', 2] },
+  SAME: { elenchus: 'wp-elenchus', eudaimonia: 'wp-eudaimonia', forms: 'wp-forms', cogito: 'wp-cogito', dualism: 'wp-dualism-elisa', rationalism: 'wp-rationalism', induction: 'wp-hume-induction', 'existence-essence': 'wp-exist-essence', 'bad-faith': 'wp-bad-faith', absurd: 'wp-absurd-revolt', revolt: 'wp-absurd-revolt' },
+  /* chuyển tiến độ, lịch ôn và ghi chép của khoá đã gộp; bản ghi cũ giữ nguyên, chỉ đánh dấu moved */
+  migrate() {
+    const old = this.recs().filter(r => r.course === 'philo-west' && !r.moved); if (!old.length) return;
+    const LAB = { q0: 'Câu trả lời đầu tiên', p0: 'Tiền đề 1', p1: 'Tiền đề 2', p2: 'Tiền đề 3', obj: 'Phản bác', rep: 'Trả lời phản bác', weak: 'Tiền đề yếu nhất', stance: 'Lập trường', feyn: 'Tự giảng lại', essay: 'Bài viết' };
+    old.forEach(o => {
+      const [lid, ti] = this.MERGED[o.lesson] || []; if (!lid) return;
+      if (o.kind === 'concept') {
+        const k = this.SAME[o.cid || o.id.split(':')[2]] || o.cid || o.id.split(':')[2], id = 'C:west-phil:' + k;
+        if (!Store.find('acad', id)) this.recs().push({ ...structuredClone(o), id, course: 'west-phil', lesson: k === 'wp-eudaimonia' ? 'wp-aristotle' : lid, cid: k });
+      }
+      if (o.kind === 'lesson') {
+        const n = this.lrec('west-phil', lid), whole = o.lesson === 'kant'; n.n = n.n || {}; n.old = n.old || [];
+        if (whole) { if (o.done && !n.done) n.done = o.done; n.step = Math.max(n.step || 0, o.step || 0); n.seen = [...new Set([...(n.seen || []), ...(o.seen || [])])]; if (o.chat?.length && !n.chat?.length) n.chat = structuredClone(o.chat); }
+        Object.entries(o.n || {}).forEach(([k, v]) => {
+          if (!v) return;
+          const m = k.match(/^(g|def_|open_)(.+)$/), nk = !m ? k : m[1] === 'g' ? `t${ti}g${m[2]}` : m[1] + (this.SAME[m[2]] || m[2]);
+          if ((m || whole) && !n.n[nk]) n.n[nk] = v;
+          else if (n.n[nk] !== v && !/^open_|Shown$/.test(k) && typeof v === 'string' && !n.old.some(x => x[1] === v)) n.old.push([LAB[k] || (k.startsWith('def_') ? 'Định nghĩa của bạn' : 'Ghi chép'), v]);
+        });
+      }
+      o.moved = 1;
+    });
+    this.save();
+  },
   FIELDS: ['Đạo đức học', 'Triết học phương Đông', 'Lịch sử thế giới', 'Lịch sử Việt Nam', 'Văn học', 'Mỹ học', 'Âm nhạc', 'Kiến trúc', 'Tâm lý học', 'Xã hội học', 'Nhân học', 'Ngôn ngữ học', 'Chính trị học', 'Tôn giáo học', 'Logic & lập luận'],
   STEPS: [['q', '❓', 'Câu hỏi lớn'], ['read', '📜', 'Văn bản gốc'], ['concepts', '💡', 'Khái niệm'], ['arg', '🧩', 'Sơ đồ lập luận'], ['socra', '🗣', 'Đối thoại Socrates'], ['feyn', '✍️', 'Tự giảng lại']],
   LOOK: [['describe', 'Mô tả', 'Chỉ kể những gì mắt thấy: hình, màu, người, vật, vị trí. Chưa đánh giá, chưa đoán ý.'], ['analyze', 'Phân tích', 'Các yếu tố được sắp xếp thế nào: bố cục, đường dẫn mắt, ánh sáng, màu, nét, tỉ lệ.'], ['interpret', 'Diễn giải', 'Theo bạn tác phẩm nói về điều gì? Chỉ ra chi tiết nào làm bằng chứng.'], ['judge', 'Đánh giá', 'Tác phẩm có thành công không — theo tiêu chí nào? Bạn có đổi ý so với ấn tượng đầu không?']],
@@ -52,7 +79,7 @@ const Academy = {
   lessons(course) { return course.parts.flatMap((p, pi) => p.lessons.map(l => ({ ...l, pi }))); },
   lrec(cid, lid) { return this.rec(`L:${cid}:${lid}`, { kind: 'lesson', course: cid, lesson: lid, step: 0, n: {} }); },
   lessonDone(cid, lid) { return !!Store.find('acad', `L:${cid}:${lid}`)?.done; },
-  concepts(cid) { return this.recs().filter(r => r.kind === 'concept' && (!cid || r.course === cid)); },
+  concepts(cid) { return this.recs().filter(r => r.kind === 'concept' && (cid ? r.course === cid : !this.RETIRED.includes(r.course))); },
   dueConcepts(cid) { const now = Date.now(); return this.concepts(cid).filter(r => (r.srs?.due || 0) <= now); },
   addConcepts(cid, l) {
     let n = 0;
@@ -63,6 +90,7 @@ const Academy = {
 
   /* ---------- trang chủ Học viện ---------- */
   async home(view) {
+    this.migrate();
     const due = this.dueConcepts().length, all = this.concepts().length;
     const cards = [...this.builtin.map(b => ({ ...b, builtin: true })), ...this.customs().map(c => ({ id: c.id, title: c.title, field: c.field, icon: c.icon || '📘', color: c.color || '#b8f0a0', n: this.lessons(c).length, desc: c.desc }))];
     view.innerHTML = `
@@ -94,6 +122,8 @@ const Academy = {
 
   /* ---------- trang khoá ---------- */
   async course(view, cid) {
+    if (cid === 'philo-west') return Router.go('/hoc-vien/west-phil');
+    this.migrate();
     view.innerHTML = '<div class="page"><p class="muted">Đang mở khoá…</p></div>';
     let c; try { c = await this.load(cid); } catch (e) { }
     if (!c) { view.innerHTML = '<div class="page"><div class="empty">Không tìm thấy khoá học. <a href="#/hoc-vien">← Học viện</a></div></div>'; return; }
@@ -177,6 +207,8 @@ const Academy = {
 
   /* ---------- một bài học ---------- */
   async lesson(view, cid, lid, step) {
+    if (cid === 'philo-west') return Router.go('/hoc-vien/west-phil' + (this.MERGED[lid] ? '/' + this.MERGED[lid][0] : ''));
+    this.migrate();
     let c; try { c = await this.load(cid); } catch (e) { }
     const l = c && this.lessons(c).find(x => x.id === lid);
     if (!l) { view.innerHTML = '<div class="page"><div class="empty">Không tìm thấy bài. <a href="#/hoc-vien">← Học viện</a></div></div>'; return; }
@@ -342,6 +374,7 @@ const Academy = {
       ${l.books?.length ? `<div class="ac-book">📕 <b>Đọc kèm:</b><ul>${l.books.map(b => `<li>${esc(b.book)} — <i>${esc(b.loc || '')}</i></li>`).join('')}</ul></div>` : ''}
       ${l.goals?.length ? `<div class="ac-goals"><b>🎯 Học xong bài này, bạn có thể:</b><ul>${l.goals.map(g => `<li>${esc(g)}</li>`).join('')}</ul></div>` : ''}
       <h3>${this.isL(l) ? 'Bạn đang vướng ở đâu?' : 'Câu trả lời đầu tiên của bạn'}</h3><p class="muted sm">${this.isL(l) ? 'Ghi lại chỗ bạn thấy khó hoặc chưa hiểu ở chủ đề này (trên lớp, khi đọc sách). Gia sư ở bước sau sẽ dựa vào đây.' : 'Viết nhanh 2–3 câu, đúng sai không quan trọng. Cuối bài bạn sẽ đọc lại để thấy mình đã nghĩ khác đi thế nào.'}</p>
+      ${r.old?.length ? `<details class="ac-method"><summary>Ghi chép của bạn từ khoá Nhập môn cũ</summary><div class="rich">${r.old.map(x => `<p><b>${esc(x[0])}</b><br>${esc(x[1]).replace(/\n/g, '<br>')}</p>`).join('')}</div></details>` : ''}
       ${this.ta(r, 'q0', this.isL(l) ? 'Mình chưa phân biệt được…' : art ? 'Ấn tượng đầu tiên khi nhìn tác phẩm…' : 'Theo mình thì…', 4)}`;
     if (art && l.look) el.insertAdjacentHTML('afterbegin', `<figure class="ac-fig sm">${this.img(l)}</figure>`);
   },
@@ -372,7 +405,7 @@ const Academy = {
   },
   readMany(el, c, l, r) {
     const mode = r.lang || 'both', para = s => esc(s || '').split('\n').map(x => `<p>${x}</p>`).join('');
-    el.innerHTML = `<p class="muted">Bài này có <b>${l.texts.length} đoạn văn bản</b>. Với mỗi đoạn: đọc nguyên văn (nhìn chữ Hán, đọc phiên âm), rồi bản dịch và chú thích; tự trả lời câu hỏi <b>trước</b> khi mở lời bình.</p>
+    el.innerHTML = `<p class="muted">Bài này có <b>${l.texts.length} đoạn văn bản</b>. Với mỗi đoạn: đọc nguyên văn${l.texts.some(t => t.orig && !/^en/.test(t.lang || 'zh-TW')) ? ' (nhìn chữ Hán, đọc phiên âm)' : ''}, rồi bản dịch và chú thích; tự trả lời câu hỏi <b>trước</b> khi mở lời bình.</p>
       <div class="seg sm" id="acLang">${[['both', 'Song ngữ'], ['en', 'Nguyên văn'], ['vi', 'Bản dịch']].map(([k, n]) => `<button data-l="${k}" class="${mode === k ? 'on' : ''}">${n}</button>`).join('')}</div>
       ${l.texts.map((t, i) => {
         const ol = t.lang || 'zh-TW', cjk = !/^en/.test(ol);
