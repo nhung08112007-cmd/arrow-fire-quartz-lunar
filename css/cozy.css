@@ -167,3 +167,8 @@ body[data-theme="night"] .atlas .map-side h3:not([style]) { color: var(--text); 
 .deck-row i { font-style: normal; font-size: 14px; color: #c9306f; } .deck-row a:hover i { color: #2a2346; }
 .deck-row button { border-style: dashed; background: none; }
 body[data-theme="night"] .deck-row i { color: #ff9fd0; } body[data-theme="night"] .deck-row a:hover i { color: #2a2346; }
+
+/* thú cưng: nép vào mép trái, rê chuột hay chạm mới thò ra, để không đè lên chữ */
+.pet-dock { left: 0; transform: translateX(-36px); transition: transform .25s; }
+.pet-dock .pd-bars { opacity: 0; transition: opacity .2s; pointer-events: none; }
+.pet-dock:hover, .pet-dock:focus-within { transform: translateX(10px); } .pet-dock:hover .pd-bars, .pet-dock:focus-within .pd-bars { opacity: 1; }

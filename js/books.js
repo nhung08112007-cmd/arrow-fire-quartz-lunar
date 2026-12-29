@@ -18,11 +18,53 @@ const regOf = id => REGIONS.find(r => r.id === id);
 const BSTATUS = [['want', '🌱 Muốn đọc'], ['reading', '📖 Đang đọc'], ['done', '✅ Đã đọc'], ['drop', '💤 Bỏ dở']];
 
 const Books = {
+  /* ảnh bìa thật nếu có, không thì bìa vẽ (covers.js); ảnh hỏng thì tự thay bằng bìa vẽ */
   coverHTML(b, cls = '') {
-    const col = Art.palette[hashStr(b.title || '') % Art.palette.length];
     return b.cover
-      ? `<img class="cv-img ${cls}" src="${esc(b.cover)}" alt="${esc(b.title)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'cv-gen',innerHTML:'${esc(b.title).replace(/'/g, '')}'}))">`
-      : `<div class="cv-gen ${cls}" style="--gc:${col}"><b>${esc(b.title)}</b><small>${esc(b.author || '')}</small>${Art.creature(regOf(b.region)?.c || 'booky', { size: 48, mood: 'calm' })}</div>`;
+      ? `<img class="cv-img ${cls}" src="${esc(b.cover)}" alt="${esc(b.title)}" loading="lazy" data-t="${esc(b.title || '')}" data-a="${esc(b.author || '')}" data-r="${esc(b.region || '')}" data-c="${esc(b.country || '')}" onerror="this.outerHTML=Covers.html({title:this.dataset.t,author:this.dataset.a,region:this.dataset.r,country:this.dataset.c},'${cls}')">`
+      : Covers.html(b, cls);
+  },
+  /* bìa trên kệ: mặc định bìa vẽ, đổi được sang ảnh thật */
+  shelfCover(b) { return Store.settings().realCovers ? this.coverHTML(b) : Covers.html(b); },
+
+  /* ---------- bàn đọc: sách đang đọc nằm mở ---------- */
+  deskHTML(bs) {
+    return `<section class="rdesk"><h2>Đang đọc dở</h2><div class="rd-books">${bs.map(b => {
+      const pg = +b.page || 0, all = +b.pages || 0, pc = all ? Math.min(100, Math.round(pg / all * 100)) : 0;
+      return `<a class="openbk" href="#/sach/${b.id}"><span class="ob-l">${this.shelfCover(b)}</span><span class="ob-r"><b>${esc(b.title)}</b><small>${esc(b.author || '')}</small><span class="ob-pg">${all ? `Trang ${pg} / ${all}` : pg ? 'Trang ' + pg : 'Chưa ghi số trang'}</span>${all ? `<span class="ob-bar"><i style="width:${pc}%"></i></span>` : ''}<em>Mở sổ đọc ›</em></span></a>`;
+    }).join('')}</div>
+      <svg class="rd-cup" viewBox="0 0 150 130" width="150" aria-hidden="true"><g filter="url(#cz-l)" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="66" cy="66" r="54" fill="#fff"/><circle cx="66" cy="66" r="44" fill="none" stroke-width="1.8" opacity=".5"/><path d="M96 58 q26 -10 26 8 q0 18 -26 10" fill="#ff9fc8"/><circle cx="66" cy="66" r="34" fill="#ff9fc8"/><circle cx="66" cy="66" r="26" fill="#c98d5a"/><path d="M66 78 q-14 -10 -10 -18 q5 -6 10 1 q5 -7 10 -1 q4 8 -10 18z" fill="#ffe9cf" stroke-width="2"/></g></svg></section>`;
+  },
+
+  /* ---------- tủ sách: xếp liền các vùng, hết ngang thì xuống tầng ---------- */
+  caseHTML(groups, width, spine) {
+    const small = width < 560, bw = small ? 88 : 122, gap = small ? 9 : 13, segGap = small ? 14 : 24, room = width - (small ? 40 : 76);
+    const rows = []; let row = { used: 0, segs: [] };
+    const push = () => { if (row.segs.length) rows.push(row); row = { used: 0, segs: [] }; };
+    groups.forEach(([r, bs]) => {
+      const tagW = r.name.length * 9 + 52; let seg = null;
+      bs.forEach(b => {
+        const w = spine ? 32 + Math.min(26, (+b.pages || 250) / 26) : bw, g = spine ? 2 : gap;
+        const need = seg ? Math.max(seg.w, seg.bw + g + w) - seg.w : (row.segs.length ? segGap : 0) + Math.max(tagW, w);
+        if (row.segs.length && row.used + need > room) { push(); seg = null; }
+        if (!seg) { seg = { r, items: [], bw: -g, w: tagW, n: bs.length }; row.used += (row.segs.length ? segGap : 0) + tagW; row.segs.push(seg); }
+        seg.bw += g + w; if (seg.bw > seg.w) { row.used += seg.bw - seg.w; seg.w = seg.bw; }
+        seg.items.push([b, w]);
+      });
+    });
+    push(); if (rows.length === 1) rows.push(row);
+    let d = 0;
+    const book = ([b, w]) => {
+      const st = BSTATUS.find(s => s[0] === b.status), tip = esc(`${b.title}${b.author ? ' · ' + b.author : ''}${st ? ' · ' + st[1].slice(st[1].indexOf(' ') + 1) : ''}`);
+      if (!spine) return `<a class="bk-it st-${b.status}" href="#/sach/${b.id}" title="${tip}" style="width:${w}px"><span class="bk-cv">${this.shelfCover(b)}</span></a>`;
+      const c = Covers.color(b);
+      return `<a class="spine ${c.dark ? 'dark' : ''}" href="#/sach/${b.id}" title="${tip}" style="--bc:${c.sky};width:${w}px;height:${146 + hashStr(b.id) % 40}px"><span>${esc(b.title)}</span></a>`;
+    };
+    return `<div class="bcase ${small ? 'small' : ''} ${spine ? 'spines' : ''}" style="--gap:${spine ? 2 : gap}px;--sg:${segGap}px"><div class="bc-top"><span>${Art.creature('booky', { size: small ? 56 : 74, mood: 'joy' })}</span></div>${rows.map(rw => {
+      let free = room - rw.used, dc = '';
+      while (free > 150 && d < 60) { const x = Covers.deco(d); if (free < x.w + 30) break; dc += x.svg; free -= x.w + 26; d++; if (dc.split('<svg').length > 3) break; }
+      return `<div class="bc-row">${rw.segs.map(sg => `<div class="bc-seg" style="--sc:${sg.r.color}"><div class="bc-bk">${sg.items.map(book).join('')}</div><h3 class="bc-tag">${esc(sg.r.name)} <i>${sg.n}</i></h3></div>`).join('')}${dc ? `<div class="bc-decos">${dc}</div>` : ''}</div>`;
+    }).join('')}</div>`;
   },
 
   page(view) {
@@ -40,7 +82,8 @@ const Books = {
       <div class="filter-row">
         <input class="inp" id="bq" placeholder="🔍 Tìm sách, tác giả…">
         <select class="inp sel" id="bstatus"><option value="">Mọi trạng thái</option>${BSTATUS.map(s => `<option value="${s[0]}">${s[1]}</option>`).join('')}</select>
-        <div class="seg" id="bview">${[['shelf', '📚 Kệ 3D'], ['spine', '📏 Gáy sách'], ['grid', '▦ Lưới']].map(v => `<button data-v="${v[0]}" class="${S.shelfView === v[0] ? 'on' : ''}">${v[1]}</button>`).join('')}</div>
+        <div class="seg" id="bcover"><button data-v="" class="${S.realCovers ? '' : 'on'}">Bìa vẽ</button><button data-v="1" class="${S.realCovers ? 'on' : ''}">Bìa thật</button></div>
+        <div class="seg" id="bview">${[['shelf', 'Bìa trước'], ['spine', 'Gáy sách'], ['grid', 'Lưới']].map(v => `<button data-v="${v[0]}" class="${S.shelfView === v[0] ? 'on' : ''}">${v[1]}</button>`).join('')}</div>
       </div>
       <div id="shelves"></div>
       <section class="passport"><h2>🛂 Hộ chiếu đọc sách</h2><div class="stamps" id="passport"></div></section>
@@ -71,39 +114,25 @@ const Books = {
       const list = books().filter(b => (!region || b.region === region) && (!status || b.status === status) && (!q || (b.title + ' ' + b.author).toLowerCase().includes(q)));
       const el = $('#shelves');
       if (!list.length) { el.innerHTML = `<div class="empty big">${Art.creature('booky', { size: 110, mood: 'sleep' })}<p>Kệ còn trống. Thêm cuốn sách đầu tiên nhé!</p></div>`; return; }
-      const groups = region ? [[regOf(region), list]] : [
-        ...(list.some(b => b.status === 'reading') ? [[{ name: '📖 Đang đọc dở', color: '#ffb3dd', c: 'booky' }, list.filter(b => b.status === 'reading')]] : []),
-        ...REGIONS.map(r => [r, list.filter(b => b.region === r.id)]).filter(g => g[1].length),
-        ...(list.some(b => !b.region) ? [[{ name: 'Chưa xếp vùng', color: '#ddd', c: 'ghost' }, list.filter(b => !b.region)]] : [])
-      ];
+      const reading = list.filter(b => b.status === 'reading'), rest = list.filter(b => b.status !== 'reading');
+      const groups = [...REGIONS.map(r => [r, rest.filter(b => b.region === r.id)]), [{ name: 'Chưa xếp vùng', color: '#e2d8ff' }, rest.filter(b => !regOf(b.region))]].filter(g => g[1].length);
       if (S.shelfView === 'grid') {
-        el.innerHTML = `<div class="book-grid">${list.map(b => `<a class="bg-item" href="#/sach/${b.id}"><div class="bg-cv">${Books.coverHTML(b)}</div><b>${esc(b.title)}</b><small>${esc(b.author || '')}</small><span class="eggs">${'🥚'.repeat(b.rating || 0)}</span></a>`).join('')}</div>`;
+        el.innerHTML = `<div class="book-grid">${list.map(b => `<a class="bg-item" href="#/sach/${b.id}"><div class="bg-cv">${Books.shelfCover(b)}</div><b>${esc(b.title)}</b><small>${esc(b.author || '')}</small><span class="eggs">${'🥚'.repeat(b.rating || 0)}</span></a>`).join('')}</div>`;
         return;
       }
-      el.innerHTML = groups.map(([r, bs]) => `
-        <section class="shelf ${S.shelfView}" style="--sc:${r.color}">
-          <div class="shelf-head"><span class="sh-cre">${Art.creature(r.c, { size: 40, mood: 'joy' })}</span><h3>${r.name}</h3><span class="muted">${bs.length} cuốn</span><span class="grow"></span><button class="sh-arr" data-d="-1">‹</button><button class="sh-arr" data-d="1">›</button></div>
-          <div class="shelf-track">${bs.map(b => S.shelfView === 'spine'
-            ? `<a class="spine" href="#/sach/${b.id}" style="--bc:${Art.palette[hashStr(b.title) % 10]};height:${150 + (hashStr(b.id) % 50)}px;width:${34 + Math.min(30, (b.pages || 250) / 25)}px" title="${esc(b.title)}"><span>${esc(b.title)}</span><i>${esc((b.author || '').split(' ').pop())}</i></a>`
-            : `<a class="book3d st-${b.status}" href="#/sach/${b.id}" title="${esc(b.title)}"><div class="b3-in">${Books.coverHTML(b)}</div><div class="b3-lbl"><b>${esc(b.title)}</b><small>${esc(b.author || '')}</small>${b.rating ? `<span class="eggs">${'🥚'.repeat(b.rating)}</span>` : ''}${b.status === 'reading' && b.pages ? `<div class="mini-prog"><i style="width:${Math.min(100, (b.page || 0) / b.pages * 100)}%"></i></div>` : ''}</div></a>`).join('')}
-          </div>
-          <div class="plank"></div>
-        </section>`).join('');
-      $$('.shelf', el).forEach(sh => {
-        const tr = $('.shelf-track', sh), [pv, nx] = $$('.sh-arr', sh);
-        if (FX.shelf(tr, pv, nx)) return;
-        dragScroll(tr);
-        [pv, nx].forEach(a => a.onclick = () => tr.scrollBy({ left: +a.dataset.d * 480, behavior: 'smooth' }));
-      });
+      el.innerHTML = (reading.length ? Books.deskHTML(reading) : '') + (groups.length ? Books.caseHTML(groups, el.clientWidth, S.shelfView === 'spine') : '');
     };
     const drawAll = () => { drawMap(); drawShelves(); };
     drawAll();
+    let caseW = $('#shelves').clientWidth;
+    new ResizeObserver(debounce(() => { const el = $('#shelves', view); if (el?.isConnected && el.clientWidth && el.clientWidth !== caseW) { caseW = el.clientWidth; drawShelves(); } }, 150)).observe($('#shelves'));
     const am = $('#atlasMap'); am.scrollLeft = (am.scrollWidth - am.clientWidth) * .5;   // điện thoại: bản đồ rộng hơn màn, vuốt ngang
     $('#wmap').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.closest('.reg')?.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
     $('#wmap').addEventListener('click', e => { const g = e.target.closest('.reg'); if (g) { region = region === g.dataset.r ? '' : g.dataset.r; Sfx.click(); drawAll(); $('#shelves').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
     $('#bq').oninput = debounce(e => { q = e.target.value.toLowerCase(); drawShelves(); }, 200);
     $('#bstatus').onchange = e => { status = e.target.value; drawShelves(); };
     $$('#bview button').forEach(b => b.onclick = () => { S.shelfView = b.dataset.v; Store.save('settings'); $$('#bview button').forEach(x => x.classList.toggle('on', x === b)); drawShelves(); });
+    $$('#bcover button').forEach(b => b.onclick = () => { S.realCovers = !!b.dataset.v; Store.save('settings'); $$('#bcover button').forEach(x => x.classList.toggle('on', x === b)); drawShelves(); });
     $('#addBook').onclick = () => Books.form(null, drawAll, region);
   },
 
@@ -194,7 +223,7 @@ const Books = {
           <textarea class="inp" id="bkQ" rows="3" placeholder="Chép một câu hay… (kèm số trang)"></textarea>
           <div class="row"><input class="inp sm" id="bkQp" placeholder="trang"><button class="btn sm pri" id="bkQadd">＋ Lưu câu</button></div>
           <h3>🔗 Sách cùng vùng</h3>
-          <div class="mini-shelf">${Store.list('books').filter(x => x.region === b.region && x.id !== b.id).slice(0, 8).map(x => `<a href="#/sach/${x.id}" title="${esc(x.title)}">${Books.coverHTML(x)}</a>`).join('') || '<span class="muted">Chưa có.</span>'}</div>
+          <div class="mini-shelf">${Store.list('books').filter(x => x.region === b.region && x.id !== b.id).slice(0, 8).map(x => `<a href="#/sach/${x.id}" title="${esc(x.title)}">${Books.shelfCover(x)}</a>`).join('') || '<span class="muted">Chưa có.</span>'}</div>
         </aside>
       </div>
     </div>`;
