@@ -1,0 +1,2 @@
+/* What the case room may show before the case is opened. No spoilers here. */
+export default { id: 'lastentry', setting: 'coast', series: 'Salt and Paper', no: '01', title: 'The Last Entry', date: 'February 1936', level: 'B2–C2', words: 26, exhibits: 8, blurb: 'A lighthouse keeper has vanished from a rock that nobody can leave. He has written a farewell in the log. It is beautifully put, and that is the trouble.' };

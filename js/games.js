@@ -27,7 +27,7 @@ const Games = {
   },
   /* Phòng phá án tiếng Anh: một thẻ cho mọi vụ, nhiều bối cảnh. Thêm vụ thì thêm [mã, số từ] vào CASES */
   witness() {
-    const CASES = [['codicil', 26], ['sleeper', 26], ['curtain', 26]], S = CASES.map(v => this.read('witness-' + v[0])), total = CASES.reduce((a, v) => a + v[1], 0), n = S.reduce((a, s) => a + Object.keys(s.learned || {}).length, 0);
+    const CASES = [['codicil', 26], ['sleeper', 26], ['curtain', 26], ['lastentry', 26]], S = CASES.map(v => this.read('witness-' + v[0])), total = CASES.reduce((a, v) => a + v[1], 0), n = S.reduce((a, s) => a + Object.keys(s.learned || {}).length, 0);
     return this.card({ id: 'witness', href: 'witness/index.html', lang: 'Tiếng Anh', name: 'Unreliable Witnesses · Phòng phá án', stats: [`🔎 ${S.filter(s => s.solved).length}/${CASES.length} vụ`, `🃏 ${n}/${total} từ B2–C2`], pct: n / total * 100 });
   },
   section() { return `<section class="lang-sec" id="games"><h2>🎮 Game</h2><div class="game-grid">${this.witness()}${this.thu()}${this.dao()}${Kotoba.card()}</div></section>`; }
