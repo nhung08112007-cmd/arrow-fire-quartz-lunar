@@ -24,8 +24,59 @@ const Books = {
       ? `<img class="cv-img ${cls}" src="${esc(b.cover)}" alt="${esc(b.title)}" loading="lazy" data-t="${esc(b.title || '')}" data-a="${esc(b.author || '')}" data-r="${esc(b.region || '')}" data-c="${esc(b.country || '')}" onerror="this.outerHTML=Covers.html({title:this.dataset.t,author:this.dataset.a,region:this.dataset.r,country:this.dataset.c},'${cls}')">`
       : Covers.html(b, cls);
   },
-  /* bìa trên kệ: mặc định bìa vẽ, đổi được sang ảnh thật */
-  shelfCover(b) { return Store.settings().realCovers ? this.coverHTML(b) : Covers.html(b); },
+  /* bìa trên kệ: có bìa thật thì hiện bìa thật, chưa có (hoặc chọn dùng bìa vẽ) thì hiện bìa vẽ */
+  shelfCover(b) { return b.cover && !b.drawn ? this.coverHTML(b) : Covers.html(b); },
+
+  /* ảnh bìa: đường dẫn hoặc tệp ảnh → lưu vào sách */
+  async setCover(b, src) {
+    try {
+      if (src instanceof Blob) { if (!src.type.startsWith('image/')) throw 0; src = await fileToDataURL(src, 420); }
+      await new Promise((ok, no) => { const im = new Image(); im.onload = () => im.naturalWidth > 5 ? ok() : no(); im.onerror = no; im.src = src; });
+    } catch (_) { toast('Không mở được ảnh này. Thử lưu ảnh về máy rồi tải lên nhé.', 'err'); return false; }
+    b.cover = src; delete b.drawn; Store.upsert('books', b); toast('Đã thay bìa'); return true;
+  },
+  /* hộp thêm bìa: chọn tệp, thả ảnh, dán (Ctrl+V), dán đường dẫn, tìm Open Library */
+  coverBox(b, after) {
+    modal({
+      title: 'Bìa của “' + esc(b.title) + '”', wide: true, cls: 'cvbox',
+      body: `<div class="cvb"><div class="cvb-now">${this.shelfCover(b)}</div><div class="cvb-r">
+        <button class="cvb-drop" id="cvFile"><b>Chọn ảnh bìa</b><span>hoặc thả ảnh vào đây, hoặc chép ảnh rồi dán (Ctrl + V)</span></button>
+        <div class="row"><input class="inp grow" id="cvUrl" placeholder="Dán đường dẫn ảnh (https://…)"><button class="btn" id="cvUse">Dùng ảnh này</button></div>
+        <div class="row"><button class="btn" id="cvOL">🔎 Tìm trên Open Library</button><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent('bìa sách ' + b.title + ' ' + (b.author || ''))}">Tìm ảnh trên Google ↗</a></div>
+        <div class="ol-results" id="cvRes"></div>
+        ${b.cover ? `<button class="btn sm" id="cvDraw">${b.drawn ? 'Dùng lại bìa thật' : 'Dùng bìa vẽ cho cuốn này'}</button>` : ''}
+      </div></div>`,
+      onOpen: (w, close) => {
+        const use = async src => { if (src && await this.setCover(b, src)) { document.removeEventListener('paste', onPaste); close(); after && after(); } };
+        const onPaste = e => {
+          if (!w.isConnected) return document.removeEventListener('paste', onPaste);
+          const im = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/')); if (im) { e.preventDefault(); use(im); }
+        };
+        document.addEventListener('paste', onPaste);
+        $('#cvFile', w).onclick = async () => use(await pickFile());
+        this.dropCover($('.cvb', w), use);
+        $('#cvUse', w).onclick = () => use($('#cvUrl', w).value.trim());
+        $('#cvUrl', w).onkeydown = e => { if (e.key === 'Enter') use(e.target.value.trim()); };
+        $('#cvDraw', w) && ($('#cvDraw', w).onclick = () => { if (b.drawn) delete b.drawn; else b.drawn = 1; Store.upsert('books', b); close(); after && after(); });
+        $('#cvOL', w).onclick = async e => {
+          const btn = e.currentTarget, res = $('#cvRes', w); btn.disabled = true; res.innerHTML = '<span class="muted">Đang tìm…</span>';
+          try {
+            const r = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(b.title + ' ' + (b.author || ''))}&limit=16&fields=title,cover_i,first_publish_year`).then(r => r.json()), ds = (r.docs || []).filter(d => d.cover_i);
+            res.innerHTML = ds.map(d => `<button class="olr" data-c="${+d.cover_i}"><img src="https://covers.openlibrary.org/b/id/${+d.cover_i}-M.jpg" loading="lazy" alt=""><small>${esc(d.title)} ${esc(d.first_publish_year || '')}</small></button>`).join('') || '<span class="muted">Không có bìa nào. Sách tiếng Việt thường phải tìm trên Google rồi chép ảnh dán vào đây.</span>';
+            $$('.olr', res).forEach(x => x.onclick = () => use(`https://covers.openlibrary.org/b/id/${x.dataset.c}-L.jpg`));
+          } catch (_) { res.innerHTML = '<span class="muted">Không kết nối được Open Library.</span>'; }
+          btn.disabled = false;
+        };
+      }
+    });
+  },
+  /* thả ảnh (từ máy hoặc từ trang khác) lên một phần tử; pick(e) trả phần tử được tô sáng */
+  dropCover(el, use, pick = () => el) {
+    const off = () => $$('.dropping', el.parentNode).forEach(x => x.classList.remove('dropping'));
+    el.ondragover = e => { const t = pick(e); if (!t || ![...e.dataTransfer.types].some(x => /files|uri-list/i.test(x))) return; e.preventDefault(); if (!t.classList.contains('dropping')) { off(); t.classList.add('dropping'); } };
+    el.ondragleave = e => { if (!el.contains(e.relatedTarget)) off(); };
+    el.ondrop = e => { const t = pick(e); off(); if (!t) return; e.preventDefault(); const h = new DOMParser().parseFromString(e.dataTransfer.getData('text/html') || '', 'text/html').querySelector('img')?.src; use([...e.dataTransfer.files].find(x => x.type.startsWith('image/')) || h || e.dataTransfer.getData('text/uri-list'), t); };
+  },
 
   /* ---------- bàn đọc: sách đang đọc nằm mở ---------- */
   deskHTML(bs) {
@@ -82,7 +133,7 @@ const Books = {
       <div class="filter-row">
         <input class="inp" id="bq" placeholder="🔍 Tìm sách, tác giả…">
         <select class="inp sel" id="bstatus"><option value="">Mọi trạng thái</option>${BSTATUS.map(s => `<option value="${s[0]}">${s[1]}</option>`).join('')}</select>
-        <div class="seg" id="bcover"><button data-v="" class="${S.realCovers ? '' : 'on'}">Bìa vẽ</button><button data-v="1" class="${S.realCovers ? 'on' : ''}">Bìa thật</button></div>
+        <button class="btn" id="bcover" aria-pressed="false">🖼 Thêm bìa thật</button>
         <div class="seg" id="bview">${[['shelf', 'Bìa trước'], ['spine', 'Gáy sách'], ['grid', 'Lưới']].map(v => `<button data-v="${v[0]}" class="${S.shelfView === v[0] ? 'on' : ''}">${v[1]}</button>`).join('')}</div>
       </div>
       <div id="shelves"></div>
@@ -132,12 +183,17 @@ const Books = {
     $('#bq').oninput = debounce(e => { q = e.target.value.toLowerCase(); drawShelves(); }, 200);
     $('#bstatus').onchange = e => { status = e.target.value; drawShelves(); };
     $$('#bview button').forEach(b => b.onclick = () => { S.shelfView = b.dataset.v; Store.save('settings'); $$('#bview button').forEach(x => x.classList.toggle('on', x === b)); drawShelves(); });
-    $$('#bcover button').forEach(b => b.onclick = () => { S.realCovers = !!b.dataset.v; Store.save('settings'); $$('#bcover button').forEach(x => x.classList.toggle('on', x === b)); drawShelves(); });
+    /* chế độ thêm bìa: bấm cuốn nào thì mở hộp bìa cuốn đó; thả ảnh thẳng lên cuốn sách lúc nào cũng được */
+    const sh = $('#shelves'), bookAt = e => e.target.closest('a[href^="#/sach/"]'), bookOf = a => Store.find('books', a.getAttribute('href').split('/').pop());
+    $('#bcover').onclick = e => { const on = sh.classList.toggle('covering'); e.currentTarget.classList.toggle('pri', on); e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.textContent = on ? '✓ Xong' : '🖼 Thêm bìa thật'; if (on) toast('Bấm vào cuốn muốn thêm bìa'); };
+    sh.addEventListener('click', e => { const a = bookAt(e); if (a && sh.classList.contains('covering')) { e.preventDefault(); Books.coverBox(bookOf(a), drawShelves); } });
+    Books.dropCover(sh, async (src, a) => { if (src && await Books.setCover(bookOf(a), src)) drawShelves(); }, bookAt);
     $('#addBook').onclick = () => Books.form(null, drawAll, region);
   },
 
   form(book, after, region = '') {
     const b = book || { id: uid(), title: '', author: '', cover: '', region, country: '', year: '', genre: '', pages: '', page: 0, status: 'want', rating: 0, start: '', end: '', isbn: '', content: '', notes: [] };
+    const cv0 = b.cover;
     modal({
       title: book ? '✎ Sửa thông tin sách' : '＋ Thêm sách vào kệ', wide: true,
       body: `<div class="bform">
@@ -188,6 +244,7 @@ const Books = {
           if (st === 'reading' && !b.start) b.start = today();
           if (st === 'done' && !b.end) { b.end = today(); Activity.add('book', 10); }
           Object.assign(b, { title: t, author: $('#bAuthor', w).value.trim(), year: $('#bYear', w).value, region: $('#bRegion', w).value, country: $('#bCountry', w).value, genre: $('#bGenre', w).value, pages: +$('#bPages', w).value || '', status: st, isbn: $('#bIsbn', w).value, cover: $('#bCoverU', w).value.trim() || (b.cover?.startsWith('data:') ? b.cover : '') });
+          if (b.cover !== cv0) delete b.drawn;
           Store.upsert('books', b); toast('Đã đặt lên kệ 📚'); after && after();
         }
       }]
@@ -202,7 +259,7 @@ const Books = {
     <div class="page book-page" style="--rc:${r.color}">
       <a class="back" href="#/sach">‹ Thư viện</a>
       <div class="bk-top">
-        <div class="bk-cover tape">${Books.coverHTML(b, 'big')}<span class="bk-cre bob">${Art.creature(r.c, { size: 70, mood: 'joy' })}</span></div>
+        <div class="bk-cover tape">${Books.shelfCover(b)}<span class="bk-cre bob">${Art.creature(r.c, { size: 70, mood: 'joy' })}</span><button class="btn sm bk-chg" id="bkCover">🖼 Đổi bìa</button></div>
         <div class="bk-info">
           <div class="kicker">${r.name}${b.country ? ' · ' + esc(b.country) : ''}</div>
           <h1>${esc(b.title)}</h1>
@@ -242,6 +299,7 @@ const Books = {
     $('#bkStart').onchange = e => { b.start = e.target.value; save(); };
     $('#bkEnd').onchange = e => { b.end = e.target.value; save(); };
     $('#bkPage') && ($('#bkPage').onchange = e => { b.page = +e.target.value; save(); Books.detail(view, id); });
+    $('#bkCover').onclick = () => Books.coverBox(b, () => Books.detail(view, id));
     $('#bkEdit').onclick = () => Books.form(b, () => Books.detail(view, id));
     $('#bkAi').onclick = async e => {
       const o = await AI.withSpinner(e.currentTarget, () => AI.ask({ prompt: `Cuốn "${b.title}" của ${b.author}. Đưa ra: bối cảnh ngắn của tác phẩm, 6 câu hỏi thảo luận sâu (văn học, triết học, lịch sử), và 3 cuốn sách liên quan nên đọc tiếp (khác vùng văn hoá).`, effort: 'medium' }));
