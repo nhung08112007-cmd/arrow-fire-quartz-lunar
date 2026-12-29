@@ -1,0 +1,2 @@
+/* What the case room may show before the case is opened. No spoilers here. */
+export default { id: 'riddle', setting: 'college', series: 'Cap and Gown', no: '01', title: 'The Riddle of St Hild', date: 'March 1937', level: 'B2–C2', words: 26, exhibits: 8, blurb: 'A riddle a thousand years old has vanished from an Oxford library, ten minutes before it was to be examined. Nobody has ever solved it. Somebody did not want it solved tonight.' };
