@@ -78,16 +78,16 @@ const Planner = {
     ${Heads.html({ id: 'plan', title: esc(this.label(tk, true)), text: `${tc.all ? `Hôm nay còn <b>${tc.left}</b>/${tc.all} việc` : 'Hôm nay chưa có việc nào'} · tuần này xong ${wDone}/${wAll} việc · ${this.hm(wMin)} tập trung`, acts: `<button class="btn pri big" id="plAdd">＋ Việc mới</button><button class="btn big" id="plPlan">📅 Lập kế hoạch học</button><button class="btn big" id="plIcs" title="Tải tệp .ics để nhập vào Google Calendar / Lịch điện thoại">⤓ Xuất lịch</button>` })}
     <div class="page planner">
       <div class="pl-quick"><input class="inp" id="plQuick" placeholder="Thêm nhanh: “Ôn Minna bài 5 mai 20:00 30p”, “Viết bài thứ 7”, “Nộp báo cáo 25/11 !” … rồi Enter"><span class="muted sm">hiểu: hôm nay / mai / mốt / thứ 2…CN / dd/mm · giờ hh:mm hoặc 8h · 30p/1h · ! = quan trọng</span></div>
-      <div class="pl-bar">
-        <div class="seg" id="plView">${[['day', 'Hôm nay'], ['week', 'Tuần'], ['month', 'Tháng']].map(v => `<button data-v="${v[0]}" class="${this.view === v[0] ? 'on' : ''}">${v[1]}</button>`).join('')}</div>
-        <div class="pl-nav"><button class="btn sm" id="plPrev">‹</button><button class="btn sm" id="plToday">Hôm nay</button><button class="btn sm" id="plNext">›</button><b id="plRange"></b></div>
-      </div>
-      <div class="pl-wrap"><div class="pl-main" id="plMain"></div>
-        <aside class="pl-side">
-          <section class="pl-box"><h3>📥 Chưa xếp lịch</h3><p class="muted sm">Kéo việc vào một ngày để xếp lịch.</p><div class="pl-list" id="plInbox" data-k=""></div></section>
-          <section class="pl-box" id="plSugBox"><h3>💡 Gợi ý hôm nay</h3><div id="plSug"></div></section>
-          <section class="pl-box"><h3>🎨 Nhóm việc</h3><div class="pl-legend">${Object.entries(this.CATS).map(([k, c]) => `<span><i style="background:${c.c}"></i>${c.i} ${c.n}</span>`).join('')}</div></section>
-        </aside></div>
+      <div class="cal" id="plCal"><div class="cal-rings" aria-hidden="true"></div>
+        <div class="cal-head"><span class="cal-pic" id="plPic"></span><h2 id="plRange"></h2>
+          <div class="cal-tools"><div class="seg" id="plView">${[['day', 'Hôm nay'], ['week', 'Tuần'], ['month', 'Tháng']].map(v => `<button data-v="${v[0]}" class="${this.view === v[0] ? 'on' : ''}">${v[1]}</button>`).join('')}</div>
+          <div class="pl-nav"><button class="btn sm" id="plPrev" aria-label="Lùi lại">‹</button><button class="btn sm" id="plToday">Về hôm nay</button><button class="btn sm" id="plNext" aria-label="Tới">›</button></div></div></div>
+        <div class="pl-main" id="plMain"></div></div>
+      <div class="pl-legend">${Object.values(this.CATS).map(c => `<span><i style="background:${c.c}"></i>${c.n}</span>`).join('')}</div>
+      <aside class="pl-side">
+        <section class="pl-box pl-cork"><h3>Chưa xếp lịch</h3><p class="sm">Kéo giấy nhớ lên một ngày để xếp lịch.</p><div class="pl-list" id="plInbox" data-k=""></div></section>
+        <section class="pl-box pl-memo" id="plSugBox"><h3>Gợi ý hôm nay</h3><div id="plSug"></div></section>
+      </aside>
     </div>`;
     $$('#plView button').forEach(b => b.onclick = () => { this.view = b.dataset.v; if (this.view === 'day') this.anchor = tk; this.page(view); });
     const step = { day: 1, week: 7, month: 0 }[this.view];
@@ -107,10 +107,12 @@ const Planner = {
     if (this.view === 'day') main.innerHTML = this.dayView(this.anchor);
     if (this.view === 'week') main.innerHTML = this.weekView(this.monday(this.anchor));
     if (this.view === 'month') main.innerHTML = this.monthView(this.anchor);
-    $('#plRange').textContent = this.view === 'day' ? this.label(this.anchor, true) : this.view === 'week' ? `${this.label(this.monday(this.anchor))} – ${this.label(this.add(this.monday(this.anchor), 6))}` : this.parse(this.anchor).toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' });
+    const mon = this.monday(this.anchor), sun = this.add(mon, 6), shown = this.parse(this.view === 'week' ? this.add(mon, 3) : this.anchor), art = CalArt.month(shown.getMonth() + 1);
+    $('#plCal').style.setProperty('--cc', art.c); $('#plPic').innerHTML = art.art;
+    $('#plRange').innerHTML = `<b>${this.view === 'day' ? esc(this.label(this.anchor, true)) : 'Tháng ' + (shown.getMonth() + 1)}</b><span>${this.view === 'week' ? `${this.label(mon)} – ${this.label(sun)}` : shown.getFullYear()}</span>`;
     $('#plInbox').innerHTML = this.inbox().map(t => this.chip(t, '')).join('') || '<p class="muted sm">Trống.</p>';
     const sug = this.suggestions();
-    $('#plSug').innerHTML = sug.length ? sug.map((s, i) => `<div class="pl-sug"><span>${this.CATS[s.cat].i} ${esc(s.title)} <small>${this.hm(s.dur)}</small></span><button class="btn sm" data-sug="${i}">＋ Hôm nay</button></div>`).join('') : '<p class="muted sm">Không có gợi ý — mọi thứ đã trong lịch 👍</p>';
+    $('#plSug').innerHTML = sug.length ? sug.map((s, i) => `<div class="pl-sug"><span>${esc(s.title)} <small>${this.hm(s.dur)}</small></span><button class="btn sm" data-sug="${i}">＋ Hôm nay</button></div>`).join('') : '<p class="muted sm">Không có gợi ý, mọi thứ đã trong lịch.</p>';
     $$('[data-sug]').forEach(b => b.onclick = () => { const s = sug[+b.dataset.sug]; Store.list('tasks').unshift({ id: uid(), ...s, date: tk, start: '', prio: 1, created: Date.now() }); Store.save('tasks'); this.draw(); });
     this.bind(main.closest('.planner'));
   },
@@ -122,7 +124,7 @@ const Planner = {
     return `<div class="pl-t ${done ? 'done' : ''} ${late ? 'late' : ''} p${t.prio || 0}" style="--tc:${c.c}" data-id="${t.id}" data-k="${k}" draggable="${t.repeat ? 'false' : 'true'}">
       <input type="checkbox" class="pl-ck" ${done ? 'checked' : ''} title="Xong">
       <div class="pl-tb"><div class="pl-tt">${t.prio === 2 ? '<b class="pl-imp">!</b> ' : ''}${esc(t.title)}</div>
-        <div class="pl-tm">${t.start ? `<b>${t.start}</b>` : ''}${t.dur ? ` · ${this.hm(+t.dur)}` : ''}${t.repeat ? ' · 🔁' : ''}${cl.length ? ` · ☑ ${clDone}/${cl.length}` : ''}${late ? ` · <span class="bad">trễ từ ${this.label(t.date)}</span>` : ''}${opt.full && t.note ? `<div class="pl-note">${esc(t.note)}</div>` : ''}</div></div>
+        <div class="pl-tm">${[t.start ? `<b>${t.start}</b>` : '', t.dur ? this.hm(+t.dur) : '', t.repeat ? 'lặp lại' : '', cl.length ? `${clDone}/${cl.length} bước` : '', late ? `<span class="bad">trễ từ ${this.label(t.date)}</span>` : ''].filter(Boolean).join(' · ')}${opt.full && t.note ? `<div class="pl-note">${esc(t.note)}</div>` : ''}</div></div>
       <div class="pl-ta">${t.link ? `<button class="mini-btn" data-go="${esc(t.link)}" title="Mở chỗ làm">↗</button>` : ''}${!done ? `<button class="mini-btn" data-run title="Bắt đầu tập trung">▶</button>` : ''}</div>
     </div>`;
   },
@@ -132,12 +134,12 @@ const Planner = {
     const mins = l.filter(t => !this.isDone(t, k)).reduce((s, t) => s + (+t.dur || 0), 0);
     return `<div class="pl-day ${k === tk ? 'is-today' : ''} ${k < tk ? 'past' : ''}" data-k="${k}">
       <div class="pl-dh"><span>${this.WD[this.parse(k).getDay()]}</span><b>${this.parse(k).getDate()}</b>${mins ? `<small>${this.hm(mins)}</small>` : ''}<button class="mini-btn pl-plus" data-new="${k}" title="Thêm việc ngày này">＋</button></div>
-      <div class="pl-list">${l.map(t => this.chip(t, k, opt)).join('')}</div></div>`;
+      <div class="pl-list">${l.map(t => this.chip(t, k, opt)).join('')}</div>${k === tk && !opt.full ? `<span class="pl-star">${Art.creature('star', { size: 64, mood: l.length && l.every(t => this.isDone(t, k)) ? 'joy' : 'happy' })}</span>` : ''}</div>`;
   },
   weekView(mon) { return `<div class="pl-week">${[...Array(7)].map((_, i) => this.dayCol(this.add(mon, i))).join('')}</div>`; },
   dayView(k) {
     const od = k === this.todayK() ? this.overdue() : [];
-    return `${od.length ? `<div class="pl-over"><h3>⏰ Việc trễ hạn (${od.length})</h3><div class="pl-list">${od.map(t => this.chip(t, t.date, { full: 1 })).join('')}</div><button class="btn sm" id="plMoveOver">Dời hết sang hôm nay</button></div>` : ''}
+    return `${od.length ? `<div class="pl-over"><h3>Việc trễ hạn (${od.length})</h3><div class="pl-list">${od.map(t => this.chip(t, t.date, { full: 1 })).join('')}</div><button class="btn sm" id="plMoveOver">Dời hết sang hôm nay</button></div>` : ''}
       <div class="pl-dayv">${this.dayCol(k, { full: 1 })}${this.timeline(k)}</div>`;
   },
   /* trục giờ trong ngày cho việc có giờ bắt đầu */
@@ -156,7 +158,7 @@ const Planner = {
     for (let i = 0; i < 42; i++) {
       const k = this.add(start, i), dd = this.parse(k); if (i >= 35 && dd.getMonth() !== m) break;
       const l = this.on(k), done = l.filter(t => this.isDone(t, k)).length;
-      html += `<div class="pl-mc ${dd.getMonth() !== m ? 'out' : ''} ${k === tk ? 'is-today' : ''}" data-k="${k}" data-day="${k}"><div class="pl-mn"><b>${dd.getDate()}</b>${l.length ? `<small>${done}/${l.length}</small>` : ''}</div>
+      html += `<div class="pl-mc ${dd.getMonth() !== m ? 'out' : ''} ${k === tk ? 'is-today' : ''}" data-k="${k}" data-day="${k}"><div class="pl-mn"><b>${dd.getDate()}</b>${l.length ? (done === l.length ? '<i class="pl-hana"></i>' : `<small>${done}/${l.length}</small>`) : ''}</div>
         ${l.slice(0, 3).map(t => `<div class="pl-mt ${this.isDone(t, k) ? 'done' : ''}" style="--tc:${(this.CATS[t.cat] || this.CATS.study).c}">${t.start ? t.start + ' ' : ''}${esc(t.title)}</div>`).join('')}${l.length > 3 ? `<div class="muted sm">+${l.length - 3} việc</div>` : ''}</div>`;
     }
     return html + '</div></div>';
