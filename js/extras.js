@@ -223,7 +223,7 @@ const Stamps = {
 };
 
 /* ================= THÙNG THƯ ================= */
-const LETTER_KINDS = [['gop-y', '💌 Góp ý / mong muốn', '#ffc0b0'], ['tuong-lai', '⏳ Thư gửi tương lai', '#c4ecff'], ['nhat-ky', '📔 Nhật ký', '#fff6d8'], ['gui-ai', '✉️ Thư gửi ai đó (nháp)', '#e3d4ff'], ['pet', '🐣 Thư từ Chữ-tchi', '#d8f5c8']];
+const LETTER_KINDS = [['gop-y', 'Góp ý, mong muốn'], ['tuong-lai', 'Gửi tương lai'], ['nhat-ky', 'Nhật ký'], ['gui-ai', 'Gửi ai đó (nháp)'], ['pet', 'Thư từ Chữ-tchi']];
 const Mail = {
   checkDaily() {
     const ls = Store.list('letters'); const d = today();
@@ -242,16 +242,16 @@ const Mail = {
     let filter = '';
     view.innerHTML = `${Heads.html({ id: 'mail', title: 'Thùng thư nhỏ', text: 'Viết nhật ký, góp ý, hay gửi thư cho chính mình ở tương lai, khoá tới đúng ngày mới mở.', acts: '<button class="btn pri big" id="mNew">✎ Viết thư</button>' })}
     <div class="page mail-page">
-      <div class="cat-row">${[['', '✦ Tất cả'], ...LETTER_KINDS.map(k => [k[0], k[1]])].map(k => `<button class="cat ${filter === k[0] ? 'on' : ''}" data-k="${k[0]}">${k[1]}</button>`).join('')}</div>
+      <div class="tem-row">${[['', 'Tất cả'], ...LETTER_KINDS].map(k => `<button class="cat ${filter === k[0] ? 'on' : ''}" data-k="${k[0]}">${k[0] ? Envelope.stamp(k[0]) : ''}${k[1]}</button>`).join('')}</div>
       <div class="env-grid" id="envs"></div></div>`;
     const draw = () => {
       const ls = Store.list('letters').filter(l => !filter || l.kind === filter);
       $('#envs').innerHTML = ls.length ? ls.map(l => {
         const k = LETTER_KINDS.find(x => x[0] === l.kind) || LETTER_KINDS[0]; const locked = l.openAt && l.openAt > Date.now();
-        return `<button class="env ${l.read ? 'read' : ''} ${locked ? 'locked' : ''}" data-id="${l.id}" style="--ec:${k[2]};--rot:${(hashStr(l.id) % 7) - 3}deg">
-          <span class="env-flap"></span><span class="env-seal">${locked ? '🔒' : (l.read ? '✉️' : '💌')}</span>
-          <b>${esc(l.title || 'Không tiêu đề')}</b><small>${k[1]} · ${fmtDate(l.created)}</small>
-          ${locked ? `<small class="lock">mở vào ${fmtDate(l.openAt)} (còn ${Math.ceil((l.openAt - Date.now()) / DAY)} ngày)</small>` : ''}</button>`;
+        const st = locked ? 'locked' : l.read ? 'read' : 'new';
+        return `<button class="env ${st} ${Envelope.dark(l.kind) ? 'dark' : ''}" data-id="${l.id}" style="--rot:${((hashStr(l.id) % 7) - 3) * .5}deg">
+          ${Envelope.svg(l.kind, st)}${Envelope.stamp(l.kind)}
+          <span class="env-txt"><b>${esc(l.title || 'Không tiêu đề')}</b><small>${locked ? `Mở ${fmtDate(l.openAt)}, còn ${Math.ceil((l.openAt - Date.now()) / DAY)} ngày` : fmtDate(l.created)}</small></span></button>`;
       }).join('') : `<div class="empty big">${Art.deco.mailbox(110)}<p>Thùng thư trống. Viết lá đầu tiên nhé!</p></div>`;
     };
     draw();
@@ -259,9 +259,9 @@ const Mail = {
     $('#mNew').onclick = () => this.compose(draw);
     $('#envs').onclick = e => {
       const id = e.target.closest('.env')?.dataset.id; if (!id) return; const l = Store.find('letters', id);
-      if (l.openAt && l.openAt > Date.now()) return toast(`Lá thư này được niêm phong tới ${fmtDate(l.openAt)} 🔒`);
+      if (l.openAt && l.openAt > Date.now()) return toast(`Lá thư này được niêm phong tới ${fmtDate(l.openAt)}.`);
       l.read = true; Store.upsert('letters', l); this.dot();
-      modal({ title: '', wide: true, cls: 'letter-modal', body: `<div class="letter-paper st-${l.paper || 'rose'}"><div class="lp-stamp">${Art.deco.stamp(l.kind === 'pet' ? '♥' : '✉', '#e8475f', 70)}</div><h2>${esc(l.title || '')}</h2>${l.to ? `<p class="muted">Gửi: ${esc(l.to)}</p>` : ''}<div class="lp-body">${esc(l.body).replace(/\n/g, '<br>')}</div><p class="lp-date">${fmtDate(l.created)}${l.openAt ? ' · mở ' + fmtDate(l.openAt) : ''}</p></div>`,
+      modal({ title: '', wide: true, cls: 'letter-modal', body: `<div class="letter-paper st-${l.paper || 'rose'}"><div class="lp-stamp">${Envelope.stamp(l.kind)}</div><h2>${esc(l.title || '')}</h2>${l.to ? `<p class="muted">Gửi: ${esc(l.to)}</p>` : ''}<div class="lp-body">${esc(l.body).replace(/\n/g, '<br>')}</div><p class="lp-date">${fmtDate(l.created)}${l.openAt ? ' · mở ' + fmtDate(l.openAt) : ''}</p></div>`,
         actions: [{ label: '🗑 Xoá', cls: 'danger', onClick: async () => { if (await confirmBox('Xoá lá thư?')) { Store.remove('letters', l.id); draw(); } } }, ...(l.kind === 'gop-y' ? [{ label: '✦ AI biến góp ý thành kế hoạch', onClick: async () => { const o = await AI.withSpinner(null, () => AI.ask({ prompt: `Đây là góp ý/mong muốn tôi tự viết cho góc học tập cá nhân: "${l.body}". Biến nó thành 3-5 việc cụ thể nhỏ tôi có thể làm tuần này.` })); if (o) modal({ title: '✦ Kế hoạch nhỏ', body: `<div class="ai-out">${esc(o).replace(/\n/g, '<br>')}</div>` }); } }] : []), { label: 'Đóng', cls: 'pri' }]
       });
       draw();
@@ -270,11 +270,11 @@ const Mail = {
   compose(after) {
     modal({
       title: '✎ Viết thư', wide: true, body: `
-        <div class="seg wrap" id="lk">${LETTER_KINDS.filter(k => k[0] !== 'pet').map((k, i) => `<button data-k="${k[0]}" class="${i ? '' : 'on'}">${k[1]}</button>`).join('')}</div>
+        <div class="tem-row tem-pick" id="lk">${LETTER_KINDS.filter(k => k[0] !== 'pet').map((k, i) => `<button data-k="${k[0]}" class="cat ${i ? '' : 'on'}">${Envelope.stamp(k[0])}${k[1]}</button>`).join('')}</div>
         <div class="row2"><input class="inp" id="lt" placeholder="Tiêu đề"><input class="inp" id="lto" placeholder="Gửi ai? (không bắt buộc)"></div>
         <div id="lDate" hidden><label class="lbl">Mở thư vào ngày</label><input type="date" class="inp" id="lo" min="${today()}"></div>
-        <label class="lbl">Giấy viết</label><div class="seg" id="lp">${[['rose', '🌸 Hồng'], ['sky', '☁️ Trời'], ['mint', '🌿 Bạc hà'], ['kraft', '📦 Giấy kraft'], ['lined', '📒 Kẻ dòng']].map((p, i) => `<button data-p="${p[0]}" class="${i ? '' : 'on'}">${p[1]}</button>`).join('')}</div>
-        <textarea class="inp letter-ta" id="lb" rows="12" placeholder="Thân gửi…"></textarea>`,
+        <label class="lbl">Giấy viết</label><div class="seg wrap" id="lp">${[['rose', 'Hồng'], ['sky', 'Trời'], ['mint', 'Bạc hà'], ['kraft', 'Giấy kraft'], ['lined', 'Kẻ dòng']].map((p, i) => `<button data-p="${p[0]}" class="${i ? '' : 'on'}">${p[1]}</button>`).join('')}</div>
+        <textarea class="inp letter-ta st-rose" id="lb" rows="10" placeholder="Thân gửi…"></textarea>`,
       onOpen: w => {
         let kind = 'gop-y', paper = 'rose';
         $$('#lk button', w).forEach(b => b.onclick = () => { kind = b.dataset.k; $$('#lk button', w).forEach(x => x.classList.toggle('on', x === b)); $('#lDate', w).hidden = kind !== 'tuong-lai'; });

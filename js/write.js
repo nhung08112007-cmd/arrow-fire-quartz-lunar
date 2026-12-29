@@ -88,16 +88,16 @@ const Write = {
     ${Heads.html({ id: 'write', title: 'Bàn viết của tôi', text: 'Chọn một chủ đề, một kiểu giấy, rồi viết thật thoả thích.', acts: '<button class="btn pri big" id="newPost">✎ Viết bài mới</button>' })}
     <div class="page write-page">
       <div class="cat-row" id="catRow">
-        <button class="cat ${!cat ? 'on' : ''}" data-c="">✦ Tất cả <b>${Store.list('posts').length}</b></button>
+        <button class="cat ${!cat ? 'on' : ''}" data-c="">Tất cả <b>${Store.list('posts').length}</b></button>
         ${CATS.map(c => `<button class="cat ${cat === c.id ? 'on' : ''}" data-c="${c.id}" style="--cc:${c.color}">${Art.creature(c.c, { size: 26 })} ${c.name} <b>${Store.list('posts').filter(p => p.cat === c.id).length}</b></button>`).join('')}
       </div>
       <div class="filter-row">
-        <input class="inp" id="pq" placeholder="🔍 Tìm theo tiêu đề, nội dung, thẻ…">
+        <input class="inp" id="pq" placeholder="Tìm theo tiêu đề, nội dung, thẻ…">
         <select class="inp sel" id="psort"><option value="updated">Mới sửa</option><option value="created">Mới tạo</option><option value="title">A → Z</option><option value="words">Dài nhất</option></select>
         <select class="inp sel" id="pstatus"><option value="">Mọi trạng thái</option><option value="draft">Nháp</option><option value="done">Hoàn thành</option></select>
-        <div class="seg" id="pview">${[['grid', '▦'], ['list', '☰'], ['mag', '📰']].map(v => `<button data-v="${v[0]}" class="${S.writeView === v[0] ? 'on' : ''}">${v[1]}</button>`).join('')}</div>
+        <div class="seg" id="pview">${[['grid', 'Bày ra'], ['mag', 'So le'], ['list', 'Xếp chồng']].map(v => `<button data-v="${v[0]}" class="${S.writeView === v[0] ? 'on' : ''}">${v[1]}</button>`).join('')}</div>
       </div>
-      <div id="plist"></div>
+      <div class="desk"><div id="plist"></div><span class="desk-pic">${Envelope.desk()}</span></div>
     </div>`;
     const draw = () => {
       const st = $('#pstatus').value;
@@ -105,17 +105,17 @@ const Write = {
       ps.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (sort === 'title' ? (a.title || '').localeCompare(b.title || '') : (b[sort] || 0) - (a[sort] || 0)));
       $('#plist').className = 'posts v-' + S.writeView;
       $('#plist').innerHTML = ps.length ? ps.map(p => {
-        const c = catOf(p.cat); const ex = stripHtml(p.content).slice(0, 180);
-        return `<article class="post-card paper-${p.paper || 'plain'}" style="--cc:${c.color}">
-          ${p.cover ? `<div class="pc-cover" style="background-image:url('${esc(p.cover)}')"></div>` : `<div class="pc-cover none">${Art.creature(c.c, { size: 64, mood: 'calm' })}</div>`}
+        const c = catOf(p.cat), LEN = p.cover ? 130 : 260, ex = stripHtml(p.content).slice(0, LEN);
+        return `<article class="post-card paper-${p.paper || 'plain'} ${p.pinned ? 'pinned' : ''}" style="--cc:${c.color};--rot:${((hashStr(p.id) % 7) - 3) * .35}deg">
+          <span class="pc-tape">${c.name}</span>
+          ${p.cover ? `<div class="pc-cover" style="background-image:url('${esc(p.cover)}')"></div>` : ''}
           <div class="pc-body">
-            <div class="pc-cat">${c.icon} ${c.name} ${p.pinned ? '· 📌' : ''} <span class="st st-${p.status || 'draft'}">${p.status === 'done' ? 'Hoàn thành' : 'Nháp'}</span></div>
             <h3><a href="#/doc/bai/${p.id}">${esc(p.title || 'Không tiêu đề')}</a></h3>
             ${p.subtitle ? `<p class="pc-sub">${esc(p.subtitle)}</p>` : ''}
-            <p class="pc-ex">${esc(ex)}${ex.length >= 180 ? '…' : ''}</p>
-            <div class="pc-tags">${(p.tags || []).map(t => `<span class="tag">#${esc(t)}</span>`).join('')}</div>
-            <div class="pc-foot"><span>${(p.words || 0).toLocaleString('vi')} chữ · ${fmtDate(p.updated)}</span>${p.notes?.length ? `<span>🖍 ${p.notes.length}</span>` : ''}${p.progress ? `<span>👁 ${p.progress}%</span>` : ''}
-              <span class="grow"></span><a class="mini-btn" href="#/doc/bai/${p.id}">Đọc</a><a class="mini-btn" href="#/viet/sua/${p.id}">Sửa</a><button class="mini-btn" data-more="${p.id}">⋯</button></div>
+            <p class="pc-ex">${esc(ex)}${ex.length >= LEN ? '…' : ''}</p>
+            ${(p.tags || []).length ? `<div class="pc-tags">${p.tags.map(t => `<span>#${esc(t)}</span>`).join(' ')}</div>` : ''}
+            <div class="pc-foot"><span>${(p.words || 0).toLocaleString('vi')} chữ · ${fmtDate(p.updated)}${p.notes?.length ? ` · ${p.notes.length} ghi chú` : ''}${p.progress ? ` · đọc ${p.progress}%` : ''}</span><span class="pc-st ${p.status === 'done' ? 'done' : ''}">${p.status === 'done' ? 'Hoàn thành' : 'Nháp'}</span></div>
+            <div class="pc-act"><a class="btn sm" href="#/doc/bai/${p.id}">Đọc</a><a class="btn sm" href="#/viet/sua/${p.id}">Sửa</a><button class="btn sm" data-more="${p.id}" aria-label="Thêm thao tác">⋯</button></div>
           </div></article>`;
       }).join('') : `<div class="empty big">${Art.creature('pencil', { size: 110, mood: 'sleep' })}<p>Chưa có bài nào ở đây. Bút chì đang ngủ gật…</p></div>`;
     };
