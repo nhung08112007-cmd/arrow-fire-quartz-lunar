@@ -128,5 +128,5 @@ const Covers = (() => {
   ];
   const deco = i => { const [w, fn] = DECO[i % DECO.length]; return { w, svg: `<svg class="bc-deco" viewBox="0 -6 ${w} 108" width="${w}" height="108" aria-hidden="true"><g filter="url(#cz-l)">${fn()}</g></svg>` }; };
 
-  return { html, color, deco, SC };
+  return { html, color, deco, SC, draw: { p, f, c, at, each, stars, cloud, leaf, blossom } };
 })();
