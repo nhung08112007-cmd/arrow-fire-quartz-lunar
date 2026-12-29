@@ -38,7 +38,7 @@ body[data-theme="night"] .tbtn svg { filter: drop-shadow(0 0 .8px #f3eefe) drop-
 .cc-bar { width: 100%; margin-top: auto; overflow: hidden; border-radius: 8px; }
 .cc-stats + .cc-bar { transform: translateY(6px); }
 .cc-cre { right: 10px; bottom: 0; line-height: 0; }
-.ac-card { box-shadow: 0 5px 0 var(--edge); }
+.ac-card { box-shadow: 0 3px 0 #fffdf6, 0 5.5px 0 var(--ink), 0 9px 0 rgba(42, 35, 70, .18); }
 
 /* giáo trình của người dùng: cùng dáng thẻ ngang */
 .tb-shelf-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }

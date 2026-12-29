@@ -71,8 +71,9 @@ const Academy = {
       <h2 class="ac-h">Khoá học</h2>
       <div class="ac-grid">${cards.map(c => {
         const done = this.recs().filter(r => r.kind === 'lesson' && r.course === c.id && r.done).length;
-        return `<a class="ac-card" href="#/hoc-vien/${c.id}" style="--cc:${c.color}"><span class="ac-ic">${c.icon}</span><div class="ac-fd">${esc(c.field || '')}</div><b>${esc(c.title)}</b>
-          <div class="ac-prog"><i style="width:${c.n ? Math.round(done / c.n * 100) : 0}%"></i></div><small>${done}/${c.n} bài${c.builtin ? '' : ' · tự tạo'}</small></a>`;
+        return `<a class="ac-card" href="#/hoc-vien/${c.id}" style="--cc:${c.color}"><span class="ac-pic">${CourseArt.svg(c.id, c.title, c.color)}</span>
+          <span class="ac-plate"><span class="ac-fd">${esc(c.field || '')}</span><b>${esc(c.title)}</b>
+          <span class="ac-row"><span class="ac-prog"><i style="width:${c.n ? Math.round(done / c.n * 100) : 0}%"></i></span><small>${done && done === c.n ? 'Đã học hết' : `${done}/${c.n} bài`}${c.builtin ? '' : ' · tự tạo'}</small></span></span></a>`;
       }).join('')}</div>
       <h2 class="ac-h">Thêm lĩnh vực khác</h2>
       <p class="muted">Chọn một lĩnh vực để AI soạn khung khoá theo cùng phương pháp (bạn duyệt trước khi lưu), hoặc nhờ Claude trong khung chat soạn khoá rồi nhập tệp JSON.</p>
@@ -100,8 +101,8 @@ const Academy = {
     const custom = !this.builtin.some(b => b.id === cid);
     view.innerHTML = `
     <div class="page acad">
-      <div class="ac-crumb"><a href="#/hoc-vien">🏛 Học viện</a> › ${esc(c.field || '')}</div>
-      <header class="ac-head" style="--cc:${c.color || '#e3d4ff'}"><span class="ac-ic big">${c.icon || '📘'}</span><div><h1>${esc(c.title)}</h1><p>${esc(c.desc || '')}</p>
+      <div class="ac-crumb"><a href="#/hoc-vien">‹ Học viện</a> · ${esc(c.field || '')}</div>
+      <header class="ac-head" style="--cc:${c.color || '#e3d4ff'}"><span class="ac-pic">${CourseArt.svg(cid, c.title, c.color)}</span><div class="ac-hd"><h1>${esc(c.title)}</h1><p>${esc(c.desc || '')}</p>
         <div class="row"><span class="tag">${done}/${ls.length} bài</span><span class="tag">${this.concepts(cid).length} khái niệm đang ôn</span>
         ${due ? `<button class="btn pri sm" id="acRv">💡 Ôn ${due} khái niệm</button>` : ''}
         ${ls.some(l => l.exam) ? '<button class="btn pri sm" id="acOutline">📌 Tóm tắt khoá</button>' : ''}${c.id === 'west-phil' ? `<button class="btn sm" id="acRead">${Store.find('acadread', cid) ? '📖 Bài đọc đã nhập · nhập lại' : '📖 Nhập bài đọc từ sách'}</button>` : ''}<button class="btn sm" id="acExp">⤓ Xuất JSON</button>${custom ? '<button class="btn sm" id="acDel">🗑 Xoá khoá</button>' : ''}</div></div></header>
