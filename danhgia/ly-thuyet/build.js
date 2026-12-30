@@ -28,7 +28,7 @@ function khoi(b){const[k,x,y,z]=b;switch(k){
   case'd':return[new P({heading:H.HEADING_3,children:run(x)}),...y.flatMap(khoi)];}
   throw Error('khối lạ '+k)}
 const ten=s=>DOI[s.id]||s.title,num=s=>s.num.replace(/ – /g,'–');
-const muc=(t,id,dam)=>new P({spacing:{before:dam?140:0,after:40},indent:{left:dam?0:340,right:500},tabStops:[{type:D.TabStopType.RIGHT,position:RONG,leader:D.LeaderType.DOT}],children:[new D.InternalHyperlink({anchor:id,children:[new R({text:t,bold:dam})]}),new R({text:'\t'}),new D.PageReference(id)]});
+const muc=(t,id,dam)=>new P({spacing:{before:dam?100:0,after:20,line:264},indent:{left:dam?0:340,right:500},tabStops:[{type:D.TabStopType.RIGHT,position:RONG,leader:D.LeaderType.DOT}],children:[new D.InternalHyperlink({anchor:id,children:[new R({text:t,bold:dam})]}),new R({text:'\t'}),new D.PageReference(id)]});
 const mk=(id,o)=>new P({...o,children:[new D.Bookmark({id,children:o.children})]});
 const dau=[new P({heading:H.TITLE,children:[new R('Lý thuyết Đánh giá trong giáo dục')]}),
  p('Tài liệu ôn thi kết thúc học phần, soạn theo giáo trình, đủ ba chương. Chữ in đậm là từ khoá cần nhớ. Số trang ghi dưới mỗi mục là trang trong giáo trình để bạn mở ra đối chiếu.'),
