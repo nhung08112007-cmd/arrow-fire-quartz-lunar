@@ -63,3 +63,11 @@ summary small{display:block;font:15px/1.45 Literata,Georgia,serif;color:var(--mu
 .lt .nl-c{font-size:14.5px;letter-spacing:-.3px}
 @media(max-width:1100px){.lt .nl-w{grid-template-columns:minmax(0,1fr);gap:12px}}
 @media(max-width:760px){.nl{padding:8px 6px 14px;margin-inline:-10px}.nl-w{grid-template-columns:minmax(0,1fr);gap:12px}.nl-b{grid-template-columns:30px minmax(0,1fr);gap:2px}.nl svg{width:30px}.nl-no i{font-size:13px}.nl-g{column-gap:2px}.nl-c,.lt .nl-c{font-size:13px;letter-spacing:-.4px}.nl-c.B{border-radius:16px}.nl-c.c2{margin-left:7px}.nl-c.c1{margin-left:2px}.nl .btn{padding:4px 13px}}
+/* bút tô */
+mark{color:inherit;border-radius:4px;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}.t0{background:#ffe27a}.t1{background:#bfe8c4}.t2{background:#c0dffa}.t3{background:#ffcbd3}.che main b mark{color:transparent}.che main b.mo mark{color:inherit}
+.to-b{position:fixed;z-index:9;right:16px;bottom:16px;font-family:"Baloo 2",sans-serif}.to-b[hidden]{display:none}.to-b.mo{right:auto;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 16px));bottom:8px;background:#fff;border-radius:26px;padding:8px 10px;box-shadow:0 4px 24px #17303f40}
+.to-r{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.to-r button{border:0;background:none;border-radius:16px;min-height:56px;padding:4px 0;font:600 14px/1.2 "Baloo 2",sans-serif;color:var(--ink);cursor:pointer}.to-r button[aria-pressed=true]{background:var(--tint2)}.to-r i{display:block;width:28px;height:20px;border-radius:8px;margin:0 auto 4px}.to-r .tay{border:2px dashed var(--mut)}
+.to-r2{display:flex;align-items:center;gap:8px;margin-top:6px}.to-r2 output{flex:1;font-size:15px;line-height:1.3;color:var(--mut);padding-left:6px}.to-r2 .btn{padding:4px 14px;white-space:nowrap}
+.dang-to main{padding-bottom:120px}.to-d{display:flex;gap:10px;align-items:start;margin:0 0 10px}.to-d a{flex:1;color:var(--ink);text-decoration:none;background:var(--tint);border-radius:18px;padding:10px 16px}
+@media(max-width:560px){.to-r button{font-size:13px}.to-r2 output{font-size:14px}.to-r2 .btn{padding:4px 11px}}
+@media print{.to-b{display:none}}
