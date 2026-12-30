@@ -38,7 +38,7 @@ body[data-theme="night"] .tbtn svg { filter: drop-shadow(0 0 .8px #f3eefe) drop-
 .cc-bar { width: 100%; margin-top: auto; overflow: hidden; border-radius: 8px; }
 .cc-stats + .cc-bar { transform: translateY(6px); }
 .cc-cre { right: 10px; bottom: 0; line-height: 0; }
-.ac-card { box-shadow: 0 5px 0 var(--edge); }
+.ac-card { box-shadow: 0 3px 0 #fffdf6, 0 5.5px 0 var(--ink), 0 9px 0 rgba(42, 35, 70, .18); }
 
 /* giáo trình của người dùng: cùng dáng thẻ ngang */
 .tb-shelf-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
@@ -61,7 +61,6 @@ body[data-theme="night"] .tbtn svg { filter: drop-shadow(0 0 .8px #f3eefe) drop-
 @media (max-width: 900px) { .iconbar { justify-content: flex-start; scrollbar-width: none; } .ib { flex: none; } .top-tools { margin-left: auto; } }
 @media (max-width: 480px) { .course-card { padding-right: 112px; } .topbar { gap: 6px; } .top-tools { gap: 0; } .tbtn { width: 37px; } .brand-egg svg { width: 38px; height: 38px; } .brand-txt { font-size: 20px; } }
 /* chế độ đêm: ô hôm nay trong lịch và chữ phụ trên thẻ sáng phải đọc được */
-body[data-theme="night"] :is(.pl-day, .pl-mc).is-today { background: #4a4180; }
 
 /* ================= LỄ HỘI: cảnh lớn trên đầu Sảnh (js/fest*.js) ================= */
 .fest { position: absolute; inset: 0; overflow: hidden; }
@@ -167,3 +166,8 @@ body[data-theme="night"] .atlas .map-side h3:not([style]) { color: var(--text); 
 .deck-row i { font-style: normal; font-size: 14px; color: #c9306f; } .deck-row a:hover i { color: #2a2346; }
 .deck-row button { border-style: dashed; background: none; }
 body[data-theme="night"] .deck-row i { color: #ff9fd0; } body[data-theme="night"] .deck-row a:hover i { color: #2a2346; }
+
+/* thú cưng: nép vào mép trái, rê chuột hay chạm mới thò ra, để không đè lên chữ */
+.pet-dock { left: 0; transform: translateX(-36px); transition: transform .25s; }
+.pet-dock .pd-bars { opacity: 0; transition: opacity .2s; pointer-events: none; }
+.pet-dock:hover, .pet-dock:focus-within { transform: translateX(10px); } .pet-dock:hover .pd-bars, .pet-dock:focus-within .pd-bars { opacity: 1; }

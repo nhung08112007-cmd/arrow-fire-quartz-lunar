@@ -178,7 +178,7 @@ Bảng mã ID audio của từng tệp nằm trong `audio.json` của gói dữ 
   - 25 Tổng kết: đọc lại "Trước cửa luật"
 
   Nguồn soạn lấy từ 3 cuốn: Barry, *Beginning Theory*; Ilin & Tzurganova; Nguyễn Hưng Quốc. Các PDF này không còn trên máy; nếu cần, người dùng gửi lại.
-- **Cơ sở Hán văn cổ** (`acad-hanvan.js`): xong bài 1–12, còn 13–32. Nội dung theo môn Cơ sở Hán Nôm, chỉ Hán văn cổ, có phần ngữ pháp.
+- **Cơ sở Hán văn cổ** (`acad-hanvan.js`): ĐÃ GỠ khỏi Học viện 29/12/2026 theo yêu cầu người dùng, đừng soạn tiếp; tệp dữ liệu giữ lại để khôi phục nếu cần. Trước đó xong bài 1–12, còn 13–32. Nội dung theo môn Cơ sở Hán Nôm, chỉ Hán văn cổ, có phần ngữ pháp.
 - **Triết học Trung Quốc cổ đại** (`acad-cnphil.js`): xong bài 1–6, còn 7–24.
 
 ## Khoá “Thơ trữ tình phương Đông” (`tho-tru-tinh`)
@@ -189,6 +189,8 @@ Bảng mã ID audio của từng tệp nằm trong `audio.json` của gói dữ 
 - Nội dung soạn theo cấu trúc và số liệu của giáo trình người dùng; nhiều chi tiết bổ sung từ kiến thức chung, cần đối chiếu giáo trình khi duyệt.
 
 ### Quy ước khoá Hán văn (cập nhật 3/12)
+**29/12: đã gỡ hai bộ thẻ “Hán văn cổ” (hv-thuctu, hv-hutu) khỏi Thư viện giáo trình theo yêu cầu người dùng.** Tệp `js/data/hv-*.js` giữ lại; thẻ đã nạp vào lớp không bị xoá.
+
 Mỗi bài ngữ pháp mở đầu bằng mục **“📋 Theo bài giảng trên lớp”**, đi đúng khung slide của giảng viên (Ý nghĩa → Chức năng → Phân loại → ví dụ của cô, có âm Hán Việt và dịch), sau đó mới đến phần mở rộng. Đã làm cho: Thực từ (hv-tuloai), Danh từ (hv-danhtu: hoạt dụng 日/兄/廷), Động từ (hv-dongtu: thời thể 已曾既嘗/正當方/將, 8 loại, trật tự cụm Động Bổ/Động Tân/Giới Tân), Hình dung từ (hv-hinhdung). Bài **Đại từ (hv-daitu)** khi soạn phải theo slide: định nghĩa (thay thế tên gọi trực tiếp; thay cho từ/cụm từ/câu), phân loại nhân xưng/chỉ thị/nghi vấn, ngôi thứ ba 之 其 彼 (學而時習之; 彼智窮而力盡，束手待亡 — Bình Ngô đại cáo).
 
 **Cập nhật 4/12 — tài liệu gốc HN1** (người dùng tải lên, KHÔNG commit vào repo công khai): tập bài giảng "Cơ sở ngôn ngữ văn tự Hán Nôm" của cô (8 bài: 1 lược sử & hình thể chữ Hán, 2 cách thể hiện (nét, bút thuận, bố cục), 3 bộ thủ, 4 lục thư, 5 từ, 6 cụm từ, 7 câu, 8 lý thuyết chữ Nôm; + 14 văn bản thực hành + bài tập Nôm), tệp "Văn bản thực hành" (14 bài: Thủ chu đãi thố, Khắc chu cầu kiếm, Hà chính mãnh ư hổ, Khổng Tử, Tây Hồ chi sự tích, Mai An Tiêm, Sơn Tinh–Thủy Tinh, Đinh Tiên Hoàng, Trần Thủ Độ, Lê Thái Tổ, Điểu minh giản, Đề đô thành nam trang, Vọng nguyệt, Nguyên tiêu) và "Bài tập dịch HN1" (câu đoạn về 羊/人; Tương giang; Bánh chưng). **Thuật ngữ chuẩn theo tập bài giảng: trước Đgt = trạng ngữ (cụm trạng trung), sau Đgt = bổ ngữ (cụm động bổ: 臥沙場, 起兵於藍山)** — đã sửa hv-dongtu/thanhphan/doanngu/daotrang. Phân loại câu của cô: cấu tạo (đơn/phức hợp), tính chất vị ngữ (phán đoán/tồn tại/miêu tả/tự thuật + liên động, kiêm ngữ), mục đích (trần thuật/cầu khiến/nghi vấn/cảm thán), dạng đặc biệt (tỉnh lược, đảo trang, bị động, so sánh), kết cấu cố định (不亦…乎, 何以…為, 以…為, 如何/奈何, 與其…孰若, 豈…哉). Các bài còn lại phải lấy ví dụ từ 14 văn bản thực hành.

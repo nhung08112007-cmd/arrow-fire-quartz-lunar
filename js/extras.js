@@ -162,45 +162,68 @@ const Pet = {
 
 /* ================= SỔ TEM ================= */
 const Stamps = {
-  list: [
-    ['first-post', 'Ngòi bút đầu tiên', 'Viết bài đầu tiên', () => Store.list('posts').length >= 1, '#ff8fc8'],
-    ['ten-posts', 'Mười trang nở', 'Viết 10 bài', () => Store.list('posts').length >= 10, '#ff8fc8'],
-    ['10k', 'Vạn chữ', 'Tổng 10.000 chữ', () => Store.list('posts').reduce((s, p) => s + (p.words || 0), 0) >= 10000, '#e8475f'],
-    ['all-cats', 'Bảy sắc cầu vồng', 'Có bài ở cả 7 chủ đề', () => new Set(Store.list('posts').map(p => p.cat).filter(Boolean)).size >= 7, '#b48cff'],
-    ['first-arc', 'Người sưu tầm', 'Cất tài liệu đầu tiên', () => Store.list('archive').length >= 1, '#4aa8ff'],
-    ['fifty-arc', 'Thủ thư', 'Cất 50 tài liệu', () => Store.list('archive').length >= 50, '#4aa8ff'],
-    ['notes-100', 'Bút dạ quang', '100 đoạn tô màu', () => [...Store.list('posts'), ...Store.list('archive'), ...Store.list('books')].reduce((s, d) => s + (d.notes?.length || 0), 0) >= 100, '#d4a106'],
-    ['quote-10', 'Nhặt ngọc', '10 câu trích dẫn', () => Store.list('quotes').length >= 10, '#ff8a3d'],
-    ['first-book', 'Mở trang', 'Đọc xong 1 cuốn', () => Store.list('books').some(b => b.status === 'done'), '#3aa35a'],
-    ['5-regions', 'Lữ khách', 'Đọc sách từ 5 vùng', () => new Set(Store.list('books').filter(b => b.status === 'done').map(b => b.region).filter(Boolean)).size >= 5, '#19b5b0'],
-    ['11-regions', 'Vòng quanh thế giới', 'Đủ 11 vùng đất', () => new Set(Store.list('books').filter(b => b.status === 'done').map(b => b.region).filter(Boolean)).size >= 11, '#19b5b0'],
-    ['cards-100', 'Trăm thẻ', '100 thẻ từ vựng', () => Store.list('cards').length >= 100, '#7a4fd6'],
-    ['rev-1000', 'Kiên nhẫn', '1.000 lượt ôn', () => Store.list('cards').reduce((s, c) => s + (c.history?.length || 0), 0) >= 1000, '#7a4fd6'],
-    ['mature-50', 'Gà con thông thái', '50 thẻ đã thuộc', () => Store.list('cards').filter(c => (c.interval || 0) >= 21).length >= 50, '#7a4fd6'],
-    ['streak-7', 'Bảy ngày lửa', 'Chuỗi 7 ngày', () => Activity.streak() >= 7, '#e8475f'],
-    ['streak-30', 'Tháng chăm chỉ', 'Chuỗi 30 ngày', () => Activity.streak() >= 30, '#e8475f'],
-    ['letter', 'Bưu tá', 'Gửi lá thư đầu tiên', () => Store.list('letters').some(l => l.kind !== 'pet'), '#ff8a3d'],
-    ['polyglot', 'Đa ngữ', 'Học 3 ngôn ngữ', () => Store.list('courses').length >= 3, '#3aa35a'],
-    ['evolve', 'Trưởng thành', 'Thú cưng thành Mực-tchi', () => Pet.data().xp >= 1500, '#6c5ce7'],
+  /* [mã, tên, cách đạt, đếm được bao nhiêu, mốc, số in trên tem, nơi làm] */
+  list: (() => {
+    const L = k => Store.list(k), done = () => L('books').filter(b => b.status === 'done');
+    const regions = () => new Set(done().map(b => b.region).filter(Boolean)).size;
+    return [
+      ['first-post', 'Ngòi bút đầu tiên', 'Viết bài đầu tiên', () => L('posts').length, 1, '1', '/viet'],
+      ['ten-posts', 'Mười trang nở', 'Viết 10 bài', () => L('posts').length, 10, '10', '/viet'],
+      ['10k', 'Vạn chữ', 'Viết tổng 10.000 chữ', () => L('posts').reduce((s, p) => s + (p.words || 0), 0), 10000, '10K', '/viet'],
+      ['all-cats', 'Bảy sắc cầu vồng', 'Có bài ở cả 7 chủ đề', () => new Set(L('posts').map(p => p.cat).filter(Boolean)).size, 7, '7', '/viet'],
+      ['first-arc', 'Người sưu tầm', 'Cất tài liệu đầu tiên', () => L('archive').length, 1, '1', '/luu-tru'],
+      ['fifty-arc', 'Thủ thư', 'Cất 50 tài liệu', () => L('archive').length, 50, '50', '/luu-tru'],
+      ['notes-100', 'Bút dạ quang', 'Tô màu 100 đoạn', () => [...L('posts'), ...L('archive'), ...L('books')].reduce((s, d) => s + (d.notes?.length || 0), 0), 100, '100', '/luu-tru'],
+      ['quote-10', 'Nhặt ngọc', 'Chép 10 câu trích dẫn', () => L('quotes').length, 10, '10', '/luu-tru/trich-dan'],
+      ['first-book', 'Mở trang', 'Đọc xong 1 cuốn', () => done().length, 1, '1', '/sach'],
+      ['5-regions', 'Lữ khách', 'Đọc sách từ 5 vùng', regions, 5, '5', '/sach'],
+      ['11-regions', 'Vòng quanh thế giới', 'Đọc đủ 11 vùng đất', regions, 11, '11', '/sach'],
+      ['cards-100', 'Trăm thẻ', 'Có 100 thẻ từ vựng', () => L('cards').length, 100, '100', '/ngoai-ngu'],
+      ['rev-1000', 'Kiên nhẫn', 'Ôn thẻ 1.000 lượt', () => L('cards').reduce((s, c) => s + (c.history?.length || 0), 0), 1000, '1000', '/ngoai-ngu'],
+      ['mature-50', 'Gà con thông thái', 'Thuộc 50 thẻ', () => L('cards').filter(c => (c.interval || 0) >= 21).length, 50, '50', '/ngoai-ngu'],
+      ['polyglot', 'Đa ngữ', 'Học 3 ngôn ngữ', () => L('courses').length, 3, '3', '/ngoai-ngu'],
+      ['streak-7', 'Bảy ngày lửa', 'Chăm liền 7 ngày', () => Activity.streak(), 7, '7', '/lich'],
+      ['streak-30', 'Tháng chăm chỉ', 'Chăm liền 30 ngày', () => Activity.streak(), 30, '30', '/lich'],
+      ['letter', 'Bưu tá', 'Gửi lá thư đầu tiên', () => L('letters').filter(l => l.kind !== 'pet').length, 1, '1', '/thu'],
+      ['evolve', 'Trưởng thành', 'Thú cưng đạt 1.500 điểm', () => Pet.data().xp, 1500, '1500', '/thu-cung'],
+    ];
+  })(),
+  /* trang trái và trang phải của cuốn album */
+  pages: [
+    [['Viết', '#ffb3dd', ['first-post', 'ten-posts', '10k', 'all-cats']], ['Cất giữ', '#a9d4ff', ['first-arc', 'fifty-arc', 'notes-100', 'quote-10']], ['Đọc sách', '#a8dfa0', ['first-book', '5-regions', '11-regions']]],
+    [['Thẻ từ', '#c9b6ff', ['cards-100', 'rev-1000', 'mature-50', 'polyglot']], ['Mỗi ngày', '#ffc37a', ['streak-7', 'streak-30', 'letter', 'evolve']]]
   ],
-  earned() { return this.list.filter(s => { try { return s[3](); } catch (_) { return false; } }); },
+  count(s) { try { return Math.max(0, Math.floor(s[3]() || 0)); } catch (_) { return 0; } },
+  earned() { return this.list.filter(s => this.count(s) >= s[4]); },
   page(view) {
-    const got = this.earned().map(s => s[0]);
+    const got = this.earned().map(s => s[0]), n = v => Math.round(v).toLocaleString('vi');
     const log = Store.get('log', {});
     const weeks = 22; const start = new Date(Date.now() - (weeks * 7 - 1) * DAY);
-    const cells = [...Array(weeks * 7)].map((_, i) => { const d = new Date(+start + i * DAY).toISOString().slice(0, 10); const v = Object.values(log[d] || {}).reduce((s, x) => s + x, 0); return `<i class="hm l${v ? Math.min(4, Math.ceil(Math.log2(v + 1))) : 0}" title="${d}: ${Math.round(v)}"></i>`; }).join('');
+    const cells = [...Array(weeks * 7)].map((_, i) => { const d = new Date(+start + i * DAY).toISOString().slice(0, 10); const v = Object.values(log[d] || {}).reduce((s, x) => s + x, 0); return `<i class="hm l${v ? Math.min(4, Math.ceil(Math.log2(v + 1))) : 0}" title="${d.split('-').reverse().join('/')}: ${n(v)} điểm"></i>`; }).join('');
     const tot = k => Object.values(log).reduce((s, d) => s + (d[k] || 0), 0);
-    view.innerHTML = `${Heads.html({ id: 'stamps', title: `${got.length}/${this.list.length} con tem`, text: `Mỗi thói quen tốt được đóng một con dấu. Chuỗi hiện tại: <b>${Activity.streak()} ngày 🔥</b>`, acts: '' })}
-    <div class="page stamps-page">
-      <h2>Bản đồ chăm chỉ (22 tuần)</h2><div class="heatmap">${cells}</div>
-      <div class="st-eggs"><div>✎<b>${Math.round(tot('write')).toLocaleString('vi')}</b><small>chữ đã viết</small></div><div>🔁<b>${tot('review')}</b><small>lượt ôn</small></div><div>🖍<b>${tot('note')}</b><small>ghi chú</small></div><div>🎮<b>${tot('game')}</b><small>điểm game</small></div><div>⏱️<b>${tot('focus')}</b><small>phiên ấp trứng</small></div></div>
-      <h2>Bộ sưu tập tem</h2>
-      <div class="stamp-grid">${this.list.map(s => `<div class="stamp-it ${got.includes(s[0]) ? 'got' : ''}">${Art.deco.stamp(got.includes(s[0]) ? '★' : '?', got.includes(s[0]) ? s[4] : '#bbb', 86)}<b>${s[1]}</b><small>${s[2]}</small></div>`).join('')}</div></div>`;
+    const one = id => {
+      const s = this.list.find(x => x[0] === id), has = got.includes(id), v = Math.min(this.count(s), s[4]);
+      return `<button class="al-it ${has ? 'got' : ''}" data-id="${id}" aria-label="${s[1]}: ${s[2]}, ${has ? 'đã có' : n(v) + ' trên ' + n(s[4])}"><span class="al-st" style="--r:${(hashStr(id) % 7 - 3) * .7}deg">${StampArt.svg(id, s[5], has)}</span><b>${s[1]}</b>${has ? `<small>${s[2]}</small>` : `<small>${n(v)} / ${n(s[4])}</small><span class="al-bar"><i style="width:${v / s[4] * 100}%"></i></span>`}</button>`;
+    };
+    const sec = ([name, col, ids]) => `<section class="al-sec"><h2 style="--tc:${col}">${name}</h2><div class="al-row">${ids.map(one).join('')}${ids.length === 3 ? `<span class="al-pal">${Art.creature('star', { size: 92, mood: 'joy' })}</span>` : ''}</div></section>`;
+    view.innerHTML = `${Heads.html({ id: 'stamps', title: `${got.length}/${this.list.length} con tem`, text: `Mỗi thói quen tốt được dán một con tem. Bạn đang chăm liền <b>${Activity.streak()} ngày</b>.`, acts: '' })}
+    <div class="page stamps-page"><div class="album">
+      <div class="al-pg">${this.pages[0].map(sec).join('')}</div>
+      <div class="al-pg">${this.pages[1].map(sec).join('')}
+        <section class="al-sec al-log"><h2 style="--tc:#ffe26b">22 tuần gần đây</h2><div class="heatmap">${cells}</div>
+          <dl>${[['write', 'chữ đã viết'], ['review', 'lượt ôn'], ['note', 'ghi chú'], ['game', 'điểm game'], ['focus', 'phiên ấp trứng']].map(([k, l]) => `<div><dt>${l}</dt><dd>${n(tot(k))}</dd></div>`).join('')}</dl></section></div>
+    </div></div>`;
+    $('.album', view).onclick = e => {
+      const id = e.target.closest('.al-it')?.dataset.id; if (!id) return;
+      const s = this.list.find(x => x[0] === id), has = got.includes(id), v = Math.min(this.count(s), s[4]);
+      modal({ title: s[1], cls: 'stamp-modal', body: `<div class="sm-box"><div class="sm-st ${has ? 'got' : ''}">${StampArt.svg(id, s[5], has)}</div><p>${s[2]}</p><p class="muted">${has ? 'Bạn đã có con tem này.' : `Đang được ${n(v)} / ${n(s[4])}, còn ${n(s[4] - v)} nữa.`}</p></div>`,
+        actions: [{ label: 'Đóng' }, ...(has ? [] : [{ label: 'Tới chỗ làm', cls: 'pri', onClick: () => Router.go(s[6]) }])] });
+    };
   }
 };
 
 /* ================= THÙNG THƯ ================= */
-const LETTER_KINDS = [['gop-y', '💌 Góp ý / mong muốn', '#ffc0b0'], ['tuong-lai', '⏳ Thư gửi tương lai', '#c4ecff'], ['nhat-ky', '📔 Nhật ký', '#fff6d8'], ['gui-ai', '✉️ Thư gửi ai đó (nháp)', '#e3d4ff'], ['pet', '🐣 Thư từ Chữ-tchi', '#d8f5c8']];
+const LETTER_KINDS = [['gop-y', 'Góp ý, mong muốn'], ['tuong-lai', 'Gửi tương lai'], ['nhat-ky', 'Nhật ký'], ['gui-ai', 'Gửi ai đó (nháp)'], ['pet', 'Thư từ Chữ-tchi']];
 const Mail = {
   checkDaily() {
     const ls = Store.list('letters'); const d = today();
@@ -219,16 +242,16 @@ const Mail = {
     let filter = '';
     view.innerHTML = `${Heads.html({ id: 'mail', title: 'Thùng thư nhỏ', text: 'Viết nhật ký, góp ý, hay gửi thư cho chính mình ở tương lai, khoá tới đúng ngày mới mở.', acts: '<button class="btn pri big" id="mNew">✎ Viết thư</button>' })}
     <div class="page mail-page">
-      <div class="cat-row">${[['', '✦ Tất cả'], ...LETTER_KINDS.map(k => [k[0], k[1]])].map(k => `<button class="cat ${filter === k[0] ? 'on' : ''}" data-k="${k[0]}">${k[1]}</button>`).join('')}</div>
+      <div class="tem-row">${[['', 'Tất cả'], ...LETTER_KINDS].map(k => `<button class="cat ${filter === k[0] ? 'on' : ''}" data-k="${k[0]}">${k[0] ? Envelope.stamp(k[0]) : ''}${k[1]}</button>`).join('')}</div>
       <div class="env-grid" id="envs"></div></div>`;
     const draw = () => {
       const ls = Store.list('letters').filter(l => !filter || l.kind === filter);
       $('#envs').innerHTML = ls.length ? ls.map(l => {
         const k = LETTER_KINDS.find(x => x[0] === l.kind) || LETTER_KINDS[0]; const locked = l.openAt && l.openAt > Date.now();
-        return `<button class="env ${l.read ? 'read' : ''} ${locked ? 'locked' : ''}" data-id="${l.id}" style="--ec:${k[2]};--rot:${(hashStr(l.id) % 7) - 3}deg">
-          <span class="env-flap"></span><span class="env-seal">${locked ? '🔒' : (l.read ? '✉️' : '💌')}</span>
-          <b>${esc(l.title || 'Không tiêu đề')}</b><small>${k[1]} · ${fmtDate(l.created)}</small>
-          ${locked ? `<small class="lock">mở vào ${fmtDate(l.openAt)} (còn ${Math.ceil((l.openAt - Date.now()) / DAY)} ngày)</small>` : ''}</button>`;
+        const st = locked ? 'locked' : l.read ? 'read' : 'new';
+        return `<button class="env ${st} ${Envelope.dark(l.kind) ? 'dark' : ''}" data-id="${l.id}" style="--rot:${((hashStr(l.id) % 7) - 3) * .5}deg">
+          ${Envelope.svg(l.kind, st)}${Envelope.stamp(l.kind)}
+          <span class="env-txt"><b>${esc(l.title || 'Không tiêu đề')}</b><small>${locked ? `Mở ${fmtDate(l.openAt)}, còn ${Math.ceil((l.openAt - Date.now()) / DAY)} ngày` : fmtDate(l.created)}</small></span></button>`;
       }).join('') : `<div class="empty big">${Art.deco.mailbox(110)}<p>Thùng thư trống. Viết lá đầu tiên nhé!</p></div>`;
     };
     draw();
@@ -236,9 +259,9 @@ const Mail = {
     $('#mNew').onclick = () => this.compose(draw);
     $('#envs').onclick = e => {
       const id = e.target.closest('.env')?.dataset.id; if (!id) return; const l = Store.find('letters', id);
-      if (l.openAt && l.openAt > Date.now()) return toast(`Lá thư này được niêm phong tới ${fmtDate(l.openAt)} 🔒`);
+      if (l.openAt && l.openAt > Date.now()) return toast(`Lá thư này được niêm phong tới ${fmtDate(l.openAt)}.`);
       l.read = true; Store.upsert('letters', l); this.dot();
-      modal({ title: '', wide: true, cls: 'letter-modal', body: `<div class="letter-paper st-${l.paper || 'rose'}"><div class="lp-stamp">${Art.deco.stamp(l.kind === 'pet' ? '♥' : '✉', '#e8475f', 70)}</div><h2>${esc(l.title || '')}</h2>${l.to ? `<p class="muted">Gửi: ${esc(l.to)}</p>` : ''}<div class="lp-body">${esc(l.body).replace(/\n/g, '<br>')}</div><p class="lp-date">${fmtDate(l.created)}${l.openAt ? ' · mở ' + fmtDate(l.openAt) : ''}</p></div>`,
+      modal({ title: '', wide: true, cls: 'letter-modal', body: `<div class="letter-paper st-${l.paper || 'rose'}"><div class="lp-stamp">${Envelope.stamp(l.kind)}</div><h2>${esc(l.title || '')}</h2>${l.to ? `<p class="muted">Gửi: ${esc(l.to)}</p>` : ''}<div class="lp-body">${esc(l.body).replace(/\n/g, '<br>')}</div><p class="lp-date">${fmtDate(l.created)}${l.openAt ? ' · mở ' + fmtDate(l.openAt) : ''}</p></div>`,
         actions: [{ label: '🗑 Xoá', cls: 'danger', onClick: async () => { if (await confirmBox('Xoá lá thư?')) { Store.remove('letters', l.id); draw(); } } }, ...(l.kind === 'gop-y' ? [{ label: '✦ AI biến góp ý thành kế hoạch', onClick: async () => { const o = await AI.withSpinner(null, () => AI.ask({ prompt: `Đây là góp ý/mong muốn tôi tự viết cho góc học tập cá nhân: "${l.body}". Biến nó thành 3-5 việc cụ thể nhỏ tôi có thể làm tuần này.` })); if (o) modal({ title: '✦ Kế hoạch nhỏ', body: `<div class="ai-out">${esc(o).replace(/\n/g, '<br>')}</div>` }); } }] : []), { label: 'Đóng', cls: 'pri' }]
       });
       draw();
@@ -247,11 +270,11 @@ const Mail = {
   compose(after) {
     modal({
       title: '✎ Viết thư', wide: true, body: `
-        <div class="seg wrap" id="lk">${LETTER_KINDS.filter(k => k[0] !== 'pet').map((k, i) => `<button data-k="${k[0]}" class="${i ? '' : 'on'}">${k[1]}</button>`).join('')}</div>
+        <div class="tem-row tem-pick" id="lk">${LETTER_KINDS.filter(k => k[0] !== 'pet').map((k, i) => `<button data-k="${k[0]}" class="cat ${i ? '' : 'on'}">${Envelope.stamp(k[0])}${k[1]}</button>`).join('')}</div>
         <div class="row2"><input class="inp" id="lt" placeholder="Tiêu đề"><input class="inp" id="lto" placeholder="Gửi ai? (không bắt buộc)"></div>
         <div id="lDate" hidden><label class="lbl">Mở thư vào ngày</label><input type="date" class="inp" id="lo" min="${today()}"></div>
-        <label class="lbl">Giấy viết</label><div class="seg" id="lp">${[['rose', '🌸 Hồng'], ['sky', '☁️ Trời'], ['mint', '🌿 Bạc hà'], ['kraft', '📦 Giấy kraft'], ['lined', '📒 Kẻ dòng']].map((p, i) => `<button data-p="${p[0]}" class="${i ? '' : 'on'}">${p[1]}</button>`).join('')}</div>
-        <textarea class="inp letter-ta" id="lb" rows="12" placeholder="Thân gửi…"></textarea>`,
+        <label class="lbl">Giấy viết</label><div class="seg wrap" id="lp">${[['rose', 'Hồng'], ['sky', 'Trời'], ['mint', 'Bạc hà'], ['kraft', 'Giấy kraft'], ['lined', 'Kẻ dòng']].map((p, i) => `<button data-p="${p[0]}" class="${i ? '' : 'on'}">${p[1]}</button>`).join('')}</div>
+        <textarea class="inp letter-ta st-rose" id="lb" rows="10" placeholder="Thân gửi…"></textarea>`,
       onOpen: w => {
         let kind = 'gop-y', paper = 'rose';
         $$('#lk button', w).forEach(b => b.onclick = () => { kind = b.dataset.k; $$('#lk button', w).forEach(x => x.classList.toggle('on', x === b)); $('#lDate', w).hidden = kind !== 'tuong-lai'; });
