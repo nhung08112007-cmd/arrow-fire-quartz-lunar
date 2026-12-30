@@ -1,0 +1,2 @@
+/* What the case room may show before the case is opened. No spoilers here. */
+export default { id: 'nightingale', setting: 'saleroom', series: 'Going, Going', no: '01', title: 'The Silver Nightingale', date: 'October 1938', level: 'B2–C2', words: 26, exhibits: 8, blurb: 'A clockwork nightingale is wound up before two hundred bidders in a London saleroom. It opens its beak, takes a breath and says “Cuckoo”.' };
