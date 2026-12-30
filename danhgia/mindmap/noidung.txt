@@ -1,0 +1,167 @@
+# Chương 1|Những vấn đề chung|21 câu
+== 1.1.1 Bốn khái niệm
+Đo lường: so với thước đo → con số
+Kiểm tra: thu thập thông tin → chứng cứ
+Trắc nghiệm: phép thử, gồm cả tự luận lẫn khách quan
+Đánh giá: diễn giải → nhận định, quyết định
+== 1.1.2 Ba vai trò
+Trong dạy học: bộ phận không thể tách rời
+Với giáo viên: công cụ hành nghề
+Với nhà quản lí: quản lí chất lượng dạy và học
+== 1.1.3 Năm chức năng
+Chẩn đoán: tìm nguyên nhân khó khăn, điểm mạnh
+Hỗ trợ học tập: cải thiện ngay khi đang học
+Điều chỉnh dạy học: phản hồi cho người dạy
+Xác nhận kết quả: cuối giai đoạn, ngưỡng tối thiểu
+Quản lí, giải trình: dữ liệu cho trường, Sở, Bộ
+== 1.2.1 Loại hình đánh giá
+Theo chủ thể: tự đánh giá | đồng đẳng (ngang hàng, chéo) | giáo viên (chủ đạo)
+Theo đối tượng: người học · giáo viên | chương trình · cơ sở giáo dục
+Theo mục đích: chẩn đoán: trước khi dạy | quá trình: trong khi dạy | tổng kết: cuối giai đoạn
+Theo phạm vi: trên lớp học | dựa vào nhà trường (thi chung toàn trường) | trên diện rộng (thi tốt nghiệp, PISA)
+Theo số lượng: cá nhân · nhóm
+== 1.2.2 Chín nguyên tắc
+1. Mục tiêu: đo đúng cái cần đo (quan trọng nhất)
+2. Khách quan: không theo ý muốn chủ quan
+3. Công bằng: cơ hội như nhau, công bố tiêu chí
+4. Toàn diện: nhiều mặt, nhiều phương pháp
+5. Thường xuyên, hệ thống: có kế hoạch, không ngẫu hứng
+6. Hiệu quả: hợp lí thời gian, nguồn lực
+7. Phát triển: thúc đẩy tiến bộ, chỉ cách cải thiện
+8. Thực tiễn: gắn tình huống thật
+9. Đặc thù môn học: chỉ với đánh giá trong dạy học
+== 1.3 Quy trình 8 bước
+Chuẩn bị: 1. Mục đích (để làm gì) | 2. Mục tiêu (đạt được gì, SMART) | 3. Chọn phương pháp | 4. Thiết kế công cụ
+Thực hiện: 5. Tiến hành, chờ trả lời 3–5 giây | 6. Phân tích, xử lí kết quả
+Sử dụng: 7. Phản hồi, hỗ trợ (then chốt) | 8. Điều chỉnh dạy học → vòng mới
+== 1.3.2 Viết mục tiêu
+SMART: S cụ thể · M đo lường được | A khả thi · R thiết thực · T có thời hạn
+Thiết kế ngược: kết quả mong đợi → minh chứng → hoạt động
+== 1.4.1 Ba triết lí (Earl)
+AoL, kết quả học tập: tổng kết, cuối giai đoạn | người dạy chủ đạo, có thể xếp hạng
+AfL, vì sự tiến bộ: quá trình, phản hồi để cải thiện | giáo viên chủ đạo, không so sánh
+AaL, như là học tập: học sinh chủ đạo, tự điều chỉnh
+Kim tự tháp: truyền thống: AoL ở đáy, rộng nhất | hiện đại: AaL ở đáy | AfL luôn ở giữa
+== 1.4.2 Bảy xu hướng
+Đánh giá cái gì: 1. dựa trên năng lực
+Ai đánh giá: 2. tăng tự đánh giá, đồng đẳng | 6. giáo viên thành người hướng dẫn
+Bằng cách nào: 3. tăng phản hồi | 4. đa dạng phương pháp | 5. tích hợp công nghệ
+Khi nào: 7. từ tổng kết sang quá trình
+== 1.5.1 Kiến thức và năng lực
+Đánh giá kiến thức: bối cảnh trường học, một môn | thường cuối kì | kết quả theo số lượng câu đã làm
+Đánh giá năng lực: bối cảnh đời thực, liên môn | mọi thời điểm | kết quả theo độ khó nhiệm vụ
+5 phẩm chất: yêu nước · nhân ái · chăm chỉ | trung thực · trách nhiệm
+3 năng lực chung: tự chủ, tự học | giao tiếp, hợp tác | giải quyết vấn đề, sáng tạo
+7 năng lực đặc thù: ngôn ngữ · tính toán · khoa học · tin học | công nghệ · thẩm mĩ · thể chất
+== 1.5.3 Ba nguyên tắc
+Gắn bối cảnh: cá nhân · xã hội · nghề nghiệp, khoa học
+Đánh giá thực (GRASPS): Goal mục tiêu · Role vai | Audience người nhận · Situation tình huống | Product sản phẩm · Standards tiêu chí
+Đường phát triển: xác định vị trí, vùng phát triển gần (ZPD) | so với chính mình, không phải “có” hay “không”
+== 1.5.4 Năng lực chung, phẩm chất
+Chọn phương pháp: quan sát → phẩm chất, hợp tác | sản phẩm → giải quyết vấn đề, sáng tạo | hỏi – đáp → giao tiếp, phản biện | hồ sơ → sự tiến bộ
+Chấm nhóm: không chỉ chấm sản phẩm chung
+Phẩm chất: đa nguồn, đa thời điểm | dùng chỉ báo hành vi, không ghi “ngoan”
+# Chương 2|Hình thức và phương pháp|7 câu
+== 2.1.1 Đánh giá thường xuyên
+Bản chất: đánh giá quá trình (formative) | liên tục, không giới hạn số lần
+Mục đích: tác động tích cực đến kết quả học | chẩn đoán, điều chỉnh kế hoạch | phản hồi hai chiều | không để xếp loại
+Nội dung: tự chủ, tự học · tinh thần, thái độ | hứng thú, trách nhiệm · giao tiếp, hợp tác
+Ai thực hiện: giáo viên, học sinh, bạn học | cha mẹ, cộng đồng
+4 phương pháp: bài viết · quan sát | hỏi – đáp · sản phẩm
+4 công cụ: thang đo · bảng kiểm | phiếu tiêu chí · câu hỏi, bài tập
+6 nguyên tắc: rõ mục tiêu · hỗ trợ việc học | phản hồi kịp thời · không so sánh | ai cũng có cơ hội thành công | thúc đẩy, không chê bai
+== 2.1.2 Đánh giá định kì
+Bản chất: một dạng tổng kết (summative)
+Thời điểm: giữa kì, cuối kì, cuối năm, hết môn
+Mục đích: xác nhận kết quả, xếp loại | quyết định lên lớp, chuyển cấp
+Ai thực hiện: giáo viên, nhà trường, quản lí | tổ chức kiểm định
+Công cụ: bài kiểm tra 45, 60, 90 phút | sản phẩm, hồ sơ học tập
+9 nguyên tắc: phù hợp mục tiêu · khách quan · công bằng | minh bạch · toàn diện · phù hợp, đa dạng | nhất quán · xác thực, khả thi · ứng dụng CNTT
+Quan hệ: bổ sung cho thường xuyên, không tách biệt
+== 2.1.4 Hai thông tư
+Thông tư 27/2020: học sinh tiểu học | phẩm chất, năng lực: Tốt, Đạt, Cần cố gắng
+Thông tư 22/2021: học sinh THCS và THPT | rèn luyện: Tốt, Khá, Đạt, Chưa đạt
+TT22, chỉ nhận xét: Giáo dục thể chất · Nghệ thuật | Giáo dục địa phương | Hoạt động trải nghiệm, hướng nghiệp | kết quả: Đạt, Chưa đạt
+TT22, môn còn lại: nhận xét kết hợp điểm số
+== 2.2.1 Kiểm tra viết
+Quy trình 4 bước: mục tiêu → hình thức → đề và hướng dẫn chấm | → tổ chức, phản hồi
+Trắc nghiệm: chấm nhanh, khách quan, bao quát | ra đề lâu, khó đo diễn đạt
+Tự luận: đo lập luận, diễn đạt, sáng tạo | ít câu, dễ học tủ, chấm lâu, dễ chủ quan
+Mạnh: số đông, lưu được minh chứng
+Yếu: dễ đơn điệu, khó đo thái độ
+== 2.2.2 Quan sát
+Quy trình 4 bước: mục tiêu → đối tượng, chỉ báo → hình thức, ghi chép | → xử lí, phản hồi
+Theo chuẩn bị: định trước (chính thức) | không định trước (tự phát)
+Theo đối tượng: quan sát quá trình | quan sát sản phẩm
+Chỉ báo: phải nhìn thấy hoặc nghe thấy được
+Mạnh: phẩm chất, thái độ, hành vi
+Yếu: dễ chủ quan nhất, chỉ thấy bề ngoài
+== 2.2.3 Hỏi – đáp
+Quy trình 5 bước: mục tiêu → câu hỏi → hỏi – đáp | → xử lí thông tin → kết hợp phương pháp khác
+Theo mục đích: gợi mở · củng cố · tổng kết · kiểm tra
+Theo thời điểm: đầu giờ · trong bài · cuối bài
+Theo tổ chức: cá nhân · nhóm · cả lớp
+Mạnh: phản hồi ngay, đào sâu, giao tiếp
+Yếu: mất thời gian, khó bao quát cả lớp
+== 2.2.4 Qua sản phẩm
+Quy trình 5 bước: mục tiêu → nhiệm vụ → tiêu chí | → theo dõi → đánh giá, phản hồi
+Đơn giản: kĩ năng hẹp: cắt hình, hát một bài
+Phức tạp: nhiều nguồn, nhiều kĩ năng, lâu
+Mạnh: vận dụng, sáng tạo, xem cả quá trình
+Yếu: tốn công, khó tách đóng góp cá nhân
+== 2.2.5 Qua hồ sơ học tập
+Quy trình 5 bước: mục tiêu → cấu trúc → chọn minh chứng | → tự đánh giá, phản hồi → nhận định
+4 dạng: tiến bộ · quá trình | mục tiêu · thành tích
+Là phương pháp khi: dùng như chiến lược theo dõi, điều chỉnh
+Là công cụ khi: chỉ là bộ dữ liệu đã hoàn thành
+Mạnh: tiến bộ theo thời gian, tự đánh giá
+Yếu: tốn thời gian, dễ thành kho lưu trữ
+# Chương 3|Công cụ và kế hoạch|7 câu
+== 3.1.1 Câu hỏi
+3 cấp độ Niemierko: nhận biết: nhắc lại | thông hiểu: diễn đạt lại, áp dụng trực tiếp | vận dụng: tình huống mới
+Tự luận mở: lấy thông tin · hỏi ý kiến | giả định · hành động
+Tự luận đóng: có giới hạn, dễ chấm hơn
+Trắc nghiệm: nhiều lựa chọn · đúng/sai · điền khuyết | ghép hợp · trả lời ngắn
+Viết phần dẫn: một ý hoàn chỉnh, hạn chế phủ định
+Viết phương án: 3–5 phương án, dài tương đương | nhiễu từ sai lầm thật của học sinh | tránh “tất cả đều đúng”
+Câu ghép hợp: số trả lời nhiều hơn số vấn đề
+== 3.1.2 Bài tập
+Cấu trúc 6 phần: yêu cầu cần đạt · ngữ cảnh, dữ liệu | yêu cầu thực hiện · sản phẩm đầu ra | tiêu chí (quyết định) · điều kiện
+Quy trình 7 bước: mục tiêu → minh chứng → dạng bài → ngữ cảnh | → yêu cầu → tiêu chí → rà soát
+Theo nhận thức: tái hiện · thông hiểu · vận dụng
+Theo độ mở: đóng · mở · xác thực · thực tiễn
+== 3.1.3 Đề kiểm tra
+Quy trình 6 bước: 1. mục tiêu, phạm vi · 2. hình thức | 3. ma trận, đặc tả · 4. viết câu hỏi | 5. đáp án, thang điểm · 6. rà soát
+Ma trận: cái gì, bao nhiêu
+Bản đặc tả: đánh giá bằng cách nào
+Độ giá trị: đo đúng cái cần đo
+Độ tin cậy: kết quả ổn định, nhất quán
+Cấu trúc 4 phần: thông tin chung · nội dung đề | phân bố điểm · đáp án, hướng dẫn chấm
+Công văn 7991: nhiều lựa chọn 3 · đúng – sai 2 | trả lời ngắn 2 · tự luận 3 | biết 40% · hiểu 30% · vận dụng 30%
+Điểm câu đúng – sai: 1 ý 0,1 · 2 ý 0,25 · 3 ý 0,5 · 4 ý 1,0
+== 3.1.4 Bảng kiểm
+Trả lời câu hỏi: có hay không?
+Dùng cho: quy trình nhiều bước, hành vi | nhanh nhất, không phân mức
+Thiết kế 3 bước: mục tiêu → tiêu chí → viết mục rõ ràng
+Quy ra điểm: được, ví dụ 6/8 mục = 7,5
+== 3.1.5 Thang đánh giá
+Trả lời câu hỏi: ở mức độ nào?
+3 dạng: số (đơn giản nhất) | đồ thị (đánh dấu trên trục) | mô tả (phổ biến nhất)
+Dùng cho: tần suất, chất lượng, độ thành thạo
+Thiết kế: 4 bước
+== 3.1.6 Rubric
+Trả lời câu hỏi: mức nào và trông như thế nào?
+3 thành phần: tiêu chí · thang mức độ | mô tả từng mức (quan trọng nhất)
+Thiết kế 3 bước: mục tiêu → 3–8 tiêu chí → mô tả 3–5 mức | viết mức cao nhất, thấp nhất, rồi trung gian
+Dùng cho: sản phẩm phức hợp, dự án
+Lưu ý: công bố ngay khi giao bài
+== 3.1.7 Hồ sơ học tập
+9 thành phần: thông tin chung · mục tiêu · tiêu chí | minh chứng (cốt lõi) · chú giải | tự đánh giá · phản hồi | kế hoạch tiếp theo · mục lục
+6 dạng: tiến bộ · quá trình · mục tiêu | thành tích (chủ yếu AoL) | dự án · điện tử (cả AfL và AoL)
+Thiết kế 7 bước: mục đích → dạng → minh chứng → tiêu chí | → cấu trúc → thực hiện → rà soát
+Lưu ý: chọn lọc, không trọng hình thức | không so sánh cơ học học sinh
+== 3.2 Kế hoạch đánh giá
+4 bước: liệt kê yêu cầu cần đạt → chọn phương pháp, công cụ | → bố trí thời điểm → tổng hợp, rà soát
+5 tiêu chí rà soát: bao phủ: không bỏ sót yêu cầu | giá trị: đo đúng cái cần đo | đa dạng · khả thi · gắn tiến trình dạy
+Ghép công cụ: ghi nhớ, hiểu → viết, vấn đáp + câu hỏi | thao tác → quan sát + bảng kiểm | sản phẩm → rubric | thái độ, hợp tác → quan sát + thang, bảng kiểm | dự án → rubric, hồ sơ
+Đừng nhầm: quy trình đánh giá 8 bước | lập kế hoạch 4 bước
