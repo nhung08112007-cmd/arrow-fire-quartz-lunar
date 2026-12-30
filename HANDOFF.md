@@ -291,6 +291,6 @@ Trang riêng `panda/index.html`, vào từ `Lang.pandaCard`. Phong cách màu n�
 
 Trang ôn thi riêng, chạy độc lập: lý thuyết, tự luận, phân tích văn bản, thi thử. Phạm vi chỉ gồm bốn chủ điểm trong đề cương người dùng gửi (không có Tagore).
 
-- `de.js` đề, dàn ý, mã khối dẫn chứng (`chủ điểm.mục.khối`); `vanban.js` văn bản và gợi ý; `mau.js` bài mẫu; `art.js` tranh; `chiakhoa.js` đặc trưng thi pháp và vốn văn hóa theo thể loại (`#ck-duong|haiku|hoi|suthi`), kèm bảng áp vào từng văn bản, thêm văn bản mới phải thêm vào `AP`; `luat.js` sơ đồ niêm luật tương tác (nằm trong mục Thể loại thơ Đường và đường dẫn `#luat`); `app.js` giao diện; `sang.css` màu (luôn nền sáng).
+- `de.js` đề, dàn ý, mã khối dẫn chứng (`chủ điểm.mục.khối`); `vanban.js` văn bản và gợi ý; `mau.js` bài mẫu; `art.js` tranh; `chiakhoa.js` đặc trưng thi pháp và vốn văn hóa theo thể loại (`#ck-duong|haiku|hoi|suthi`), kèm bảng áp vào từng văn bản, thêm văn bản mới phải thêm vào `AP`; `demau.js` thêm đề câu 1 và `DM` 12 đề mẫu dạng CLC ở `#thi`; `luat.js` sơ đồ niêm luật tương tác (nằm trong mục Thể loại thơ Đường và đường dẫn `#luat`); `app.js` giao diện; `sang.css` màu (luôn nền sáng).
 - `rieng/ly-thuyet.js` (toàn văn đề cương và trích bản Narayan) **không đưa lên repo**, đã chặn trong `.gitignore`. Bản đủ nằm trong artifact riêng tư của người dùng. Thiếu tệp này trang vẫn chạy và hiện thông báo.
 - Bài viết lưu ở localStorage `phuongdong-v1`. Nút “Nhờ Claude chấm bài” chỉ hiện trong artifact (khả năng `sample`).
