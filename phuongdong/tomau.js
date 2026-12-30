@@ -3,7 +3,7 @@
 window.TO=(()=>{
 const app=document.querySelector('#app'),KEY='phuongdong-to',TEN=['Ý chính','Dẫn chứng','Thuật ngữ','Học lại'];
 const BL='p,li,td,th,dd,h3',NO='a,button,summary,label,textarea,.ai,.nl,.num,.pg,.st,[data-khong]';
-let D={},on=false,tool=0,sv=null,den=null,loc=-1,luu=true;
+let baoRoi=0,D={},sv=null,mk=null,den=null,loc=-1,luu=true;
 try{D=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(_){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));luu=true}catch(_){luu=false}};
 const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -31,34 +31,40 @@ function to(R,c){
   if(s<0)continue;const t=chu(el);while(s<e&&/\s/.test(t[s]))s++;while(e>s&&/\s/.test(t[e-1]))e--;if(s>=e)continue;
   while(s>0&&CH(t[s])&&CH(t[s-1]))s--;while(e<t.length&&CH(t[e-1])&&CH(t[e]))e++;/* tròn chữ */
   const k=khoa(el,t);doi(k,s,e,c,t);for(const x of khoi())if(x===el||khoa(x,chu(x))===k)ve(x,k);co=1}
- if(co){save();getSelection().removeAllRanges();sv=null}
- noi(!co?'Chỗ này không tô được.':!luu?'Trình duyệt không cho lưu, màu sẽ mất khi đóng trang.':c<0?'Đã tẩy.':'Đã tô: '+TEN[c].toLowerCase()+'.')}
-/* ---- thanh công cụ ---- */
-const box=document.createElement('div');box.className='to-b';document.body.append(box);
-const cam=()=>matchMedia('(pointer:coarse)').matches,noi=t=>{const s=box.querySelector('output');if(s)s.textContent=t};
-const huong=()=>tool<0?(cam()?'Chạm vào chỗ đã tô để tẩy.':'Bấm vào chỗ đã tô để tẩy.'):cam()?'Bôi đen chữ rồi chạm một màu.':'Kéo chuột qua chữ để tô.';
-function thanh(){box.classList.toggle('mo',on);document.body.classList.toggle('dang-to',on);
- box.innerHTML=on?`<div class="to-r" role="group" aria-label="Màu tô">${TEN.map((t,i)=>`<button data-c="${i}" aria-pressed="${tool===i}"><i class="t${i}"></i>${t}</button>`).join('')}<button data-c="-1" aria-pressed="${tool<0}"><i class="tay"></i>Tẩy</button></div><div class="to-r2"><output>${huong()}</output><a class="btn" href="#to">Đoạn đã tô</a><button class="btn main" data-tat>Xong</button></div>`:'<button class="btn main" data-bat>Bút tô</button>'}
-box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
-box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if('bat'in b.dataset){on=true;thanh();box.querySelector('button').focus({preventScroll:true})}
- else if('tat'in b.dataset){on=false;sv=null;thanh();box.querySelector('button').focus({preventScroll:true})}
- else{tool=+b.dataset.c;const R=sv;thanh();box.querySelector(`[data-c="${tool}"]`).focus({preventScroll:true});if(R)to(R,tool)}});
-document.addEventListener('selectionchange',()=>{const s=getSelection();if(!on||!s.rangeCount)return;const r=s.getRangeAt(0);if(!s.isCollapsed&&app.contains(r.commonAncestorContainer)&&!document.activeElement?.matches('textarea,input'))sv=r.cloneRange()});
-document.addEventListener('pointerdown',e=>{if(!box.contains(e.target))sv=null});
-document.addEventListener('pointerup',e=>{if(!on||e.pointerType!=='mouse'||box.contains(e.target)||e.target.closest?.('textarea,input'))return;setTimeout(()=>{const s=getSelection();if(s.rangeCount&&!s.isCollapsed&&app.contains(s.getRangeAt(0).commonAncestorContainer))to(s.getRangeAt(0).cloneRange(),tool)})});
-app.addEventListener('click',e=>{const m=e.target.closest('mark[data-k]');if(!m||!on||tool>=0||!getSelection().isCollapsed)return;const k=m.dataset.k,x=D[k]?.r.find(r=>r[0]===+m.dataset.s);if(!x)return;doi(k,x[0],x[1],-1);save();khoi().forEach(el=>{if(khoa(el,chu(el))===k)ve(el,k)});noi('Đã tẩy.')});
-/* gõ bài trên điện thoại thì cất thanh đi cho khỏi che */
-document.addEventListener('focusin',e=>box.hidden=cam()&&e.target.matches('textarea,input[type=search]'));document.addEventListener('focusout',()=>box.hidden=false);
+ if(co){save();getSelection().removeAllRanges()}
+ return co}
+/* ---- bảng màu nhỏ hiện ngay bên phải chỗ vừa chọn; bấm vào chỗ đã tô cũng hiện để đổi màu hoặc xoá ---- */
+const box=document.createElement('div');box.className='to-b';box.hidden=true;box.setAttribute('role','group');box.setAttribute('aria-label','Tô màu');
+box.innerHTML=TEN.map((t,i)=>`<button data-c="${i}" title="${t}" aria-label="Tô: ${t}"><i class="t${i}"></i></button>`).join('')+'<button data-c="-1" title="Xoá màu" aria-label="Xoá màu"><i class="tay"></i></button>';document.body.append(box);
+const an=()=>{box.hidden=true;sv=mk=null},cam=()=>matchMedia('(pointer:coarse)').matches;
+function hien(r,tay){
+ box.lastChild.hidden=!tay;box.hidden=false;const w=box.offsetWidth,h=box.offsetHeight,W=document.documentElement.clientWidth;let x=r.right+8,y=r.top+r.height/2-h/2;
+ if(x+w>W-6||cam()){x=Math.min(r.right+8,W-w-6);y=r.bottom+(cam()?30:6);if(y+h>innerHeight-6)y=r.top-h-(cam()?56:6)}
+ box.style.left=Math.max(6,x)+scrollX+'px';box.style.top=Math.max(6,y)+scrollY+'px'}
+function xem(){const s=getSelection();if(!s.rangeCount||s.isCollapsed)return;const r=s.getRangeAt(0);
+ if(!app.contains(r.commonAncestorContainer)||app.querySelector('.wrap[data-khong]')||document.activeElement?.matches('textarea,input')||!r.toString().trim())return;
+ const q=[...r.getClientRects()].filter(a=>a.width>1);if(!q.length)return;
+ sv=r.cloneRange();mk=null;hien(q.at(-1),[...app.querySelectorAll('mark[data-k]')].some(m=>r.intersectsNode(m)))}
+box.addEventListener('pointerdown',e=>e.preventDefault());
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=+b.dataset.c;
+ if(sv)to(sv,c);else if(mk){const[k,s]=mk,x=D[k]?.r.find(r=>r[0]===s);if(x){doi(k,x[0],x[1],c);save();khoi().forEach(el=>{if(khoa(el,chu(el))===k)ve(el,k)})}}
+ an();if(!luu&&!baoRoi){baoRoi=1;const o=document.createElement('p');o.className='note';o.setAttribute('role','alert');o.dataset.khong='';o.textContent='Trình duyệt không cho lưu, màu tô sẽ mất khi đóng trang.';app.prepend(o)}});
+let cho,chuot=false;
+document.addEventListener('pointerdown',e=>{if(box.contains(e.target))return;chuot=e.pointerType==='mouse';an()});
+document.addEventListener('pointerup',e=>{chuot=false;if(!box.contains(e.target))setTimeout(xem)});
+document.addEventListener('selectionchange',()=>{clearTimeout(cho);if(!chuot)cho=setTimeout(()=>{const s=getSelection();if(s.isCollapsed){if(sv)an()}else xem()},250)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')an()});
+document.addEventListener('scroll',e=>{if(e.target!==document)an()},true);
+app.addEventListener('click',e=>{const m=e.target.closest('mark[data-k]');if(!m||!getSelection().isCollapsed)return;mk=[m.dataset.k,+m.dataset.s];sv=null;hien([...m.getClientRects()].at(-1),true)});
 /* ---- trang ôn lại ---- */
 function trang(){
  const A=Object.entries(D).flatMap(([k,v])=>v.r.map(r=>({k,v,s:r[0],c:r[2],x:v.t.slice(r[0],r[1])}))),B=A.filter(a=>loc<0||a.c===loc),G=new Map;B.forEach(a=>{const g=a.v.u;G.has(g)||G.set(g,[]);G.get(g).push(a)});
- app.innerHTML=`<div class="wrap" data-khong><h1>Đoạn đã tô</h1><p class="read">${A.length?'Những chỗ bạn tự tô, gom theo trang. Bấm vào đoạn để về đúng chỗ.':'Chưa có đoạn nào. Mở một mục bất kỳ, bấm “Bút tô” ở góc dưới, rồi chọn chữ.'}</p>
+ app.innerHTML=`<div class="wrap" data-khong><h1>Đoạn đã tô</h1><p class="read">${A.length?'Những chỗ bạn tự tô, gom theo trang. Bấm vào đoạn để về đúng chỗ.':'Chưa có đoạn nào. Mở một mục bất kỳ, bôi đen chữ rồi chọn màu hiện bên cạnh.'}</p>
  ${A.length?`<div class="row">${['Tất cả',...TEN].map((t,i)=>`<button class="btn" data-loc="${i-1}" aria-pressed="${loc===i-1}">${t} (${i?A.filter(a=>a.c===i-1).length:A.length})</button>`).join('')}<button class="btn" data-chep>Chép danh sách</button></div>`:'<a class="btn main" href="#lt">Mở lý thuyết</a>'}
  ${[...G.values()].map(g=>`<h2>${esc(g[0].v.n)}</h2>${g.map(a=>`<div class="to-d"><a href="#${esc(a.v.u)}" data-k="${a.k}" data-s="${a.s}"><mark class="t${a.c}">${esc(a.x)}</mark></a><button class="btn" data-bo="${a.k}" data-s="${a.s}" aria-label="Bỏ tô đoạn này">Bỏ</button></div>`).join('')}`).join('')}${A.length&&!B.length?'<p>Chưa tô màu này.</p>':''}</div>`;
  app.firstChild.onclick=async e=>{const l=e.target.closest('a[data-k]'),b=e.target.closest('button');if(l){den=[l.dataset.k,l.dataset.s];return}if(!b)return;
   if(b.dataset.loc){loc=+b.dataset.loc;trang()}
   else if(b.dataset.bo){const r=D[b.dataset.bo].r.find(r=>r[0]===+b.dataset.s);doi(b.dataset.bo,r[0],r[1],-1);save();const y=scrollY;trang();scrollTo(0,y)}
   else{const t=[...G.values()].map(g=>g[0].v.n+'\n'+g.map(a=>`- [${TEN[a.c]}] ${a.x}`).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(t);b.textContent='Đã chép'}catch(_){const o=document.createElement('textarea');o.value=t;b.closest('.row').after(o);o.select()}}}}
-new MutationObserver(()=>{sv=null;veHet()}).observe(app,{childList:true});thanh();
+new MutationObserver(()=>{an();veHet()}).observe(app,{childList:true});
 return{trang}})();

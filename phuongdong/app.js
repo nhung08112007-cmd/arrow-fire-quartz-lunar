@@ -47,7 +47,7 @@ function lt(c,s,i){
  app.innerHTML=`<div class="wrap lt"><aside class="side" aria-label="Mục lục">${LT.map((p,a)=>`<h3>${CD[a]}</h3>${p.s.map((x,b)=>`<a href="#lt-${a+1}-${b+1}" class="${S.ok[(a+1)+'.'+(b+1)]?'ok':''}" ${a+1===c&&b+1===s?'aria-current="page"':''}>${x.t}</a>`).join('')}`).join('')}</aside>
  <article><select class="pick" id="pick" aria-label="Chọn mục">${LT.map((p,a)=>`<optgroup label="${CD[a]}">${p.s.map((x,b)=>`<option value="lt-${a+1}-${b+1}" ${a+1===c&&b+1===s?'selected':''}>${x.t}</option>`).join('')}</optgroup>`).join('')}</select>
  <span class="tag">${CD[c-1]}</span> <span class="pg">Đề cương tr. ${sec.b[0].pg}–${sec.b.at(-1).pg}</span><h1>${sec.t}</h1>
- <div class="row"><button class="btn" id="che" aria-pressed="${document.body.classList.contains('che')}">Che từ khoá</button><button class="btn" id="to" aria-pressed="${!!S.big}">Chữ to</button></div>
+ <div class="row"><button class="btn" id="che" aria-pressed="${document.body.classList.contains('che')}">Che từ khoá</button><button class="btn" id="to" aria-pressed="${!!S.big}">Chữ to</button><a class="btn" href="#to">Đoạn đã tô</a></div>
  ${sec.b.map((b,k)=>(id==='1.2'&&k===16?'<h3>Sơ đồ niêm luật</h3><div id="nl"></div>':'')+blk(b,id+'.'+k)).join('')}
  <div class="row"><button class="btn main" id="ok">${S.ok[id]?'Đã học xong, bỏ đánh dấu':'Đánh dấu đã học'}</button></div>
  ${de.length?`<h2>Đề dùng mục này</h2><div class="items">${de.map(deCard).join('')}</div>`:''}
