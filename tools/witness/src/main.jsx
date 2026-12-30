@@ -9,7 +9,7 @@ import { World } from './ui/World.jsx';
 import { CluePanel, SuspectPanel } from './ui/Panels.jsx';
 import { Accuse, Casebook, Debrief, MapTools, Modal } from './ui/Books.jsx';
 import { Lexicon } from './ui/Lexicon.jsx';
-import { WordProvider } from './ui/Rich.jsx';
+import { Rich, WordProvider } from './ui/Rich.jsx';
 
 function Burst({ who }) {
   return <div className="burst" role="alert"><svg className="rays" viewBox="-100 -100 200 200" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <path key={i} d="M0 0L-9 -110L9 -110Z" fill="#F8A387" transform={`rotate(${i * 20})`} />)}</svg>
@@ -46,7 +46,7 @@ function EstateStage() {
     {panel?.k === 'who' && <SuspectPanel key={panel.id} id={panel.id} close={close} boom={boom} />}
     {arranging && <div className="card fixed bottom-[calc(12px+var(--sb))] left-1/2 z-30 flex w-[min(540px,calc(100vw-90px))] -translate-x-1/2 flex-wrap items-center justify-between gap-3 p-4"><p className="min-w-[180px] flex-1">Drag each star onto a hiding place, and each arrow onto a suspect.</p><button className="pill bg-g2" onClick={() => setArr(false)}><Icon n="check" />Done</button></div>}
     {modal === 'arrive' && <Modal title={UI.arrive} close={() => { patch({ arrived: true }); setModal(null); }} tint="bg-sky">
-      <p className="text-lg leading-relaxed">{INTRO}</p>
+      <p className="text-lg leading-relaxed"><Rich>{INTRO}</Rich></p>
       <ul className="mt-5 grid gap-3 border-t-2 border-ink pt-4 sm:grid-cols-3"><li><b className="block">Explore</b>Drag, scroll or pinch. Look closely at anything that seems out of place.</li><li><b className="block">Question</b>The same question, put three ways, earns three different answers.</li><li><b className="block">Contradict</b>Set a sentence against an exhibit, and see which of them breaks.</li></ul>
       <button data-begin className="pill mt-6 w-full bg-coral text-lg" onClick={() => { patch({ arrived: true }); setModal(null); }}><Icon n="lens" />Begin the inquiry</button></Modal>}
     {modal === 'lexicon' && <Modal title="Pre-case lexicon" close={() => setModal(null)} wide><Lexicon inGame /></Modal>}
