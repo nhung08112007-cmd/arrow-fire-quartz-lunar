@@ -106,9 +106,26 @@ c3:[
 ['Đoạn viết 150 – 200 chữ là sản phẩm đầu ra, minh chứng trực tiếp cho kết quả thực hiện.',true,'Sản phẩm đầu ra là một trong sáu phần của cấu trúc bài tập.'],
 ['Dù chưa có tiêu chí, bài tập này đã là công cụ đánh giá hoàn chỉnh vì tình huống sát thực tế.',false,'Tiêu chí là phần quyết định biến nhiệm vụ học tập thành công cụ đánh giá.'],
 ['Bài tập này chỉ đo mức nhận biết vì học sinh đã học về tiêu dùng thông minh.',false,'Phân tích yếu tố, lựa chọn và lí giải trong tình huống cụ thể đòi hỏi vận dụng, không phải nhắc lại.']]],
-['ke-hoach','Giáo viên lập bảng kế hoạch đánh giá cho chủ đề “Da và điều hoà thân nhiệt”. Với yêu cầu “đo được thân nhiệt”, giáo viên chọn câu hỏi nhiều lựa chọn; với yêu cầu “trình bày được cấu tạo da”, chọn vấn đáp; phần báo cáo tuyên truyền phòng bệnh ngoài da chưa ghi công cụ.',[
-['Chọn câu hỏi nhiều lựa chọn cho yêu cầu “đo được thân nhiệt” là phù hợp vì chấm nhanh và khách quan.',false,'“Đo được” là kĩ năng thao tác, cần quan sát bằng bảng kiểm. Cách chọn này không bảo đảm tính giá trị.'],
-['Vấn đáp phù hợp với yêu cầu “trình bày được cấu tạo da”.',true,'Các động từ nêu, trình bày, giải thích gắn với viết hoặc vấn đáp.'],
-['Với sản phẩm là báo cáo tuyên truyền, giáo viên có thể bổ sung rubric hoặc phiếu đánh giá theo tiêu chí.',true,'Sản phẩm học tập được đánh giá bằng rubric, phiếu tiêu chí.'],
-['Khi rà soát kế hoạch, chỉ cần xem có đủ thời lượng thực hiện hay không.',false,'Phải rà soát năm tiêu chí: bao phủ, giá trị, đa dạng, khả thi và gắn kết với tiến trình dạy học.']]]]
+['bien-hinh','Để đánh giá kĩ năng thuyết trình, cô Thu soạn thang đo 5 mức cho “giọng nói rõ ràng”, từ 1 là rất khó nghe đến 5 là rất rõ. Cô Vân dùng danh sách: có chào hỏi, có nêu mục đích, có kết luận. Hai cô trao đổi để chọn công cụ cho bài tới.',[
+['Danh sách của cô Vân là bảng kiểm vì chỉ xác nhận từng nội dung có hay không xuất hiện.',true,'Bảng kiểm trả lời câu hỏi “có hay không”, không phân mức chất lượng.'],
+['Thang đo của cô Thu cho biết chính xác vì sao học sinh đạt mức 3 mà không cần mô tả thêm.',false,'Thang dạng số chỉ cho biết mức. Muốn biết vì sao cần có mô tả từng mức.'],
+['Nếu cần phản hồi chi tiết theo nhiều tiêu chí, hai cô nên xây dựng phiếu đánh giá theo tiêu chí có mô tả mức độ.',true,'Rubric cho biết đạt mức nào và mức đó trông như thế nào ở từng tiêu chí.'],
+['Đã dùng bảng kiểm thì không được kết hợp với công cụ khác trong cùng một hoạt động.',false,'Các công cụ có thể phối hợp để bù hạn chế cho nhau.']]]]
 };
+
+/* Câu Đúng/Sai thứ tư của đề tổng, theo đề cương 34 + 4 */
+DS.t1.push(['quy-trinh','Cô Mai dạy Toán 6 muốn đánh giá kĩ năng đo góc. Cô xác định mục đích là tìm học sinh cần hỗ trợ, viết mục tiêu “đo được góc bằng thước, sai số không quá 2 độ”, quan sát học sinh đo với bảng kiểm. Kết quả: 12 em đặt sai tâm thước. Cô định sang bài mới cho kịp tiến độ.',[
+['Mục tiêu cô viết đủ cụ thể để có thể quan sát và đo được.',true,'Có hành động, công cụ và mức sai số chấp nhận nên đối chiếu được.'],
+['Quan sát kèm bảng kiểm phù hợp với kĩ năng thao tác như đo góc.',true,'Thao tác bộc lộ khi thực hiện, bảng kiểm giúp ghi nhận từng bước.'],
+['Biết 12 em đặt sai tâm thước là đã hoàn tất quy trình đánh giá, nên có thể sang bài mới.',false,'Còn phản hồi, hỗ trợ học sinh và điều chỉnh dạy học, đúng với mục đích ban đầu.'],
+['Cô nên thiết kế bảng kiểm trước, rồi dựa vào đó để nghĩ ra mục đích đánh giá.',false,'Mục đích và mục tiêu phải có trước, công cụ được thiết kế theo chúng.']]]);
+DS.t2.push(['loai-hinh','Trong dự án làm báo tường, các nhóm góp ý bản nháp cho nhau theo phiếu tiêu chí, từng em viết phiếu nhìn lại phần việc của mình, giáo viên nhận xét rồi các nhóm sửa. Cuối năm, học sinh trong tỉnh tham gia một kì khảo sát chung do Sở tổ chức.',[
+['Việc các nhóm góp ý bản nháp cho nhau là đánh giá đồng đẳng.',true,'Người học đánh giá sản phẩm của người học khác theo tiêu chí chung.'],
+['Phiếu nhìn lại phần việc của mình là đánh giá tổng kết vì mỗi em tự làm.',false,'Đó là tự đánh giá, diễn ra trong quá trình học. Chủ thể không quyết định đó là tổng kết.'],
+['Kì khảo sát do Sở tổ chức là đánh giá trên diện rộng.',true,'Cấp quản lí chủ trì, tổ chức thống nhất cho học sinh toàn tỉnh.'],
+['Nhận xét của giáo viên để các nhóm sửa bài là đánh giá định kì.',false,'Phản hồi trong khi học để cải thiện là đánh giá thường xuyên.']]]);
+DS.t3.push(['vai-tro-chuc-nang','Sau bài kiểm tra giữa kì, thầy Khang thấy nhiều học sinh yếu phần đọc biểu đồ. Thầy tìm nguyên nhân, dạy lại phần này theo cách khác, cho học sinh tự đặt mục tiêu cải thiện. Tổ chuyên môn dùng số liệu của các lớp để báo cáo nhà trường.',[
+['Tìm nguyên nhân học sinh yếu phần đọc biểu đồ thể hiện chức năng chẩn đoán của đánh giá.',true,'Chức năng chẩn đoán giúp phát hiện khó khăn và nguyên nhân.'],
+['Vì là bài kiểm tra giữa kì nên kết quả chỉ được dùng để xếp loại, không được dùng để điều chỉnh dạy học.',false,'Cùng một kết quả có thể phục vụ nhiều chức năng, trong đó có điều chỉnh hoạt động dạy học.'],
+['Học sinh tự đặt mục tiêu và theo dõi việc cải thiện gắn với triết lí đánh giá như là hoạt động học tập.',true,'Người học giữ vai trò chủ đạo trong tự đánh giá và tự điều chỉnh.'],
+['Báo cáo số liệu cho nhà trường không thuộc chức năng của đánh giá vì không trực tiếp giúp học sinh.',false,'Cung cấp thông tin để quản lí và giải trình là một chức năng của đánh giá.']]]);
