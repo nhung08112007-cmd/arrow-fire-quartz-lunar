@@ -167,7 +167,8 @@ const TB = {
     $$('.ac-steps button', view).forEach(b => b.onclick = () => go(+b.dataset.s));
     $('#acPrev') && ($('#acPrev').onclick = () => go(S - 1));
     $('#acNext') && ($('#acNext').onclick = () => go(S + 1));
-    $('#acDone') && ($('#acDone').onclick = () => { r.done = Date.now(); this.save(); Activity.add('lang'); toast(`🎉 Xong 第${L.n}课!`, 'ok'); Sfx.jingle && Sfx.jingle(); go(LAST); });
+    $('#acDone') && ($('#acDone').onclick = () => { r.done = Date.now(); this.save(); Activity.add('lang'); toast(`🎉 Xong 第${L.n}课!`, 'ok'); Sfx.jingle && Sfx.jingle(); go(LAST);
+      const all = B.lessons.filter(x => x.texts?.length); if (!Gala.has('tb-' + bid) && all.length && all.every(x => this.peek(bid, x.n)?.done)) Gala.open({ key: 'tb-' + bid, title: B.title, sub: `Giáo trình, ${all.length} bài` }); });
     $('#tbReset', view).onclick = async () => {
       if (!await confirmBox(`Học lại 第${L.n}课 từ đầu? Tiến độ, đáp án đã chọn, ô trả lời và ghi chú của bài này sẽ bị xoá (cài đặt Pinyin / Tiếng Việt giữ nguyên; thẻ từ đã đưa vào lớp không bị ảnh hưởng).`)) return;
       const keep = ['id', 'kind', 'book', 'lesson', 'py', 'vi'];

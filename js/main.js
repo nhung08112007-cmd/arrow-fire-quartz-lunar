@@ -75,6 +75,12 @@ ${Blocks.divider('eggs')}
   Router.on(/^\/ngoai-ngu\/kotoba$/, v => Kotoba.page(v));
   Router.on(/^\/ngoai-ngu\/(\w+)$/, (v, id) => Lang.course(v, id));
   Router.on(/^\/ngoai-ngu\/(\w+)\/([\w-]+)$/, (v, id, t) => Lang.course(v, id, t));
+  Router.on(/^\/quan$/, v => { Izakaya.page(v); });
+  Router.on(/^\/van-nhan$/, v => { Authors.page(v); });
+  Router.on(/^\/bao(?:\/([\w-]+))?$/, (v, k) => { Gazette.paper(v, k || ''); });
+  Router.on(/^\/vuon(?:\/(.+))?$/, (v, k) => { Garden.page(v, k ? decodeURIComponent(k) : ''); });
+  Router.on(/^\/tau$/, v => { Train.home(v); });
+  Router.on(/^\/tau\/([\w-]+)$/, (v, id) => Train.ride(v, id));
   Router.on(/^\/hoc-vien$/, v => Academy.home(v));
   Router.on(/^\/hoc-vien\/([\w-]+)$/, (v, id) => Academy.course(v, id));
   Router.on(/^\/hoc-vien\/([\w-]+)\/([\w-]+)$/, (v, id, l) => Academy.lesson(v, id, l));

@@ -124,8 +124,9 @@ const Home = {
           <div class="lift" id="lift"><div class="lift-car">${Art.creature('mascot', { size: 52, mood: 'joy' })}</div></div>
         </div>
       </section>
+      ${Town.html()}
     </div>`;
-    this.lift();
+    this.lift(); Town.bind(view);
   },
   lift() {
     const house = $('#house'), lift = $('#lift'); if (!house || !lift) return;
