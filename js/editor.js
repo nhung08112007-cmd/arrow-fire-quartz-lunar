@@ -47,6 +47,14 @@ const FONTS = [['Mặc định', ''], ['Lora (serif)', 'Lora'], ['EB Garamond', 
 const COLORS = ['#2a2346', '#e8475f', '#ff8a3d', '#d4a106', '#3aa35a', '#19b5b0', '#2f6fd6', '#7a4fd6', '#d63a9b', '#888'];
 const HILITES = ['#fff176', '#ffc6e0', '#c4ecff', '#cff5c0', '#e3d4ff', '#ffd9b0', 'transparent'];
 
+/* nét vẽ cho thanh công cụ, khung 20×20 */
+const EI = Object.fromEntries(Object.entries({
+  undo: 'M7 5 L3 9 L7 13 M3.500 9 H12 Q17 9 17 13 Q17 16 13 16', redo: 'M13 5 L17 9 L13 13 M16.500 9 H8 Q3 9 3 13 Q3 16 7 16', key: 'M3 5.500 H17 V15 H3Z M6 9 h.1 M10 9 h.1 M14 9 h.1 M7 12 H13', code: 'M7 5 L2.500 10 L7 15 M13 5 L17.500 10 L13 15',
+  wipe: 'M8 16 L3 11 L11 3 L17 9 L10 16Z M7 7 L13 13 M10 16 H17', pen: 'M5 11 L13 3 L17 7 L9 15 L4 16Z M3 18 H17', left: 'M3 5 H17 M3 10 H12 M3 15 H15', center: 'M3 5 H17 M6 10 H14 M4.500 15 H15.500', right: 'M3 5 H17 M8 10 H17 M5 15 H17', full: 'M3 5 H17 M3 10 H17 M3 15 H17',
+  out: 'M9 5 H17 M9 10 H17 M9 15 H17 M6 7 L3 10 L6 13', ind: 'M9 5 H17 M9 10 H17 M9 15 H17 M3 7 L6 10 L3 13', ul: 'M8 5 H17 M8 10 H17 M8 15 H17 M3.500 5 h.1 M3.500 10 h.1 M3.500 15 h.1', ol: 'M9 5 H17 M9 10 H17 M9 15 H17 M3 4 L4.500 3 V7 M3 12.500 Q5.500 11 5 13.500 L3 16.500 H5.500', check: 'M4 4 H16 V16 H4Z M7 10 L9.500 12.500 L13.500 7.500',
+  link: 'M8.500 11.500 L11.500 8.500 M9 6 L11 4 Q13.500 2 16 4.500 Q18 7 16 9 L14 11 M11 14 L9 16 Q6.500 18 4 15.500 Q2 13 4 11 L6 9', img: 'M3 4 H17 V16 H3Z M3 14 L8 9 L12 13 L14 11 L17 14 M13.500 7.500 h.1', play: 'M3 4 H17 V16 H3Z M8.500 7.500 L12.500 10 L8.500 12.500Z', table: 'M3 4 H17 V16 H3Z M3 8 H17 M3 12 H17 M10 4 V16', find: 'M9 3.500 A5.500 5.500 0 1 1 8.900 3.500Z M13 13 L17 17', help: 'M7 7.500 Q7 4 10 4 Q13.200 4 13 7 Q13 9 10 10.500 V12.500 M10 16 h.1'
+}).map(([k, d]) => [k, `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`]));
+
 const Editor = {
   /** làm sạch HTML dán từ web / Word / Google Docs: giữ cấu trúc (bảng, tiêu đề,
       danh sách, đậm/nghiêng, link, ảnh), bỏ style lạ làm mất viền bảng, lệch phông */
@@ -86,7 +94,7 @@ const Editor = {
     <div class="ed ${compact ? 'compact' : ''}">
       <div class="ed-tools">
         <div class="tg">
-          <button data-c="undo" title="Hoàn tác (Ctrl+Z)">↶</button><button data-c="redo" title="Làm lại">↷</button>
+          <button data-c="undo" title="Hoàn tác (Ctrl+Z)">${EI.undo}</button><button data-c="redo" title="Làm lại">${EI.redo}</button>
         </div>
         <div class="tg">
           <select data-s="block" title="Kiểu đoạn"><option value="p">Đoạn văn</option><option value="h1">Tiêu đề 1</option><option value="h2">Tiêu đề 2</option><option value="h3">Tiêu đề 3</option><option value="h4">Tiêu đề 4</option><option value="blockquote">Trích dẫn</option><option value="pre">Code</option></select>
@@ -96,33 +104,33 @@ const Editor = {
         <div class="tg">
           <button data-c="bold" title="Đậm (Ctrl+B)"><b>B</b></button><button data-c="italic" title="Nghiêng"><i>I</i></button><button data-c="underline" title="Gạch chân"><u>U</u></button><button data-c="strikeThrough" title="Gạch ngang"><s>S</s></button>
           <button data-c="superscript" title="Chỉ số trên">x²</button><button data-c="subscript" title="Chỉ số dưới">x₂</button>
-          <button data-x="smallcaps" title="Chữ hoa nhỏ">Aᴀ</button><button data-x="kbd" title="Phím">⌨</button><button data-x="inlinecode" title="Code nội dòng">&lt;/&gt;</button>
-          <button data-c="removeFormat" title="Xoá định dạng">⌫</button>
+          <button data-x="smallcaps" title="Chữ hoa nhỏ">Aᴀ</button><button data-x="kbd" title="Phím">${EI.key}</button><button data-x="inlinecode" title="Code nội dòng">${EI.code}</button>
+          <button data-c="removeFormat" title="Xoá định dạng">${EI.wipe}</button>
         </div>
         <div class="tg pop-wrap">
           <button data-pop="color" title="Màu chữ">A<span class="cbar" style="background:#e8475f"></span></button>
-          <button data-pop="hilite" title="Tô nền">🖍</button>
+          <button data-pop="hilite" title="Tô nền">${EI.pen}</button>
           <div class="pop" data-for="color">${COLORS.map(c => `<span class="sw" data-color="${c}" style="background:${c}"></span>`).join('')}</div>
           <div class="pop" data-for="hilite">${HILITES.map(c => `<span class="sw" data-hl="${c}" style="background:${c}"></span>`).join('')}</div>
         </div>
         <div class="tg">
-          <button data-c="justifyLeft" title="Căn trái">⇤</button><button data-c="justifyCenter" title="Căn giữa">≡</button><button data-c="justifyRight" title="Căn phải">⇥</button><button data-c="justifyFull" title="Đều hai bên">☰</button>
-          <button data-c="outdent" title="Lùi ra">⇠</button><button data-c="indent" title="Thụt vào">⇢</button>
-          <select data-s="lh" title="Giãn dòng"><option value="">↕</option><option>1.3</option><option>1.6</option><option>1.9</option><option>2.2</option></select>
+          <button data-c="justifyLeft" title="Căn trái">${EI.left}</button><button data-c="justifyCenter" title="Căn giữa">${EI.center}</button><button data-c="justifyRight" title="Căn phải">${EI.right}</button><button data-c="justifyFull" title="Đều hai bên">${EI.full}</button>
+          <button data-c="outdent" title="Lùi ra">${EI.out}</button><button data-c="indent" title="Thụt vào">${EI.ind}</button>
+          <select data-s="lh" title="Giãn dòng"><option value="">Dòng</option><option>1.3</option><option>1.6</option><option>1.9</option><option>2.2</option></select>
         </div>
         <div class="tg">
-          <button data-c="insertUnorderedList" title="Danh sách">•≡</button><button data-c="insertOrderedList" title="Đánh số">1≡</button><button data-b="checklist" title="Checklist">☑</button>
+          <button data-c="insertUnorderedList" title="Danh sách">${EI.ul}</button><button data-c="insertOrderedList" title="Đánh số">${EI.ol}</button><button data-b="checklist" title="Checklist">${EI.check}</button>
           <button data-x="dropcap" title="Chữ cái đầu lớn">Ꭰ</button><button data-x="footnote" title="Chú thích cuối">¹</button>
         </div>
         <div class="tg">
-          <button data-x="link" title="Liên kết">🔗</button><button data-x="image" title="Ảnh">🖼</button><button data-x="embed" title="Nhúng YouTube/Spotify/…">▶</button><button data-b="table" title="Bảng">▦</button>
+          <button data-x="link" title="Liên kết">${EI.link}</button><button data-x="image" title="Ảnh">${EI.img}</button><button data-x="embed" title="Nhúng YouTube/Spotify/…">${EI.play}</button><button data-b="table" title="Bảng">${EI.table}</button>
         </div>
         <div class="tg pop-wrap">
-          <button data-pop="blocks" class="hot" title="Chèn khối trình bày">＋ Khối</button>
+          <button data-pop="blocks" class="hot" title="Chèn khối trình bày">Chèn khối</button>
           <div class="pop blocks-pop" data-for="blocks">${BLOCK_MENU.map(([g, items]) => `<div class="bp-g"><div class="bp-t">${g}</div>${items.map(([l, v]) => `<button data-b="${v}">${l}</button>`).join('')}</div>`).join('')}</div>
         </div>
         <div class="tg pop-wrap">
-          <button data-pop="ai" class="hot ai" title="Trợ lý AI">✦ AI</button>
+          <button data-pop="ai" class="hot ai" title="Trợ lý AI">Trợ lý AI</button>
           <div class="pop ai-pop" data-for="ai">
             <button data-ai="continue">✍️ Viết tiếp đoạn này</button>
             <button data-ai="polish">✨ Trau chuốt đoạn chọn</button>
@@ -137,7 +145,7 @@ const Editor = {
             <button data-ai="counter">⚔️ Phản biện lập luận</button>
           </div>
         </div>
-        <div class="tg"><button data-x="find" title="Tìm & thay (Ctrl+H)">🔎</button><button data-x="md" title="Mẹo Markdown">？</button></div>
+        <div class="tg"><button data-x="find" title="Tìm & thay (Ctrl+H)">${EI.find}</button><button data-x="md" title="Mẹo Markdown">${EI.help}</button></div>
       </div>
       <div class="ed-float" hidden></div>
       <div class="ed-area" contenteditable="true" spellcheck="true" data-ph="${esc(placeholder)}"></div>
@@ -439,7 +447,7 @@ const Editor = {
     });
     const onDocDown = e => {
       if (!document.body.contains(host)) return cleanup();
-      if (!host.contains(e.target)) { $$('.pop.open', tools).forEach(x => x.classList.remove('open')); pop.close(); }
+      if (!host.contains(e.target) && !tools.contains(e.target)) { $$('.pop.open', tools).forEach(x => x.classList.remove('open')); pop.close(); }
     };
     const onSel = () => {
       if (!document.body.contains(host)) return cleanup();
@@ -454,7 +462,7 @@ const Editor = {
     document.addEventListener('selectionchange', onSel);
 
     return {
-      el: area,
+      el: area, tools,
       getHTML: () => area.innerHTML,
       setHTML: h => { area.innerHTML = h; },
       insert,

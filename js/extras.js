@@ -124,39 +124,13 @@ const Pet = {
     el.innerHTML = `<a href="#/thu-cung" class="pd-cre walk" title="${esc(p.name)} · ${this.stageName()}">${Art.creature(this.form(), { size: 58, mood: this.mood() })}${p.poop ? '<span class="pd-poop">💩</span>' : ''}</a>
       <div class="pd-bars"><i title="No" style="--v:${p.hunger}%;--c:#ff8a3d"></i><i title="Vui" style="--v:${p.happy}%;--c:#ff6fae"></i><i title="Khôn" style="--v:${p.smart}%;--c:#4aa8ff"></i></div>`;
   },
-  page(view) {
-    const p = this.tick(); const st = this.stage(); const next = STAGES[STAGES.indexOf(st) + 1];
-    const meter = (l, v, c, ic) => `<div class="meter"><span>${ic} ${l}</span><div class="m-bar"><i style="width:${v}%;background:${Cozy.tone(c)}"></i></div><b>${Math.round(v)}</b></div>`;
-    view.innerHTML = `<div class="page pet-page">
-      <div class="pet-room">
-        <div class="pr-wall"><span class="pr-win">${Art.deco.sparkle(20)}${Art.deco.star(18)}</span><span class="pr-clock">${Art.ico('timer', 56)}</span><span class="pr-plant">${Art.deco.flower(50, '#ff8fc8')}</span></div>
-        <div class="pr-floor"></div>
-        <div class="pr-pet bob" id="prPet">${Art.creature(st[2], { size: 190, mood: this.mood() })}</div>
-        <div class="pr-poops">${'<button class="poop">💩</button>'.repeat(p.poop)}</div>
-        <div class="pr-bubble" id="prBub">${this.say()}</div>
-      </div>
-      <div class="pet-info">
-        <h1>${esc(p.name)} <button class="mini-btn" id="petRen">✎</button></h1>
-        <p class="kicker">${st[1]} · ${Math.round(p.xp)} XP ${next ? `· còn ${Math.ceil(next[0] - p.xp)} XP để thành <b>${next[1]}</b>` : '· cấp tối đa!'}</p>
-        ${meter('No bụng', p.hunger, '#ff8a3d', '🍙')}${meter('Vui vẻ', p.happy, '#ff6fae', '💗')}${meter('Hiểu biết', p.smart, '#4aa8ff', '📚')}
-        <div class="pet-acts">
-          <a class="btn" href="#/ngoai-ngu">🍙 Cho ăn = ôn thẻ</a><a class="btn" href="#/viet">💗 Làm vui = viết bài</a><a class="btn" href="#/luu-tru">📚 Thông minh = đọc & ghi chú</a>
-          <button class="btn" id="petPat">🤲 Xoa đầu</button><button class="btn" id="petDance">💃 Nhảy</button>
-        </div>
-        <h3>Biểu đồ trưởng thành</h3>
-        <div class="growth">${STAGES.map((s, i) => `<div class="gr-st ${p.xp >= s[0] ? 'got' : ''} ${s === st ? 'cur' : ''}"><span>${p.xp >= s[0] ? Art.creature(s[2], { size: 56, mood: 'joy' }) : Art.creature('egg', { size: 46, color: '#ddd' })}</span><b>${p.xp >= s[0] ? s[1] : '???'}</b><small>${s[0]} XP</small></div>${i < STAGES.length - 1 ? '<i class="gr-tube"></i>' : ''}`).join('')}</div>
-      </div></div>`;
-    $('#petRen').onclick = async () => { const n = await promptBox('Đặt tên cho thú cưng', p.name); if (n) { p.name = n; Store.save('pet'); this.page(view); this.dock(); } };
-    $('#petPat').onclick = () => { p.happy = clamp(p.happy + 1, 0, 100); Store.save('pet'); Sfx.jingle([784, 988]); $('#prBub').textContent = ['Hì hì~', 'Thích quá!', '♥ ♥ ♥', 'Nữa đi!'][Math.floor(Math.random() * 4)]; $('#prPet').classList.add('jump'); setTimeout(() => $('#prPet').classList.remove('jump'), 600); this.dock(); };
-    $('#petDance').onclick = () => { $('#prPet').classList.toggle('dance'); Music.play(Math.floor(Math.random() * TUNES.length)); };
-    $$('.poop').forEach(b => b.onclick = () => { b.remove(); p.poop = Math.max(0, p.poop - 1); Store.save('pet'); Sfx.beep(660); $('#prBub').textContent = 'Sạch sẽ rồi! Cảm ơn ♥'; this.dock(); });
-  },
+  page(view) { return PetHome.page(view); },   // js/pet-home.js
   say() {
     const p = this.data(); const due = Store.list('cards').filter(c => c.seen && c.due <= Date.now()).length;
-    if (p.hunger < 30) return due ? `Đói quá… còn ${due} thẻ đến hạn kìa 🍙` : 'Đói bụng… học vài từ mới nhé?';
-    if (p.happy < 30) return 'Buồn ghê… viết gì đó đi mà ✎';
-    if (p.poop) return 'Ơ… dọn giúp mình với 💩';
-    return ['Hôm nay đọc gì hay không?', 'Mình thích nghe bạn kể về cuốn sách mới!', 'Một trang mỗi ngày là đủ ♥', 'Ôn thẻ xong mình sẽ lớn nhanh lắm!'][new Date().getMinutes() % 4];
+    if (p.hunger < 30) return due ? `Đói quá… còn ${due} thẻ đến hạn kìa.` : 'Đói bụng… học vài từ mới nhé?';
+    if (p.happy < 30) return 'Buồn ghê… viết gì đó đi mà.';
+    if (p.poop) return 'Ơ… dọn giúp mình với.';
+    return ['Hôm nay đọc gì hay không?', 'Mình thích nghe bạn kể về cuốn sách mới!', 'Một trang mỗi ngày là đủ.', 'Ôn thẻ xong mình sẽ lớn nhanh lắm!'][new Date().getMinutes() % 4];
   }
 };
 

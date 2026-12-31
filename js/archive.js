@@ -2,69 +2,71 @@
    KHO LƯU TRỮ — bài tham khảo từ mọi nguồn + sổ trích dẫn
    ========================================================= */
 const ARC_TYPES = [
-  ['article', '📰 Bài báo / blog'], ['paper', '🎓 Bài nghiên cứu'], ['book', '📖 Trích sách'], ['video', '🎬 Video'],
-  ['podcast', '🎧 Podcast'], ['social', '💬 Mạng xã hội'], ['note', '🗒️ Ghi chép'], ['other', '✦ Khác']
+  ['article', 'Bài báo'], ['paper', 'Nghiên cứu'], ['book', 'Trích sách'], ['video', 'Video'],
+  ['podcast', 'Podcast'], ['social', 'Mạng xã hội'], ['note', 'Ghi chép'], ['other', 'Khác']
 ];
-const ARC_STATUS = [['inbox', '📥 Chưa đọc'], ['reading', '👀 Đang đọc'], ['done', '✅ Đã đọc'], ['keep', '💎 Kinh điển']];
+const ARC_STATUS = [['inbox', 'Chưa đọc'], ['reading', 'Đang đọc'], ['done', 'Đã đọc'], ['keep', 'Kinh điển']];
 const typeName = t => (ARC_TYPES.find(x => x[0] === t) || ARC_TYPES[7])[1];
 
 const Archive = {
   list(view, tab = '') {
     if (tab === 'trich-dan') return this.quotes(view);
-    const S = Store.settings(); S.arcView = S.arcView || 'drawer';
+    const S = Store.settings(); if (S.arcView !== 'table') S.arcView = 'grid';
     let q = '', type = '', status = '', tag = '';
-    view.innerHTML = `
-    ${Heads.html({ id: 'archive', title: 'Tủ hồ sơ không đáy', text: 'Cất bài báo, sách, nghiên cứu, video, podcast. Mở ra là đọc và ghi chú được ngay.', acts: '<button class="btn hot big" id="pasteArc">📋 Dán bài báo &amp; ghi chú</button><button class="btn pri big" id="addArc">＋ Cất tài liệu mới</button><a class="btn big" href="#/luu-tru/trich-dan">❝ Sổ trích dẫn</a>' })}
+    const tall = TK.tall();
+    view.innerHTML = `<div class="ks">
+    <section class="ks-stage ${tall ? 'tall' : ''}"><div id="ksArt"></div>
+      <div class="ks-t"><h1>Tủ hồ sơ của tôi</h1><p>Bấm một ngăn để mở. Dán bài báo là đọc và ghi chú được ngay.</p>
+        <div class="ks-acts"><button class="btn pri" id="pasteArc">Dán bài báo</button><button class="btn hot" id="addArc">Cất tài liệu</button><a class="btn" href="#/luu-tru/trich-dan">Sổ trích dẫn</a></div></div>
+      <div id="ksBtns"></div></section>
     <div class="page arc-page ${S.arcFit ? 'fit' : ''}" id="arcPage">
-      <div class="filter-row">
-        <input class="inp" id="aq" placeholder="🔍 Tìm tiêu đề, tác giả, nguồn, nội dung…">
-        <select class="inp sel" id="atype"><option value="">Mọi loại</option>${ARC_TYPES.map(t => `<option value="${t[0]}">${t[1]}</option>`).join('')}</select>
-        <select class="inp sel" id="astatus"><option value="">Mọi trạng thái</option>${ARC_STATUS.map(t => `<option value="${t[0]}">${t[1]}</option>`).join('')}</select>
-        <button class="btn sm" id="arcFit" title="Đổi bố cục trang">${S.arcFit ? '⇥⇤ Gọn giữa' : '↔ Vừa khung'}</button>
-        <div class="seg" id="aview">${[['drawer', '🗄️ Ngăn kéo'], ['grid', '▦ Thẻ'], ['table', '☰ Bảng']].map(v => `<button data-v="${v[0]}" class="${S.arcView === v[0] ? 'on' : ''}">${v[1]}</button>`).join('')}</div>
+      <div class="ks-bar">
+        <input class="inp" id="aq" placeholder="Tìm tiêu đề, tác giả, nguồn, nội dung" aria-label="Tìm tài liệu">
+        <div class="seg" id="astatus">${[['', 'Tất cả'], ...ARC_STATUS].map((t, i) => `<button data-s="${t[0]}" class="${i ? '' : 'on'}">${t[1]}</button>`).join('')}</div>
+        <select class="inp sel" id="aview" aria-label="Cách bày">${[['grid', 'Bìa hồ sơ'], ['table', 'Bảng kê']].map(v => `<option value="${v[0]}" ${S.arcView === v[0] ? 'selected' : ''}>${v[1]}</option>`).join('')}</select>
+        <button class="btn sm" id="arcFit">${S.arcFit ? 'Thu gọn giữa' : 'Trải hết màn'}</button>
       </div>
       <div class="tag-cloud" id="atags"></div>
+      <div class="ks-h" id="ahead"></div>
       <div id="alist"></div>
-    </div>`;
+    </div></div>`;
+    const stName = s => (ARC_STATUS.find(x => x[0] === s) || ARC_STATUS[0])[1], typeOf = a => ARC_TYPES.some(t => t[0] === a.type) ? a.type : 'other';
+    const count = () => Store.list('archive').reduce((m, a) => { const t = typeOf(a); m[t] = (m[t] || 0) + 1; return m; }, {});
+    const cabinet = () => { const n = count(); $('#ksArt').innerHTML = Vault.scene(tall, n, type); $('#ksBtns').innerHTML = Vault.btns(tall, n, type); };
     const draw = () => {
       const all = Store.list('archive');
       const tags = {}; all.forEach(a => (a.tags || []).forEach(t => tags[t] = (tags[t] || 0) + 1));
-      $('#atags').innerHTML = Object.entries(tags).sort((a, b) => b[1] - a[1]).slice(0, 30).map(([t, n]) => `<button class="tag ${tag === t ? 'on' : ''}" data-t="${esc(t)}" style="font-size:${12 + Math.min(8, n * 1.5)}px">#${esc(t)}</button>`).join('');
-      const items = all.filter(a => (!type || a.type === type) && (!status || a.status === status) && (!tag || (a.tags || []).includes(tag)) &&
+      $('#atags').innerHTML = Object.entries(tags).sort((a, b) => b[1] - a[1]).slice(0, 30).map(([t]) => `<button class="tag ${tag === t ? 'on' : ''}" data-t="${esc(t)}">#${esc(t)}</button>`).join('');
+      const items = all.filter(a => (!type || typeOf(a) === type) && (!status || (a.status || 'inbox') === status) && (!tag || (a.tags || []).includes(tag)) &&
         (!q || [a.title, a.author, a.source, a.url, a.summary, stripHtml(a.content)].join(' ').toLowerCase().includes(q)));
+      $('#ahead').innerHTML = `<h2>${type ? typeName(type) : 'Mọi ngăn'}</h2><span>${items.length} tài liệu</span>${type ? '<button data-shut>Đóng ngăn này</button>' : ''}`;
       const el = $('#alist');
-      if (!items.length) { el.className = ''; el.innerHTML = `<div class="empty big">${Art.creature('ghost', { size: 110 })}<p>Ngăn kéo trống trơn. Cất tài liệu đầu tiên nhé!</p></div>`; return; }
+      if (!items.length) { el.className = ''; el.innerHTML = `<div class="empty big">${Art.creature('ghost', { size: 110 })}<p>${all.length ? 'Ngăn này chưa có gì khớp.' : 'Tủ còn trống trơn. Cất tài liệu đầu tiên nhé!'}</p></div>`; return; }
       if (S.arcView === 'table') {
         el.className = 'arc-table';
-        el.innerHTML = `<table><thead><tr><th>Tiêu đề</th><th>Loại</th><th>Tác giả / nguồn</th><th>Trạng thái</th><th>⭐</th><th>Ngày cất</th><th></th></tr></thead><tbody>${items.map(a => `<tr><td><a href="#/doc/luu/${a.id}">${esc(a.title)}</a></td><td>${typeName(a.type)}</td><td>${esc(a.author || '')} <span class="muted">${esc(a.source || '')}</span></td><td>${(ARC_STATUS.find(s => s[0] === a.status) || ARC_STATUS[0])[1]}</td><td>${'★'.repeat(a.rating || 0)}</td><td>${fmtDate(a.created)}</td><td><button class="mini-btn" data-edit="${a.id}">✎</button></td></tr>`).join('')}</tbody></table>`;
-      } else if (S.arcView === 'grid') {
-        el.className = 'arc-grid';
-        el.innerHTML = items.map(card).join('');
-      } else {
-        el.className = 'drawers';
-        el.innerHTML = ARC_TYPES.map(([t, n]) => {
-          const its = items.filter(a => (a.type || 'other') === t); if (!its.length) return '';
-          return `<details class="drawer" open><summary><span class="dr-handle"></span>${n} <b>${its.length}</b></summary><div class="dr-in">${its.map(card).join('')}</div></details>`;
-        }).join('');
-      }
+        el.innerHTML = `<table><thead><tr><th>Tiêu đề</th><th>Loại</th><th>Tác giả, nguồn</th><th>Trạng thái</th><th>Sao</th><th>Ngày cất</th><th></th></tr></thead><tbody>${items.map(a => `<tr><td><a href="#/doc/luu/${a.id}">${esc(a.title)}</a></td><td>${typeName(a.type)}</td><td>${esc(a.author || '')} <span class="muted">${esc(a.source || '')}</span></td><td>${stName(a.status)}</td><td>${'★'.repeat(a.rating || 0)}</td><td>${fmtDate(a.created)}</td><td><button class="btn sm" data-edit="${a.id}">Sửa</button></td></tr>`).join('')}</tbody></table>`;
+      } else { el.className = 'arc-grid'; el.innerHTML = items.map(card).join(''); }
     };
-    const card = a => `<div class="arc-card st-${a.status || 'inbox'}">
-      <div class="ac-tab">${typeName(a.type).split(' ')[0]}</div>
+    const card = a => `<article class="hs" style="--tc:${Vault.COL[typeOf(a)]}"><span class="hs-pp"></span><span class="hs-tab">${typeName(a.type)}</span><div class="hs-in">
       <h3><a href="#/doc/luu/${a.id}">${esc(a.title)}</a></h3>
-      <div class="ac-meta">${esc(a.author || '')}${a.source ? ' · ' + esc(a.source) : ''}${a.url ? ` · <a href="${esc(a.url)}" target="_blank" rel="noopener">nguồn ↗</a>` : ''}</div>
-      ${a.summary ? `<p class="ac-sum">${esc(a.summary.slice(0, 220))}</p>` : `<p class="ac-sum muted">${esc(stripHtml(a.content).slice(0, 160))}</p>`}
-      <div class="pc-tags">${(a.tags || []).map(t => `<span class="tag">#${esc(t)}</span>`).join('')}</div>
-      <div class="pc-foot"><span>${(ARC_STATUS.find(s => s[0] === a.status) || ARC_STATUS[0])[1]}</span>${a.rating ? `<span>${'★'.repeat(a.rating)}</span>` : ''}${a.notes?.length ? `<span>🖍 ${a.notes.length}</span>` : ''}${a.progress ? `<span>👁 ${a.progress}%</span>` : ''}<span class="grow"></span><button class="mini-btn" data-edit="${a.id}">✎</button></div>
-    </div>`;
+      ${a.author || a.source || a.url ? `<div class="hs-m">${[esc(a.author || ''), esc(a.source || '')].filter(Boolean).join(', ')}${a.url ? ` <a href="${esc(a.url)}" target="_blank" rel="noopener">mở nguồn</a>` : ''}</div>` : ''}
+      <p class="hs-s">${esc((a.summary || stripHtml(a.content)).slice(0, 220))}</p>
+      ${(a.tags || []).length ? `<div class="hs-g">${a.tags.map(t => `<span>#${esc(t)}</span>`).join('')}</div>` : ''}
+      <div class="hs-f"><span class="hs-st ${a.status || 'inbox'}">${stName(a.status)}</span>${a.rating ? `<span title="${a.rating} sao">${'★'.repeat(a.rating)}</span>` : ''}${a.notes?.length ? `<span>${a.notes.length} ghi chú</span>` : ''}${a.progress ? `<span>${a.progress}%</span>` : ''}<button class="btn sm" data-edit="${a.id}">Sửa</button></div>
+    </div></article>`;
+    cabinet();
     draw();
     $('#aq').oninput = debounce(e => { q = e.target.value.toLowerCase(); draw(); }, 200);
-    $('#atype').onchange = e => { type = e.target.value; draw(); };
-    $('#astatus').onchange = e => { status = e.target.value; draw(); };
+    $('#ksBtns').onclick = e => { const b = e.target.closest('.ks-d'); if (!b) return; const id = b.dataset.type; type = type === id ? '' : id; cabinet(); draw(); $(`.ks-d[data-type="${id}"]`).focus({ preventScroll: true }); };
+    $('#ahead').onclick = e => { if (e.target.dataset.shut !== undefined) { type = ''; cabinet(); draw(); } };
+    $$('#astatus button').forEach(b => b.onclick = () => { status = b.dataset.s; $$('#astatus button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
     $('#atags').onclick = e => { const t = e.target.dataset.t; if (t === undefined) return; tag = tag === t ? '' : t; draw(); };
-    $$('#aview button').forEach(b => b.onclick = () => { S.arcView = b.dataset.v; Store.save('settings'); $$('#aview button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
-    $('#addArc').onclick = () => this.form(null, draw);
+    $('#aview').onchange = e => { S.arcView = e.target.value; Store.save('settings'); draw(); };
+    const redo = () => { cabinet(); draw(); };
+    $('#alist').onclick = e => { const id = e.target.dataset.edit; if (id) this.form(Store.find('archive', id), redo); };
+    $('#addArc').onclick = () => this.form(null, redo);
     $('#pasteArc').onclick = () => this.pasteNew();
-    $('#arcFit').onclick = e => { S.arcFit = !S.arcFit; Store.save('settings'); $('#arcPage').classList.toggle('fit', S.arcFit); e.target.textContent = S.arcFit ? '⇥⇤ Gọn giữa' : '↔ Vừa khung'; };
+    $('#arcFit').onclick = e => { S.arcFit = !S.arcFit; Store.save('settings'); $('#arcPage').classList.toggle('fit', S.arcFit); e.target.textContent = S.arcFit ? 'Thu gọn giữa' : 'Trải hết màn'; };
     // dán thẳng (Ctrl+V) ở bất kỳ đâu trên trang Lưu trữ → tạo tài liệu và mở để ghi chú
     const onPaste = e => {
       if (e.target.closest('input,textarea,[contenteditable]') || document.querySelector('.modal-wrap')) return;
@@ -73,8 +75,8 @@ const Archive = {
       e.preventDefault(); this.quickSave(html, txt);
     };
     document.addEventListener('paste', onPaste);
-    return () => document.removeEventListener('paste', onPaste);
-    $('#alist').addEventListener('click', e => { const id = e.target.dataset.edit; if (id) this.form(Store.find('archive', id), draw); });
+    const unflip = TK.onFlip(() => { if ($('.ks', view)) { document.removeEventListener('paste', onPaste); this.list(view); } });
+    return () => { document.removeEventListener('paste', onPaste); unflip(); };
   },
 
   /** tạo tài liệu từ nội dung dán, đoán tiêu đề/tác giả/nguồn rồi mở chế độ đọc + ghi chú */
@@ -150,7 +152,7 @@ const Archive = {
           const t = $('#fTitle', w).value.trim(); if (!t) { toast('Cần tiêu đề', 'err'); return false; }
           Object.assign(a, { title: t, url: $('#fUrl', w).value.trim(), author: $('#fAuthor', w).value.trim(), source: $('#fSource', w).value.trim(), type: $('#fType', w).value, status: $('#fStatus', w).value, tags: $('#fTags', w).value.split(',').map(s => s.trim()).filter(Boolean), summary: $('#fSum', w).value, content: ed.getHTML() });
           Store.upsert('archive', a); if (!item) Activity.add('archive', 2);
-          toast('Đã cất vào tủ 🗄️'); after && after();
+          toast('Đã cất vào tủ'); after && after();
         }
       }]
     });
@@ -168,26 +170,30 @@ const Archive = {
 
   quotes(view) {
     let q = '';
-    view.innerHTML = `${Heads.html({ id: 'quotes', title: 'Những câu hay nhặt được', text: 'Bôi đen một câu khi đọc rồi bấm ❝ để cất vào đây, hoặc tự thêm tay.', acts: '<button class="btn pri big" id="qAdd">＋ Thêm trích dẫn</button><button class="btn big" id="qCard">🎴 Rút ngẫu nhiên</button><a class="btn big" href="#/luu-tru">‹ Kho lưu trữ</a>' })}<div class="page">
-      <input class="inp" id="qq" placeholder="🔍 Tìm câu, nguồn…">
+    view.innerHTML = `${Heads.html({ id: 'quotes', title: 'Những câu hay nhặt được', text: 'Bôi đen một câu khi đọc rồi bấm ❝ để cất vào đây, hoặc tự thêm tay.', acts: '<button class="btn pri big" id="qAdd">Thêm trích dẫn</button><button class="btn big" id="qCard">Rút một câu</button><a class="btn big" href="#/luu-tru">Về tủ hồ sơ</a>' })}<div class="page">
+      <div id="qtop"></div>
+      <input class="inp" id="qq" placeholder="Tìm câu, nguồn" aria-label="Tìm trích dẫn">
       <div class="quote-wall" id="qw"></div></div>`;
+    const TONE = [['#fff3b8', '#ff9fce'], ['#ffe0ee', '#8fd3ff'], ['#dcefff', '#ffd95a'], ['#e2f5d6', '#c4b0ff']];
     const draw = () => {
-      const qs = Store.list('quotes').filter(x => !q || (x.text + x.source).toLowerCase().includes(q));
-      $('#qw').innerHTML = qs.length ? qs.map((x, i) => `<figure class="qcard" style="--qc:${Art.palette[i % Art.palette.length]};--rot:${(hashStr(x.id) % 7) - 3}deg">
-        <blockquote>${esc(x.text)}</blockquote><figcaption>— ${esc(x.source || 'không rõ')} ${x.ref ? `<a href="${esc(x.ref)}">↗</a>` : ''}</figcaption>
-        <button class="qx" data-del="${x.id}">✕</button></figure>`).join('') : `<div class="empty big">${Art.creature('star', { size: 100, mood: 'sleep' })}<p>Chưa nhặt được câu nào.</p></div>`;
+      const all = Store.list('quotes'), qs = all.filter(x => !q || (x.text + (x.source || '')).toLowerCase().includes(q));
+      const day = all.length ? all[hashStr(today()) % all.length] : null;
+      $('#qtop').innerHTML = day ? `<section class="qt-top">${Art.creature('star', { size: 104, mood: 'joy' })}<div><small>Câu của hôm nay</small><blockquote>${esc(day.text)}</blockquote><cite>${esc(day.source || 'không rõ nguồn')}</cite></div></section>` : '';
+      $('#qw').innerHTML = qs.length ? qs.map(x => { const t = TONE[hashStr(x.id) % 4]; return `<figure class="qcard" style="--qc:${t[0]};--qt:${t[1]};--rot:${((hashStr(x.id) % 5) - 2) * .4}deg">
+        <blockquote>${esc(x.text)}</blockquote><figcaption>${esc(x.source || 'không rõ nguồn')}${x.ref ? ` · <a href="${esc(x.ref)}">mở trang gốc</a>` : ''}</figcaption>
+        <button class="qx" data-del="${x.id}" aria-label="Xoá câu này">✕</button></figure>`; }).join('') : `<div class="empty big">${Art.creature('star', { size: 100, mood: 'sleep' })}<p>${all.length ? 'Không có câu nào khớp.' : 'Chưa nhặt được câu nào.'}</p></div>`;
     };
     draw();
     $('#qq').oninput = e => { q = e.target.value.toLowerCase(); draw(); };
     $('#qw').onclick = async e => { const id = e.target.dataset.del; if (id && await confirmBox('Xoá trích dẫn?')) { Store.remove('quotes', id); draw(); } };
     $('#qAdd').onclick = () => modal({
-      title: '❝ Trích dẫn mới', body: `<textarea class="inp" id="qt" rows="4" placeholder="Câu trích…"></textarea><input class="inp" id="qs" placeholder="Nguồn (tác giả, tác phẩm)">`,
+      title: 'Trích dẫn mới', body: `<textarea class="inp" id="qt" rows="4" placeholder="Câu trích…"></textarea><input class="inp" id="qs" placeholder="Nguồn (tác giả, tác phẩm)">`,
       actions: [{ label: 'Lưu', cls: 'pri', onClick: w => { const t = $('#qt', w).value.trim(); if (t) { Store.upsert('quotes', { id: uid(), text: t, source: $('#qs', w).value }); draw(); } } }]
     });
     $('#qCard').onclick = () => {
       const qs = Store.list('quotes'); if (!qs.length) return toast('Chưa có trích dẫn', 'err');
       const x = qs[Math.floor(Math.random() * qs.length)];
-      modal({ title: '🎴 Lá thăm hôm nay', body: `<div class="big-quote">${Art.creature('star', { size: 70, mood: 'joy' })}<blockquote>${esc(x.text)}</blockquote><cite>— ${esc(x.source || '')}</cite></div>` });
+      modal({ title: 'Lá thăm của bạn', body: `<div class="big-quote">${Art.creature('star', { size: 70, mood: 'joy' })}<blockquote>${esc(x.text)}</blockquote><cite>— ${esc(x.source || '')}</cite></div>` });
     };
   }
 };
