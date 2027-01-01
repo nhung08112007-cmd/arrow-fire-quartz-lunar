@@ -45,14 +45,33 @@ const ShelfGift = {
   BOOKS: [
     { id: 'giftbabel', title: 'Babel hay Sự cần thiết của bạo lực', author: 'R. F. Kuang', region: 'bac-my', country: 'Mỹ', genre: 'Tiểu thuyết giả tưởng lịch sử', year: 2022, pages: 636, isbn: '', cover: 'img/bia/babel.jpg', key: /^babel\b/i },
     { id: 'giftthaptokyo', title: 'Tháp đồng cảm Tokyo', author: 'Kudan Rie', region: 'dong-a', country: 'Nhật Bản', genre: 'Tiểu thuyết', year: 2024, pages: 175, isbn: '9786326240474', cover: 'img/bia/thap-dong-cam-tokyo.jpg', key: /tháp đồng cảm|sympathy tower/i },
+    /* đã đọc từ trước, không rõ ngày xong nên đánh dấu old để không tính vào mục tiêu năm */
+    ...[
+      ['kokoro', 'Kokoro (Nỗi lòng)', 'Natsume Soseki', 'dong-a', 'Nhật Bản', 'Tiểu thuyết', 1914, 256, /^kokoro|^nỗi lòng\b/i],
+      ['botchan', 'Botchan', 'Natsume Soseki', 'dong-a', 'Nhật Bản', 'Tiểu thuyết', 1906, '', /^botchan|cậu ấm ngây thơ/i],
+      ['toi-la-meo', 'Tôi là mèo', 'Natsume Soseki', 'dong-a', 'Nhật Bản', 'Tiểu thuyết', 1905, 500, /^(tôi|ta) là (con )?mèo/i],
+      ['that-lac-coi-nguoi', 'Thất lạc cõi người', 'Dazai Osamu', 'dong-a', 'Nhật Bản', 'Tiểu thuyết', 1948, '', /thất lạc cõi người/i],
+      ['jane-eyre', 'Jane Eyre', 'Charlotte Brontë', 'tay-au', 'Anh', 'Tiểu thuyết', 1847, 800, /jane eyre/i],
+      ['brave-new-world', 'Thế giới mới huy hoàng (Brave New World)', 'Aldous Huxley', 'tay-au', 'Anh', 'Phản địa đàng', 1932, '', /brave new world|thế giới mới (huy hoàng|tươi đẹp)|tân thế giới/i],
+      ['roger-ackroyd', 'Vụ ám sát ông Roger Ackroyd', 'Agatha Christie', 'tay-au', 'Anh', 'Trinh thám', 1926, 360, /roger a/i],
+      ['an-mang-abc', 'Chuỗi án mạng A.B.C', 'Agatha Christie', 'tay-au', 'Anh', 'Trinh thám', 1936, 300, /(án|murders).*a\.?b\.?c\b/i],
+      ['tau-phuong-dong', 'Án mạng trên chuyến tàu tốc hành Phương Đông', 'Agatha Christie', 'tay-au', 'Anh', 'Trinh thám', 1934, 298, /tốc hành phương đông|orient express/i],
+      ['jekyll-hyde', 'Bác sĩ Jekyll và ông Hyde', 'Robert Louis Stevenson', 'tay-au', 'Scotland', 'Truyện Gothic', 1886, 160, /jekyll/i],
+      ['451-do-f', '451 độ F', 'Ray Bradbury', 'bac-my', 'Mỹ', 'Phản địa đàng', 1953, 229, /^451\b|fahrenheit 451/i],
+      ['cua-chuot-va-nguoi', 'Của chuột và người', 'John Steinbeck', 'bac-my', 'Mỹ', 'Tiểu thuyết ngắn', 1937, 149, /chuột và người|mice and men/i],
+      ['trai-tim-cho', 'Trái tim chó', 'Mikhail Bulgakov', 'dong-au', 'Nga', 'Tiểu thuyết trào phúng', 1925, 205, /^trái tim chó|heart of a dog/i],
+    ].map(([k, title, author, region, country, genre, year, pages, key]) => ({ id: 'gift' + k.replace(/-/g, ''), title, author, region, country, genre, year, pages, isbn: '', cover: `img/bia/${k}.jpg`, key, status: 'done', page: +pages || 0, old: 1 })),
   ],
   run() {
     const S = Store.settings(), had = S.gifts || [], todo = this.BOOKS.filter(b => !had.includes(b.id)); if (!todo.length) return;
     const shelf = Store.list('books');
     todo.forEach(({ key, ...b }) => {
       const same = shelf.find(x => x.id === b.id || key.test((x.title || '').normalize('NFC')));
-      if (same) { if (!same.cover) { same.cover = b.cover; same.updated = Date.now(); } }
-      else shelf.unshift({ ...b, status: 'want', rating: 0, page: 0, notes: [], content: '', created: this.T, updated: this.T });
+      if (same) {
+        const up = {}; if (!same.cover) up.cover = b.cover;
+        if (b.old && same.status !== 'done') Object.assign(up, { status: 'done', old: 1, page: +same.pages || same.page || 0 });
+        if (Object.keys(up).length) Object.assign(same, up, { updated: Date.now() });
+      } else shelf.unshift({ status: 'want', rating: 0, page: 0, ...b, notes: [], content: '', created: this.T, updated: this.T });
     });
     S.gifts = [...had, ...todo.map(b => b.id)]; Store.save('books'); Store.save('settings');
   }

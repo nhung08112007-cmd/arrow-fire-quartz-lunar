@@ -154,7 +154,7 @@ const Books = {
            <div class="ms-stats"><b>${bs.length}</b> cuốn từ <b>${new Set(bs.map(b => b.region).filter(Boolean)).size}</b>/11 vùng</div>`;
       $('#msAll') && ($('#msAll').onclick = () => { region = ''; drawAll(); });
       $('#msAdd') && ($('#msAdd').onclick = () => Books.form(null, drawAll, region));
-      const done = books().filter(b => b.status === 'done' && new Date(b.end || b.updated).getFullYear() === new Date().getFullYear()).length;
+      const done = books().filter(b => b.status === 'done' && (b.end || !b.old) && new Date(b.end || b.updated).getFullYear() === new Date().getFullYear()).length;
       const goal = S.yearGoal || 24;
       $('#goalEgg').innerHTML = `<svg viewBox="0 0 60 70" width="54"><path d="M30 4 C46 4 56 30 56 44 C56 58 44 66 30 66 C16 66 4 58 4 44 C4 30 14 4 30 4Z" fill="#FFFDF8" stroke="${INK}" stroke-width="2"/><clipPath id="eggc"><path d="M30 4 C46 4 56 30 56 44 C56 58 44 66 30 66 C16 66 4 58 4 44 C4 30 14 4 30 4Z"/></clipPath><rect clip-path="url(#eggc)" x="0" y="${70 - 66 * Math.min(1, done / goal)}" width="60" height="70" fill="#ffd23f"/></svg><span><b>${done}/${goal}</b> cuốn năm nay<br><a href="javascript:void 0" id="setGoal">đặt mục tiêu</a></span>`;
       $('#setGoal').onclick = async () => { const v = await promptBox('Mục tiêu số sách năm nay', goal); if (v) { S.yearGoal = +v; Store.save('settings'); drawMap(); } };

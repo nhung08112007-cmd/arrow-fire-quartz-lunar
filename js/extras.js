@@ -186,7 +186,7 @@ const Stamps = {
       <div class="al-pg">${this.pages[1].map(sec).join('')}
         <section class="al-sec al-log"><h2 style="--tc:#ffe26b">22 tuần gần đây</h2><div class="heatmap">${cells}</div>
           <dl>${[['write', 'chữ đã viết'], ['review', 'lượt ôn'], ['note', 'ghi chú'], ['game', 'điểm game'], ['focus', 'phiên ấp trứng']].map(([k, l]) => `<div><dt>${l}</dt><dd>${n(tot(k))}</dd></div>`).join('')}</dl></section></div>
-    </div>${(() => { const d = Store.list('books').filter(b => b.status === 'done').sort((a, b) => String(b.end).localeCompare(String(a.end))); return d.length ? `<section class="gl-shelf"><h2>Dấu ga của các chuyến tàu đọc sách</h2><div class="tr-seals">${d.map(b => `<a href="#/tau/${b.id}" title="${esc(b.title)}">${Train.seal(b, 132)}</a>`).join('')}</div></section>` : ''; })()}${Gala.shelf()}</div>`;
+    </div>${(() => { const d = Store.list('books').filter(b => b.status === 'done').sort((a, b) => String(b.end || '').localeCompare(String(a.end || ''))); return d.length ? `<section class="gl-shelf"><h2>Dấu ga của các chuyến tàu đọc sách</h2><div class="tr-seals">${d.map(b => `<a href="#/tau/${b.id}" title="${esc(b.title)}">${Train.seal(b, 132)}</a>`).join('')}</div></section>` : ''; })()}${Gala.shelf()}</div>`;
     Gala.bind(view);
     $('.album', view).onclick = e => {
       const id = e.target.closest('.al-it')?.dataset.id; if (!id) return;
