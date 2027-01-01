@@ -67,6 +67,10 @@ const ShelfGift = {
       ['ban-mang', 'Bán mạng (Life for Sale)', 'Mishima Yukio', 'dong-a', 'Nhật Bản', 'Tiểu thuyết', 1968, '', /^bán mạng|life for sale/i],
       ['mat-na', 'Lời tự thú của chiếc mặt nạ', 'Mishima Yukio', 'dong-a', 'Nhật Bản', 'Tiểu thuyết', 1949, 250, /tự thú của (một )?chiếc mặt nạ|confessions? of a? ?mask/i],
       ['cua-hieu-tu-sat', 'Cửa hiệu tự sát', 'Jean Teulé', 'tay-au', 'Pháp', 'Hài đen', 2007, 200, /cửa hiệu tự sát|suicide shop/i],
+      ['hua-tam-quan', 'Chuyện Hứa Tam Quan bán máu', 'Dư Hoa', 'dong-a', 'Trung Quốc', 'Tiểu thuyết', 1995, 360, /hứa tam quan/i],
+      ['song', 'Sống', 'Dư Hoa', 'dong-a', 'Trung Quốc', 'Tiểu thuyết', 1993, 256, /^(phải )?sống( - dư hoa)?$/i],
+      ['chim-joong', 'Con chim joong bay từ A đến Z', 'Đỗ Tiến Thụy', 'dong-nam-a', 'Việt Nam', 'Tiểu thuyết', 2017, 316, /chim jo+ng/i],
+      ['mua-o-kiep-sau', 'Mưa ở kiếp sau', 'Đoàn Minh Phượng', 'dong-nam-a', 'Việt Nam', 'Tiểu thuyết', '', '', /mưa ở kiếp sau/i],
     ].map(([k, title, author, region, country, genre, year, pages, key]) => ({ id: 'gift' + k.replace(/-/g, ''), title, author, region, country, genre, year, pages, isbn: '', cover: `img/bia/${k}.jpg`, key, status: 'done', page: +pages || 0, old: 1 })),
   ],
   run() {
