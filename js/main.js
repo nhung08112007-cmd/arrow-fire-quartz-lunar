@@ -39,12 +39,32 @@ ${Blocks.divider('eggs')}
   }
 };
 
+/* sách đặt sẵn lên kệ theo yêu cầu, mỗi cuốn chỉ thêm một lần; id và ngày cố định để hai máy đồng bộ không sinh bản đôi hay đè bản đã sửa */
+const ShelfGift = {
+  T: Date.UTC(2027, 0, 1),
+  BOOKS: [
+    { id: 'giftbabel', title: 'Babel hay Sự cần thiết của bạo lực', author: 'R. F. Kuang', region: 'bac-my', country: 'Mỹ', genre: 'Tiểu thuyết giả tưởng lịch sử', year: 2022, pages: 636, isbn: '', cover: 'img/bia/babel.jpg', key: /^babel\b/i },
+    { id: 'giftthaptokyo', title: 'Tháp đồng cảm Tokyo', author: 'Kudan Rie', region: 'dong-a', country: 'Nhật Bản', genre: 'Tiểu thuyết', year: 2024, pages: 175, isbn: '9786326240474', cover: 'img/bia/thap-dong-cam-tokyo.jpg', key: /tháp đồng cảm|sympathy tower/i },
+  ],
+  run() {
+    const S = Store.settings(), had = S.gifts || [], todo = this.BOOKS.filter(b => !had.includes(b.id)); if (!todo.length) return;
+    const shelf = Store.list('books');
+    todo.forEach(({ key, ...b }) => {
+      const same = shelf.find(x => x.id === b.id || key.test((x.title || '').normalize('NFC')));
+      if (same) { if (!same.cover) { same.cover = b.cover; same.updated = Date.now(); } }
+      else shelf.unshift({ ...b, status: 'want', rating: 0, page: 0, notes: [], content: '', created: this.T, updated: this.T });
+    });
+    S.gifts = [...had, ...todo.map(b => b.id)]; Store.save('books'); Store.save('settings');
+  }
+};
+
 (async function boot() {
   await Store.init();
   const S = Store.settings();
   document.body.dataset.theme = S.theme || 'day';
   document.body.classList.toggle('reduce-fx', !!S.lowFx || matchMedia('(prefers-reduced-motion: reduce)').matches);
   Seed.run();
+  try { ShelfGift.run(); } catch (e) { console.warn(e); }
   try { Packs.migrate(); } catch (e) { }
   try { Minna.migrate(); } catch (e) { }
   try { Academy.migrate(); } catch (e) { console.warn(e); }
