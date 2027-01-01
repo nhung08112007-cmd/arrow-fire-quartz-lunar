@@ -269,7 +269,7 @@ const Books = {
           <div class="egg-rate" id="bkRate" title="Chấm điểm bằng trứng">${[1, 2, 3, 4, 5].map(i => `<span data-v="${i}" class="${i <= (b.rating || 0) ? 'on' : ''}">🥚</span>`).join('')}</div>
           <div class="row2 bk-dates"><label>Bắt đầu <input type="date" class="inp sm" id="bkStart" value="${b.start || ''}"></label><label>Xong <input type="date" class="inp sm" id="bkEnd" value="${b.end || ''}"></label></div>
           ${b.pages ? `<div class="bk-prog"><label>Đang ở trang <input type="number" class="inp sm" id="bkPage" value="${b.page || 0}" min="0" max="${b.pages}"> / ${b.pages}</label><div class="goal"><i style="width:${Math.min(100, (b.page || 0) / b.pages * 100)}%"></i></div></div>` : ''}
-          <div class="row"><a class="btn pri" href="#/tau/${b.id}">Lên chuyến tàu của cuốn này</a><button class="btn" id="bkEdit">✎ Sửa thông tin</button><a class="btn" href="#/doc/sach/${b.id}">👁 Đọc review (chế độ đọc)</a><button class="btn" id="bkAi">✦ AI gợi ý câu hỏi thảo luận</button></div>
+          <div class="row"><button class="btn" id="bkEdit">✎ Sửa thông tin</button><a class="btn" href="#/doc/sach/${b.id}">👁 Đọc review (chế độ đọc)</a><button class="btn" id="bkAi">✦ AI gợi ý câu hỏi thảo luận</button></div>
         </div>
       </div>
       <div class="bk-cols">

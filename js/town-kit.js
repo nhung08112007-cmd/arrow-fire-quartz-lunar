@@ -1,6 +1,6 @@
 /* =========================================================
-   PHỐ TCHI — đồ vẽ dùng chung cho Quán Tỉnh Rượu, Thẻ văn nhân, Ga tàu, Lễ khai trương, Báo Chủ nhật, Vườn chữ.
-   Thêm vào FK: hộp, chữ tay, khung tranh cỡ bất kỳ (TK.scene), nhân vật có ánh nhìn say (TK.dizzy).
+   PHỐ TCHI — đồ vẽ dùng chung cho dãy phố ở Sảnh, Lễ khai trương, Báo Chủ nhật, Vườn chữ.
+   Thêm vào FK: hộp, chữ tay, khung tranh cỡ bất kỳ (TK.scene).
    Mỗi cảnh có bản ngang và bản dọc: TK.tall() cho biết đang cần bản nào.
    ========================================================= */
 const TK = (() => {
@@ -21,13 +21,11 @@ const TK = (() => {
       <filter id="${id}" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feTurbulence type="fractalNoise" baseFrequency=".42" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="${s.rough || 2.8}" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 .97  0 0 0 0 .92  0 0 0 -5 2.45" result="s"/><feComponentTransfer in="s" result="s2"><feFuncA type="linear" slope=".3"/></feComponentTransfer><feComposite in="s2" in2="d" operator="in" result="g"/><feMerge><feMergeNode in="d"/><feMergeNode in="g"/></feMerge></filter></defs>
       <rect width="${W}" height="${H}" fill="url(#${id}s)"/>${s.back || ''}<g filter="url(#${id})">${Cozy.soft(s.front || '')}</g>${s.over || ''}</svg>`;
   }
-  /* mắt xoáy và má đỏ, đặt chồng lên nhân vật đang say (khung 100×100; y là hàng mắt) */
-  const EYE = { mascot: 54, note: 62, booky: 57, cloud: 58, tomato: 60, ghost: 50, pencil: 56, star: 56, fish: 56, prof: 48, egg: 59 };
   const NAMES = ['mascot', 'note', 'booky', 'cloud', 'tomato', 'ghost', 'star', 'fish', 'prof'];
   const HUE = ['#ff8fc8', '#7ec8ff', '#8fd16a', '#ffad4d', '#b9a2ff', '#ff7d7d', '#5cc9b8', '#ffd23f', '#f7a8d8'];
   const pick = (id, a) => a[hashStr(String(id)) % a.length];
   const tall = () => innerWidth <= 720;
   /* xếp lại cảnh khi màn đổi giữa ngang và dọc; trả về hàm dọn */
   const onFlip = fn => { let was = tall(); const h = () => { if (tall() !== was) { was = tall(); fn(); } }; addEventListener('resize', h); return () => removeEventListener('resize', h); };
-  return { ...FK, box, hand, bold, kana, tate, scene, EYE, NAMES, HUE, pick, tall, onFlip };
+  return { ...FK, box, hand, bold, kana, tate, scene, NAMES, HUE, pick, tall, onFlip };
 })();

@@ -3,8 +3,10 @@
    Dữ liệu js/data/roots.js (sinh bằng tools/vuon/build.js). Từ đã học thì nở hoa, đang học thì hé, chưa học là nụ.
    ========================================================= */
 const Garden = {
+  /* tiến độ của trang con (Trường Gấu Trúc, Quán trà): lấy bản mới hơn giữa localStorage và kho chung */
+  saved(key, id) { let a = null; try { a = JSON.parse(localStorage.getItem(key)); } catch (_) { } const b = Store.find('acad', id)?.s; return !a ? b : !b || (a.at || 0) >= (b.at || 0) ? a : b; },
   async known() {
-    const M = new Map(), put = (w, v) => w && M.set(w, Math.max(M.get(w) || 0, v)), S = (k, id) => Izakaya.state(k, id), C = Object.fromEntries(Store.list('courses').map(c => [c.id, (c.lang || '').slice(0, 2)]));
+    const M = new Map(), put = (w, v) => w && M.set(w, Math.max(M.get(w) || 0, v)), S = (k, id) => this.saved(k, id), C = Object.fromEntries(Store.list('courses').map(c => [c.id, (c.lang || '').slice(0, 2)]));
     Store.list('cards').forEach(k => { if (k.seen && /zh|ja/.test(C[k.courseId])) put(C[k.courseId] + k.word, (k.interval || 0) >= 7 ? 2 : 1); });
     Object.entries(S('panda-hsk-v1', 'PANDA')?.srs || {}).forEach(([w, v]) => put('zh' + w, v.i >= 7 ? 2 : 1));
     const H = Object.entries(S('nyanko-chaya-v1', 'CHAYA')?.w || {}).filter(([k]) => /^mnr?-/.test(k));

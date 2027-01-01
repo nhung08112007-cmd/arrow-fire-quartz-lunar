@@ -299,11 +299,9 @@ React + Tailwind, có bước dựng: **sửa trong `tools/witness/src/`, không
 - Trong kịch bản, `[từ]` hoặc `[chữ hiện|id]` là từ gạch chân, `*…*` là lời dẫn in nghiêng.
 - Lưu ở localStorage `witness-<mã vụ>`; ảnh bản đồ riêng của người chơi ở IndexedDB cùng tên.
 
-## Phố Tchi (31/12/2026)
-Bảy chỗ mới, lối vào là dãy phố dưới chân nhà ở Sảnh (`js/town.js`). Kiểu dáng chung ở `css/town.css`, đồ vẽ chung ở `js/town-kit.js` (`TK`, mở rộng từ `FK`; mỗi cảnh có bản ngang và bản dọc, `TK.tall()` ≤ 720px).
-- **Quán Tỉnh Rượu** `#/quan`, `js/izakaya.js`: chữ hay quên từ thẻ trong lớp, Trường Gấu Trúc, Quán trà. Chấm ở đây ghi thẳng vào lịch ôn của nơi đó.
-- **Thẻ văn nhân** `#/van-nhan`, `js/authors.js`: thêm tác giả vào `WHO`, nhà vào `H`. Người còn sống không vẽ chân dung. Sao: đã mở sách, đọc xong, có câu trích.
-- **Ga tàu đọc sách** `#/tau`, `js/train.js`: tuyến theo tên sách (`ROUTE`) hoặc vùng đất (`ZONE`), chặng ở `P`. Đọc xong thì có dấu ga, hiện cả trong Sổ tem.
+## Phố Tchi (31/12/2026, sửa 01/01/2027)
+Người dùng thấy Quán Tỉnh Rượu, Thẻ văn nhân, Ga tàu đọc sách vô dụng nên đã gỡ; đừng dựng lại. Đường dẫn cũ (`#/quan`, `#/van-nhan`, `#/tau`) chuyển về Ngoại ngữ, Sách.
+Lối vào là dãy phố dưới chân nhà ở Sảnh (`js/town.js`). Kiểu dáng chung ở `css/town.css`, đồ vẽ chung ở `js/town-kit.js` (`TK`, mở rộng từ `FK`; mỗi cảnh có bản ngang và bản dọc, `TK.tall()` ≤ 720px).
 - **Lễ khai trương** `js/gala.js`: mở khi mọi bài của một khoá hay giáo trình đều xong; ghi `acad` với `kind: 'gala'`, xem lại trong Sổ tem.
 - **Báo Tchi Chủ nhật** `#/bao`, `js/gazette.js`: không lưu bài báo, mỗi lần mở tính lại từ dữ liệu. `#/bao/nam-<năm>` là tập san năm.
 - **Vườn chữ chung gốc** `#/vuon`, `js/garden.js`: dữ liệu `js/data/roots.js` sinh bằng `node tools/vuon/build.js`.
