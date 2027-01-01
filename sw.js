@@ -3,7 +3,7 @@
    - Font Google, thư viện CDN, dữ liệu nét chữ: dùng bản đã lưu, cập nhật ngầm.
    - Không bao giờ lưu các yêu cầu tới AI hay GitHub (dữ liệu riêng tư). */
 const CACHE = 'chutchi-v2';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png?v=2'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png?v=3'];
 const STATIC_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 
 self.addEventListener('install', e => {
