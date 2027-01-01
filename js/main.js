@@ -60,6 +60,13 @@ const ShelfGift = {
       ['451-do-f', '451 độ F', 'Ray Bradbury', 'bac-my', 'Mỹ', 'Phản địa đàng', 1953, 229, /^451\b|fahrenheit 451/i],
       ['cua-chuot-va-nguoi', 'Của chuột và người', 'John Steinbeck', 'bac-my', 'Mỹ', 'Tiểu thuyết ngắn', 1937, 149, /chuột và người|mice and men/i],
       ['trai-tim-cho', 'Trái tim chó', 'Mikhail Bulgakov', 'dong-au', 'Nga', 'Tiểu thuyết trào phúng', 1925, 205, /^trái tim chó|heart of a dog/i],
+      ['animal-farm', 'Trại súc vật (Animal Farm)', 'George Orwell', 'tay-au', 'Anh', 'Ngụ ngôn chính trị', 1945, '', /trại súc vật|animal farm|chuyện ở nông trại/i],
+      ['frankenstein', 'Frankenstein', 'Mary Shelley', 'tay-au', 'Anh', 'Truyện Gothic', 1818, '', /^frankenstein(?! (ở|in)\b)/i],
+      ['hoa-than', 'Hóa thân', 'Franz Kafka', 'dong-au', 'Séc', 'Truyện vừa', 1915, 128, /^(hóa|hoá) thân|metamorphosis/i],
+      ['cua-hang-tien-loi', 'Cô nàng cửa hàng tiện ích', 'Murata Sayaka', 'dong-a', 'Nhật Bản', 'Tiểu thuyết', 2016, '', /cô nàng cửa hàng|convenience store woman|^cửa hàng tiện (ích|lợi)$/i],
+      ['ban-mang', 'Bán mạng (Life for Sale)', 'Mishima Yukio', 'dong-a', 'Nhật Bản', 'Tiểu thuyết', 1968, '', /^bán mạng|life for sale/i],
+      ['mat-na', 'Lời tự thú của chiếc mặt nạ', 'Mishima Yukio', 'dong-a', 'Nhật Bản', 'Tiểu thuyết', 1949, 250, /tự thú của (một )?chiếc mặt nạ|confessions? of a? ?mask/i],
+      ['cua-hieu-tu-sat', 'Cửa hiệu tự sát', 'Jean Teulé', 'tay-au', 'Pháp', 'Hài đen', 2007, 200, /cửa hiệu tự sát|suicide shop/i],
     ].map(([k, title, author, region, country, genre, year, pages, key]) => ({ id: 'gift' + k.replace(/-/g, ''), title, author, region, country, genre, year, pages, isbn: '', cover: `img/bia/${k}.jpg`, key, status: 'done', page: +pages || 0, old: 1 })),
   ],
   run() {
