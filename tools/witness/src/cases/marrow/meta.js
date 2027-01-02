@@ -1,0 +1,2 @@
+/* What the case room may show before the case is opened. No spoilers here. */
+export default { id: 'marrow', setting: 'village', series: 'Best in Show', no: '01', title: 'The Vanishing Marrow', date: 'August 1932', level: 'B2–C2', words: 26, exhibits: 8, blurb: 'It is the day of the Little Wickering Flower Show. The heaviest marrow in Wiltshire has disappeared from a tent with one door, and it did not walk.' };
