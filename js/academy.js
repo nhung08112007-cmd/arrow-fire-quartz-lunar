@@ -237,6 +237,7 @@ const Academy = {
     $('#acDone') && ($('#acDone').onclick = () => {
       r.done = Date.now(); const n = this.addConcepts(cid, l); this.save(); Activity.add('acad');
       toast(`🎓 Xong bài “${l.title}”${n ? ` · ${n} khái niệm vào lịch ôn` : ''}`, 'ok', 4000); Sfx.jingle && Sfx.jingle(); go(LAST);
+      if (!Gala.has('ac-' + cid) && Gala.courseDone(c, cid)) Gala.open({ key: 'ac-' + cid, title: c.title, sub: `Học viện, ${this.lessons(c).filter(x => x.concepts).length} bài` });
     });
     const body = $('#acBody', view);
     this['step_' + steps[S][0]](body, c, l, r, cid);
@@ -601,7 +602,9 @@ QUY TẮC:
     el.innerHTML = `${q0 ? `<div class="ac-then"><small>Lúc đầu bạn đã viết</small><p>${esc(q0)}</p></div>` : ''}
       ${l.exam ? this.examHTML(l) : ''}
       <h3>1 · Tự giảng lại (kỹ thuật Feynman)</h3><p class="muted">${esc(l.feynman || 'Giải thích lại bài này cho một người chưa biết gì, bằng lời đơn giản.')}</p>
-      ${this.ta(r, 'feyn', 'Không dùng thuật ngữ nào mà bạn chưa giải thích…', 5)}
+      <div id="acClass"></div>
+      ${this.ta(r, 'feyn', 'Không dùng thuật ngữ nào mà bạn chưa giải thích…', 7)}
+      <div class="row"><button class="btn pri big" id="acTeach">Giảng cho lớp nghe</button></div>
       <h3>2 · ${l.kind === 'thi' ? 'Bài tự luận (luyện thi)' : this.isL(l) ? 'Bài dịch / bài phân tích' : 'Bài viết ngắn'}</h3><p class="muted">${esc(l.essay || 'Bạn nghĩ gì về câu hỏi lớn của bài? Nêu một phản bác và trả lời nó.')}</p>
       ${this.ta(r, 'essay', 'Mở bài nêu lập trường → lý lẽ & ví dụ → phản bác → trả lời → kết…', 8)}
       <div class="row"><span class="muted sm" id="acWc"></span><span class="grow"></span><button class="btn" id="acPost">📝 Lưu sang Phòng Viết</button><button class="btn pri" id="acFeynAI">✦ AI đánh giá mức hiểu</button></div>
@@ -610,6 +613,7 @@ QUY TẮC:
       ].map((t, i) => `<li><label><input type="checkbox" data-c="${i}" ${(r.chk || []).includes(i) ? 'checked' : ''}> ${esc(t)}</label></li>`).join('')}</ul></details>
       <div id="acFeynFb">${r.feynFb ? this.feynHTML(r.feynFb) : ''}</div>
       ${l.read?.length ? `<h3>📚 Đọc thêm</h3><ul class="ac-read">${l.read.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`;
+    const teach = Classroom.mount($('#acClass', el), l, r, () => $('[data-n="feyn"]', el).value, () => this.save()); $('#acTeach', el).onclick = e => teach(e.currentTarget);
     const wc = () => { $('#acWc', el).textContent = `${wordCount($('[data-n="essay"]', el).value)} chữ`; };
     wc(); $('[data-n="essay"]', el).addEventListener('input', wc);
     $$('.ac-chk input', el).forEach(x => x.onchange = () => { r.chk = $$('.ac-chk input', el).filter(i => i.checked).map(i => +i.dataset.c); this.save(); });

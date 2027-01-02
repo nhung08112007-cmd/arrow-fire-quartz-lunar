@@ -298,3 +298,18 @@ React + Tailwind, có bước dựng: **sửa trong `tools/witness/src/`, không
 - **Thêm vụ:** chép thư mục `codicil` rồi viết lại, thêm vào `CASES` ở `src/cases/index.js` (bối cảnh mới thì thêm một dòng `SETTINGS`), thêm `[mã, số từ]` vào `CASES` trong `witness()` của `js/games.js`, dựng lại và chạy `covers.mjs`.
 - Trong kịch bản, `[từ]` hoặc `[chữ hiện|id]` là từ gạch chân, `*…*` là lời dẫn in nghiêng.
 - Lưu ở localStorage `witness-<mã vụ>`; ảnh bản đồ riêng của người chơi ở IndexedDB cùng tên.
+
+## Phố Tchi (31/12/2026, sửa 01/01/2027)
+Người dùng thấy Quán Tỉnh Rượu, Thẻ văn nhân, Ga tàu đọc sách vô dụng nên đã gỡ; đừng dựng lại. Đường dẫn cũ (`#/quan`, `#/van-nhan`, `#/tau`) chuyển về Ngoại ngữ, Sách.
+Lối vào là dãy phố dưới chân nhà ở Sảnh (`js/town.js`). Kiểu dáng chung ở `css/town.css`, đồ vẽ chung ở `js/town-kit.js` (`TK`, mở rộng từ `FK`; mỗi cảnh có bản ngang và bản dọc, `TK.tall()` ≤ 720px).
+- **Lễ khai trương** `js/gala.js`: mở khi mọi bài của một khoá hay giáo trình đều xong; ghi `acad` với `kind: 'gala'`, xem lại trong Sổ tem.
+- **Báo Tchi Chủ nhật** `#/bao`, `js/gazette.js`: không lưu bài báo, mỗi lần mở tính lại từ dữ liệu. `#/bao/nam-<năm>` là tập san năm.
+- **Vườn chữ chung gốc** `#/vuon`, `js/garden.js`: dữ liệu `js/data/roots.js` sinh bằng `node tools/vuon/build.js`.
+- **Lớp học ngược** `js/classroom.js`: nằm trong bước "Tự giảng lại" của Học viện. Không có AI thì tự phản ứng theo bài viết, có AI thì hỏi theo nội dung. Lưu ở `r.cls`.
+
+## Nhà thú cưng, Bàn viết, Tủ hồ sơ (31/12/2026)
+- `js/pet-home.js` (PetHome): trang `/thu-cung`. Số nắm cơm = no bụng, số hoa nở = vui, số sách = hiểu biết, dưới là đường lớn lên. `Pet.page` trong extras.js chỉ gọi sang.
+- `js/nook.js`: `Desk` (tranh bàn viết, máy đánh chữ, bìa sổ chủ đề) và `Vault` (tủ tám ngăn, ngăn mở kéo ra). Chức năng vẫn ở write.js, archive.js. CSS chung: `css/nook.css`.
+- Mỗi cảnh có bản ngang và bản dọc (≤720px, `TK.tall()`); nhãn là HTML đặt theo %, đổi toạ độ trong tranh thì đổi cả CSS.
+- Trình soạn thảo: `ed.tools` được chuyển lên trên `.wed-main`; kiểu giấy, khổ, phóng to, bản cũ, xuất nằm trong menu "Trang giấy"; màn ≤900px luôn mở với sổ tay đã cất.
+- `town-kit.js` nay nạp trước `write.js`.

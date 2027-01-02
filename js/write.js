@@ -84,47 +84,53 @@ const Write = {
   list(view, cat = '') {
     const S = Store.settings(); S.writeView = S.writeView || 'grid';
     let q = '', sort = 'updated';
-    view.innerHTML = `
-    ${Heads.html({ id: 'write', title: 'Bàn viết của tôi', text: 'Chọn một chủ đề, một kiểu giấy, rồi viết thật thoả thích.', acts: '<button class="btn pri big" id="newPost">✎ Viết bài mới</button>' })}
+    const tall = TK.tall(), posts = Store.list('posts'), num = id => posts.filter(p => p.cat === id).length;
+    const last = [...posts].sort((a, b) => (b.updated || 0) - (a.updated || 0)), wip = last.find(p => p.status !== 'done') || last[0];
+    const SOFT = { 'van-hoc': '#ff9fc8', 'triet-hoc': '#c4b0ff', 'am-nhac': '#8fd3ff', 'hoi-hoa': '#ffd95a', 'lich-su': '#ffa86b', 'van-hoa': '#a5dd92', 'ngon-ngu': '#7fd6c8' };
+    view.innerHTML = `<div class="bv">
+    <section class="bv-stage ${tall ? 'tall' : ''}">${Desk.scene(tall)}
+      <div class="bv-t"><h1>Bàn viết của tôi</h1><p>${posts.length ? `${posts.length} bài, tổng cộng ${posts.reduce((s, p) => s + (p.words || 0), 0).toLocaleString('vi')} chữ.` : 'Giấy đã lắp sẵn, chỉ chờ câu đầu tiên.'}</p><button class="btn pri big" id="newPost">Viết bài mới</button></div>
+      ${wip ? `<a class="bv-sheet" href="#/viet/sua/${wip.id}"><small>${wip.status === 'done' ? 'Bài mới nhất' : 'Đang viết dở'}</small><b>${esc(wip.title || 'Không tiêu đề')}</b><span>${esc(stripHtml(wip.content).slice(0, 170))}</span></a>` : '<div class="bv-sheet"><b>Trang trắng</b><span>Ngày xửa ngày xưa…</span></div>'}
+    </section>
+    <nav class="bv-nooks" id="catRow" aria-label="Chủ đề">
+      <button class="bv-nb ${!cat ? 'on' : ''}" data-c="">${Desk.book('#fff0b8', 'mascot')}<span><i>Tất cả</i><small>${posts.length} bài</small></span></button>
+      ${CATS.map(c => `<button class="bv-nb ${cat === c.id ? 'on' : ''}" data-c="${c.id}">${Desk.book(SOFT[c.id], c.c)}<span><i>${c.name}</i><small>${num(c.id)} bài</small></span></button>`).join('')}
+    </nav>
     <div class="page write-page">
-      <div class="cat-row" id="catRow">
-        <button class="cat ${!cat ? 'on' : ''}" data-c="">Tất cả <b>${Store.list('posts').length}</b></button>
-        ${CATS.map(c => `<button class="cat ${cat === c.id ? 'on' : ''}" data-c="${c.id}" style="--cc:${c.color}">${Art.creature(c.c, { size: 26 })} ${c.name} <b>${Store.list('posts').filter(p => p.cat === c.id).length}</b></button>`).join('')}
+      <div class="bv-bar">
+        <input class="inp" id="pq" placeholder="Tìm theo tiêu đề, nội dung, thẻ" aria-label="Tìm bài">
+        <div class="seg" id="pstatus">${[['', 'Tất cả'], ['draft', 'Bản nháp'], ['done', 'Đã xong']].map((v, i) => `<button data-s="${v[0]}" class="${i ? '' : 'on'}">${v[1]}</button>`).join('')}</div>
+        <select class="inp sel" id="psort" aria-label="Sắp xếp"><option value="updated">Mới sửa</option><option value="created">Mới tạo</option><option value="title">A → Z</option><option value="words">Dài nhất</option></select>
+        <select class="inp sel" id="pview" aria-label="Cách xếp giấy">${[['grid', 'Bày đều'], ['mag', 'So le'], ['list', 'Xếp chồng']].map(v => `<option value="${v[0]}" ${S.writeView === v[0] ? 'selected' : ''}>${v[1]}</option>`).join('')}</select>
       </div>
-      <div class="filter-row">
-        <input class="inp" id="pq" placeholder="Tìm theo tiêu đề, nội dung, thẻ…">
-        <select class="inp sel" id="psort"><option value="updated">Mới sửa</option><option value="created">Mới tạo</option><option value="title">A → Z</option><option value="words">Dài nhất</option></select>
-        <select class="inp sel" id="pstatus"><option value="">Mọi trạng thái</option><option value="draft">Nháp</option><option value="done">Hoàn thành</option></select>
-        <div class="seg" id="pview">${[['grid', 'Bày ra'], ['mag', 'So le'], ['list', 'Xếp chồng']].map(v => `<button data-v="${v[0]}" class="${S.writeView === v[0] ? 'on' : ''}">${v[1]}</button>`).join('')}</div>
-      </div>
-      <div class="desk"><div id="plist"></div><span class="desk-pic">${Envelope.desk()}</span></div>
-    </div>`;
+      <div id="plist"></div>
+    </div></div>`;
+    let st = '';
     const draw = () => {
-      const st = $('#pstatus').value;
       let ps = Store.list('posts').filter(p => (!cat || p.cat === cat) && (!st || (p.status || 'draft') === st) && (!q || (p.title + ' ' + (p.tags || []).join(' ') + ' ' + stripHtml(p.content)).toLowerCase().includes(q)));
       ps.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (sort === 'title' ? (a.title || '').localeCompare(b.title || '') : (b[sort] || 0) - (a[sort] || 0)));
       $('#plist').className = 'posts v-' + S.writeView;
       $('#plist').innerHTML = ps.length ? ps.map(p => {
         const c = catOf(p.cat), LEN = p.cover ? 130 : 260, ex = stripHtml(p.content).slice(0, LEN);
-        return `<article class="post-card paper-${p.paper || 'plain'} ${p.pinned ? 'pinned' : ''}" style="--cc:${c.color};--rot:${((hashStr(p.id) % 7) - 3) * .35}deg">
-          <span class="pc-tape">${c.name}</span>
+        return `<article class="post-card paper-${p.paper || 'plain'}" style="--cc:${c.color}">
+          <div class="pc-head"><span>${c.name}</span>${p.pinned ? '<span>Đã ghim</span>' : ''}</div>
           ${p.cover ? `<div class="pc-cover" style="background-image:url('${esc(p.cover)}')"></div>` : ''}
           <div class="pc-body">
             <h3><a href="#/doc/bai/${p.id}">${esc(p.title || 'Không tiêu đề')}</a></h3>
             ${p.subtitle ? `<p class="pc-sub">${esc(p.subtitle)}</p>` : ''}
             <p class="pc-ex">${esc(ex)}${ex.length >= LEN ? '…' : ''}</p>
             ${(p.tags || []).length ? `<div class="pc-tags">${p.tags.map(t => `<span>#${esc(t)}</span>`).join(' ')}</div>` : ''}
-            <div class="pc-foot"><span>${(p.words || 0).toLocaleString('vi')} chữ · ${fmtDate(p.updated)}${p.notes?.length ? ` · ${p.notes.length} ghi chú` : ''}${p.progress ? ` · đọc ${p.progress}%` : ''}</span><span class="pc-st ${p.status === 'done' ? 'done' : ''}">${p.status === 'done' ? 'Hoàn thành' : 'Nháp'}</span></div>
-            <div class="pc-act"><a class="btn sm" href="#/doc/bai/${p.id}">Đọc</a><a class="btn sm" href="#/viet/sua/${p.id}">Sửa</a><button class="btn sm" data-more="${p.id}" aria-label="Thêm thao tác">⋯</button></div>
+            <div class="pc-foot"><span>${(p.words || 0).toLocaleString('vi')} chữ · ${fmtDate(p.updated)}${p.notes?.length ? ` · ${p.notes.length} ghi chú` : ''}${p.progress ? ` · đọc ${p.progress}%` : ''}</span><span class="pc-st ${p.status === 'done' ? 'done' : ''}">${p.status === 'done' ? 'Đã xong' : 'Nháp'}</span></div>
+            <div class="pc-act"><a class="btn sm" href="#/viet/sua/${p.id}">Viết tiếp</a><a class="btn sm" href="#/doc/bai/${p.id}">Đọc</a><button class="btn sm" data-more="${p.id}" aria-label="Thêm thao tác">⋯</button></div>
           </div></article>`;
       }).join('') : `<div class="empty big">${Art.creature('pencil', { size: 110, mood: 'sleep' })}<p>Chưa có bài nào ở đây. Bút chì đang ngủ gật…</p></div>`;
     };
     draw();
     $('#pq').oninput = debounce(e => { q = e.target.value.toLowerCase(); draw(); }, 200);
     $('#psort').onchange = e => { sort = e.target.value; draw(); };
-    $('#pstatus').onchange = draw;
-    $$('#pview button').forEach(b => b.onclick = () => { S.writeView = b.dataset.v; Store.save('settings'); $$('#pview button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
-    $$('#catRow .cat').forEach(b => b.onclick = () => Router.go('/viet' + (b.dataset.c ? '/c/' + b.dataset.c : '')));
+    $$('#pstatus button').forEach(b => b.onclick = () => { st = b.dataset.s; $$('#pstatus button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+    $('#pview').onchange = e => { S.writeView = e.target.value; Store.save('settings'); draw(); };
+    $$('#catRow .bv-nb').forEach(b => b.onclick = () => Router.go('/viet' + (b.dataset.c ? '/c/' + b.dataset.c : '')));
     $('#newPost').onclick = () => Write.newDialog(cat);
     $('#plist').addEventListener('click', e => {
       const id = e.target.dataset.more; if (!id) return;
@@ -147,6 +153,7 @@ const Write = {
         })
       });
     });
+    return TK.onFlip(() => { if ($('.bv', view)) Write.list(view, cat); });
   },
 
   newDialog(cat = '') {
@@ -177,49 +184,60 @@ const Write = {
     const p = Store.find('posts', id);
     if (!p) return Router.go('/viet');
     const S = Store.settings(); S.ed = S.ed || { zoom: 100, width: 820, side: true };
+    const narrow = innerWidth <= 900; let side = narrow ? false : S.ed.side;   // màn hẹp: sổ tay phủ lên bài nên luôn mở trang với sổ đã cất
     view.classList.add('full');
     view.innerHTML = `
-    <div class="wed ${S.ed.side ? '' : 'noside'}" id="wed">
+    <div class="wed ${side ? '' : 'noside'}" id="wed">
       <div class="wed-bar">
         <a class="rbtn" href="#/viet">‹ Bàn viết</a>
-        <span class="wed-saved" id="saved">Đã lưu ✓</span>
-        <span class="wed-wc" id="wc"></span>
+        <div class="wed-info"><span class="wed-saved" id="saved">Đã lưu</span><span class="wed-wc" id="wc"></span></div>
         <span class="grow"></span>
-        <label class="rlbl">Giấy <select class="rsel" id="paperSel">${PAPERS.map(x => `<option value="${x[0]}" ${p.paper === x[0] ? 'selected' : ''}>${x[1]}</option>`).join('')}</select></label>
-        <label class="rlbl">Khổ <select class="rsel" id="widthSel">${[[640, 'Hẹp'], [820, 'Vừa'], [1040, 'Rộng'], [1320, 'Rất rộng'], [0, 'Tràn màn hình']].map(w => `<option value="${w[0]}" ${S.ed.width == w[0] ? 'selected' : ''}>${w[1]}</option>`).join('')}</select></label>
-        <label class="rlbl">Thu phóng <input type="range" min="60" max="200" step="10" value="${S.ed.zoom}" id="zoomR"><b id="zoomV">${S.ed.zoom}%</b></label>
-        <button class="rbtn" id="typeW" title="Cuộn giữ dòng đang gõ ở giữa">⌨ Máy chữ</button>
-        <button class="rbtn" id="focusB" title="Làm mờ mọi đoạn trừ đoạn đang viết">◎ Tập trung</button>
-        <button class="rbtn" id="histB" title="Lịch sử phiên bản">🕓 Lịch sử</button>
-        <button class="rbtn" id="expB" title="Xuất bài">⇩ Xuất</button>
-        <button class="rbtn" id="fsB" title="Toàn màn hình">⛶</button>
-        <button class="rbtn" id="sideB" title="Bảng thông tin">◧</button>
-        <a class="rbtn hot" href="#/doc/bai/${p.id}">👁 Đọc</a>
+        <details class="wed-set" id="wset"><summary class="rbtn">Trang giấy</summary><div class="wed-pop">
+          <label class="rlbl">Kiểu giấy <select class="rsel" id="paperSel">${PAPERS.map(x => `<option value="${x[0]}" ${p.paper === x[0] ? 'selected' : ''}>${x[1].replace(/^\S+ /, '')}</option>`).join('')}</select></label>
+          <label class="rlbl">Khổ giấy <select class="rsel" id="widthSel">${[[640, 'Hẹp'], [820, 'Vừa'], [1040, 'Rộng'], [1320, 'Rất rộng'], [0, 'Tràn màn hình']].map(w => `<option value="${w[0]}" ${S.ed.width == w[0] ? 'selected' : ''}>${w[1]}</option>`).join('')}</select></label>
+          <label class="rlbl">Phóng to <input type="range" min="60" max="200" step="10" value="${S.ed.zoom}" id="zoomR"><b id="zoomV">${S.ed.zoom}%</b></label>
+          <button class="rbtn" id="typeW" title="Cuộn giữ dòng đang gõ ở giữa">Kiểu máy chữ</button>
+          <button class="rbtn" id="focusB" title="Làm mờ mọi đoạn trừ đoạn đang viết">Tập trung một đoạn</button>
+          <button class="rbtn" id="histB" title="Lịch sử phiên bản">Các bản cũ</button>
+          <button class="rbtn" id="expB" title="Xuất bài">Xuất bài ra tệp</button>
+        </div></details>
+        <button class="rbtn opt" id="fsB" title="Toàn màn hình">Toàn màn</button>
+        <button class="rbtn" id="sideB" title="Mở hoặc cất sổ tay của bài">Sổ tay</button>
+        <a class="rbtn hot" href="#/doc/bai/${p.id}">Đọc</a>
       </div>
       <div class="wed-main">
         <div class="wed-scroll" id="wscroll">
           <div class="wed-paper paper-${p.paper || 'plain'}" id="wpaper">
             <div class="wed-cover" id="wcover" ${p.cover ? `style="background-image:url('${esc(p.cover)}')"` : 'hidden'}></div>
-            <div class="wed-cat" style="--cc:${catOf(p.cat).color}">${catOf(p.cat).icon} ${catOf(p.cat).name}</div>
+            <div class="wed-cat" style="--cc:${catOf(p.cat).color}">${catOf(p.cat).name}</div>
             <textarea class="wed-title" id="wtitle" rows="1" placeholder="Tiêu đề bài viết…">${esc(p.title)}</textarea>
             <input class="wed-sub" id="wsub" placeholder="Phụ đề / sapo (không bắt buộc)" value="${esc(p.subtitle || '')}">
             <div id="edHost"></div>
           </div>
         </div>
         <aside class="wed-side">
+          <button class="btn sm side-x" id="sideX">Cất sổ tay</button>
+          <details open><summary>Bài này</summary>
           <div class="side-sec"><div class="lbl">Chủ đề</div>
             <div class="mini-cats">${[{ id: '', name: 'Tự do', c: 'mascot' }, ...CATS].map(c => `<button class="${p.cat === c.id ? 'on' : ''}" data-c="${c.id}" title="${c.name}">${Art.creature(c.c, { size: 28 })}<small>${c.name}</small></button>`).join('')}</div></div>
-          <div class="side-sec"><div class="lbl">Thẻ</div><input class="inp sm" id="wtags" value="${esc((p.tags || []).join(', '))}" placeholder="cách nhau bởi dấu phẩy"><button class="btn sm" id="aiTags">✦ Gợi ý thẻ</button></div>
-          <div class="side-sec"><div class="lbl">Ảnh bìa</div><div class="row"><button class="btn sm" id="coverF">📁 Tải ảnh</button><button class="btn sm" id="coverU">🔗 URL</button><button class="btn sm" id="coverX">✕</button></div></div>
           <div class="side-sec"><div class="lbl">Trạng thái</div><div class="seg" id="wst"><button data-s="draft" class="${p.status !== 'done' ? 'on' : ''}">Nháp</button><button data-s="done" class="${p.status === 'done' ? 'on' : ''}">Hoàn thành</button></div></div>
-          <div class="side-sec"><div class="lbl">Bí ý tưởng?</div><button class="btn sm wide" id="promptB">💡 Gợi ý một đề bài</button><div id="promptOut" class="prompt-out"></div></div>
-          <div class="side-sec"><div class="lbl">Liên kết</div><div id="wlinks" class="outline"></div><p class="muted sm">Gõ <code>[[</code> để liên kết tới bài, tài liệu hay sách khác. Ctrl + bấm để mở.</p></div>
+          <div class="side-sec"><div class="lbl">Thẻ</div><input class="inp sm" id="wtags" value="${esc((p.tags || []).join(', '))}" placeholder="cách nhau bởi dấu phẩy"><button class="btn sm" id="aiTags">✦ Gợi ý thẻ</button></div>
+          <div class="side-sec"><div class="lbl">Ảnh bìa</div><div class="row"><button class="btn sm" id="coverF">Tải ảnh</button><button class="btn sm" id="coverU">Dán link</button><button class="btn sm" id="coverX">✕</button></div></div>
+          <div class="side-sec"><div class="lbl">Mục tiêu chữ</div><input class="inp sm" type="number" id="wgoal" value="${p.goal || 1000}"><div class="goal"><i id="goalBar"></i></div></div>
+          </details>
+          <details open><summary>Dàn ý</summary>
+          <div class="side-sec"><div class="outline" id="woutline"></div></div>
+          </details>
+          <details><summary>Gợi ý và trợ lý AI</summary>
+          <div class="side-sec"><div class="lbl">Bí ý tưởng?</div><button class="btn sm wide" id="promptB">Rút một đề bài</button><div id="promptOut" class="prompt-out"></div></div>
           <div class="side-sec"><div class="lbl">Trợ lý AI</div>
             <button class="btn sm wide" id="aiTitle">✦ Gợi ý 5 tiêu đề</button>
             <button class="btn sm wide" id="aiSum">✦ Viết sapo</button>
             <button class="btn sm wide" id="aiReview">✦ Nhận xét cả bài</button></div>
-          <div class="side-sec"><div class="lbl">Mục tiêu chữ</div><input class="inp sm" type="number" id="wgoal" value="${p.goal || 1000}"><div class="goal"><i id="goalBar"></i></div></div>
-          <div class="side-sec"><div class="lbl">Dàn ý (tự động)</div><div class="outline" id="woutline"></div></div>
+          </details>
+          <details><summary>Liên kết</summary>
+          <div class="side-sec"><div id="wlinks" class="outline"></div><p class="muted sm">Gõ <code>[[</code> để liên kết tới bài, tài liệu hay sách khác. Ctrl + bấm để mở.</p></div>
+          </details>
           <div class="side-sec mascot-tip">${Art.creature(catOf(p.cat).c, { size: 54, mood: 'joy' })}<p id="tip">Gõ <code>/</code> để chèn khối ngay tại chỗ, <code>[[</code> để liên kết bài khác. Bôi đen chữ rồi bấm <b>✦ AI</b> để trau chuốt.</p></div>
         </aside>
       </div>
@@ -229,7 +247,7 @@ const Write = {
       paper.style.maxWidth = S.ed.width ? S.ed.width + 'px' : 'none';
       paper.style.zoom = S.ed.zoom / 100;
       $('#zoomV').textContent = S.ed.zoom + '%';
-      $('#wed').classList.toggle('noside', !S.ed.side);
+      $('#wed').classList.toggle('noside', !side);
       Store.save('settings');
     };
     applyEd();
@@ -241,13 +259,13 @@ const Write = {
       if (p.words > lastWords) Activity.add('write', Math.min(50, p.words - lastWords)), lastWords = p.words;
       Store.upsert('posts', p);
       Versions.snap(p);
-      $('#saved').textContent = 'Đã lưu ✓ ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      $('#saved').textContent = 'Đã lưu ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
       stats();
     };
     const stats = () => {
       const t = ed.text(); const w = wordCount(t);
       const todayW = Math.round((Store.get('log', {})[today()] || {}).write || 0);
-      $('#wc').textContent = `${w.toLocaleString('vi')} chữ · ~${Math.max(1, Math.round(w / 220))} phút đọc · hôm nay +${todayW.toLocaleString('vi')} chữ`;
+      $('#wc').textContent = `${w.toLocaleString('vi')} chữ · ~${Math.max(1, Math.round(w / 220))} phút đọc · hôm nay ${todayW.toLocaleString('vi')} chữ`;
       const links = $$('a.wiki', ed.el);
       $('#wlinks').innerHTML = links.length ? links.map(a => `<a href="${a.getAttribute('href')}">↗ ${esc(a.textContent)}</a>`).join('') : '<span class="muted">Chưa có liên kết.</span>';
       const g = +$('#wgoal').value || 1000; $('#goalBar').style.width = Math.min(100, w / g * 100) + '%';
@@ -259,6 +277,8 @@ const Write = {
       onChange: () => { $('#saved').textContent = 'Đang lưu…'; saveNow(); },
       context: () => `Chủ đề: ${catOf(p.cat).name}. Tiêu đề: ${$('#wtitle').value}`
     });
+    $('.wed-main').before(ed.tools);   // thanh công cụ nằm ngang trên bàn, không chen vào tờ giấy
+    document.addEventListener('click', function shut(e) { const d = $('#wset'); if (!d) return document.removeEventListener('click', shut); if (!d.contains(e.target)) d.open = false; });
     stats();
     $('#woutline').onclick = e => { const i = e.target.dataset.i; if (i !== undefined) $$('h1,h2,h3,h4', ed.el)[+i].scrollIntoView({ behavior: 'smooth', block: 'center' }); };
     const fitT = () => { const t = $('#wtitle'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; fitT(); setTimeout(fitT, 300);
@@ -269,7 +289,7 @@ const Write = {
     $('#paperSel').onchange = e => { p.paper = e.target.value; paper.className = 'wed-paper paper-' + p.paper; saveNow(); };
     $('#widthSel').onchange = e => { S.ed.width = +e.target.value; applyEd(); };
     $('#zoomR').oninput = e => { S.ed.zoom = +e.target.value; applyEd(); };
-    $('#sideB').onclick = () => { S.ed.side = !S.ed.side; applyEd(); };
+    $('#sideB').onclick = $('#sideX').onclick = () => { side = !side; if (!narrow) S.ed.side = side; applyEd(); };
     $('#fsB').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('#wed').requestFullscreen?.();
     let typeW = false;
     $('#typeW').onclick = e => { typeW = !typeW; e.target.classList.toggle('on', typeW); toast(typeW ? 'Chế độ máy chữ: dòng đang gõ luôn ở giữa' : 'Tắt chế độ máy chữ'); };
@@ -280,7 +300,7 @@ const Write = {
     });
     $$('.mini-cats button').forEach(b => b.onclick = () => {
       p.cat = b.dataset.c; $$('.mini-cats button').forEach(x => x.classList.toggle('on', x === b));
-      const c = catOf(p.cat); const el = $('.wed-cat'); el.style.setProperty('--cc', c.color); el.innerHTML = `${c.icon} ${c.name}`; saveNow();
+      const c = catOf(p.cat); const el = $('.wed-cat'); el.style.setProperty('--cc', c.color); el.innerHTML = c.name; saveNow();
     });
     $$('#wst button').forEach(b => b.onclick = () => { p.status = b.dataset.s; $$('#wst button').forEach(x => x.classList.toggle('on', x === b)); if (p.status === 'done') { Activity.add('finish', 5); toast('Một bài nữa đã nở! 🐣'); } saveNow(); });
     const setCover = c => { p.cover = c; const el = $('#wcover'); el.hidden = !c; el.style.backgroundImage = c ? `url('${c}')` : ''; saveNow(); };

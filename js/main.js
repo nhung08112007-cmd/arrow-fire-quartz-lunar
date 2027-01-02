@@ -39,12 +39,62 @@ ${Blocks.divider('eggs')}
   }
 };
 
+/* sách đặt sẵn lên kệ theo yêu cầu, mỗi cuốn chỉ thêm một lần; id và ngày cố định để hai máy đồng bộ không sinh bản đôi hay đè bản đã sửa */
+const ShelfGift = {
+  T: Date.UTC(2027, 0, 1),
+  BOOKS: [
+    { id: 'giftbabel', title: 'Babel hay Sự cần thiết của bạo lực', author: 'R. F. Kuang', region: 'bac-my', country: 'Mỹ', genre: 'Tiểu thuyết giả tưởng lịch sử', year: 2022, pages: 636, isbn: '', cover: 'img/bia/babel.jpg', key: /^babel\b/i },
+    { id: 'giftthaptokyo', title: 'Tháp đồng cảm Tokyo', author: 'Kudan Rie', region: 'dong-a', country: 'Nhật Bản', genre: 'Tiểu thuyết', year: 2024, pages: 175, isbn: '9786326240474', cover: 'img/bia/thap-dong-cam-tokyo.jpg', key: /tháp đồng cảm|sympathy tower/i },
+    /* đã đọc từ trước, không rõ ngày xong nên đánh dấu old để không tính vào mục tiêu năm */
+    ...[
+      ['kokoro', 'Kokoro (Nỗi lòng)', 'Natsume Soseki', 'dong-a', 'Nhật Bản', 'Tiểu thuyết', 1914, 256, /^kokoro|^nỗi lòng\b/i],
+      ['botchan', 'Botchan', 'Natsume Soseki', 'dong-a', 'Nhật Bản', 'Tiểu thuyết', 1906, '', /^botchan|cậu ấm ngây thơ/i],
+      ['toi-la-meo', 'Tôi là mèo', 'Natsume Soseki', 'dong-a', 'Nhật Bản', 'Tiểu thuyết', 1905, 500, /^(tôi|ta) là (con )?mèo/i],
+      ['that-lac-coi-nguoi', 'Thất lạc cõi người', 'Dazai Osamu', 'dong-a', 'Nhật Bản', 'Tiểu thuyết', 1948, '', /thất lạc cõi người/i],
+      ['jane-eyre', 'Jane Eyre', 'Charlotte Brontë', 'tay-au', 'Anh', 'Tiểu thuyết', 1847, 800, /jane eyre/i],
+      ['brave-new-world', 'Thế giới mới huy hoàng (Brave New World)', 'Aldous Huxley', 'tay-au', 'Anh', 'Phản địa đàng', 1932, '', /brave new world|thế giới mới (huy hoàng|tươi đẹp)|tân thế giới/i],
+      ['roger-ackroyd', 'Vụ ám sát ông Roger Ackroyd', 'Agatha Christie', 'tay-au', 'Anh', 'Trinh thám', 1926, 360, /roger a/i],
+      ['an-mang-abc', 'Chuỗi án mạng A.B.C', 'Agatha Christie', 'tay-au', 'Anh', 'Trinh thám', 1936, 300, /(án|murders).*a\.?b\.?c\b/i],
+      ['tau-phuong-dong', 'Án mạng trên chuyến tàu tốc hành Phương Đông', 'Agatha Christie', 'tay-au', 'Anh', 'Trinh thám', 1934, 298, /tốc hành phương đông|orient express/i],
+      ['jekyll-hyde', 'Bác sĩ Jekyll và ông Hyde', 'Robert Louis Stevenson', 'tay-au', 'Scotland', 'Truyện Gothic', 1886, 160, /jekyll/i],
+      ['451-do-f', '451 độ F', 'Ray Bradbury', 'bac-my', 'Mỹ', 'Phản địa đàng', 1953, 229, /^451\b|fahrenheit 451/i],
+      ['cua-chuot-va-nguoi', 'Của chuột và người', 'John Steinbeck', 'bac-my', 'Mỹ', 'Tiểu thuyết ngắn', 1937, 149, /chuột và người|mice and men/i],
+      ['trai-tim-cho', 'Trái tim chó', 'Mikhail Bulgakov', 'dong-au', 'Nga', 'Tiểu thuyết trào phúng', 1925, 205, /^trái tim chó|heart of a dog/i],
+      ['animal-farm', 'Trại súc vật (Animal Farm)', 'George Orwell', 'tay-au', 'Anh', 'Ngụ ngôn chính trị', 1945, '', /trại súc vật|animal farm|chuyện ở nông trại/i],
+      ['frankenstein', 'Frankenstein', 'Mary Shelley', 'tay-au', 'Anh', 'Truyện Gothic', 1818, '', /^frankenstein(?! (ở|in)\b)/i],
+      ['hoa-than', 'Hóa thân', 'Franz Kafka', 'dong-au', 'Séc', 'Truyện vừa', 1915, 128, /^(hóa|hoá) thân|metamorphosis/i],
+      ['cua-hang-tien-loi', 'Cô nàng cửa hàng tiện ích', 'Murata Sayaka', 'dong-a', 'Nhật Bản', 'Tiểu thuyết', 2016, '', /cô nàng cửa hàng|convenience store woman|^cửa hàng tiện (ích|lợi)$/i],
+      ['ban-mang', 'Bán mạng (Life for Sale)', 'Mishima Yukio', 'dong-a', 'Nhật Bản', 'Tiểu thuyết', 1968, '', /^bán mạng|life for sale/i],
+      ['mat-na', 'Lời tự thú của chiếc mặt nạ', 'Mishima Yukio', 'dong-a', 'Nhật Bản', 'Tiểu thuyết', 1949, 250, /tự thú của (một )?chiếc mặt nạ|confessions? of a? ?mask/i],
+      ['cua-hieu-tu-sat', 'Cửa hiệu tự sát', 'Jean Teulé', 'tay-au', 'Pháp', 'Hài đen', 2007, 200, /cửa hiệu tự sát|suicide shop/i],
+      ['hua-tam-quan', 'Chuyện Hứa Tam Quan bán máu', 'Dư Hoa', 'dong-a', 'Trung Quốc', 'Tiểu thuyết', 1995, 360, /hứa tam quan/i],
+      ['song', 'Sống', 'Dư Hoa', 'dong-a', 'Trung Quốc', 'Tiểu thuyết', 1993, 256, /^(phải )?sống( - dư hoa)?$/i],
+      ['chim-joong', 'Con chim joong bay từ A đến Z', 'Đỗ Tiến Thụy', 'dong-nam-a', 'Việt Nam', 'Tiểu thuyết', 2017, 316, /chim jo+ng/i],
+      ['mua-o-kiep-sau', 'Mưa ở kiếp sau', 'Đoàn Minh Phượng', 'dong-nam-a', 'Việt Nam', 'Tiểu thuyết', '', '', /mưa ở kiếp sau/i],
+    ].map(([k, title, author, region, country, genre, year, pages, key]) => ({ id: 'gift' + k.replace(/-/g, ''), title, author, region, country, genre, year, pages, isbn: '', cover: `img/bia/${k}.jpg`, key, status: 'done', page: +pages || 0, old: 1 })),
+  ],
+  run() {
+    const S = Store.settings(), had = S.gifts || [], todo = this.BOOKS.filter(b => !had.includes(b.id)); if (!todo.length) return;
+    const shelf = Store.list('books');
+    todo.forEach(({ key, ...b }) => {
+      const same = shelf.find(x => x.id === b.id || key.test((x.title || '').normalize('NFC')));
+      if (same) {
+        const up = {}; if (!same.cover) up.cover = b.cover;
+        if (b.old && same.status !== 'done') Object.assign(up, { status: 'done', old: 1, page: +same.pages || same.page || 0 });
+        if (Object.keys(up).length) Object.assign(same, up, { updated: Date.now() });
+      } else shelf.unshift({ status: 'want', rating: 0, page: 0, ...b, notes: [], content: '', created: this.T, updated: this.T });
+    });
+    S.gifts = [...had, ...todo.map(b => b.id)]; Store.save('books'); Store.save('settings');
+  }
+};
+
 (async function boot() {
   await Store.init();
   const S = Store.settings();
   document.body.dataset.theme = S.theme || 'day';
   document.body.classList.toggle('reduce-fx', !!S.lowFx || matchMedia('(prefers-reduced-motion: reduce)').matches);
   Seed.run();
+  try { ShelfGift.run(); } catch (e) { console.warn(e); }
   try { Packs.migrate(); } catch (e) { }
   try { Minna.migrate(); } catch (e) { }
   try { Academy.migrate(); } catch (e) { console.warn(e); }
@@ -75,6 +125,13 @@ ${Blocks.divider('eggs')}
   Router.on(/^\/ngoai-ngu\/kotoba$/, v => Kotoba.page(v));
   Router.on(/^\/ngoai-ngu\/(\w+)$/, (v, id) => Lang.course(v, id));
   Router.on(/^\/ngoai-ngu\/(\w+)\/([\w-]+)$/, (v, id, t) => Lang.course(v, id, t));
+  Router.on(/^\/bao(?:\/([\w-]+))?$/, (v, k) => { Gazette.paper(v, k || ''); });
+  Router.on(/^\/vuon(?:\/(.+))?$/, (v, k) => { Garden.page(v, k ? decodeURIComponent(k) : ''); });
+  // Quán Tỉnh Rượu, Thẻ văn nhân, Ga tàu đã gỡ: đường dẫn cũ đưa về chỗ gần nhất
+  Router.on(/^\/quan$/, () => Router.go('/ngoai-ngu'));
+  Router.on(/^\/van-nhan$/, () => Router.go('/sach'));
+  Router.on(/^\/tau$/, () => Router.go('/sach'));
+  Router.on(/^\/tau\/(\w+)$/, (v, id) => Router.go('/sach/' + id));
   Router.on(/^\/hoc-vien$/, v => Academy.home(v));
   Router.on(/^\/hoc-vien\/([\w-]+)$/, (v, id) => Academy.course(v, id));
   Router.on(/^\/hoc-vien\/([\w-]+)\/([\w-]+)$/, (v, id, l) => Academy.lesson(v, id, l));
