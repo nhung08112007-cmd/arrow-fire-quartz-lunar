@@ -1,9 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import META from '@case/meta.js';
-import { CLUES, FACTS, MASTER, NUDGES, SUSPECTS, UI } from '@case/case.js';
+import * as K from '@case/case.js';
+const { CLUES, FACTS, MASTER, NUDGES, SUSPECTS, UI } = K;
+/* Hard cases only: proofs to assemble, a table for ruling people out, and the lesson at the end. */
+export const HARD = !!META.hard, DEDUCE = K['DEDUCE'] || [], GRID = K['GRID'], METHOD = K['METHOD'];
 
 const KEY = 'witness-' + META.id;
-export const FRESH = { stage: 'lexicon', arrived: false, learned: {}, pinned: {}, looked: {}, clues: {}, facts: {}, breaks: {}, asked: {}, met: {}, strikes: 0, nudges: 0, wrong: 0, sparkle: true, solved: false, spots: {} };
+export const FRESH = { stage: 'lexicon', arrived: false, learned: {}, pinned: {}, looked: {}, clues: {}, facts: {}, breaks: {}, asked: {}, met: {}, strikes: 0, nudges: 0, wrong: 0, sparkle: true, solved: false, spots: {}, grid: {} };
 const load = () => { try { return { ...FRESH, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return FRESH; } };
 
 const Ctx = createContext(null);
@@ -19,7 +22,7 @@ export function GameProvider({ children }) {
 }
 
 export const count = o => Object.keys(o).length;
-export const readiness = s => ({ clues: count(s.clues), met: SUSPECTS.filter(x => s.met[x.id]).length, ok: count(s.clues) >= 5 && SUSPECTS.every(x => s.met[x.id]) });
+export const readiness = s => ({ clues: count(s.clues), met: SUSPECTS.filter(x => s.met[x.id]).length, proved: DEDUCE.filter(d => s.facts[d.fact]).length, ok: count(s.clues) >= 5 && SUSPECTS.every(x => s.met[x.id]) && DEDUCE.every(d => s.facts[d.fact]) });
 export const facts = s => Object.keys(FACTS).filter(k => s.facts[k]).map(k => ({ id: k, ...FACTS[k] })).sort((a, b) => a.t - b.t);
 export function score(s) { return Math.max(0, 100 - s.strikes * 4 - s.wrong * 12 - s.nudges * 4 - (s.breaks[MASTER] ? 0 : 15) - CLUES.filter(c => !s.clues[c.id]).length * 3); }
 
@@ -33,6 +36,8 @@ export function nudge(s) {
   if (unmet) return `You have not yet spoken to ${unmet.name}.`;
   const gap = NUDGES.find(([f]) => !s.facts[f]);
   if (gap) return gap[1];
+  const open = DEDUCE.find(d => !s.facts[d.fact]);
+  if (open && !left.length) return open.hint;
   if (left.length) return `One corner remains unsearched: ${left[0].where}. Look for ${left[0].hint}.`;
   const soft = SUSPECTS.find(x => x.breaks.some(b => !s.breaks[b.id]));
   if (soft) return `Read ${soft.name}’s testimony again beside your timeline. One sentence will not sit still.`;

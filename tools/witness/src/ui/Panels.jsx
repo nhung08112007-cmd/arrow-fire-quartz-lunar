@@ -1,7 +1,7 @@
 /* The clue card and the interview panel. */
 import React, { useEffect, useRef, useState } from 'react';
 import { CLUE, CLUES, FACTS, REG, SUSPECT, UI } from '@case/case.js';
-import { useGame, useEsc } from '../store.jsx';
+import { HARD, facts, useGame, useEsc } from '../store.jsx';
 import { Closeup } from '@case/closeups.jsx';
 import { Portrait } from '@case/people.jsx';
 import { Icon } from '../art/icons.jsx';
@@ -53,15 +53,16 @@ function Cross({ p, setMood, boom }) {
     }
     patch(o => ({ strikes: o.strikes + 1 })); setMood('calm');
     const near = p.breaks.some(x => !s.breaks[x.id] && x.clues.includes(clue));
-    setOut({ t: p.miss, sub: b ? 'The sentence may well be soft, but this is not the thing to press it with.' : near ? 'The exhibit matters here. It simply does not touch that sentence.' : 'Neither the sentence nor the exhibit gives an inch.' });
+    setOut({ t: p.miss, sub: HARD ? 'In this case, nobody will tell you whether you were close.' : b ? 'The sentence may well be soft, but this is not the thing to press it with.' : near ? 'The exhibit matters here. It simply does not touch that sentence.' : 'Neither the sentence nor the exhibit gives an inch.' });
   };
   return <>
-    <p>Not everything here will survive the evidence. Choose the sentence, then the exhibit that breaks it.</p>
+    <p>Not everything here will survive the evidence. Choose the sentence, then {HARD ? 'the exhibit or the established fact' : 'the exhibit'} that breaks it.</p>
     <div className="mt-3 grid gap-2" role="radiogroup" aria-label="Testimony">{p.testimony.map((t, i) => { const b = broken(i), on = line === i; return <div key={i} data-line={i} role="radio" aria-checked={on} tabIndex={0} onClick={() => setLine(i)} onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setLine(i); } }} className={`relative cursor-pointer rounded-xl border-2 border-ink px-4 py-3 text-[17px] ${on ? 'bg-butter shadow-hard' : b ? 'bg-[#EDEDF2]' : 'bg-white hover:bg-peri'}`}>
       <span className={b ? 'line-through decoration-[#B3203F] decoration-2' : ''}><Rich>{t}</Rich></span>{b && <b className="ml-2 inline-block -rotate-3 rounded border-2 border-[#B3203F] px-2 text-sm text-[#B3203F]">Broken</b>}</div>; })}</div>
     <p className="mt-4 font-bold">Exhibits</p>
     {have.length ? <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">{have.map(c => <button key={c.id} data-exhibit={c.id} aria-pressed={clue === c.id} onClick={() => setClue(c.id)} className={`overflow-hidden rounded-xl border-2 border-ink text-left ${clue === c.id ? 'bg-butter shadow-hard' : 'bg-white hover:bg-peri'}`}><Closeup id={c.id} /><span className="block border-t-2 border-ink px-2 py-1 text-[13px] leading-tight">{c.name}</span></button>)}</div>
       : <p className="mt-1">Your pockets are empty. {UI.search}</p>}
+    {HARD && facts(s).length > 0 && <><p className="mt-4 font-bold">Established facts</p><div className="mt-2 grid gap-2">{facts(s).map(f => <button key={f.id} data-exhibit={f.id} aria-pressed={clue === f.id} onClick={() => setClue(f.id)} className={`rounded-xl border-2 border-ink px-3 py-2 text-left text-[15px] leading-snug ${clue === f.id ? 'bg-butter shadow-hard' : 'bg-white hover:bg-peri'}`}><b>{f.time} </b>{f.short || f.text}</button>)}</div></>}
     <button data-present className="pill mt-4 w-full bg-coral text-lg" disabled={line === null || !clue} onClick={present}><Icon n="bolt" fill="#FFE066" />Present evidence!</button>
     <div ref={res} className="mt-4" role="status">{out && (out.b ? <div className="grid gap-2"><Bubble><Rich>{out.b.react}</Rich></Bubble><p className="px-1"><Rich>{out.b.after}</Rich></p>{out.b.facts.map(f => <Fact key={f} id={f} />)}</div>
       : <div className={`rounded-xl border-2 border-ink px-4 py-3 ${out.hint ? 'bg-butter' : 'bg-white'}`}><Rich>{out.t}</Rich>{out.sub && <p className="mt-2 text-[#4B4B4B]">{out.sub}</p>}</div>)}</div>

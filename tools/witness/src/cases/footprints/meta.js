@@ -1,0 +1,2 @@
+/* What the case room may show before the case is opened. No spoilers here. */
+export default { id: 'footprints', hard: true, setting: 'highlands', series: 'Cold Comfort', no: '01', title: 'The Footprints That Stopped', date: 'New Year’s Eve, 1935', level: 'B2–C2', words: 26, exhibits: 8, blurb: 'One line of footprints crosses the snow to a locked tower. Nothing comes back. The tower is empty, and so is the cushion inside it.' };

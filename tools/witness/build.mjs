@@ -9,7 +9,7 @@ fs.rmSync(path.join(out, 'fonts'), { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'fonts'), { recursive: true });
 
 const { CASES } = await import('./src/cases/index.js');
-const common = { bundle: true, minify: true, target: 'es2020', jsx: 'automatic', charset: 'utf8', define: { 'process.env.NODE_ENV': '"production"' }, legalComments: 'none' };
+const common = { bundle: true, minify: true, target: 'es2020', jsx: 'automatic', charset: 'utf8', define: { 'process.env.NODE_ENV': '"production"' }, legalComments: 'none', logOverride: { 'import-is-undefined': 'silent' } };
 /* the shelf, then one page per case: the engine is the same, '@case' points at that case's folder */
 await Promise.all([
   build({ ...common, entryPoints: [path.join(here, 'src/shelf.jsx')], outfile: path.join(out, 'shelf.js') }),

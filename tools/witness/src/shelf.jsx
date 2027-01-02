@@ -15,7 +15,7 @@ function Volume({ v, wide }) {
     <span className={`relative block border-b-2 border-ink ${wide ? 'md:border-b-0 md:border-r-2' : ''}`}><img src={`${v.id}/cover.png`} alt="" width="960" height="552" className="block h-full w-full object-cover" />
       {v.solved && <b className="absolute right-4 top-4 -rotate-6 rounded-lg border-[3px] border-[#B3203F] bg-white px-3 pt-1 font-title text-xl font-extrabold text-[#B3203F]">Case closed</b>}</span>
     <span className="flex flex-col p-5">
-      <span className="font-bold">{v.series}, Vol. {v.no}</span><b className="font-title text-3xl font-extrabold leading-tight">{v.title}</b><span className="mt-1">{v.date}</span>
+      <span className="font-bold">{v.series}, Vol. {v.no}</span><b className="font-title text-3xl font-extrabold leading-tight">{v.title}</b><span className="mt-1">{v.date}{v.hard && <b className="ml-2 inline-block rounded-full border-2 border-ink bg-coral px-3 text-sm leading-6">Hard: prove your reasoning</b>}</span>
       <span className="mt-3">{v.blurb}</span>
       <span className="mt-5 grid grid-cols-2 gap-4 text-[15px]"><span><Bar v={v.known} max={v.words} c="bg-g1" /><span className="mt-1 block">{v.known}/{v.words} words, {v.level}</span></span><span><Bar v={v.found} max={v.exhibits} c="bg-butter" /><span className="mt-1 block">{v.found}/{v.exhibits} exhibits</span></span></span>
       <span className="pill mt-5 self-start bg-coral">{v.solved ? 'Reopen the file' : v.open ? 'Carry on' : 'Open the file'}<Icon n="arrow" /></span>
