@@ -50,7 +50,7 @@ h1, h2, h3 { text-wrap: balance; }
 .drift { animation: drift 40s ease-in-out infinite alternate; } .drift.slow { animation-duration: 60s; } @keyframes drift { to { transform: translateX(60px); } }
 .critter { transform-box: fill-box; transform-origin: bottom center; animation: hop 6s ease-in-out infinite; } g:nth-of-type(2n) > .critter { animation-delay: -2.4s; } g:nth-of-type(3n) > .critter { animation-delay: -4.1s; }
 @keyframes hop { 0%, 90%, 100% { transform: none; } 93% { transform: scaleY(.92); } 96% { transform: translateY(-4px) scaleY(1.04); } }
-.vista { display: block; width: 100%; height: clamp(120px, 24vh, 240px); }
+.vista { display: block; width: 100%; min-height: 120px; aspect-ratio: 1400 / 260; /* never cropped at the top, however wide the window */ }
 
 /* CONTRADICTION! */
 .burst { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: #FFE066; overflow: hidden; animation: fade .1s; }

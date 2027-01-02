@@ -29,7 +29,7 @@ function Shelf() {
       <div className="mx-auto max-w-6xl px-5 pt-[calc(16px+var(--st))]"><a className="pill" href="../index.html#/ngoai-ngu"><Icon n="back" /><span lang="vi">Ngoại ngữ</span></a>
         <h1 className="mt-5 font-title text-[clamp(38px,7vw,64px)] font-extrabold leading-[1.02]">Unreliable Witnesses</h1>
         <p className="mt-3 max-w-[60ch] text-lg">Mysteries in B2–C2 British English. Learn the words, then catch somebody using them to lie.</p></div>
-      <Panorama className="mt-2 block w-full" style={{ height: 'clamp(170px, 30vh, 300px)' }} /></header>
+      <Panorama className="mt-2 block w-full" style={{ minHeight: 170, aspectRatio: '1400 / 300' }} /></header>
     <div className="mx-auto max-w-6xl px-5 py-8"><p className="font-bold">{closed} of {vols.length} {vols.length === 1 ? 'case' : 'cases'} closed, {known} words mastered</p>
       {places.length > 1 && <nav className="mt-3 flex flex-wrap gap-2" aria-label="Settings">{places.map(p => <a key={p.id} className="pill" href={'#' + p.id}>{p.name} <span className="font-normal">{p.vols.length}</span></a>)}</nav>}
       {places.map(p => <section key={p.id} id={p.id} data-setting={p.id} className="mt-7"><h2 className="font-title text-3xl font-extrabold">{p.name}</h2><p className="mb-4">{p.about}</p>

@@ -23,7 +23,7 @@ const Coast = () => <g>
 export const Panorama = memo(function Panorama({ viewBox = '0 0 1400 300', ...o }) {
   return <svg viewBox={viewBox} preserveAspectRatio="xMidYMax slice" aria-hidden="true" {...o}><g fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     {[[430, 20, 7], [610, -30, 9], [820, 24, 6], [1080, 50, 8], [1290, 20, 7], [380, -120, 6], [1240, -130, 8], [60, 60, 7]].map(([x, y, r]) => <path key={x} transform={`translate(${x} ${y})`} d={`M0 ${-r}Q1 -1 ${r} 0Q1 1 0 ${r}Q-1 1 ${-r} 0Q-1 -1 0 ${-r}Z`} fill="#fff" strokeWidth="1.500" />)}
-    <Cloud x={1080} y={6} s={0.9} seed={4} /><Cloud x={420} y={-50} s={0.8} seed={9} />
+    <Cloud x={590} y={42} s={0.9} seed={4} /><Cloud x={420} y={-50} s={0.8} seed={9} />
     <P c={C.g3} d="M-10 190C120 90 300 110 430 180C600 110 780 120 900 180C980 150 1060 160 1150 232L1100 310H-10Z" />
     <Coast /><P c={C.g2} d="M-10 226C300 206 700 236 1060 232Q1120 236 1150 262Q1110 290 1130 312H-10Z" />
     <Cone x={26} y={236} s={0.9} seed={3} c={C.leaf2} /><Cone x={334} y={236} s={0.8} seed={5} /><Broad x={846} y={238} s={0.72} seed={7} c={C.leaf4} /><Cone x={1078} y={244} s={0.8} seed={8} c={C.leaf2} />
