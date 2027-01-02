@@ -6,6 +6,7 @@ import curtain from './curtain/meta.js';
 import lastentry from './lastentry/meta.js';
 import riddle from './riddle/meta.js';
 import nightingale from './nightingale/meta.js';
+import marrow from './marrow/meta.js';
 export const SETTINGS = [
   { id: 'briarwood', name: 'Briarwood Hall', about: 'A Yorkshire country house where nobody is ever quite asleep.' },
   { id: 'railway', name: 'The Night Trains', about: 'Sleeping cars, dining cars, and a great many people who were somewhere else at the time.' },
@@ -13,5 +14,6 @@ export const SETTINGS = [
   { id: 'coast', name: 'Gull Rock', about: 'A lighthouse at the wet end of Cornwall. Visitors come for the peace, and generally disturb it.' },
   { id: 'college', name: 'St Hild’s College', about: 'An Oxford college of great learning, where the most dangerous thing in the building is a footnote.' },
   { id: 'saleroom', name: 'Pettigrew’s Auction Rooms', about: 'A London saleroom where everything has its price, and a surprising number of people have theirs.' },
+  { id: 'village', name: 'Little Wickering', about: 'A Wiltshire village of two hundred people, all of them charming, and none of them prepared to come second.' },
 ];
-export const CASES = [codicil, sleeper, curtain, lastentry, riddle, nightingale];
+export const CASES = [codicil, sleeper, curtain, lastentry, riddle, nightingale, marrow];
