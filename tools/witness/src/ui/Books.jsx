@@ -1,22 +1,15 @@
-/* Modal shell, casebook, custom map, accusation, debrief. */
+/* Casebook, custom map, accusation, debrief. */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import META from '@case/meta.js';
 import { ACCUSE, CLUES, CODA, CULPRIT, EPILOGUE, QUIZ, RANKS, SUSPECTS, UI, WRONG } from '@case/case.js';
 import { BY_ID, WORDS } from '@case/words.js';
-import { DEDUCE, FRESH, GRID, METHOD, count, facts, nudge, readiness, score, useEsc, useGame } from '../store.jsx';
+import { DEDUCE, FRESH, GRID, METHOD, count, facts, nudge, readiness, score, useGame } from '../store.jsx';
 import { Closeup } from '@case/closeups.jsx';
 import { Portrait } from '@case/people.jsx';
 import { Vista } from '@case/estate.jsx';
 import { Icon } from '../art/icons.jsx';
+import { Modal } from './Modal.jsx';
 import { Badge, Rich, Say } from './Rich.jsx';
-
-export function Modal({ title, close, children, wide, tint = 'bg-peri' }) {
-  const ref = useRef(); useEsc(close); useEffect(() => { ref.current.focus(); }, []);
-  return <div className="fade fixed inset-0 z-50 grid place-items-center bg-ink/40 p-3 pt-[calc(12px+var(--st))]" onPointerDown={e => e.target === e.currentTarget && close()}>
-    <section ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={`card pop flex max-h-full w-full flex-col overflow-hidden !bg-cream !outline-none ${wide ? 'max-w-5xl' : 'max-w-2xl'}`}>
-      <header className={`flex shrink-0 items-center justify-between gap-3 border-b-2 border-ink px-5 py-3 ${tint}`}><h2 className="font-title text-2xl font-extrabold leading-tight">{title}</h2><button className="round" onClick={close} aria-label="Close"><Icon n="x" /></button></header>
-      <div className="flex-1 overflow-y-auto p-5 pb-[calc(20px+var(--sb))]">{children}</div></section></div>;
-}
 
 /* Hard cases: choose the two things that, taken together, prove the answer. */
 function Proof({ d, n }) {

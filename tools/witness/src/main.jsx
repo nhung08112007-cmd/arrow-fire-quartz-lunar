@@ -7,7 +7,9 @@ import { Icon } from './art/icons.jsx';
 import { Portrait } from '@case/people.jsx';
 import { World } from './ui/World.jsx';
 import { CluePanel, SuspectPanel } from './ui/Panels.jsx';
-import { Accuse, Casebook, Debrief, MapTools, Modal } from './ui/Books.jsx';
+import { Accuse, Casebook, Debrief, MapTools } from './ui/Books.jsx';
+import { Modal } from './ui/Modal.jsx';
+import { GuideButton } from './ui/Guide.jsx';
 import { Lexicon } from './ui/Lexicon.jsx';
 import { Rich, WordProvider } from './ui/Rich.jsx';
 
@@ -40,7 +42,7 @@ function EstateStage() {
         <button data-hud="accuse" aria-label="Accuse" className={`pill px-2.5 sm:px-3 ${ready ? 'bg-coral' : ''}`} onClick={() => setModal('accuse')}><Icon n="scales" /><span className="hidden sm:inline">Accuse</span></button>
         {s.solved && <HB id="debrief" n="arrow" label="Debrief" on={() => patch({ stage: 'debrief' })} tint="bg-g2" />}
       </div></nav>
-    <div className={`fixed left-3 z-20 flex-col gap-2 ${panel ? 'hidden min-[820px]:flex' : 'flex'} bottom-[calc(12px+var(--sb))]`}><button className="round" onClick={() => world.current.zoom(1.4)} aria-label="Zoom in"><Icon n="plus" /></button><button className="round" onClick={() => world.current.zoom(1 / 1.4)} aria-label="Zoom out"><Icon n="minus" /></button><button className="round" onClick={() => world.current.home()} aria-label={UI.whole}><Icon n="fit" /></button></div>
+    <div className={`fixed left-3 z-20 flex-col gap-2 ${panel ? 'hidden min-[820px]:flex' : 'flex'} bottom-[calc(12px+var(--sb))]`}><GuideButton round className="bg-g2" /><button className="round" onClick={() => world.current.zoom(1.4)} aria-label="Zoom in"><Icon n="plus" /></button><button className="round" onClick={() => world.current.zoom(1 / 1.4)} aria-label="Zoom out"><Icon n="minus" /></button><button className="round" onClick={() => world.current.home()} aria-label={UI.whole}><Icon n="fit" /></button></div>
     {!arranging && <div className={`fixed bottom-[calc(12px+var(--sb))] right-3 z-20 gap-2 rounded-[22px] border-2 border-ink bg-white p-2 shadow-hard ${panel ? 'hidden' : 'flex'}`} aria-label="Suspects">{SUSPECTS.map(p => <button key={p.id} data-dock={p.id} onClick={() => openSuspect(p.id)} aria-label={`Go to ${p.name}`} title={p.name} className="group relative"><Portrait who={p.id} title="" className="w-[58px] rounded-xl border-2 border-ink transition-transform group-hover:-translate-y-1 sm:w-[68px]" />{s.met[p.id] && <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full border-2 border-ink bg-g1"><Icon n="check" s={11} /></span>}</button>)}</div>}
     {panel?.k === 'clue' && <CluePanel key={panel.id} id={panel.id} close={close} />}
     {panel?.k === 'who' && <SuspectPanel key={panel.id} id={panel.id} close={close} boom={boom} />}
@@ -48,6 +50,7 @@ function EstateStage() {
     {modal === 'arrive' && <Modal title={UI.arrive} close={() => { patch({ arrived: true }); setModal(null); }} tint="bg-sky">
       <p className="text-lg leading-relaxed"><Rich>{INTRO}</Rich></p>
       <ul className="mt-5 grid gap-3 border-t-2 border-ink pt-4 sm:grid-cols-3"><li><b className="block">Explore</b>Drag, scroll or pinch. Look closely at anything that seems out of place.</li><li><b className="block">Question</b>The same question, put three ways, earns three different answers.</li><li><b className="block">Contradict</b>Set a sentence against an exhibit, and see which of them breaks.</li></ul>
+      <GuideButton className="mt-5 bg-g2" />
       <button data-begin className="pill mt-6 w-full bg-coral text-lg" onClick={() => { patch({ arrived: true }); setModal(null); }}><Icon n="lens" />Begin the inquiry</button></Modal>}
     {modal === 'lexicon' && <Modal title="Pre-case lexicon" close={() => setModal(null)} wide><Lexicon inGame /></Modal>}
     {modal === 'casebook' && <Casebook close={() => setModal(null)} openClue={openClue} />}

@@ -49,11 +49,4 @@ const db = () => new Promise((ok, no) => { const r = indexedDB.open('witness-' +
 export async function kv(op, val) {
   try { const d = await db(); return await new Promise((ok, no) => { const o = d.transaction('kv', op === 'get' ? 'readonly' : 'readwrite').objectStore('kv'); const r = op === 'get' ? o.get('map') : op === 'del' ? o.delete('map') : o.put(val, 'map'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); } catch { return undefined; }
 }
-
-/* Escape closes only the topmost layer. */
-const layers = [];
-addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && layers.length) { e.preventDefault(); layers[layers.length - 1].current(); } });
-export function useEsc(fn) {
-  const ref = useRef(fn); ref.current = fn;
-  useEffect(() => { layers.push(ref); return () => { layers.splice(layers.indexOf(ref), 1); }; }, []);
-}
+export { useEsc } from './ui/Modal.jsx';

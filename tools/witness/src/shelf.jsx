@@ -3,6 +3,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { CASES, SETTINGS } from './cases/index.js';
 import { Icon } from './art/icons.jsx';
+import { GuideButton } from './ui/Guide.jsx';
 import { Panorama } from './art/panorama.jsx';
 
 const read = id => { try { return JSON.parse(localStorage.getItem('witness-' + id)) || {}; } catch { return {}; } };
@@ -26,7 +27,7 @@ function Shelf() {
   const places = SETTINGS.map(p => ({ ...p, vols: vols.filter(v => v.setting === p.id) })).filter(p => p.vols.length);
   return <main className="min-h-dvh bg-cream">
     <header className="relative overflow-hidden border-b-2 border-ink bg-sky">
-      <div className="mx-auto max-w-6xl px-5 pt-[calc(16px+var(--st))]"><a className="pill" href="../index.html#/ngoai-ngu"><Icon n="back" /><span lang="vi">Ngoại ngữ</span></a>
+      <div className="mx-auto max-w-6xl px-5 pt-[calc(16px+var(--st))]"><div className="flex flex-wrap gap-2"><a className="pill" href="../index.html#/ngoai-ngu"><Icon n="back" /><span lang="vi">Ngoại ngữ</span></a><GuideButton className="bg-g2" /></div>
         <h1 className="mt-5 font-title text-[clamp(38px,7vw,64px)] font-extrabold leading-[1.02]">Unreliable Witnesses</h1>
         <p className="mt-3 max-w-[60ch] text-lg">Mysteries in B2–C2 British English. Learn the words, then catch somebody using them to lie.</p></div>
       <Panorama className="mt-2 block w-full" style={{ minHeight: 170, aspectRatio: '1400 / 300' }} /></header>
